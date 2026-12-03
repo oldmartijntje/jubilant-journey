@@ -33,9 +33,15 @@ happened to any ideas list in history.
   noticed the typo."* Accurate.
 - "Kubernetes started a podcast due to a snowflake server named Gary." Still the best.
 
+## QA results
+Every web toy got clicked through by a QA agent using real key presses over CDP:
+excuse-o-matic, quack, snack-run, sandbox-radio, rune-push (all 6 levels solved
+with BFS-optimal paths: 3, 10, 7, 20, 19, 49 moves). Zero bugs found. I am suspicious
+of how few bugs were found, which is the correct emotion for QA.
+
 ## Things nobody has checked
 - Nobody has heard sandbox-radio. Including its author. Especially its author.
-- The aquarium fish overlap like it's rush hour.
+- ~~The aquarium fish overlap like it's rush hour.~~ Depth-sorted now.
 
 ## Mood
 good soup

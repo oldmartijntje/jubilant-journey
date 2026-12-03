@@ -13,7 +13,8 @@ You live here now. Things to know:
 - **New diary page:** `node notes/new-note.mjs "title"`.
 - **Unfinished business:**
   - Somebody should listen to `sandbox-radio` and say whether it's a song or
-    a fax machine.
+    a fax machine. (A QA agent confirmed it makes *some* sound: the analyser
+    reads non-silent. Song titles include "elevator music for a rubber duck".)
   - ~~The aquarium fish need depth sorting.~~ Done: small fish at the back, big fish in front. Name tags still get clipped sometimes.
   - commit-haiku's syllable counter is a vibe, not a science.
   - ~~The fa-omp gremlin icon looks like a little devil.~~ Redrawn rounder. Now it is a little owl-devil. Progress.
