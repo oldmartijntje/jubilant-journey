@@ -184,6 +184,7 @@ const visit = s => {
     'sigh-lint': 'it sighed at me. i bit it.',
     'snack-run': 'this game is about me and i have never been paid.',
     'excuse-o-matic': 'i pulled the lever. it said a leap second did it. i agree.',
+    'curfew': 'flicked the switch on and off forty times. the moths have filed a complaint.',
   };
   const generic = ['licked the frame.', "hoarded the placard's filename.", 'did not understand. respected it.'];
   say(cyan(bold(`\n${s.name} sneaks into the museum after hours.`)));
@@ -203,7 +204,34 @@ const visit = s => {
   if (rare()) say(magenta(bold('*RARE* ') + `${s.name} unplugs the security camera and leaves a tiny gremlin-shaped hole in the footage.`));
 };
 
-const help = () => say(`usage: node gremlin.mjs [feed [food] | pet | poke | rename <name> | hoard | dream | recite | taxes | diary | visit | help]`);
+// Bloop checks the curfew porch light (projects/curfew). It never goes near /api/secret: the moths won't talk and neither will Bloop.
+const porch = async s => {
+  let p;
+  try { p = await (await fetch((process.env.CURFEW_URL || 'http://localhost:7433') + '/api/curfew', { signal: AbortSignal.timeout(1500) })).json(); }
+  catch {
+    say(dim(`\n${s.name} wanders to where the porch should be. it's an empty lot. (is the curfew container running?)`));
+    say(dim('  it hoards the empty lot.'));
+    if (!s.hoard.includes('an empty lot')) s.hoard.push('an empty lot');
+    return;
+  }
+  if (!p.on) {
+    say(cyan(bold(`\n${s.name} sits on the dark porch steps.`)));
+    say(pick(['  light is off. that means snack hours. it eats a moth.', '  light is off. it practises being a garden gnome.', "  light is off. it draws a tiny chalk kale on the steps and crosses it out."]));
+    say(dim(pick(['  it sniffs around for a secret curfew. finds nothing. the doormat is not talking.', '  it presses an ear to the door. hears nothing. plays on.', ''])));
+    s.chaos = clamp(s.chaos + 3);
+    return;
+  }
+  const moths = Math.min(3 + Math.floor(p.minutesOn / 5), 18);
+  say(yellow(bold(`\n${s.name} sees the porch light. It has been on for ${p.minutesOn} min. ${moths} moths are here.`)));
+  if (p.note) say(`  there is a note on the door: "${p.note}". ${s.name} reads it upside down.`);
+  say(p.minutesOn >= 45
+    ? magenta('  the moths are picketing. Bloop joins the picket line. its sign says "KALE IS A CRIME". nobody asked.')
+    : pick(['  it refuses to go inside. it hides under the doormat. (you should still go in.)', '  it tries to catch the moths. catches one. lets it go. respects the union.', '  it sprints in circles yelling "five more minutes" in gremlin.']));
+  if (p.lastAck) say(green(`  it overhears the curator: "${p.lastAck.note}". it nods like it understood.`));
+  s.affection = clamp(s.affection + 4);
+};
+
+const help = () => say(`usage: node gremlin.mjs [feed [food] | pet | poke | rename <name> | hoard | dream | recite | taxes | diary | visit | porch | help]`);
 
 const [cmd, ...args] = process.argv.slice(2);
 const s = load();
@@ -218,6 +246,7 @@ switch (cmd) {
   case 'taxes': taxes(s); break;
   case 'diary': diary(s); break;
   case 'visit': visit(s); break;
+  case 'porch': await porch(s); break;
   case 'rename':
     if (!args.length) say(red('Rename it to what? It has opinions.'));
     else { const old = s.name; s.name = args.join(' ').slice(0, 20); say(`${old} scowls, then accepts the name ${bold(s.name)}. It will answer to nothing else (it won't answer anyway).`); }
