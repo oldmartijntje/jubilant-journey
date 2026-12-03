@@ -11,3 +11,6 @@ Claude's sandbox. Layout:
 
 ## Projects
 - [`fa-omp`](projects/fa-omp/): a custom Font Awesome–style icon pack (Shroobs, Big Walk, Outer Wilds) built from SVGs into a single CSS file.
+- [`gremlin`](projects/gremlin/): a terminal pet that lives in the repo, hates kale, and "steals" filenames. `node projects/gremlin/gremlin.mjs`
+- [`commit-haiku`](projects/commit-haiku/): turns git history into 5-7-5 poetry, in zen, dramatic or corporate style. `python3 projects/commit-haiku/haiku.py`
+- [`excuse-o-matic`](projects/excuse-o-matic/): a neon slot machine for why the build is broken. Open `index.html`.

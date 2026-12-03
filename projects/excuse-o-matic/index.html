@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Excuse-o-Matic 3000</title>
+<link rel="stylesheet" href="../fa-omp/dist/fa-omp.css">
+<style>
+:root{--pink:#ff2bd6;--cyan:#26f0ff;--yel:#ffe14d;--bg:#120726;--panel:#1f0d3d}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,#3b1370,var(--bg) 60%);color:#fff;font-family:"Courier New",ui-monospace,monospace;display:flex;justify-content:center;padding:16px}
+main{width:100%;max-width:820px;text-align:center}
+h1{font-size:clamp(1.8rem,7vw,3.4rem);margin:.2em 0;color:var(--yel);letter-spacing:.05em;text-transform:uppercase;text-shadow:0 0 8px var(--pink),0 0 24px var(--pink),4px 4px 0 #7a0a68}
+h1 i{color:var(--cyan);font-size:.8em;text-shadow:none}
+.sub{color:var(--cyan);margin:0 0 18px}
+.cabinet{background:var(--panel);border:6px solid var(--yel);border-radius:22px;box-shadow:0 0 0 6px var(--pink),0 0 40px var(--pink),inset 0 0 30px #000;padding:18px;position:relative}
+.reels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.reel{background:#fffbe8;color:#1b0a33;border:5px solid #000;border-radius:12px;min-height:120px;display:flex;align-items:center;justify-content:center;padding:8px;font-weight:bold;font-size:clamp(.85rem,2.6vw,1.2rem);box-shadow:inset 0 8px 14px #0004,inset 0 -8px 14px #0004;overflow:hidden}
+.reel.spin{filter:blur(1.2px);color:#7a5aa8;background:#e9dcff}
+.reel.stop{animation:thunk .25s}
+@keyframes thunk{50%{transform:translateY(6px)}}
+.lever-wrap{margin-top:18px;display:flex;flex-direction:column;align-items:center;gap:6px}
+#lever{font:inherit;font-weight:bold;font-size:1.4rem;text-transform:uppercase;padding:14px 34px;border-radius:999px;border:5px solid #000;background:linear-gradient(#ff6a6a,#d3001c);color:#fff;cursor:pointer;box-shadow:0 8px 0 #7a0010,0 0 20px #f05;transition:transform .1s,box-shadow .1s}
+#lever:active,#lever.pulled{transform:translateY(8px);box-shadow:0 0 0 #7a0010,0 0 20px #f05}
+#lever:disabled{filter:grayscale(.6);cursor:wait}
+.hint{font-size:.8rem;color:#b9a5e0}
+.result{margin-top:20px;background:#000;border:3px dashed var(--cyan);border-radius:12px;padding:16px;min-height:5.5em}
+#sentence{font-size:clamp(1.05rem,3.4vw,1.6rem);margin:0 0 10px;color:var(--cyan)}
+.jack #sentence{color:var(--yel);text-shadow:0 0 12px var(--yel)}
+#banner{display:none;color:var(--pink);font-weight:bold;font-size:1.3rem;letter-spacing:.2em}
+.jack #banner{display:block;animation:blink .6s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+button.small{font:inherit;background:var(--yel);border:3px solid #000;border-radius:8px;padding:6px 14px;cursor:pointer;font-weight:bold}
+.meter{margin:14px auto 0;max-width:460px;text-align:left;font-size:.9rem}
+.bar{height:20px;border:3px solid #000;background:#2a1550;border-radius:10px;overflow:hidden;margin-top:4px}
+#fill{height:100%;width:0;background:linear-gradient(90deg,#ff2b4d,#ffe14d,#39ff7a);transition:width .6s}
+#label{margin-top:4px;color:var(--yel);font-style:italic}
+.conf{position:fixed;top:-20px;width:10px;height:14px;pointer-events:none;z-index:9;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--rot))}}
+@media (max-width:520px){.reels{grid-template-columns:1fr}.reel{min-height:64px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reel.spin{filter:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1><i class="fa-omp fa-omp-big-walk-01" aria-hidden="true"></i> Excuse-o-Matic <i class="fa-omp fa-omp-big-walk-04" aria-hidden="true"></i></h1>
+  <p class="sub">Pull the lever. Blame anything but yourself.</p>
+  <div class="cabinet">
+    <div class="reels" aria-hidden="true">
+      <div class="reel" id="r0">THE BUG</div>
+      <div class="reel" id="r1">DECIDED TO</div>
+      <div class="reel" id="r2">BECAUSE REASONS</div>
+    </div>
+    <div class="lever-wrap">
+      <button id="lever">Pull!</button>
+      <span class="hint">or press Space</span>
+    </div>
+  </div>
+  <div class="result" id="result" aria-live="polite">
+    <div id="banner">*** JACKPOT ***</div>
+    <p id="sentence">Your excuse will appear here.</p>
+    <button class="small" id="copy" hidden>copy</button>
+    <div class="meter" id="meter" hidden>
+      <div>Believability: <b id="pct">0%</b></div>
+      <div class="bar"><div id="fill"></div></div>
+      <div id="label"></div>
+    </div>
+  </div>
+</main>
+<script>
+(function(){
+var SUBJ=["The CI pipeline","My local environment","The intern's cat","Docker","The legacy monolith","Our staging server","The linter","A rogue cron job","Stack Overflow","The load balancer","Git","The database migration","My IDE","The microservice nobody owns","The flaky test","Kubernetes","The cache","npm","The Wi-Fi","The production server","The regex","Jenkins","The senior engineer's rubber duck","The merge conflict","The AI assistant"];
+var VERB=["became sentient","unionized","went on holiday","started mining crypto","filed for divorce","refused to compile","rewrote itself in Rust","achieved enlightenment","got stuck in a boot loop","demanded a raise","deleted the wrong thing","joined a cult","started speaking only Latin","took a personal day","forgot its own name","emailed the CEO","went full YAML","fell for a phishing attack","ghosted us","declared independence","downgraded itself to 2009","started a podcast","panicked","turned itself off and on again","left a passive-aggressive comment"];
+var CAUSE=["because of a leap second in Belgium","due to a rogue semicolon","because Mercury is in retrograde","after someone said 'it works on my machine'","thanks to a cosmic ray bit flip","since it was a Friday afternoon","because of a typo from 2014","after a 4000-line pull request","due to timezone shenanigans","because the moon was full","as a result of a tabs-vs-spaces war","because nobody read the docs","after a mysterious Windows update","because of undocumented behaviour","since the config was only in Dave's head","due to a dependency of a dependency of a dependency","because Bob touched it last","after the coffee machine broke","since it was never tested in production","because of an off-by-one error in the universe","due to the wrong kind of quotes","because I said 'quick fix' out loud","because of a haunted symlink","after a very long meeting","due to a snowflake server named Gary"];
+var LEGEND=[
+ ["The entire internet","got deleted by a squirrel","and honestly, so did my homework. Please reboot reality."],
+ ["Skynet","took over our Jira board","and has marked every ticket as Won't Fix (humanity)."],
+ ["The Mythical Man-Month","finally shipped","three days before the heat death of the universe, as predicted."]
+];
+var $=function(i){return document.getElementById(i)};
+var reels=[$("r0"),$("r1"),$("r2")],lists=[SUBJ,VERB,CAUSE];
+var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+var busy=false,current="";
+function rnd(n){return Math.floor(Math.random()*n)}
+function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+var LABELS=[[10,"Even your rubber duck is laughing."],[25,"HR has been notified."],[40,"Bold. Wrong, but bold."],[55,"Might work on a distracted manager."],[70,"Sounds plausible if nobody checks the logs."],[85,"Suspiciously convincing. Did you rehearse?"],[101,"Ship it. Take the credit. Never speak of this."]];
+function label(p){for(var i=0;i<LABELS.length;i++)if(p<LABELS[i][0])return LABELS[i][1]}
+function meter(text){var p=hash(text)%101;$("meter").hidden=false;$("fill").style.width=p+"%";$("pct").textContent=p+"%";$("label").textContent=label(p)}
+function confetti(){
+  if(reduce)return;
+  var cols=["#ff2bd6","#26f0ff","#ffe14d","#39ff7a","#fff"];
+  for(var i=0;i<90;i++){
+    var d=document.createElement("div");d.className="conf";
+    d.style.left=rnd(100)+"vw";d.style.background=cols[rnd(cols.length)];
+    d.style.setProperty("--dx",(rnd(300)-150)+"px");d.style.setProperty("--rot",rnd(1080)+"deg");
+    d.style.animationDuration=(1.8+Math.random()*1.8)+"s";d.style.animationDelay=(Math.random()*.4)+"s";
+    document.body.appendChild(d);
+    (function(x){setTimeout(function(){x.remove()},4500)})(d);
+  }
+}
+function pull(){
+  if(busy)return;busy=true;
+  var lv=$("lever");lv.disabled=true;lv.classList.add("pulled");setTimeout(function(){lv.classList.remove("pulled")},150);
+  $("result").classList.remove("jack");$("copy").hidden=true;$("meter").hidden=true;$("sentence").textContent="Spinning...";
+  var jack=Math.random()<1/30,leg=LEGEND[rnd(LEGEND.length)];
+  var finals=jack?leg:[SUBJ[rnd(25)],VERB[rnd(25)],CAUSE[rnd(25)]];
+  var stopAt=reduce?[0,0,0]:[700,1300,1900],done=0,timers=[];
+  reels.forEach(function(r,i){
+    r.classList.remove("stop");
+    if(!reduce){r.classList.add("spin");timers[i]=setInterval(function(){r.textContent=lists[i][rnd(25)]},70)}
+    setTimeout(function(){
+      clearInterval(timers[i]);r.classList.remove("spin");r.textContent=finals[i];
+      if(!reduce)r.classList.add("stop");
+      if(++done===3)finish(finals,jack);
+    },stopAt[i]);
+  });
+}
+function finish(f,jack){
+  current=f[0]+" "+f[1]+" "+f[2];
+  if(!/[.!]$/.test(current))current+=".";
+  $("sentence").textContent=current;$("copy").hidden=false;$("copy").textContent="copy";
+  meter(current);
+  if(jack){$("result").classList.add("jack");confetti();$("pct").textContent="100%";$("fill").style.width="100%";$("label").textContent="LEGENDARY. Nobody dares question this."}
+  busy=false;$("lever").disabled=false;
+}
+$("lever").addEventListener("click",pull);
+document.addEventListener("keydown",function(e){if(e.code==="Space"){e.preventDefault();if(!e.repeat)pull()}});
+$("copy").addEventListener("click",function(){
+  var b=$("copy");
+  function ok(){b.textContent="copied!"}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(current).then(ok,fb)}else fb();
+  function fb(){var t=document.createElement("textarea");t.value=current;document.body.appendChild(t);t.select();try{document.execCommand("copy");ok()}catch(x){b.textContent="press Ctrl+C"}t.remove()}
+});
+})();
+</script>
+</body>
+</html>

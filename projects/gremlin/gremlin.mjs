@@ -1,0 +1,131 @@
+#!/usr/bin/env node
+// gremlin: a tiny terminal pet. Zero deps. Read-only toward the repo (it only LOOKS at filenames).
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const STATE = path.join(here, 'state.json');
+const REPO = path.resolve(here, '..', '..');
+const c = (n, s) => `\x1b[${n}m${s}\x1b[0m`;
+const [bold, red, green, yellow, magenta, cyan, dim] = [1, 31, 32, 33, 35, 36, 2].map(n => s => c(n, s));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const rare = () => Math.random() < 1 / 50;
+const clamp = v => Math.max(0, Math.min(100, Math.round(v)));
+const say = (...a) => console.log(...a);
+
+const load = () => {
+  let s;
+  try { s = JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch {}
+  s ??= { name: 'Bloop', hunger: 30, chaos: 20, affection: 30, lastSeen: Date.now(), hoard: [] };
+  const hrs = Math.max(0, (Date.now() - s.lastSeen) / 36e5);
+  s.hunger = clamp(s.hunger + hrs * 4);       // hungry fast
+  s.chaos = clamp(s.chaos + hrs * 2);         // mischief brews
+  s.affection = clamp(s.affection - hrs * 1.5); // it misses you, quietly
+  s.lastSeen = Date.now();
+  return s;
+};
+const save = s => { s.lastSeen = Date.now(); fs.writeFileSync(STATE, JSON.stringify(s, null, 2)); };
+
+const mood = s =>
+  s.hunger > 75 ? 'starving' : s.chaos > 75 ? 'feral' : s.affection > 75 ? 'smitten' :
+  s.hunger > 50 ? 'peckish' : s.affection < 20 ? 'sulky' : 'smug';
+
+const faces = {
+  starving: ['(x___x)', 'eyes: hollow. stomach: audible.'],
+  feral: ['(>:D<)', 'eyes: unblinking. plans: unknown.'],
+  smitten: ['(^w^)♥', 'eyes: hearts. brain: soup.'],
+  peckish: ['(o_o )', 'eyes: darting toward your sandwich.'],
+  sulky: ['(-_-")', 'eyes: rolled. arms: crossed (it has none).'],
+  smug: ['(¬‿¬)', 'eyes: knowing. it knows something.'],
+};
+const bar = (v, col) => col('█'.repeat(Math.round(v / 10)) + '░'.repeat(10 - Math.round(v / 10))) + ` ${v}`;
+
+const status = s => {
+  const m = mood(s), [face, note] = faces[m];
+  say(`\n   ${magenta(bold(face))}   ${bold(s.name)} the gremlin is ${yellow(m)}`);
+  say(dim(`   ${note}`));
+  say(`   hunger    ${bar(s.hunger, red)}\n   chaos     ${bar(s.chaos, yellow)}\n   affection ${bar(s.affection, green)}`);
+  say(`   hoard: ${s.hoard.length ? cyan(s.hoard.slice(-5).join(', ')) + dim(` (${s.hoard.length} total)`) : dim('nothing yet. it is plotting.')}\n`);
+};
+
+const loves = ['semicolons', 'tabs', 'bugs', 'pizza', 'cables'];
+const hates = ['kale', 'spaces', 'meetings', 'salad'];
+const feed = (s, food = 'mystery') => {
+  food = food.toLowerCase();
+  if (hates.includes(food)) {
+    s.affection = clamp(s.affection - 10); s.chaos = clamp(s.chaos + 8);
+    say(red(`${s.name} sniffs the ${food}, gags theatrically, and flings it into the void.`));
+  } else if (loves.includes(food)) {
+    s.hunger = clamp(s.hunger - 40); s.affection = clamp(s.affection + 15);
+    say(green(`${s.name} SHRIEKS with joy and inhales the ${food}. ${pick(['Crumbs everywhere.', 'It does a little dance.', 'It burps a tiny rainbow.'])}`));
+  } else {
+    s.hunger = clamp(s.hunger - 20);
+    say(`${s.name} eats the ${food}. ${pick(['"Acceptable," it says.', 'It chews suspiciously.', 'Five stars, would gobble again.', 'It keeps one bite "for later".'])}`);
+  }
+  if (rare()) { say(magenta(bold('*RARE* ') + `${s.name} burps and a tiny working semicolon pops out. You have been blessed.`)); s.affection = 100; }
+};
+
+const pet = s => {
+  s.affection = clamp(s.affection + 12); s.chaos = clamp(s.chaos - 5);
+  say(green(pick([`${s.name} purrs like a malfunctioning fridge.`, `${s.name} leans into your hand. Traitor to its own reputation.`, `"...don't tell anyone," whispers ${s.name}.`])));
+  if (rare()) say(magenta(bold('*RARE* ') + `${s.name} levitates 3cm off the floor from happiness. Gravity files a complaint.`));
+};
+
+const poke = s => {
+  s.chaos = clamp(s.chaos + 15);
+  if (Math.random() < 0.35) {
+    s.affection = clamp(s.affection - 8);
+    say(red(bold('CHOMP! ') + `${s.name} bites you. ${pick(['It tastes of regret.', 'Ow. Fair, honestly.', 'It leaves a tiny tooth-shaped apology.'])}`));
+  } else say(yellow(pick([`${s.name} goes "BLORP" and rolls under the couch.`, `${s.name} glares at your finger like it owes money.`, `${s.name} cackles. Chaos +15.`])));
+  if (rare()) say(magenta(bold('*RARE* ') + `The poke opens a portal. A second, smaller gremlin waves, then leaves.`));
+};
+
+const listFiles = (dir, depth = 0, out = []) => {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) { // read-only listing
+    if (['.git', 'node_modules'].includes(e.name)) continue;
+    if (e.isDirectory()) depth < 4 && listFiles(path.join(dir, e.name), depth + 1, out);
+    else out.push(path.relative(REPO, path.join(dir, e.name)));
+  }
+  return out;
+};
+const hoard = s => {
+  const files = listFiles(REPO);
+  if (!files.length) return say('The repo is empty. Even the gremlin feels sad.');
+  const f = pick(files), base = path.basename(f);
+  s.hoard.push(base); s.chaos = clamp(s.chaos + 5);
+  say(cyan(`${s.name} tiptoes through the repo and "steals" ${bold(f)}.`));
+  say(dim(`(it only memorized the name. the file is fine. it is lying about the heist.) ${pick(['Muahaha.', 'Shiny.', 'Mine now.'])}`));
+  if (rare()) say(magenta(bold('*RARE* ') + `${s.name} hoards "${base}" and also your will to refactor.`));
+};
+
+const dream = s => {
+  const subj = ['a flock of staplers', 'my own shadow', 'a very polite void', 'seventeen sentient spoons', 'the moon, but square'];
+  const verb = ['negotiates with', 'is quietly married to', 'sings lullabies to', 'owes money to', 'builds a tiny hat for'];
+  const obj = ['a loaf of bread', 'the concept of Tuesday', 'your git history', 'a stairway of pudding', 'the last semicolon'];
+  const end = ['I woke up. I was cheese.', 'Then everything was soup. Good soup.', 'Nobody remembers the ending, but it had tacos.'];
+  say(magenta(`${s.name} twitches in sleep and mumbles:`));
+  say(`  "${pick(subj)} ${pick(verb)} ${pick(obj)}, while ${pick(subj)} ${pick(verb)} ${pick(obj)}. ${pick(end)}"`);
+  s.chaos = clamp(s.chaos - 5);
+  if (rare()) say(magenta(bold('*RARE* ') + `The dream was a prophecy. It involves you, a ladder, and pudding. Be careful Thursday.`));
+};
+
+const help = () => say(`usage: node gremlin.mjs [feed [food] | pet | poke | rename <name> | hoard | dream | help]`);
+
+const [cmd, ...args] = process.argv.slice(2);
+const s = load();
+switch (cmd) {
+  case undefined: case 'status': status(s); break;
+  case 'feed': feed(s, args.join(' ') || undefined); break;
+  case 'pet': pet(s); break;
+  case 'poke': poke(s); break;
+  case 'hoard': hoard(s); break;
+  case 'dream': dream(s); break;
+  case 'rename':
+    if (!args.length) say(red('Rename it to what? It has opinions.'));
+    else { const old = s.name; s.name = args.join(' ').slice(0, 20); say(`${old} scowls, then accepts the name ${bold(s.name)}. It will answer to nothing else (it won't answer anyway).`); }
+    break;
+  case 'help': case '--help': help(); break;
+  default: say(red(`${s.name} tilts its head at "${cmd}". Never heard of it.`)); help();
+}
+save(s);
