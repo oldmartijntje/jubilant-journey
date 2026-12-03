@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sockr: dating for single socks</title>
+<style>
+  :root {
+    --bg: #f4ead8; --ink: #3b2f4a; --card: #fffdf8; --pink: #ff6f91; --teal: #2bb3a3;
+    --lint: #d9cdb8; --shadow: 0 10px 30px rgba(59,47,74,.18);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background:
+      radial-gradient(circle at 20% 10%, #fff7e9 0 18%, transparent 19%),
+      radial-gradient(circle at 85% 90%, #efe0c6 0 22%, transparent 23%),
+      repeating-linear-gradient(45deg, var(--bg) 0 14px, #f1e5cf 14px 28px);
+    color: var(--ink);
+    font: 16px/1.4 "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+    display: grid; grid-template-columns: 1fr minmax(300px, 380px) 1fr; gap: 18px;
+    padding: 14px; overflow-x: hidden;
+  }
+  header { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; }
+  h1 { margin: 0; font: 900 34px/1 Georgia, serif; letter-spacing: -1px; }
+  h1 span { color: var(--pink); }
+  .tag { font-style: italic; opacity: .7; }
+  #mute { margin-left: auto; }
+  button {
+    font: inherit; border: 2px solid var(--ink); background: var(--card); color: var(--ink);
+    border-radius: 999px; padding: 6px 14px; cursor: pointer; box-shadow: 0 3px 0 var(--ink);
+  }
+  button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+  .panel { background: rgba(255,253,248,.82); border: 2px solid var(--ink); border-radius: 18px; padding: 12px 14px; box-shadow: var(--shadow); align-self: start; }
+  .panel h2 { margin: 0 0 8px; font: 800 18px Georgia, serif; }
+  #me svg { width: 90px; float: left; margin-right: 10px; }
+  #me .who { font-weight: 700; }
+  #stats { clear: both; margin-top: 10px; font-size: 14px; }
+  #stats div { display: flex; justify-content: space-between; border-bottom: 1px dashed var(--lint); padding: 2px 0; }
+  #stage { position: relative; height: 570px; }
+  .card {
+    position: absolute; inset: 0; background: var(--card); border: 3px solid var(--ink);
+    border-radius: 22px; box-shadow: var(--shadow); overflow: hidden; touch-action: none;
+    user-select: none; cursor: grab; transition: transform .35s ease, opacity .35s ease;
+  }
+  .card.dragging { transition: none; cursor: grabbing; }
+  .card.behind { transform: scale(.95) translateY(12px); filter: brightness(.96); pointer-events: none; }
+  .photo { height: 260px; display: grid; place-items: center; position: relative;
+    background: repeating-linear-gradient(90deg, #e8f4f2 0 22px, #dff0ed 22px 44px); border-bottom: 3px solid var(--ink); }
+  .photo svg { height: 230px; filter: drop-shadow(4px 6px 0 rgba(59,47,74,.2)); }
+  .compat { position: absolute; top: 10px; right: 10px; background: var(--ink); color: #fff; border-radius: 999px; padding: 3px 10px; font-size: 13px; font-weight: 700; }
+  .stamp { position: absolute; top: 30px; font: 900 40px Georgia, serif; padding: 2px 12px; border: 5px solid; border-radius: 10px; opacity: 0; }
+  .stamp.yes { left: 18px; color: var(--teal); transform: rotate(-14deg); }
+  .stamp.no  { right: 18px; color: var(--pink); transform: rotate(14deg); }
+  .info { padding: 10px 16px; }
+  .name { font: 900 24px Georgia, serif; margin: 0; }
+  .name small { font: 400 15px "Trebuchet MS", sans-serif; opacity: .65; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }
+  .chip { font-size: 12px; background: #f1e8f7; border-radius: 999px; padding: 2px 8px; }
+  .chip.red { background: #ffe0e6; }
+  .prompt { margin: 8px 0 0; }
+  .prompt b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; opacity: .6; }
+  #controls { position: absolute; bottom: -66px; left: 0; right: 0; display: flex; justify-content: center; gap: 22px; }
+  #controls button { width: 58px; height: 58px; font-size: 26px; padding: 0; }
+  #nope { color: var(--pink); } #like { color: var(--teal); }
+  #drawer .pairs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pair { width: 64px; text-align: center; font-size: 10px; line-height: 1.1; }
+  .pair svg { width: 36px; margin: 0 -6px; } .pair svg:last-of-type { transform: scaleX(-1) rotate(-6deg); }
+  #log { font-size: 13px; max-height: 220px; overflow: auto; margin-top: 10px; }
+  #log p { margin: 4px 0; padding-left: 8px; border-left: 3px solid var(--lint); }
+  #toast {
+    position: fixed; inset: 0; display: none; place-items: center; background: rgba(59,47,74,.55); z-index: 10;
+  }
+  #toast.show { display: grid; }
+  #toast .box { background: var(--card); border: 3px solid var(--ink); border-radius: 22px; padding: 20px 26px; max-width: 420px; text-align: center; box-shadow: var(--shadow); animation: pop .4s cubic-bezier(.2,1.6,.4,1); }
+  #toast h3 { margin: 0 0 6px; font: 900 34px Georgia, serif; color: var(--pink); }
+  #toast .duo svg { height: 140px; margin: 0 -14px; }
+  #toast .duo svg:first-child { transform: rotate(-10deg); } #toast .duo svg:last-child { transform: rotate(10deg) scaleX(-1); }
+  @keyframes pop { from { transform: scale(.4); opacity: 0; } }
+  .confetti { position: fixed; top: -20px; width: 10px; height: 14px; z-index: 11; pointer-events: none; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+  .eaten { animation: spin 1.1s ease-in forwards !important; }
+  @keyframes spin { to { transform: rotate(1080deg) scale(0); opacity: 0; } }
+  footer { grid-column: 1 / -1; text-align: center; font-size: 12px; opacity: .6; margin-top: 70px; }
+  @media (max-width: 900px) { body { grid-template-columns: 1fr; } #stage { order: -1; } header { order: -2; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Sock<span>r</span></h1>
+  <div class="tag">for socks who lost their other half in the dryer</div>
+  <button id="mute" title="Mute (M)">🔈 sound: on</button>
+</header>
+
+<section class="panel" id="me">
+  <h2>Your profile</h2>
+  <div id="meBody"></div>
+  <div id="stats"></div>
+  <div id="log"></div>
+</section>
+
+<section id="stage">
+  <div id="controls">
+    <button id="nope" title="Nope (left arrow)">✗</button>
+    <button id="like" title="Like (right arrow)">♥</button>
+  </div>
+</section>
+
+<section class="panel" id="drawer">
+  <h2>The Drawer</h2>
+  <div style="font-size:13px;opacity:.7;margin-bottom:8px">Couples you've made. Not all of them match. Love is blind (and colourblind).</div>
+  <div class="pairs" id="pairs"><i style="font-size:13px;opacity:.6">Empty. Just lint and a single button.</i></div>
+</section>
+
+<div id="toast"><div class="box" id="toastBox"></div></div>
+<footer>Drag the card, or use ← / →. Sound only after a click; M mutes. No socks were harmed. Several were eaten.</footer>
+
+<script>
+"use strict";
+const R = a => a[Math.floor(Math.random() * a.length)];
+const chance = p => Math.random() < p;
+
+// ---------- sock genetics ----------
+const COLORS = [
+  { n: "teal", c: "#2bb3a3", d: "#1d7f74" }, { n: "mustard", c: "#e8b33a", d: "#a87c1b" },
+  { n: "coral", c: "#ff7a6b", d: "#c04c3f" }, { n: "lilac", c: "#a98be0", d: "#7158a8" },
+  { n: "navy", c: "#3a4f8f", d: "#243161" }, { n: "grey (sad)", c: "#9a9aa2", d: "#6a6a72" },
+];
+const PATTERNS = ["plain", "stripes", "dots", "argyle", "zigzag", "hearts"];
+const FIRST = ["Sockrates", "Lintonia", "Darnell", "Heelga", "Toemas", "Cottonia", "Argyle McGee", "Woolfgang",
+  "Pilly", "Seamus", "Anklebert", "Fuzzbeth", "Stitch", "Hosea", "Purlie", "Elastica", "Gusset", "Bobbin", "Toby Toecap", "Mildred Merino", "Sir Loinsock", "Dryerella", "Knit Romney", "Polly Ester", "Cashmira", "Ribbington"];
+const BIOS = [
+  "Just got out of a long-term pairing. The dryer took them. I'm healing.",
+  "Looking for someone to tumble with. Low heat only.",
+  "6'0\" if you count the elastic.",
+  "Not here for a hook-up. Here for a drawer-up.",
+  "My ex went into the washing machine and came out as a different size. We grew apart.",
+  "Recently single. Recently damp.",
+  "Swipe right if you've also been mistaken for a hand puppet.",
+  "I've seen things under the bed you wouldn't believe.",
+  "Bad at texting, good at keeping toes warm.",
+  "Former Christmas stocking. Ask me about the coal.",
+  "I have a small hole near the big toe. It's called character.",
+  "Fluent in static.",
+];
+const PROMPTS = [
+  ["My most controversial opinion", ["Sandals with socks is a valid lifestyle.", "Fabric softener is a scam.", "Feet are overrated, honestly.", "The left foot is the better foot.", "Ironing is a form of violence."]],
+  ["A perfect first date", ["A gentle 30° cycle and a long hang on the line.", "Lying next to each other on a radiator.", "Getting lost behind the washing machine together.", "Staying in. Specifically, in a drawer."]],
+  ["I'm weirdly attracted to", ["Bobbles.", "Socks who know their size.", "Anyone with a reinforced heel.", "Lint. Is that weird?", "The smell of a fresh tumble dryer sheet."]],
+  ["Green flags I look for", ["Returns from the laundry.", "Still has elastic after 40 washes.", "Doesn't roll down.", "Never been used as a sock puppet without consent."]],
+  ["We'll get along if", ["You also fear the dog.", "You don't mind a little static.", "You're also secretly a left sock.", "You can survive a Wednesday at the gym."]],
+];
+const RED = ["has been inside a shoe for 3 days", "is technically a mitten", "smells faintly of cheese", "was used to dust a shelf",
+  "thinks the dryer is 'misunderstood'", "has a hole and won't talk about it", "only washes on 90°", "once ate a sock garter", "is a toe sock (too many opinions)"];
+const GREEN = ["Fresh out the wash", "Owns a sock garter", "Matching energy", "Never stretched", "Bamboo blend", "Hand-knitted by a gran"];
+
+function makeSock(base) {
+  const s = Object.assign({
+    color: R(COLORS), pattern: R(PATTERNS), foot: R(["left", "right"]),
+    name: R(FIRST), washes: 2 + Math.floor(Math.random() * 120),
+  }, base || {});
+  s.bio = R(BIOS);
+  s.prompts = [...PROMPTS].sort(() => Math.random() - .5).slice(0, 2).map(([q, a]) => [q, R(a)]);
+  s.chips = [chance(.5) ? R(GREEN) : null, chance(.55) ? "🚩 " + R(RED) : null, `${s.washes} washes`, `${s.foot} foot`].filter(Boolean);
+  s.distance = R(["0.3 m away (under the bed)", "1 drawer away", "in the laundry basket", "behind the radiator", "2 floors away (the cellar)", "location unknown (dryer)"]);
+  return s;
+}
+
+// ---------- svg sock ----------
+let uid = 0;
+function sockSVG(s, opts = {}) {
+  const id = "p" + (uid++), c = s.color.c, d = s.color.d;
+  const pat = {
+    plain: "",
+    stripes: `<rect width="20" height="20" fill="${c}"/><rect y="0" width="20" height="7" fill="#fff" opacity=".85"/>`,
+    dots: `<rect width="20" height="20" fill="${c}"/><circle cx="5" cy="5" r="3.2" fill="#fff"/><circle cx="15" cy="15" r="3.2" fill="#fff"/>`,
+    argyle: `<rect width="20" height="20" fill="${c}"/><path d="M10 0 L20 10 L10 20 L0 10 Z" fill="${d}"/><path d="M0 0 L20 20 M20 0 L0 20" stroke="#fff" stroke-width="1" opacity=".8"/>`,
+    zigzag: `<rect width="20" height="20" fill="${c}"/><path d="M0 12 L5 6 L10 12 L15 6 L20 12" stroke="#fff" stroke-width="3" fill="none"/>`,
+    hearts: `<rect width="20" height="20" fill="${c}"/><path d="M10 15 C2 9 5 3 10 7 C15 3 18 9 10 15 Z" fill="#ff4f7b"/>`,
+  }[s.pattern];
+  const fill = s.pattern === "plain" ? c : `url(#${id})`;
+  const flip = s.foot === "right" ? `transform="translate(120 0) scale(-1 1)"` : "";
+  const hole = s.chips && s.chips.some(x => x.includes("hole")) ? `<ellipse cx="22" cy="152" rx="6" ry="4" fill="#fffdf8" stroke="${d}" stroke-width="2"/>` : "";
+  const face = opts.face === false ? "" : (opts.sad
+    ? `<circle cx="55" cy="58" r="3.5" fill="#3b2f4a"/><circle cx="75" cy="58" r="3.5" fill="#3b2f4a"/><path d="M57 76 Q65 68 73 76" stroke="#3b2f4a" stroke-width="3" fill="none" stroke-linecap="round"/>`
+    : `<circle cx="55" cy="58" r="3.5" fill="#3b2f4a"/><circle cx="75" cy="58" r="3.5" fill="#3b2f4a"/><path d="M57 70 Q65 78 73 70" stroke="#3b2f4a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="49" cy="68" r="4" fill="#ff8fa8" opacity=".6"/><circle cx="81" cy="68" r="4" fill="#ff8fa8" opacity=".6"/>`);
+  return `<svg viewBox="0 0 120 180" xmlns="http://www.w3.org/2000/svg">
+    <defs><pattern id="${id}" width="20" height="20" patternUnits="userSpaceOnUse">${pat}</pattern></defs>
+    <g ${flip}>
+      <path d="M38 22 L92 22 L92 112 Q92 128 80 138 L50 162 Q34 174 18 166 Q4 158 8 140 Q12 128 26 120 L38 112 Z" fill="${fill}" stroke="${d}" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M8 140 Q12 128 26 120 L32 128 Q20 140 24 160 Q10 158 8 140 Z" fill="${d}" opacity=".55"/>
+      <path d="M80 138 L92 112 L92 128 Q90 134 80 138 Z" fill="${d}" opacity=".4"/>
+      <rect x="36" y="10" width="58" height="20" rx="5" fill="#fffdf8" stroke="${d}" stroke-width="4"/>
+      <path d="M46 12 V28 M56 12 V28 M66 12 V28 M76 12 V28 M86 12 V28" stroke="${d}" stroke-width="2" opacity=".5"/>
+      ${hole}
+    </g>
+    ${face}
+  </svg>`;
+}
+
+// ---------- sound (nothing until a click) ----------
+let ac = null, muted = false, master = null;
+function audio() {
+  if (muted) return null;
+  if (!ac) {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    master = ac.createGain(); master.gain.value = 0.18; master.connect(ac.destination);
+  }
+  if (ac.state === "suspended") ac.resume();
+  return ac;
+}
+function tone(freq, t0, dur, type = "sine", vol = .5, slideTo) {
+  const a = audio(); if (!a) return;
+  const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0;
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .05);
+}
+function whoosh(up) {
+  const a = audio(); if (!a) return;
+  const len = a.sampleRate * .25, buf = a.createBuffer(1, len, a.sampleRate), ch = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  src.buffer = buf; f.type = "bandpass"; f.Q.value = 2;
+  f.frequency.setValueAtTime(up ? 600 : 1800, a.currentTime); f.frequency.exponentialRampToValueAtTime(up ? 2400 : 400, a.currentTime + .25);
+  g.gain.value = .5; src.connect(f); f.connect(g); g.connect(master); src.start();
+}
+const sfx = {
+  like: () => { whoosh(true); tone(660, .05, .12, "triangle", .3); },
+  nope: () => { whoosh(false); tone(220, .03, .15, "square", .12, 150); },
+  match: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, i * .09, .35, "triangle", .35)),
+  soulmate: () => [523, 659, 784, 1046, 784, 1046, 1318].forEach((f, i) => tone(f, i * .12, .5, "triangle", .35)),
+  sad: () => [392, 370, 349, 311].forEach((f, i) => tone(f, i * .32, i === 3 ? .9 : .32, "sawtooth", .12, i === 3 ? 260 : undefined)),
+  dryer: () => { for (let i = 0; i < 8; i++) tone(90 + i * 15, i * .1, .12, "square", .1); tone(1200, .9, .3, "sine", .2, 300); },
+  boing: () => tone(180, 0, .35, "sine", .4, 600),
+};
+const muteBtn = document.getElementById("mute");
+function toggleMute() {
+  muted = !muted; muteBtn.textContent = muted ? "🔇 sound: off" : "🔈 sound: on";
+  if (muted && ac) ac.suspend();
+}
+muteBtn.onclick = toggleMute;
+
+// ---------- game state ----------
+let me, deck = [], seen = 0, sinceTwin = 0;
+const stats = { likes: 0, nopes: 0, matches: 0, eaten: 0, ghosts: 0, soulmates: 0 };
+const pairs = [];
+const stage = document.getElementById("stage");
+
+function compat(a, b) {
+  let score = 18 + Math.random() * 20;
+  if (a.color.n === b.color.n) score += 25;
+  if (a.pattern === b.pattern) score += 25;
+  if (a.foot !== b.foot) score += 10; else score -= 8;
+  if (Math.abs(a.washes - b.washes) < 15) score += 6;
+  if (b.chips.some(c => c.startsWith("🚩"))) score -= 7;
+  return Math.max(1, Math.min(99, Math.round(score)));
+}
+const isTwin = (a, b) => a.color.n === b.color.n && a.pattern === b.pattern && a.foot !== b.foot;
+
+function newMe() {
+  me = makeSock({ name: "You", foot: R(["left", "right"]) });
+  sinceTwin = 0;
+  document.getElementById("meBody").innerHTML = `${sockSVG(me)}
+    <div class="who">A ${me.foot} sock</div>
+    <div>${me.color.n}, ${me.pattern}</div>
+    <div style="font-size:13px;opacity:.75">${me.washes} washes. Lost your partner on a Tuesday. Somewhere out there is a ${me.foot === "left" ? "right" : "left"} ${me.color.n} ${me.pattern} sock who misses you.</div>`;
+}
+
+function nextSock() {
+  sinceTwin++;
+  // the twin turns up eventually (fate is a laundry algorithm)
+  if (chance(Math.min(.5, sinceTwin * .022))) {
+    sinceTwin = -3;
+    return makeSock({ color: me.color, pattern: me.pattern, foot: me.foot === "left" ? "right" : "left", name: R(FIRST), twin: true });
+  }
+  const s = makeSock();
+  if (isTwin(me, s)) s.twin = true;
+  return s;
+}
+
+function renderCard(s) {
+  const el = document.createElement("div");
+  el.className = "card";
+  const pct = compat(me, s);
+  s.pct = pct;
+  el.innerHTML = `
+    <div class="photo">${sockSVG(s)}<div class="compat">${pct}% compatible</div>
+      <div class="stamp yes">TUMBLE</div><div class="stamp no">NOPE</div></div>
+    <div class="info">
+      <p class="name">${s.name} <small>${s.washes > 90 ? "vintage" : s.washes < 10 ? "brand new" : ""} · ${s.distance}</small></p>
+      <div class="chips">${s.chips.map(c => `<span class="chip ${c.startsWith("🚩") ? "red" : ""}">${c}</span>`).join("")}</div>
+      <div>${s.bio}</div>
+      ${s.prompts.map(([q, a]) => `<p class="prompt"><b>${q}</b>${a}</p>`).join("")}
+    </div>`;
+  el._sock = s;
+  return el;
+}
+
+function fillDeck() {
+  while (stage.querySelectorAll(".card").length < 2) {
+    const el = renderCard(nextSock());
+    const top = stage.querySelector(".card");
+    if (top) { el.classList.add("behind"); stage.insertBefore(el, top); } else stage.insertBefore(el, stage.firstChild);
+  }
+  const cards = stage.querySelectorAll(".card");
+  cards[cards.length - 1].classList.remove("behind");
+  attachDrag(cards[cards.length - 1]);
+  maybeDryer(cards[cards.length - 1]);
+}
+const topCard = () => { const c = stage.querySelectorAll(".card:not(.gone)"); return c[c.length - 1]; };
+
+function maybeDryer(el) {
+  if (el._sock.twin || !chance(.09)) return;
+  el._dryer = setTimeout(() => {
+    if (el !== topCard()) return;
+    el.classList.add("eaten", "gone"); stats.eaten++; sfx.dryer();
+    log(`🌀 ${el._sock.name} was taken by the dryer mid-profile. They will not be returning your messages.`);
+    setTimeout(() => { el.remove(); fillDeck(); renderStats(); }, 1100);
+  }, 2200 + Math.random() * 3000);
+}
+
+function attachDrag(el) {
+  let x0 = 0, dx = 0, down = false;
+  const yes = el.querySelector(".stamp.yes"), no = el.querySelector(".stamp.no");
+  el.onpointerdown = e => { down = true; x0 = e.clientX; dx = 0; el.classList.add("dragging"); el.setPointerCapture(e.pointerId); };
+  el.onpointermove = e => {
+    if (!down) return; dx = e.clientX - x0;
+    el.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`;
+    yes.style.opacity = Math.max(0, dx / 120); no.style.opacity = Math.max(0, -dx / 120);
+  };
+  el.onpointerup = el.onpointercancel = () => {
+    if (!down) return; down = false; el.classList.remove("dragging");
+    if (dx > 110) swipe(true); else if (dx < -110) swipe(false);
+    else { el.style.transform = ""; yes.style.opacity = no.style.opacity = 0; if (Math.abs(dx) < 4) sfx.boing(); }
+  };
+}
+
+let busy = false;
+function swipe(like) {
+  const el = topCard(); if (!el || busy || document.getElementById("toast").classList.contains("show")) return;
+  clearTimeout(el._dryer);
+  const s = el._sock;
+  el.classList.add("gone");
+  el.style.transform = `translateX(${like ? 600 : -600}px) rotate(${like ? 30 : -30}deg)`;
+  el.style.opacity = 0;
+  setTimeout(() => { el.remove(); fillDeck(); }, 350);
+  seen++;
+  if (like) { stats.likes++; sfx.like(); } else { stats.nopes++; sfx.nope(); }
+
+  if (s.twin && like) soulmate(s);
+  else if (s.twin && !like) {
+    stats.ghosts++;
+    setTimeout(sfx.sad, 250);
+    log(`💔 You swiped left on ${s.name}. That was your other half. You ghosted your own pair.`);
+    showToast(`<h3 style="color:#3b2f4a">oh no.</h3><div class="duo">${sockSVG(me, { sad: true })}</div>
+      <p>That was <b>${s.name}</b>: ${s.color.n}, ${s.pattern}, ${s.foot} foot. Your exact match. You said <i>nope</i>.</p>
+      <p style="font-size:13px;opacity:.7">Don't worry. In laundry, nothing is ever truly gone. It's just behind the machine.</p>
+      <button onclick="hideToast()">I will do better</button>`);
+  } else if (like) {
+    const mutual = chance(s.pct / 100 + .1);
+    if (mutual) {
+      stats.matches++; pairs.push([me, s]); renderPairs();
+      setTimeout(sfx.match, 200);
+      const line = s.pct > 60 ? "Honestly? Could work." : s.pct > 35 ? "They don't match, but neither does anyone in this house." : "A bold choice. The drawer will talk.";
+      log(`💞 Matched with ${s.name} (${s.pct}%). ${line}`);
+      if (seen <= 3 || stats.matches % 3 === 1) showToast(`<h3>It's a match!</h3><div class="duo">${sockSVG(me)}${sockSVG(s)}</div>
+        <p>You and <b>${s.name}</b> liked each other. ${line}</p><p style="font-size:13px;opacity:.7">They've been placed in the drawer together. The search for your true pair continues.</p>
+        <button onclick="hideToast()">Keep swiping</button>`);
+    } else {
+      log(R([`😶 ${s.name} left you on "read". It's the elastic, isn't it.`, `😶 ${s.name} said they're "focusing on themselves right now" (they are in the wash).`,
+        `😶 ${s.name} unmatched to pursue a career as a hand puppet.`, `😶 No reply from ${s.name}. Possibly still in a shoe.`]));
+    }
+  } else {
+    if (chance(.25)) log(R([`👋 Swiped left on ${s.name}. They seemed nice. Too nice. Suspiciously dry.`, `👋 ${s.name} has been returned to the laundry basket.`, `👋 Not today, ${s.name}.`]));
+  }
+  renderStats();
+}
+
+function soulmate(s) {
+  stats.soulmates++; pairs.push([me, s, true]); renderPairs();
+  setTimeout(sfx.soulmate, 200); confetti();
+  log(`💍 SOULMATE! You and ${s.name} are a pair again after ${seen} swipes. Wedding at the next fold.`);
+  showToast(`<h3>REUNITED!</h3><div class="duo">${sockSVG(me)}${sockSVG(s)}</div>
+    <p><b>${s.name}</b> is your actual pair. Same colour, same pattern, the other foot. They've been behind the radiator this whole time, thinking about you.</p>
+    <p style="font-size:13px;opacity:.7">You've been folded into each other forever (or until the next wash). Time to play matchmaker for another lonely sock.</p>
+    <button onclick="hideToast(true)">Become a new lonely sock</button>`);
+}
+
+function confetti() {
+  const cols = ["#ff6f91", "#2bb3a3", "#e8b33a", "#a98be0", "#fff"];
+  for (let i = 0; i < 90; i++) {
+    const c = document.createElement("div"); c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw"; c.style.background = R(cols);
+    c.style.animationDuration = 1.8 + Math.random() * 2 + "s"; c.style.animationDelay = Math.random() * .6 + "s";
+    c.style.borderRadius = chance(.5) ? "50%" : "2px";
+    document.body.appendChild(c); setTimeout(() => c.remove(), 5000);
+  }
+}
+
+function showToast(html) { document.getElementById("toastBox").innerHTML = html; document.getElementById("toast").classList.add("show"); }
+window.hideToast = function (reset) {
+  document.getElementById("toast").classList.remove("show");
+  if (reset) { newMe(); stage.querySelectorAll(".card").forEach(c => { clearTimeout(c._dryer); c.remove(); }); fillDeck(); renderStats(); }
+};
+
+function log(msg) {
+  const p = document.createElement("p"); p.textContent = msg;
+  const l = document.getElementById("log"); l.prepend(p);
+  while (l.children.length > 30) l.lastChild.remove();
+}
+function renderStats() {
+  const rows = [["Swiped", seen], ["♥ Likes", stats.likes], ["✗ Nopes", stats.nopes], ["💞 Matches", stats.matches],
+    ["🌀 Eaten by dryer", stats.eaten], ["💔 Ghosted own pair", stats.ghosts], ["💍 Reunions", stats.soulmates]];
+  document.getElementById("stats").innerHTML = rows.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join("");
+}
+function renderPairs() {
+  document.getElementById("pairs").innerHTML = pairs.slice(-18).map(([a, b, true_]) =>
+    `<div class="pair">${sockSVG(a, { face: false })}${sockSVG(b, { face: false })}<br>${true_ ? "💍 " : ""}${b.name}</div>`).join("");
+}
+
+document.getElementById("like").onclick = () => swipe(true);
+document.getElementById("nope").onclick = () => swipe(false);
+addEventListener("keydown", e => {
+  if (e.key === "ArrowRight") swipe(true);
+  else if (e.key === "ArrowLeft") swipe(false);
+  else if (e.key === "m" || e.key === "M") toggleMute();
+  else if ((e.key === "Enter" || e.key === "Escape") && document.getElementById("toast").classList.contains("show")) document.querySelector("#toastBox button").click();
+});
+
+newMe(); fillDeck(); renderStats();
+log("👋 Welcome to Sockr. Somewhere in this house is your pair. Swipe wisely.");
+// ?demo=N : swipe N times on its own (for the museum window display). Silent unless you've clicked.
+const demo = +new URLSearchParams(location.search).get("demo");
+if (demo) { let n = 0; const t = setInterval(() => {
+  if (document.getElementById("toast").classList.contains("show")) { if (n >= demo) return clearInterval(t); document.querySelector("#toastBox button").click(); }
+  else if (n++ < demo) swipe(chance(.7)); else clearInterval(t); }, 400); }
+</script>
+</body>
+</html>
