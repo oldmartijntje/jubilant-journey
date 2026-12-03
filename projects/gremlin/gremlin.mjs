@@ -188,7 +188,15 @@ const visit = s => {
   const generic = ['licked the frame.', "hoarded the placard's filename.", 'did not understand. respected it.'];
   say(cyan(bold(`\n${s.name} sneaks into the museum after hours.`)));
   if (!names.length) say(dim('  the halls are empty. it hoards the silence.'));
-  for (const n of names) say(`  ${bold(n)}: ${special[n.toLowerCase()] ? yellow(special[n.toLowerCase()]) : pick(generic)}`);
+  for (const n of names) {
+    let line = special[n.toLowerCase()] ? yellow(special[n.toLowerCase()]) : pick(generic);
+    if (line === generic[1]) {
+      const loot = `${n} placard`;
+      if (s.hoard.includes(loot)) line = 'already hoarded this placard. checked it is still mine. it is.';
+      else { s.hoard.push(loot); s.chaos = clamp(s.chaos + 5); line = cyan(line); }
+    }
+    say(`  ${bold(n)}: ${line}`);
+  }
   if (fs.existsSync(path.join(REPO, 'guestbook.html'))) say(green("  signs the guestbook: 'ate the pen. 5 stars.'"));
   say(bold('\nThe night guard says: All quiet. (It was not quiet.)'));
   s.chaos = clamp(s.chaos + 10);
