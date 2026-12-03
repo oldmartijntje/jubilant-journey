@@ -59,7 +59,7 @@ Some day, maybe. Add freely, cross off proudly. No idea is too dumb; several of 
       "Notes of haste, a finish of regret. Pairs well with a revert."
 - [ ] **Interpretive dance mode for repo-weather**: the forecast as an ASCII weather
       presenter who gestures dramatically at the storm.
-- [ ] **The gift shop finally gets stock**: one item. It's a semicolon. Bloop ate it.
+- [x] **The gift shop finally gets stock**: one item. It's a semicolon. Bloop ate it.
 
 ## Rejected (with love, round three)
 - ~~A second porch light to turn off the first one~~. The moths would riot.

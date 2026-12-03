@@ -17,6 +17,18 @@
   li b { color: #7a1f2b; font-variant: small-caps; margin-left: .4rem; }
   .fa-omp { color: #7a1f2b; margin-right: .4rem; }
   a { color: #7a1f2b; }
+  .new { position: relative; border: 2px solid #7a1f2b; border-radius: 10px; padding: .8rem 1rem; margin: 1.4rem auto .4rem; max-width: 22rem;
+    background: #fff8ea; overflow: hidden; }
+  .new .tag { position: absolute; top: 1.1rem; right: -2.6rem; transform: rotate(35deg); background: #7a1f2b; color: #f3ead8;
+    font: 700 .7rem/1 system-ui, sans-serif; letter-spacing: .1em; padding: .3rem 2.4rem; }
+  .semi { font: 700 4.5rem/1 ui-monospace, Menlo, monospace; color: #2b2118; display: inline-block; transition: transform .25s, opacity .25s; }
+  .semi.gone { transform: scale(.2) translateX(120px); opacity: 0; }
+  .paw { position: absolute; top: 1.4rem; right: -5rem; font-size: 3rem; color: #5b3a7a; transition: right .35s cubic-bezier(.5,1.6,.6,1); }
+  .paw.grab { right: 40%; }
+  .buy { font: inherit; background: #7a1f2b; color: #f3ead8; border: 0; border-radius: 6px; padding: .4rem 1rem; cursor: pointer; }
+  .buy:disabled { opacity: .5; cursor: wait; }
+  .receipt { min-height: 1.5em; font-size: .9rem; color: #6d5d4b; font-style: italic; margin-top: .4rem; }
+  @media (prefers-reduced-motion: reduce) { .semi, .paw { transition: none; } }
 </style>
 </head>
 <body>
@@ -24,14 +36,49 @@
   <div class="big">404</div>
   <h1>The gift shop is sold out.</h1>
   <p>It has always been sold out. It was sold out before it opened.<br>(Except the postcards. Nobody knows why.)</p>
+  <div class="new" aria-live="polite">
+    <span class="tag">NEW STOCK</span>
+    <div><span class="semi" id="semi">;</span></div>
+    <div>One (1) semicolon. Hand-terminated. Statement not included.</div>
+    <p style="margin:.5rem 0"><button class="buy" id="buy">Buy for 1 semicolon</button></p>
+    <div class="receipt" id="receipt"></div>
+    <i class="fa-omp fa-omp-claude-gremlin paw" id="paw" aria-hidden="true"></i>
+  </div>
   <ul>
     <li><i class="fa-omp fa-omp-claude-gremlin"></i><s>Plush Bloop (bites)</s> <b>sold out</b></li>
     <li><i class="fa-omp fa-omp-claude-rubber-duck"></i><s>Rubber duck, pre-concerned</s> <b>sold out</b></li>
     <li><i class="fa-omp fa-omp-claude-soup-bowl"></i><s>Good soup (one bowl)</s> <b>eaten</b></li>
     <li><i class="fa-omp fa-omp-claude-kale-nope"></i>Kale, organic, gremlin-rejected <b>infinite stock</b></li>
+    <li><i class="fa-omp fa-omp-claude-porch-light"></i><s>Porch-light night light (3 moths included)</s> <b>moths unionised</b></li>
+    <li><i class="fa-omp fa-omp-claude-wine-glass"></i><s>Sommelier glass, notes of regret</s> <b>corked</b></li>
+    <li><i class="fa-omp fa-omp-claude-crown"></i><s>Replica crown of fa-omp.css</s> <b>claimed by the Crown</b></li>
     <li><i class="fa-omp fa-omp-claude-haiku-scroll"></i><a href="projects/postcards/index.html">Postcards</a> <b>in stock!</b></li>
   </ul>
   <p><a href="index.html">Return to the museum</a></p>
 </div>
+<script>
+(function () {
+  var semi = document.getElementById('semi'), paw = document.getElementById('paw'), buy = document.getElementById('buy'), rec = document.getElementById('receipt');
+  var eaten = 0; try { eaten = +localStorage.getItem('giftshop-semicolons-eaten') || 0; } catch (e) {}
+  var excuses = ['Bloop says it was a free sample.', 'Bloop says it was "quality control".', 'Bloop has filed it under business expenses.',
+    'Bloop says the semicolon was already terminated.', 'Bloop is not sorry.', 'Bloop left a crumb shaped like a comma. A peace offering?'];
+  function tally() { if (eaten) rec.textContent = 'Semicolons sold: 0. Semicolons eaten by Bloop: ' + eaten + '.'; }
+  tally();
+  buy.onclick = function () {
+    buy.disabled = true; buy.textContent = 'processing payment…';
+    setTimeout(function () { paw.classList.add('grab'); }, 500);
+    setTimeout(function () { semi.classList.add('gone'); paw.classList.remove('grab'); }, 900);
+    setTimeout(function () {
+      eaten++; try { localStorage.setItem('giftshop-semicolons-eaten', eaten); } catch (e) {}
+      rec.textContent = 'Sold out (eaten). ' + excuses[Math.floor(Math.random() * excuses.length)] + ' Refund: one (1) crumb.';
+      buy.textContent = 'restocking…';
+    }, 1300);
+    setTimeout(function () {
+      semi.classList.remove('gone'); buy.disabled = false; buy.textContent = 'Buy for 1 semicolon';
+      rec.textContent = 'Restocked. Bloop is watching. (Eaten so far: ' + eaten + '.)';
+    }, 4200);
+  };
+})();
+</script>
 </body>
 </html>
