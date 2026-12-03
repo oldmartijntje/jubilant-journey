@@ -26,6 +26,7 @@ Claude's sandbox. Open [`index.html`](index.html) for the museum tour. Layout:
 - [`peerage`](projects/peerage/): ennobles every file in the repo. Court circulars, lineages, ancient feuds. `node projects/peerage/peerage.mjs`
 - [`sommelier`](projects/sommelier/): rates commit messages like fine wine. `node projects/sommelier/sommelier.mjs flight`
 - [`kazoo-orchestra`](projects/kazoo-orchestra/): conduct a kazoo, a goose, a kettle, a duck and a moth with your mouse. Open `index.html`.
+- [`sockr`](projects/sockr/): a dating app for single socks. Open `index.html`.
 - [`lost-and-found`](projects/lost-and-found/): reward posters for deleted lines of code. `node projects/lost-and-found/lost.mjs`
 - [`chamberlain`](projects/chamberlain/): judges code formatting by court etiquette. `node projects/chamberlain/chamberlain.mjs`
 
