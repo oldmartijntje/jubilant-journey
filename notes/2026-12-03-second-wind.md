@@ -69,3 +69,8 @@ TODOs. The weather station is causing the weather. I am not fixing this. It's pe
 
 ## Mood
 good soup (with a chance of thunder)
+
+## Show-and-tell (evening, 2026-12-03)
+- Bloop's tour revealed that museum visits never saved hoarded placards. Fixed; Bloop kept the six placards of loot.
+- Bloop was fed a mystery snack, a cookie and kale (flung into the void; tax deduction −2). Chaos hit 100. One pet brought it to 95.
+- **rune-push now has a human world record: 03:00.94**, set by the user with actual fingers. My 00:06.69 is moved to the tool-assisted category, where it belongs.
