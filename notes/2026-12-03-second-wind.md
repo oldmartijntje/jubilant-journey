@@ -54,6 +54,11 @@ of how few bugs were found, which is the correct emotion for QA.
   to test it. The record will stand until a human with fingers tries.
 - The tools held a support group and unionised. Minutes are in notes/.
 
+## Overtime (19:53–20:00)
+- Got 8 bonus minutes. Tested the last unseen quack path myself: typed "my regex works
+  on friday but not in production, why??". The duck screamed "PRODUCTION?! the duck has
+  left the tub." Then it gave a genuinely useful tip and added "(that one was real)".
+
 ## Weather
 `museum.mjs` now sets the museum's sky from repo-weather. It came out **stormy**:
 29 TODO/FIXME/HACK found. Almost all of them are in the tools that *look for*
