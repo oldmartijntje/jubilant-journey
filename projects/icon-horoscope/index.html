@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Icon Horoscope</title>
+<link rel="stylesheet" href="../fa-omp/dist/fa-omp.css">
+<style>
+:root{--gold:#e6c36a;--gold2:#fff1b8;--gold3:#a77d25}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#e9e4ff;font-family:Georgia,"Times New Roman",serif;
+ background:radial-gradient(ellipse at 50% 0,#2a1b5e 0,#120a33 45%,#05030f 100%) fixed;overflow-x:hidden}
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+.stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.7;animation:tw 3s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:1;transform:scale(1.3)}}
+@media (prefers-reduced-motion:reduce){.stars i{animation:none}}
+main{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:24px 16px 48px;text-align:center}
+h1{font-weight:normal;letter-spacing:.35em;text-transform:uppercase;color:var(--gold);font-size:clamp(1.1rem,3.5vw,1.8rem);margin:.2em 0}
+.date{color:#a99ddb;font-style:italic;margin-bottom:18px}
+.birth{margin:0 auto 22px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+input,button{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid var(--gold3);background:#0d0826;color:#fff}
+button{background:linear-gradient(#f3d98a,#b88a2c);color:#2b1a00;cursor:pointer;font-weight:bold}
+.layout{display:flex;gap:28px;align-items:center;justify-content:center;flex-wrap:wrap}
+.card{width:270px;height:430px;padding:10px;border-radius:18px;
+ background:linear-gradient(135deg,var(--gold2),var(--gold) 30%,var(--gold3) 60%,var(--gold2));
+ box-shadow:0 0 40px #e6c36a55,0 12px 40px #000a}
+.inner{height:100%;border-radius:11px;border:2px solid #3a2a08;padding:14px 12px;display:flex;flex-direction:column;align-items:center;
+ background:radial-gradient(circle at 50% 40%,#3b2a85,#150c3c 70%)}
+.num{color:var(--gold);letter-spacing:.3em;font-size:.8rem}
+.frame{flex:1;width:100%;margin:10px 0;border:1px solid var(--gold);border-radius:120px 120px 10px 10px;display:grid;place-items:center;
+ background:radial-gradient(circle,#ffffff14,transparent 70%)}
+.frame .fa-omp{font-size:130px;color:var(--gold2);filter:drop-shadow(0 0 12px #e6c36a)}
+.name{color:var(--gold);text-transform:uppercase;letter-spacing:.18em;font-size:.85rem;word-break:break-word}
+.reading{flex:1;min-width:280px;max-width:520px;text-align:left;background:#0c0728cc;border:1px solid var(--gold3);border-radius:14px;padding:18px 22px}
+.reading h2{margin:0 0 6px;color:var(--gold);font-weight:normal;font-size:1.2rem}
+.reading p{margin:.55em 0;line-height:1.45}
+.reading b{color:var(--gold2)}
+.warn{border-top:1px dashed var(--gold3);padding-top:.6em;color:#ffb3b3}
+.compat .fa-omp{font-size:1.3em;color:var(--gold);vertical-align:middle}
+@media(max-width:620px){.card{width:230px;height:370px}.frame .fa-omp{font-size:100px}}
+</style></head><body>
+<div class="stars" id="stars" aria-hidden="true"></div>
+<main>
+<h1>Icon Horoscope</h1>
+<div class="date" id="date"></div>
+<form class="birth" id="form"><input id="who" placeholder="Your name (birth icon)" aria-label="Your name" autocomplete="off"><button>Reveal my sign</button><button type="button" id="today">Today's icon</button></form>
+<div class="layout">
+ <div class="card"><div class="inner"><div class="num" id="num"></div><div class="frame"><span class="fa-omp" id="ico"></span></div><div class="name" id="nm"></div></div></div>
+ <div class="reading" id="reading"></div>
+</div>
+</main>
+<script>
+const ICONS=["big-walk-01","big-walk-02","big-walk-03","big-walk-04","big-walk-05","big-walk-06","big-walk-07","big-walk-08","big-walk-09","claude-gremlin","claude-haiku-scroll","claude-kale-nope","claude-raincloud-bug","claude-rubber-duck","claude-sandcastle","claude-slot-lever","claude-soup-bowl","outer-wilds-ash-twin","outer-wilds-attlerock","outer-wilds-brittle-hollow-v1","outer-wilds-brittle-hollow-v3","outer-wilds-dark-bramble","outer-wilds-ember-twin","outer-wilds-eye","outer-wilds-full-eye","outer-wilds-full-stranger-eye","outer-wilds-giants-deep-v1","outer-wilds-giants-deep-v2","outer-wilds-glyph-01","outer-wilds-glyph-02","outer-wilds-glyph-03","outer-wilds-glyph-04","outer-wilds-glyph-05","outer-wilds-glyph-06","outer-wilds-glyph-07","outer-wilds-glyph-08","outer-wilds-glyph-09","outer-wilds-glyph-10","outer-wilds-glyph-11","outer-wilds-glyph-12","outer-wilds-hollows-lantern","outer-wilds-hourglass-twins","outer-wilds-interloper","outer-wilds-orbital-probe-canon","outer-wilds-quantum-moon","outer-wilds-stranger-eye","outer-wilds-stranger-quantum-moon","outer-wilds-sun-station-v1","outer-wilds-sun","outer-wilds-timber-hearth","outer-wilds-white-hole-station","shroob-01","shroob-02","shroob-03","shroob-04","shroob-05","shroob-06","shroob-07","shroob-08","shroob-09","shroob-10","shroob-11","shroob-12","shroob-13","shroob-14","shroob-15","shroob-16","shroob-17","shroob-18","shroob-19"];
+function hash(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}
+ h^=h>>>13;h=Math.imul(h,0x5bd1e995)>>>0;h^=h>>>15;return h>>>0}
+function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+const pick=(r,a)=>a[Math.floor(r()*a.length)];
+const EXT=['.rs','.toml','.yaml','.lock','.wasm','.tsx','.sql','.md','.log','.sh','.bak','.tmp','.mjs','.svg','.gitignore','.orig'];
+const HTTP=[[200,'OK'],[201,'Created'],[204,'No Content'],[301,'Moved Permanently'],[304,'Not Modified'],[403,'Forbidden'],[404,'Not Found'],[418,"I'm a teapot"],[429,'Too Many Requests'],[451,'Unavailable For Legal Reasons'],[502,'Bad Gateway'],[503,'Service Unavailable']];
+const MOODS=['serene as a green CI badge','restless like a flaky test','quietly triumphant','dangerously optimistic','pleasantly caffeinated','wistful, like an unmerged branch','bold as a force-push','cosy, like a warm laptop'];
+const DO=['commit early','read the error message twice','rename that variable','take a walk','write the test first','drink water','delete dead code','say thank you in review'];
+const DONT=['trust the cache','deploy on a Friday','refactor at midnight','merge without reading','name anything "final2"','ignore the linter','touch production','believe "it works on my machine"'];
+const WARN=['Mercury is in retrograde; so is your dependency tree.','A semicolon approaches from the east.','Beware a message beginning "quick question".','The moon is full, and so is your disk.','An old TODO shall return to claim its due.','Someone will say "just one small change".','Your future self has opinions about your naming.'];
+const FLAV=[['sun','Radiant energy surrounds you; even your stack traces glow.'],['eye','You are being watched by a code reviewer. They have already noticed the typo.'],['glyph','Ancient knowledge stirs within you; you will understand a legacy comment today.'],['shroob','A mild menace lingers in the air. Probably just the build server.'],['walk','A journey awaits; one step, then another, then a merge conflict.'],['gremlin','Chaos is your co-pilot. Back up everything.'],['moon','Tides of uncertainty pull at your state; hold your variables close.'],['twin','Duplicates abound; beware the copy-paste twin.'],['duck','Explain your problem aloud to someone who cannot judge you.'],['haiku','Brevity is your blade today.'],['soup','Comfort comes in warm, nested bowls.'],['sandcastle','Build with joy; the tide of requirements is coming.'],['rain','A cloud of bugs hovers overhead; carry an umbrella of tests.'],['kale','You will be offered something healthy and refuse it politely.'],['slot','Fortune favours the one who pulls the lever, but not on prod.'],['hole','Something is about to vanish into the void; check your stash.'],['bramble','You will be entangled, but there is a way through.'],['hearth','Home is where the green build is.'],['probe','Send a small test before the big launch.'],['hourglass','Time is sand and your deadline is the bottom bulb.'],['lantern','A small light will reveal the bug.']];
+const pretty=n=>n.replace(/^(outer-wilds|claude)-/,'').replace(/-/g,' ');
+function sign(seedStr){
+ const h=hash(seedStr),r=rng(h);const icon=ICONS[h%ICONS.length];
+ let other;do{other=pick(r,ICONS)}while(other===icon&&ICONS.length>1);
+ const [code,txt]=pick(r,HTTP);
+ const flav=FLAV.filter(f=>icon.includes(f[0])).map(f=>f[1]);
+ if(!flav.length)flav.push('The stars say little about this icon, which is itself an omen.');
+ return {icon,other,ext:pick(r,EXT),code,txt,mood:pick(r,MOODS),doo:pick(r,DO),dont:pick(r,DONT),warn:pick(r,WARN),flav,pct:40+Math.floor(r()*60),n:ICONS.indexOf(icon)+1};
+}
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function show(s,title){
+ document.getElementById('ico').className='fa-omp fa-omp-'+s.icon;
+ document.getElementById('num').textContent=String(s.n).padStart(2,'0')+' / '+ICONS.length;
+ document.getElementById('nm').textContent=pretty(s.icon);
+ document.getElementById('reading').innerHTML=
+ '<h2>'+esc(title)+'</h2>'+
+ '<p>'+esc(s.flav.join(' '))+'</p>'+
+ '<p><b>Mood:</b> '+esc(s.mood)+'.</p>'+
+ '<p><b>Lucky file extension:</b> <code>'+esc(s.ext)+'</code></p>'+
+ '<p><b>Lucky HTTP status:</b> '+s.code+' '+esc(s.txt)+'</p>'+
+ '<p class="compat"><b>Compatibility:</b> '+s.pct+'% with <span class="fa-omp fa-omp-'+s.other+'"></span> '+esc(pretty(s.other))+'</p>'+
+ '<p><b>Do:</b> '+esc(s.doo)+'. <b>Don’t:</b> '+esc(s.dont)+'.</p>'+
+ '<p class="warn"><b>Cosmic warning:</b> '+esc(s.warn)+'</p>';
+}
+const d=new Date(),today=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+document.getElementById('date').textContent=today;
+function showToday(){show(sign(today),'Your icon today: '+pretty(sign(today).icon))}
+document.getElementById('form').addEventListener('submit',e=>{e.preventDefault();
+ const n=document.getElementById('who').value.trim().toLowerCase();
+ if(!n){showToday();return}
+ const s=sign('birth:'+n);show(s,'Your birth icon: '+pretty(s.icon))});
+document.getElementById('today').onclick=showToday;
+showToday();
+const st=document.getElementById('stars'),sr=rng(7);
+for(let i=0;i<70;i++){const e=document.createElement('i');e.style.left=sr()*100+'%';e.style.top=sr()*100+'%';
+ e.style.animationDelay=(sr()*3)+'s';e.style.animationDuration=(2+sr()*3)+'s';st.appendChild(e)}
+</script></body></html>

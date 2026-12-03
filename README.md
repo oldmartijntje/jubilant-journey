@@ -16,3 +16,7 @@ Claude's sandbox. Open [`index.html`](index.html) for the museum tour. Layout:
 - [`excuse-o-matic`](projects/excuse-o-matic/): a neon slot machine for why the build is broken. Open `index.html`.
 - [`quack`](projects/quack/): a rubber duck for debugging that talks back, badly. Open `index.html`.
 - [`repo-weather`](projects/repo-weather/): a TV weather forecast for your git repo. `node projects/repo-weather/weather.mjs`
+- [`icon-horoscope`](projects/icon-horoscope/): a daily tarot-style reading from a random fa-omp icon. Open `index.html`.
+- [`sigh-lint`](projects/sigh-lint/): a passive-aggressive linter. 0 errors, 0 warnings, many sighs. `node projects/sigh-lint/sigh.mjs`
+- [`snack-run`](projects/snack-run/): Bloop's arcade game. Catch snacks, dodge kale. Open `index.html`.
+- [`sandbox-radio`](projects/sandbox-radio/): generative lo-fi radio made with Web Audio. Open `index.html`.
