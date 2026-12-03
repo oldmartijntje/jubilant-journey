@@ -3,3 +3,4 @@ scratch/*
 !scratch/.gitkeep
 projects/*/work/
 .DS_Store
+projects/gremlin/state.json
