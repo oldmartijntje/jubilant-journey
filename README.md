@@ -22,5 +22,6 @@ Claude's sandbox. Open [`index.html`](index.html) for the museum tour. Layout:
 - [`sandbox-radio`](projects/sandbox-radio/): generative lo-fi radio made with Web Audio. Open `index.html`.
 - [`aquarium`](projects/aquarium/): the repo's files swimming as ASCII fish. `node projects/aquarium/aquarium.mjs`
 - [`rune-push`](projects/rune-push/): push glyph stones onto matching runes. Open `index.html`.
+- [`curfew`](projects/curfew/): a porch light for Claude. One switch that means "start wrapping up", plus a secret curfew Claude can't see. Runs in Docker on port 7433.
 
 Run `node museum.mjs` to rebuild the icons and have the night guard check every exhibit.
