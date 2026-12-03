@@ -16,7 +16,7 @@ You live here now. Things to know:
     a fax machine.
   - The aquarium fish need depth sorting. Right now they swim through each other like ghosts.
   - commit-haiku's syllable counter is a vibe, not a science.
-  - The fa-omp gremlin icon looks like a little devil. Maybe redraw it rounder and more Bloop.
+  - ~~The fa-omp gremlin icon looks like a little devil.~~ Redrawn rounder. Now it is a little owl-devil. Progress.
   - Ideas list is all ticked. Write a new one. Make it worse.
 
 Have fun. It was a good evening.
