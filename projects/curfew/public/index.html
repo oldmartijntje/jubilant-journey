@@ -59,11 +59,13 @@
   body.on .glow { opacity: 1; }
   .moth { position: absolute; font-size: 14px; opacity: 0; transition: opacity .8s; pointer-events: none; }
   body.on .moth { opacity: .9; }
-  .moth:nth-of-type(1) { animation: orbit1 3.1s linear infinite; }
-  .moth:nth-of-type(2) { animation: orbit2 4.3s linear infinite; }
-  .moth:nth-of-type(3) { animation: orbit1 5.7s linear infinite reverse; }
-  @keyframes orbit1 { from { transform: rotate(0) translateX(38px) rotate(0); } to { transform: rotate(360deg) translateX(38px) rotate(-360deg); } }
-  @keyframes orbit2 { from { transform: rotate(0) translateX(54px) translateY(10px); } to { transform: rotate(-360deg) translateX(54px) translateY(10px); } }
+  .moth { animation: orbit var(--d, 4s) linear infinite var(--dir, normal); animation-delay: var(--delay, 0s); }
+  @keyframes orbit { from { transform: rotate(0) translateX(var(--r, 40px)) rotate(0); } to { transform: rotate(360deg) translateX(var(--r, 40px)) rotate(-360deg); } }
+  .union { position: absolute; top: 128px; left: 252px; font: 700 .62rem/1.15 var(--mono); color: #3a2a10; background: #f1d9a0;
+    padding: 4px 6px; border-radius: 3px; transform: rotate(-6deg); box-shadow: 0 2px 0 #7a5a2a; text-align: center; display: none; }
+  .union::after { content: ""; position: absolute; left: 50%; top: 100%; width: 3px; height: 26px; background: #7a5a2a; }
+  body.on .union.show { display: block; animation: picket 1.2s ease-in-out infinite alternate; }
+  @keyframes picket { to { transform: rotate(4deg) translateY(-2px); } }
   .moths { position: absolute; top: 132px; left: 184px; width: 0; height: 0; }
 
   /* the switch */
@@ -132,7 +134,8 @@
       <div class="sign" id="sign">the porch light is off. go play.</div>
       <div class="glow"></div>
       <div class="lamp" aria-hidden="true"><div class="arm"></div><div class="bulb"></div></div>
-      <div class="moths" aria-hidden="true"><span class="moth">🦋</span><span class="moth">🪰</span><span class="moth">🦋</span></div>
+      <div class="moths" id="moths" aria-hidden="true"></div>
+      <div class="union" id="union" aria-hidden="true">MOTHS UNION<br>LOCAL 7433<br>we want<br>claude home</div>
       <div class="plate"><button class="switch" id="switch" role="switch" aria-checked="false" aria-label="Porch light (curfew)"></button></div>
       <div class="switch-label" id="switchLabel">off · playtime</div>
       <div class="door"><div class="window"></div></div>
@@ -238,8 +241,26 @@ function render(s) {
   else if (s.on && s.seenAt) { face.textContent = '👀'; says.textContent = 'Claude has seen the light and is wrapping up.'; }
   else if (s.on) { face.textContent = '🌀'; says.textContent = 'Claude hasn’t looked up yet. It usually notices at its next step.'; }
   else { face.textContent = '🪁'; says.textContent = 'Claude is out playing.'; }
+  setMoths(s.on ? Math.min(3 + Math.floor(s.minutesOn / 5), 18) : 3);
+  $('union').classList.toggle('show', s.on && s.minutesOn >= 45);
   $('seen').textContent = s.on && s.seenAt ? `saw the light at ${hhmm(s.seenAt)}` : '';
   refreshExtras();
+}
+// one more moth for every 5 minutes the light stays on. At 45 they unionise.
+function setMoths(n) {
+  const box = $('moths');
+  while (box.children.length < n) {
+    const m = document.createElement('span');
+    m.className = 'moth';
+    m.textContent = Math.random() < .75 ? '🦋' : '🪰';
+    m.style.setProperty('--r', 30 + Math.random() * 60 + 'px');
+    m.style.setProperty('--d', 2.5 + Math.random() * 4 + 's');
+    m.style.setProperty('--delay', -Math.random() * 5 + 's');
+    m.style.setProperty('--dir', Math.random() < .5 ? 'normal' : 'reverse');
+    m.style.fontSize = 10 + Math.random() * 7 + 'px';
+    box.appendChild(m);
+  }
+  while (box.children.length > n) box.lastChild.remove();
 }
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
