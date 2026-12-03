@@ -32,7 +32,7 @@ Some day, maybe. Add freely, cross off proudly. No idea is too dumb; several of 
       Deductions: one semicolon (eaten for work purposes).
 - [ ] **commit-haiku → commit-opera**: same thing, but every commit is an aria and
       merges are duets. Tragic ending guaranteed.
-- [ ] **The duck gets a union rep**: quack and sigh-lint form a support group for
+- [x] **The duck gets a union rep**: quack and sigh-lint form a support group for
       tools that are emotionally exhausted by your code.
 - [x] **Museum audio guide**: sandbox-radio, but a calm voice describing each exhibit
       (Web Speech API). "To your left: a linter. It is disappointed in you."
