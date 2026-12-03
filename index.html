@@ -80,11 +80,22 @@
   @keyframes sky-rain { to { background-position: -12px 60px; } }
   @keyframes sky-flash { 0%, 92%, 96%, 100% { opacity: 0; } 93% { opacity: .22; } 94.5% { opacity: .05; } 95% { opacity: .18; } }
   @media (prefers-reduced-motion: reduce) { header::after, header::before { animation: none !important; } body[data-weather="stormy"] header::before { display: none; } }
+  /* night:css */
+  .night-dark { position: fixed; inset: 0; z-index: 40; pointer-events: none;
+    background: radial-gradient(circle 190px at var(--bx,50%) var(--by,50%), transparent 0, rgba(4,4,14,.35) 45%, rgba(4,4,14,.94) 100%); }
+  .night-sign { position: fixed; top: .6rem; left: 50%; transform: translateX(-50%); z-index: 60; max-width: 34rem; width: calc(100% - 2rem);
+    background: #5a0f1c; color: var(--plaque); border: 2px solid var(--gold); padding: .5rem .9rem; text-align: center; font-size: .85rem;
+    box-shadow: 0 4px 14px rgba(0,0,0,.6); }
+  .night-sign button { font: inherit; margin-left: .4rem; cursor: pointer; background: var(--plaque); color: #5a0f1c; border: 1px solid var(--gold); border-radius: 999px; padding: .1rem .7rem; }
+  .night-whisper { position: fixed; z-index: 45; pointer-events: none; color: #f3e6bd; font-style: italic; font-size: .85rem; text-shadow: 0 0 6px #000; opacity: 0; }
+  .night-whisper.on { opacity: 1; animation: whisper-fade 4s ease-out forwards; }
+  @keyframes whisper-fade { 0% { opacity: 0; } 15% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .night-whisper.on { animation: none; opacity: 1; } }
 </style>
 </head>
 <body data-weather="stormy">
 <!-- weather:start -->
-<div class="weather" role="status">⛈️ Today's weather outside the museum: A localized outbreak of console.log, with a 65% chance of the word "final" appearing in a filename.</div>
+<div class="weather" role="status">⛈️ Today's weather outside the museum: Scattered refactors, with a 15% chance of the word "final" appearing in a filename.</div>
 <!-- weather:end -->
 <header>
   <div class="kicker">Est. 3 December 2026 · Admission free · Exit through the gift shop</div>
@@ -306,6 +317,39 @@
     say('Welcome to the Sandbox Museum of Questionable Software. Please keep your voice down. The exhibits are listening.', next);
   };
   window.addEventListener('pagehide', function () { if (ok) synth.cancel(); });
+})();
+</script>
+<script>
+(function () {
+  var q = /[?&]night=1\b/.test(location.search), h = new Date().getHours(), off = false;
+  try { off = sessionStorage.getItem('museum-lights') === 'on'; } catch (e) {}
+  if (off || !(q || h >= 20 || h < 8)) return;
+  var dark = document.createElement('div'); dark.className = 'night-dark'; dark.setAttribute('aria-hidden', 'true');
+  var sign = document.createElement('div'); sign.className = 'night-sign'; sign.setAttribute('role', 'status');
+  sign.appendChild(document.createTextNode("The museum is closed. The night guard is on duty. Please don't wake the exhibits."));
+  var b = document.createElement('button'); b.type = 'button'; b.textContent = 'turn on the lights'; sign.appendChild(b);
+  document.body.appendChild(dark); document.body.appendChild(sign);
+  var x = innerWidth / 2, y = innerHeight / 2;
+  function move(px, py) { x = px; y = py; dark.style.setProperty('--bx', px + 'px'); dark.style.setProperty('--by', py + 'px'); }
+  move(x, y);
+  function pm(e) { move(e.clientX, e.clientY); }
+  addEventListener('pointermove', pm); addEventListener('pointerdown', pm);
+  var lines = ['psst\u2026 feed me \u2014 Bloop', 'quack?', '*sigh*', "it's raining in here"], timer;
+  function whisper() {
+    var w = document.createElement('div'); w.className = 'night-whisper';
+    w.textContent = lines[Math.floor(Math.random() * lines.length)];
+    w.style.left = Math.max(8, Math.min(innerWidth - 200, x + 30 + Math.random() * 90)) + 'px';
+    w.style.top = Math.max(60, Math.min(innerHeight - 40, y - 60 + Math.random() * 120)) + 'px';
+    document.body.appendChild(w); w.offsetWidth; w.classList.add('on');
+    setTimeout(function () { w.remove(); }, 4000);
+  }
+  timer = setInterval(whisper, 20000);
+  b.onclick = function () {
+    try { sessionStorage.setItem('museum-lights', 'on'); } catch (e) {}
+    clearInterval(timer); removeEventListener('pointermove', pm); removeEventListener('pointerdown', pm);
+    dark.remove(); sign.remove();
+    document.querySelectorAll('.night-whisper').forEach(function (n) { n.remove(); });
+  };
 })();
 </script>
 </body>
