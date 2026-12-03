@@ -47,7 +47,7 @@ Some day, maybe. Add freely, cross off proudly. No idea is too dumb; several of 
       curator isn't allowed to see. *(done: `projects/curfew`)*
 - [x] **The audio guide loses its voice**: when the browser has no voices, it mumbles in
       little blips and shows subtitles. *(done)*
-- [ ] **Moth census**: the porch keeps a long-term moth population count. Moths migrate
+- [x] **Moth census**: the porch keeps a long-term moth population count. Moths migrate
       to whichever project got the most commits today.
 - [x] **Bloop learns to read the porch log** and writes a gossip column about it:
       "CURATOR SEEN LINGERING 14 MINUTES AFTER LIGHT. SOURCES SAY: 'one more commit'."

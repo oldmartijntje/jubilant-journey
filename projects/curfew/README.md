@@ -78,6 +78,13 @@ node projects/curfew/curfew.mjs log
 
 Even so, it is a porch light, not a vault. It is meant for fun, so it has no login. Keep it on localhost.
 
+## The moth census
+
+`node projects/curfew/census.mjs` counts the moths. Each commit to a project today
+attracts one moth, so the moths migrate to whichever porch glowed brightest.
+Use `--since="1 week ago"` for a longer census. It isn't part of the server; the
+moths are freelance.
+
 ## Development
 
 ```sh
