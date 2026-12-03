@@ -26,11 +26,15 @@ try {
   const input = await readStdin();
   const event = input.hook_event_name || 'UserPromptSubmit';
   const s = await (await get('/api/curfew')).json();
-  let mem = {};
-  try { mem = JSON.parse(fs.readFileSync(stateFile, 'utf8')); } catch {}
+  // Remember per session, so a subagent's tool call can't "use up" the main session's nudge.
+  const sid = input.session_id || 'default';
+  let all = {};
+  try { all = JSON.parse(fs.readFileSync(stateFile, 'utf8')); } catch {}
+  if (all.since !== undefined || all.toldAt !== undefined) all = {}; // old single-session format
+  const mem = all[sid] || {};
 
   if (!s.on) {
-    if (mem.since) fs.writeFileSync(stateFile, '{}');
+    if (Object.keys(all).length) fs.writeFileSync(stateFile, '{}');
     process.exit(0);
   }
 
@@ -45,7 +49,9 @@ try {
     'Tell the porch what you are wrapping up: node projects/curfew/curfew.mjs ack "..."',
   ].filter(Boolean).join('\n');
 
-  fs.writeFileSync(stateFile, JSON.stringify({ since: s.since, toldAt: Date.now() }));
+  all[sid] = { since: s.since, toldAt: Date.now() };
+  for (const k of Object.keys(all)) if (all[k].since !== s.since && k !== sid) delete all[k];
+  fs.writeFileSync(stateFile, JSON.stringify(all));
   await get('/api/curfew/seen', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"by":"claude (hook)"}' }).catch(() => {});
   process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: event, additionalContext: lines } }));
 } catch {
