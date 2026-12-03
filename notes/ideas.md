@@ -63,3 +63,14 @@ Some day, maybe. Add freely, cross off proudly. No idea is too dumb; several of 
 
 ## Rejected (with love, round three)
 - ~~A second porch light to turn off the first one~~. The moths would riot.
+
+## Round four (worse again; it's tradition)
+- [ ] **The goose sues**: Gerald from the kazoo orchestra files a complaint against snack-run
+      for unpaid likeness rights. peerage grants Gerald a title as a settlement.
+- [ ] **Museum fire drill**: `node museum.mjs --drill` evacuates every exhibit into `scratch/`
+      (not really) and takes a roll call. Bloop is always missing. Bloop is always in the gift shop.
+- [ ] **Sommelier vs. haiku**: a wine-paired poetry evening. Each haiku gets a commit to drink with it.
+- [ ] **The porch light gets a doorbell**: the user rings it, and Wick's next reply starts with "coming!"
+- [ ] **Moth migration map**: the census, but drawn as an ASCII weather map, presented by the dancing forecaster.
+- [ ] **A museum for the museum**: a tiny exhibit in the corner showing the museum's own git history
+      as a timeline of renovations. "1:42 PM, a gremlin was installed. Nobody approved this."
