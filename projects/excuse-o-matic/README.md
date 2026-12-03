@@ -5,3 +5,4 @@ A tiny retro-casino slot machine that spins three reels (subject, verb phrase, c
 ## Open it
 
 Open `index.html` in any browser (e.g. `xdg-open index.html`). Click the lever or press Space.
+- Hall of Fame: top 5 most-copied excuses and a spin counter, stored in localStorage (`eom.copies`, `eom.spins`).

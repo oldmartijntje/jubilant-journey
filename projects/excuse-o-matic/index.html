@@ -38,7 +38,16 @@ button.small{font:inherit;background:var(--yel);border:3px solid #000;border-rad
 .conf{position:fixed;top:-20px;width:10px;height:14px;pointer-events:none;z-index:9;animation:fall linear forwards}
 @keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--rot))}}
 @media (max-width:520px){.reels{grid-template-columns:1fr}.reel{min-height:64px}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reel.spin{filter:none}}
+@media (prefers-reduced-motion:reduce){.hof .plaque{animation:none}*{animation:none!important;transition:none!important}.reel.spin{filter:none}}
+.hof{margin-top:20px;background:#000;border:3px solid var(--pink);border-radius:12px;padding:12px 16px;text-align:left;box-shadow:0 0 14px #f05a}
+.hof h2{margin:0 0 8px;font-size:1.05rem;color:var(--yel);letter-spacing:.12em;text-transform:uppercase}
+.hof ol{list-style:none;margin:0;padding:0;font-size:.9rem}
+.hof li{display:flex;gap:8px;padding:3px 0;color:var(--cyan)}.hof li b{color:var(--yel);margin-left:auto;white-space:nowrap}
+.hof .plaque{display:block;font-size:.7rem;color:var(--yel);border:1px solid var(--yel);border-radius:4px;padding:0 6px;margin-top:2px;width:max-content;animation:glint 2s ease-in-out infinite}
+@keyframes glint{50%{box-shadow:0 0 8px var(--yel)}}
+.hof .empty{color:#b9a5e0;font-style:italic;margin:0}
+.hof .foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:.75rem;color:#8d79b8}
+.hof .foot button{font-size:.7rem;padding:2px 8px;background:#2a1550;color:#b9a5e0;border-color:#5b3a99}
 </style>
 </head>
 <body>
@@ -66,6 +75,11 @@ button.small{font:inherit;background:var(--yel);border:3px solid #000;border-rad
       <div id="label"></div>
     </div>
   </div>
+  <section class="hof" id="hof" aria-label="Hall of Fame">
+    <h2>&#127942; Hall of Fame</h2>
+    <div id="hoflist"></div>
+    <div class="foot"><span id="spins">spins: 0</span><button class="small" id="clear">clear shelf</button></div>
+  </section>
 </main>
 <script>
 (function(){
@@ -98,8 +112,27 @@ function confetti(){
     (function(x){setTimeout(function(){x.remove()},4500)})(d);
   }
 }
+var MEDALS=["\uD83E\uDD47","\uD83E\uDD48","\uD83E\uDD49","\uD83C\uDFC5","\uD83C\uDFC5"];
+function lsGet(k){try{var v=JSON.parse(localStorage.getItem(k));return v}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function copies(){var o=lsGet("eom.copies");return(o&&typeof o==="object"&&!Array.isArray(o))?o:{}}
+function spinCount(){var n=lsGet("eom.spins");return typeof n==="number"&&n>0?Math.floor(n):0}
+function renderHof(){
+  var o=copies(),a=Object.keys(o).filter(function(k){return typeof o[k]==="number"&&o[k]>0}).sort(function(x,y){return o[y]-o[x]}).slice(0,5);
+  var box=$("hoflist");box.textContent="";
+  if(!a.length){var p=document.createElement("p");p.className="empty";p.textContent="No excuses used yet. Suspiciously honest.";box.appendChild(p)}
+  else{var ol=document.createElement("ol");a.forEach(function(k,i){
+    var li=document.createElement("li"),m=document.createElement("span"),t=document.createElement("span"),c=document.createElement("b");
+    m.textContent=MEDALS[i];t.textContent=k;c.textContent="x"+o[k];
+    li.appendChild(m);li.appendChild(t);li.appendChild(c);
+    if(i===0){var pl=document.createElement("span");pl.className="plaque";pl.textContent="\uD83C\uDFC6 Your signature excuse";t.appendChild(pl)}
+    ol.appendChild(li)});box.appendChild(ol)}
+  $("spins").textContent="spins: "+spinCount();
+}
+$("clear").addEventListener("click",function(){if(confirm("Destroy the evidence?")){try{localStorage.removeItem("eom.copies")}catch(e){}renderHof()}});
+renderHof();
 function pull(){
-  if(busy)return;busy=true;
+  if(busy)return;busy=true;lsSet("eom.spins",spinCount()+1);renderHof();
   var lv=$("lever");lv.disabled=true;lv.classList.add("pulled");setTimeout(function(){lv.classList.remove("pulled")},150);
   $("result").classList.remove("jack");$("copy").hidden=true;$("meter").hidden=true;$("sentence").textContent="Spinning...";
   var jack=Math.random()<1/30,leg=LEGEND[rnd(LEGEND.length)];
@@ -126,8 +159,9 @@ function finish(f,jack){
 $("lever").addEventListener("click",pull);
 document.addEventListener("keydown",function(e){if(e.code==="Space"){e.preventDefault();if(!e.repeat)pull()}});
 $("copy").addEventListener("click",function(){
-  var b=$("copy");
+  var b=$("copy"),cur=current;
   function ok(){b.textContent="copied!"}
+  var o=copies();o[cur]=(o[cur]||0)+1;lsSet("eom.copies",o);renderHof();
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(current).then(ok,fb)}else fb();
   function fb(){var t=document.createElement("textarea");t.value=current;document.body.appendChild(t);t.select();try{document.execCommand("copy");ok()}catch(x){b.textContent="press Ctrl+C"}t.remove()}
 });

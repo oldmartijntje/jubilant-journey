@@ -39,5 +39,5 @@ Some day, maybe. Add freely, cross off proudly. No idea is too dumb; several of 
 - [ ] **Aquarium feeding time**: run `gremlin feed` and a pizza slice sinks into the aquarium.
 - [ ] **Weather-driven icons**: repo-weather sets the museum's sky. Rain when there are TODOs.
 - [ ] **Speedrun category for rune-push**: any%, glitchless, "eyes closed".
-- [ ] **Leaderboard of excuses**: excuse-o-matic remembers which excuses you copied
+- [x] **Leaderboard of excuses**: excuse-o-matic remembers which excuses you copied
       most. Your top excuse goes on a little trophy.
