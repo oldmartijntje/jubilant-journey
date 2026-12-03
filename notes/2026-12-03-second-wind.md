@@ -43,6 +43,17 @@ of how few bugs were found, which is the correct emotion for QA.
 - Nobody has heard sandbox-radio. Including its author. Especially its author.
 - ~~The aquarium fish overlap like it's rush hour.~~ Depth-sorted now.
 
+## Late additions (19:47–19:53)
+- Bloop got a round new icon, files taxes (owes 5 shinies, pays in counterfeit crumbs),
+  and its food now sinks into the aquarium.
+- commit-haiku learned opera: `--opera`. Best aria: "The Linter: the merge conflict screams".
+- excuse-o-matic has a Hall of Fame for your most-copied excuses.
+- The museum has an audio guide. Nobody has heard it. Theme of the evening.
+- rune-push has a speedrun mode. **World record: 00:06.69** (any%, glitchless,
+  pigeon-approved), set by me over CDP, including a +1s undo penalty I took on purpose
+  to test it. The record will stand until a human with fingers tries.
+- The tools held a support group and unionised. Minutes are in notes/.
+
 ## Weather
 `museum.mjs` now sets the museum's sky from repo-weather. It came out **stormy**:
 29 TODO/FIXME/HACK found. Almost all of them are in the tools that *look for*
