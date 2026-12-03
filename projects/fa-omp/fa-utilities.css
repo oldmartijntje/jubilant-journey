@@ -1,0 +1,40 @@
+/* Optional: Font Awesome–compatible modifier classes, for pages that use
+   this pack WITHOUT loading Font Awesome itself. If real Font Awesome is
+   loaded you don't need this file (it defines the same classes). */
+.fa-2xs{font-size:.625em;line-height:.1em;vertical-align:.225em}
+.fa-xs{font-size:.75em;line-height:.0833em;vertical-align:.125em}
+.fa-sm{font-size:.875em;line-height:.0714em;vertical-align:.0536em}
+.fa-lg{font-size:1.25em;line-height:.05em;vertical-align:-.075em}
+.fa-xl{font-size:1.5em;line-height:.0417em;vertical-align:-.125em}
+.fa-2xl{font-size:2em;line-height:.03125em;vertical-align:-.1875em}
+.fa-1x{font-size:1em}.fa-2x{font-size:2em}.fa-3x{font-size:3em}.fa-4x{font-size:4em}.fa-5x{font-size:5em}
+.fa-6x{font-size:6em}.fa-7x{font-size:7em}.fa-8x{font-size:8em}.fa-9x{font-size:9em}.fa-10x{font-size:10em}
+.fa-fw{text-align:center;width:1.25em}
+.fa-pull-left{float:left;margin-right:.3em}.fa-pull-right{float:right;margin-left:.3em}
+
+.fa-rotate-90{transform:rotate(90deg)}.fa-rotate-180{transform:rotate(180deg)}.fa-rotate-270{transform:rotate(270deg)}
+.fa-flip-horizontal{transform:scaleX(-1)}.fa-flip-vertical{transform:scaleY(-1)}
+.fa-flip-both,.fa-flip-horizontal.fa-flip-vertical{transform:scale(-1)}
+.fa-rotate-by{transform:rotate(var(--fa-rotate-angle,0))}
+
+.fa-spin{animation:fa-spin var(--fa-animation-duration,2s) var(--fa-animation-iteration-count,infinite) var(--fa-animation-timing,linear)}
+.fa-spin-reverse{--fa-animation-direction:reverse}
+.fa-spin,.fa-beat,.fa-bounce,.fa-fade,.fa-shake,.fa-beat-fade{animation-direction:var(--fa-animation-direction,normal);animation-delay:var(--fa-animation-delay,0s)}
+.fa-pulse,.fa-spin-pulse{animation:fa-spin var(--fa-animation-duration,1s) infinite steps(8)}
+.fa-beat{animation:fa-beat var(--fa-animation-duration,1s) var(--fa-animation-iteration-count,infinite) var(--fa-animation-timing,ease-in-out)}
+.fa-bounce{animation:fa-bounce var(--fa-animation-duration,1s) var(--fa-animation-iteration-count,infinite) var(--fa-animation-timing,cubic-bezier(.28,.84,.42,1))}
+.fa-fade{animation:fa-fade var(--fa-animation-duration,1s) var(--fa-animation-iteration-count,infinite) var(--fa-animation-timing,cubic-bezier(.4,0,.6,1))}
+.fa-beat-fade{animation:fa-beat-fade var(--fa-animation-duration,1s) var(--fa-animation-iteration-count,infinite) var(--fa-animation-timing,cubic-bezier(.4,0,.6,1))}
+.fa-shake{animation:fa-shake var(--fa-animation-duration,1s) var(--fa-animation-iteration-count,infinite) var(--fa-animation-timing,linear)}
+@media (prefers-reduced-motion:reduce){.fa-spin,.fa-pulse,.fa-spin-pulse,.fa-beat,.fa-bounce,.fa-fade,.fa-beat-fade,.fa-shake{animation:none!important}}
+
+@keyframes fa-spin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+@keyframes fa-beat{0%,90%{transform:scale(1)}45%{transform:scale(var(--fa-beat-scale,1.25))}}
+@keyframes fa-bounce{0%,64%,100%{transform:scale(1) translateY(0)}10%{transform:scale(1.1,.9)}30%{transform:scale(.9,1.1) translateY(-.5em)}50%{transform:scale(1.05,.95)}57%{transform:scale(1) translateY(-.125em)}}
+@keyframes fa-fade{50%{opacity:var(--fa-fade-opacity,.4)}}
+@keyframes fa-beat-fade{0%,100%{opacity:var(--fa-beat-fade-opacity,.4);transform:scale(1)}50%{opacity:1;transform:scale(var(--fa-beat-fade-scale,1.125))}}
+@keyframes fa-shake{0%{transform:rotate(-15deg)}4%{transform:rotate(15deg)}8%,24%{transform:rotate(-18deg)}12%,28%{transform:rotate(18deg)}16%{transform:rotate(-22deg)}20%{transform:rotate(22deg)}32%{transform:rotate(-12deg)}36%{transform:rotate(12deg)}40%,100%{transform:rotate(0)}}
+
+.fa-stack{display:inline-block;height:2em;line-height:2em;position:relative;vertical-align:middle;width:2.5em}
+.fa-stack-1x,.fa-stack-2x{left:0;position:absolute;text-align:center;width:100%;z-index:var(--fa-stack-z-index,auto)}
+.fa-stack-1x{line-height:inherit}.fa-stack-2x{font-size:2em}.fa-inverse{color:var(--fa-inverse,#fff)}

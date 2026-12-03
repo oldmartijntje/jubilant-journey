@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fa-omp example</title>
+<!-- Load the oldmartijntje FA icon pack from the server -->
+<link rel="stylesheet" href="https://45.8.150.86:3939/pubic/font-awesome/dist/fa-omp.css">
+<!-- Only needed when NOT also loading real Font Awesome (gives fa-2x, fa-spin, ...) -->
+<link rel="stylesheet" href="https://45.8.150.86:3939/pubic/font-awesome/dist/fa-utilities.css">
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 900px; margin: 40px auto; padding: 0 20px; color: #222; }
+  h2 { margin-top: 32px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .cell { border: 1px solid #ddd; border-radius: 8px; padding: 16px 8px; text-align: center; }
+  .cell .fa-omp { font-size: 28px; }
+  .cell code { display: block; margin-top: 8px; font-size: 11px; color: #777; word-break: break-all; }
+  .demo { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; font-size: 18px; }
+  #status { padding: 8px 12px; border-radius: 6px; background: #eee; }
+  .box { border: 1px solid #ddd; border-radius: 8px; padding: 16px; }
+  textarea { width: 100%; box-sizing: border-box; min-height: 170px; font: 13px/1.5 ui-monospace, monospace; padding: 10px; border: 1px solid #ccc; border-radius: 6px; resize: vertical; }
+  #preview { margin-top: 12px; padding: 16px; border: 1px dashed #ccc; border-radius: 6px; font-size: 18px; min-height: 40px; }
+  button { margin-top: 8px; padding: 6px 12px; border: 1px solid #ccc; border-radius: 6px; background: #f6f6f6; cursor: pointer; font: inherit; }
+  .label { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #888; margin-top: 12px; }
+  table { border-collapse: collapse; width: 100%; } td, th { text-align: left; padding: 6px 8px; border-bottom: 1px solid #eee; vertical-align: top; }
+  pre { background: #f6f6f6; padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 13px; }
+</style>
+</head>
+<body>
+  <h1>fa-omp icon pack example</h1>
+  <p id="status">Checking whether the stylesheet loaded…</p>
+
+  <h2>Try it / use it on your site</h2>
+  <div class="box">
+    <p>Paste this into your page. Edit the box to try other icons and modifiers; the preview updates live.</p>
+    <textarea id="code" spellcheck="false">&lt;link rel="stylesheet" href="https://45.8.150.86:3939/pubic/font-awesome/dist/fa-omp.css"&gt;
+&lt;link rel="stylesheet" href="https://45.8.150.86:3939/pubic/font-awesome/dist/fa-utilities.css"&gt;
+
+&lt;i class="fa-omp fa-omp-shroob-01"&gt;&lt;/i&gt;
+&lt;i class="fa-omp fa-omp-big-walk-04 fa-2x fa-spin"&gt;&lt;/i&gt;
+&lt;i class="fa-omp fa-omp-outer-wilds-sun fa-2x" style="color: orange"&gt;&lt;/i&gt;</textarea>
+    <button id="copy">Copy</button>
+    <div class="label">Preview</div>
+    <div id="preview"></div>
+  </div>
+
+  <h2>About</h2>
+  <p><b>fa-omp</b> is the oldmartijntje Font Awesome icon pack. It works like Font Awesome: icons take the text
+  color and scale with <code>font-size</code>, and Font Awesome modifier classes work on them.</p>
+
+  <h3>Files</h3>
+  <table>
+    <tr><td><code>fa-omp.css</code></td><td>The icons (required). Every icon is embedded, so there are no font files.</td></tr>
+    <tr><td><code>fa-utilities.css</code></td><td>Optional. Only needed when you are <i>not</i> also loading Font Awesome.
+      Provides <code>fa-xs</code>…<code>fa-10x</code>, <code>fa-fw</code>, <code>fa-spin</code>, <code>fa-beat</code>,
+      <code>fa-bounce</code>, <code>fa-shake</code>, <code>fa-fade</code>, <code>fa-rotate-90/180/270</code>,
+      <code>fa-flip-horizontal/vertical</code>, <code>fa-stack</code>, <code>fa-inverse</code>.</td></tr>
+  </table>
+
+  <h3>Usage</h3>
+<pre>&lt;i class="fa-omp fa-omp-ICON-NAME"&gt;&lt;/i&gt;</pre>
+  <p>Use it alongside real Font Awesome or on its own. Not supported: duotone and <code>fa-border</code>.</p>
+
+  <h3>Credits</h3>
+  <ul>
+    <li><code>fa-omp-shroob-*</code>: <i>Mario &amp; Luigi: Partners in Time</i></li>
+    <li><code>fa-omp-big-walk-*</code>: <i>Big Walk</i></li>
+    <li><code>fa-omp-outer-wilds-*</code>: <i>Outer Wilds</i>. Planet icons from
+      <a href="https://github.com/RiosDeterioratingMentalHealth/OuterWildsPlanetIcons">OuterWildsPlanetIcons</a> by RiosDeterioratingMentalHealth.</li>
+  </ul>
+
+  <h2>Examples</h2>
+  <div class="demo">
+    <span><i class="fa-omp fa-omp-shroob-03"></i> plain</span>
+    <span style="color: crimson"><i class="fa-omp fa-omp-shroob-03 fa-2x"></i> colored + fa-2x</span>
+    <span><i class="fa-omp fa-omp-big-walk-04 fa-2x fa-spin"></i> fa-spin</span>
+    <span><i class="fa-omp fa-omp-outer-wilds-giants-deep-v1 fa-2x fa-beat"></i> fa-beat</span>
+    <span><i class="fa-omp fa-omp-outer-wilds-glyph-02 fa-2x fa-rotate-90"></i> fa-rotate-90</span>
+  </div>
+
+  <h2>All icons</h2>
+  <h2>Shroob</h2>
+  <div class="grid">
+    <div class="cell"><i class="fa-omp fa-omp-shroob-01"></i><code>fa-omp-shroob-01</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-shroob-02"></i><code>fa-omp-shroob-02</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-shroob-03"></i><code>fa-omp-shroob-03</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-shroob-04"></i><code>fa-omp-shroob-04</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-shroob-05"></i><code>fa-omp-shroob-05</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-shroob-06"></i><code>fa-omp-shroob-06</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-shroob-07"></i><code>fa-omp-shroob-07</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-shroob-08"></i><code>fa-omp-shroob-08</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-shroob-09"></i><code>fa-omp-shroob-09</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-shroob-10"></i><code>fa-omp-shroob-10</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-shroob-11"></i><code>fa-omp-shroob-11</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-shroob-12"></i><code>fa-omp-shroob-12</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-shroob-13"></i><code>fa-omp-shroob-13</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-shroob-14"></i><code>fa-omp-shroob-14</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-shroob-15"></i><code>fa-omp-shroob-15</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-shroob-16"></i><code>fa-omp-shroob-16</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-shroob-17"></i><code>fa-omp-shroob-17</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-shroob-18"></i><code>fa-omp-shroob-18</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-shroob-19"></i><code>fa-omp-shroob-19</code></div>
+  </div>
+  <h2>Big Walk</h2>
+  <div class="grid">
+    <div class="cell"><i class="fa-omp fa-omp-big-walk-01"></i><code>fa-omp-big-walk-01</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-big-walk-02"></i><code>fa-omp-big-walk-02</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-big-walk-03"></i><code>fa-omp-big-walk-03</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-big-walk-04"></i><code>fa-omp-big-walk-04</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-big-walk-05"></i><code>fa-omp-big-walk-05</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-big-walk-06"></i><code>fa-omp-big-walk-06</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-big-walk-07"></i><code>fa-omp-big-walk-07</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-big-walk-08"></i><code>fa-omp-big-walk-08</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-big-walk-09"></i><code>fa-omp-big-walk-09</code></div>
+  </div>
+  <h2>Outer Wilds</h2>
+  <div class="grid">
+    <div class="cell"><i class="fa-omp fa-omp-outer-wilds-ash-twin"></i><code>fa-omp-outer-wilds-ash-twin</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-outer-wilds-attlerock"></i><code>fa-omp-outer-wilds-attlerock</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-outer-wilds-brittle-hollow-v1"></i><code>fa-omp-outer-wilds-brittle-hollow-v1</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-outer-wilds-brittle-hollow-v3"></i><code>fa-omp-outer-wilds-brittle-hollow-v3</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-outer-wilds-dark-bramble"></i><code>fa-omp-outer-wilds-dark-bramble</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-outer-wilds-ember-twin"></i><code>fa-omp-outer-wilds-ember-twin</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-outer-wilds-eye"></i><code>fa-omp-outer-wilds-eye</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-outer-wilds-full-eye"></i><code>fa-omp-outer-wilds-full-eye</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-outer-wilds-full-stranger-eye"></i><code>fa-omp-outer-wilds-full-stranger-eye</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-outer-wilds-giants-deep-v1"></i><code>fa-omp-outer-wilds-giants-deep-v1</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-outer-wilds-giants-deep-v2"></i><code>fa-omp-outer-wilds-giants-deep-v2</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-outer-wilds-glyph-01"></i><code>fa-omp-outer-wilds-glyph-01</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-outer-wilds-glyph-02"></i><code>fa-omp-outer-wilds-glyph-02</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-outer-wilds-glyph-03"></i><code>fa-omp-outer-wilds-glyph-03</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-outer-wilds-glyph-04"></i><code>fa-omp-outer-wilds-glyph-04</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-outer-wilds-glyph-05"></i><code>fa-omp-outer-wilds-glyph-05</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-outer-wilds-glyph-06"></i><code>fa-omp-outer-wilds-glyph-06</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-outer-wilds-glyph-07"></i><code>fa-omp-outer-wilds-glyph-07</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-outer-wilds-glyph-08"></i><code>fa-omp-outer-wilds-glyph-08</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-outer-wilds-glyph-09"></i><code>fa-omp-outer-wilds-glyph-09</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-outer-wilds-glyph-10"></i><code>fa-omp-outer-wilds-glyph-10</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-outer-wilds-glyph-11"></i><code>fa-omp-outer-wilds-glyph-11</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-outer-wilds-glyph-12"></i><code>fa-omp-outer-wilds-glyph-12</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-outer-wilds-hollows-lantern"></i><code>fa-omp-outer-wilds-hollows-lantern</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-outer-wilds-hourglass-twins"></i><code>fa-omp-outer-wilds-hourglass-twins</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-outer-wilds-interloper"></i><code>fa-omp-outer-wilds-interloper</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-outer-wilds-orbital-probe-canon"></i><code>fa-omp-outer-wilds-orbital-probe-canon</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-outer-wilds-quantum-moon"></i><code>fa-omp-outer-wilds-quantum-moon</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-outer-wilds-stranger-eye"></i><code>fa-omp-outer-wilds-stranger-eye</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-outer-wilds-stranger-quantum-moon"></i><code>fa-omp-outer-wilds-stranger-quantum-moon</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-outer-wilds-sun"></i><code>fa-omp-outer-wilds-sun</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-outer-wilds-sun-station-v1"></i><code>fa-omp-outer-wilds-sun-station-v1</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-outer-wilds-timber-hearth"></i><code>fa-omp-outer-wilds-timber-hearth</code></div>
+    <div class="cell"><i class="fa-omp fa-omp-outer-wilds-white-hole-station"></i><code>fa-omp-outer-wilds-white-hole-station</code></div>
+  </div>
+
+<script>
+  const code = document.getElementById("code"), preview = document.getElementById("preview");
+  // Live preview: render only the <i> tags from the box (the <link> tags are already on this page)
+  const render = () => {
+    const tpl = document.createElement("template");
+    tpl.innerHTML = code.value;
+    preview.replaceChildren(...[...tpl.content.querySelectorAll("i")].flatMap((el) => [el, " "]));
+  };
+  code.addEventListener("input", render); render();
+  document.getElementById("copy").onclick = async (e) => {
+    try { await navigator.clipboard.writeText(code.value); e.target.textContent = "Copied!"; }
+    catch { code.select(); e.target.textContent = "Press Ctrl+C"; }
+    setTimeout(() => (e.target.textContent = "Copy"), 1500);
+  };
+</script>
+<script>
+  // Shows whether fa-omp.css actually loaded (e.g. blocked by a bad certificate)
+  addEventListener("load", () => {
+    const probe = document.querySelector(".fa-omp");
+    const ok = getComputedStyle(probe).getPropertyValue("--fa-omp-icon").trim() !== "";
+    const s = document.getElementById("status");
+    s.textContent = ok ? "fa-omp.css loaded ✔" : "fa-omp.css did NOT load ✘ (check the URL, HTTPS certificate and that the server is running)";
+    s.style.background = ok ? "#d9f7d9" : "#fbdada";
+  });
+</script>
+</body>
+</html>
