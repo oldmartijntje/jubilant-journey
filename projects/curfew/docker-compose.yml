@@ -1,0 +1,15 @@
+# docker compose up -d --build     → porch light at http://localhost:7433, forever (it restarts with the machine)
+services:
+  curfew:
+    build: .
+    # or, once CI has published it:  image: ghcr.io/oldmartijntje/curfew:latest
+    image: curfew:local
+    container_name: curfew
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:7433:7433"   # localhost only; the porch is not for the neighbours
+    volumes:
+      - curfew-data:/data
+
+volumes:
+  curfew-data:

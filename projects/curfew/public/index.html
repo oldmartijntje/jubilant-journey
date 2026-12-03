@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>curfew · the porch light</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏮</text></svg>">
+<style>
+  :root {
+    --night: #12142b; --night2: #1d2045; --ink: #e9e4d4; --dim: #9a97b5;
+    --amber: #ffb547; --amber-soft: #ffd99a; --wood: #5a3b28; --wall: #2b2a44;
+    --card: rgba(30,31,62,.88); --line: rgba(255,255,255,.12);
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, ui-serif, serif;
+    --mono: ui-monospace, "JetBrains Mono", "Cascadia Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font: 16px/1.5 var(--serif); color: var(--ink);
+    background: radial-gradient(ellipse at 50% -20%, var(--night2), var(--night) 70%);
+    min-height: 100vh; overflow-x: hidden;
+    transition: background 1.2s;
+  }
+  body.on { background: radial-gradient(ellipse at 50% 40%, #3a2a2a, #1a1426 60%, var(--night) 100%); }
+
+  /* stars */
+  .sky { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .star { position: absolute; width: 2px; height: 2px; background: #fff; border-radius: 50%; opacity: .6; animation: twinkle 3s infinite ease-in-out; }
+  @keyframes twinkle { 50% { opacity: .15; } }
+  .moon { position: fixed; top: 6vh; right: 8vw; width: 70px; height: 70px; border-radius: 50%;
+    box-shadow: -14px 6px 0 0 #f4eccf; transform: rotate(-20deg); opacity: .9; z-index: 0; }
+
+  main { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; padding: 32px 20px 80px;
+    display: grid; grid-template-columns: 340px 1fr; gap: 36px; align-items: start; }
+  @media (max-width: 820px) { main { grid-template-columns: 1fr; } }
+
+  h1 { font-size: 2.6rem; margin: 0 0 4px; letter-spacing: -.02em; font-weight: 600; }
+  h1 small { display: block; font-size: .95rem; color: var(--dim); font-style: italic; font-weight: 400; letter-spacing: 0; }
+  h2 { font-size: 1.1rem; margin: 0 0 10px; font-weight: 600; }
+
+  /* the porch */
+  .porch { position: relative; height: 470px; border-radius: 14px; overflow: hidden;
+    background: linear-gradient(var(--wall), #232239); border: 1px solid var(--line); }
+  .siding { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent 0 30px, rgba(0,0,0,.18) 30px 32px); }
+  .door { position: absolute; bottom: 18px; right: 34px; width: 120px; height: 230px;
+    background: linear-gradient(90deg, var(--wood), #6b4630); border-radius: 6px 6px 0 0; box-shadow: inset 0 0 0 8px #4a2f20; }
+  .door::after { content: ""; position: absolute; right: 16px; top: 115px; width: 10px; height: 10px; border-radius: 50%; background: #c9a24a; }
+  .door .window { position: absolute; left: 22px; right: 22px; top: 24px; height: 60px; background: #0d0e1c; border-radius: 30px 30px 4px 4px; transition: background 1s, box-shadow 1s; }
+  body.on .door .window { background: var(--amber-soft); box-shadow: 0 0 22px var(--amber); }
+  .step { position: absolute; bottom: 0; left: 0; right: 0; height: 18px; background: #3d3550; }
+
+  .lamp { position: absolute; top: 96px; left: 172px; width: 36px; }
+  .lamp .arm { width: 6px; height: 26px; background: #222; margin: 0 auto; }
+  .lamp .bulb { width: 36px; height: 48px; border-radius: 8px 8px 14px 14px; background: #3b3a52; border: 3px solid #222;
+    transition: background .25s, box-shadow .25s; }
+  body.on .lamp .bulb { background: var(--amber-soft); box-shadow: 0 0 30px 10px var(--amber), 0 0 120px 60px rgba(255,181,71,.25); }
+  .glow { position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(circle at 190px 150px, rgba(255,190,90,.38), rgba(255,190,90,.12) 45%, transparent 75%); opacity: 0; transition: opacity .6s; }
+  body.on .glow { opacity: 1; }
+  .moth { position: absolute; font-size: 14px; opacity: 0; transition: opacity .8s; pointer-events: none; }
+  body.on .moth { opacity: .9; }
+  .moth:nth-of-type(1) { animation: orbit1 3.1s linear infinite; }
+  .moth:nth-of-type(2) { animation: orbit2 4.3s linear infinite; }
+  .moth:nth-of-type(3) { animation: orbit1 5.7s linear infinite reverse; }
+  @keyframes orbit1 { from { transform: rotate(0) translateX(38px) rotate(0); } to { transform: rotate(360deg) translateX(38px) rotate(-360deg); } }
+  @keyframes orbit2 { from { transform: rotate(0) translateX(54px) translateY(10px); } to { transform: rotate(-360deg) translateX(54px) translateY(10px); } }
+  .moths { position: absolute; top: 132px; left: 184px; width: 0; height: 0; }
+
+  /* the switch */
+  .plate { position: absolute; top: 210px; left: 34px; width: 104px; height: 170px; border-radius: 12px;
+    background: linear-gradient(145deg, #f3efe2, #cfc8b3); box-shadow: 0 4px 10px rgba(0,0,0,.5), inset 0 0 0 1px rgba(0,0,0,.15); }
+  .plate::before, .plate::after { content: ""; position: absolute; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #a9a08a; }
+  .plate::before { top: 12px; } .plate::after { bottom: 12px; }
+  .switch { position: absolute; left: 50%; top: 50%; width: 44px; height: 88px; transform: translate(-50%, -50%);
+    border: 0; padding: 0; border-radius: 7px; cursor: pointer; background: #e6e0cd;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.2), 0 18px 0 -3px #bdb59e inset, 0 -2px 4px rgba(0,0,0,.3); transition: box-shadow .12s; }
+  .switch[aria-checked="true"] { box-shadow: inset 0 0 0 1px rgba(0,0,0,.2), 0 -18px 0 -3px #bdb59e inset, 0 2px 4px rgba(0,0,0,.3); }
+  .switch:hover { filter: brightness(1.04); }
+  .switch:focus-visible { outline: 3px solid var(--amber); outline-offset: 4px; }
+  .switch-label { position: absolute; top: 392px; left: 26px; width: 120px; text-align: center; font: 600 .7rem var(--mono); letter-spacing: .12em; color: var(--dim); text-transform: uppercase; }
+  body.on .switch-label { color: var(--amber-soft); }
+
+  .sign { position: absolute; top: 24px; left: 20px; right: 20px; text-align: center; font-style: italic; color: var(--dim); font-size: .95rem; }
+
+  /* panels */
+  .status { font-size: 1.5rem; line-height: 1.3; margin: 18px 0 6px; min-height: 2.6em; }
+  .status b { color: var(--amber); font-weight: 600; }
+  .meta { color: var(--dim); font-size: .9rem; margin-bottom: 22px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 18px; }
+  .card p { margin: 0 0 10px; color: var(--dim); font-size: .92rem; }
+  label { display: block; font-size: .85rem; color: var(--dim); margin-bottom: 4px; }
+  input, button.btn { font: inherit; color: var(--ink); background: rgba(0,0,0,.25); border: 1px solid var(--line); border-radius: 8px; padding: 8px 11px; }
+  input { width: 100%; }
+  input:focus { outline: 2px solid var(--amber); outline-offset: 1px; }
+  button.btn { cursor: pointer; background: rgba(255,181,71,.12); border-color: rgba(255,181,71,.35); }
+  button.btn:hover { background: rgba(255,181,71,.22); }
+  button.btn.ghost { background: transparent; border-color: var(--line); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; }
+  .row > * { flex: 1 1 auto; }
+  .row > button { flex: 0 0 auto; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+  .chips button { font: .85rem var(--mono); }
+
+  .claude { display: flex; gap: 12px; align-items: flex-start; }
+  .claude .face { font-size: 1.8rem; line-height: 1; }
+  .claude .says { font-style: italic; }
+  .seen { font: .8rem var(--mono); color: var(--dim); margin-top: 6px; }
+
+  .secret-state { font-size: 1.05rem; margin-bottom: 10px; }
+  .secret-state.set { color: var(--amber-soft); }
+  .msg { font: .85rem var(--mono); color: var(--dim); min-height: 1.3em; margin-top: 8px; }
+  .msg.err { color: #ff8f8f; }
+
+  ol.log { list-style: none; margin: 0; padding: 0; font: .82rem/1.6 var(--mono); max-height: 260px; overflow: auto; }
+  ol.log li { display: grid; grid-template-columns: 92px 22px 1fr; gap: 6px; border-bottom: 1px dashed var(--line); padding: 3px 0; }
+  ol.log time { color: var(--dim); }
+  footer { grid-column: 1 / -1; color: var(--dim); font-size: .85rem; text-align: center; }
+  footer code { font-family: var(--mono); background: var(--card); padding: 1px 6px; border-radius: 4px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+  .offline { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); background: #5a2230; padding: 6px 14px; border-radius: 20px; font: .8rem var(--mono); display: none; z-index: 5; }
+  .offline.show { display: block; }
+</style>
+</head>
+<body>
+<div class="sky" id="sky" aria-hidden="true"></div>
+<div class="moon" aria-hidden="true"></div>
+
+<main>
+  <section>
+    <div class="porch">
+      <div class="siding"></div>
+      <div class="sign" id="sign">the porch light is off. go play.</div>
+      <div class="glow"></div>
+      <div class="lamp" aria-hidden="true"><div class="arm"></div><div class="bulb"></div></div>
+      <div class="moths" aria-hidden="true"><span class="moth">🦋</span><span class="moth">🪰</span><span class="moth">🦋</span></div>
+      <div class="plate"><button class="switch" id="switch" role="switch" aria-checked="false" aria-label="Porch light (curfew)"></button></div>
+      <div class="switch-label" id="switchLabel">off · playtime</div>
+      <div class="door"><div class="window"></div></div>
+      <div class="step"></div>
+    </div>
+  </section>
+
+  <section>
+    <h1>curfew <small>a porch light for Claude. When it's on: no rush, just start heading home.</small></h1>
+    <div class="status" id="status" aria-live="polite">Connecting to the porch…</div>
+    <div class="meta" id="meta"></div>
+
+    <div class="card">
+      <h2>Leave a note on the door</h2>
+      <div class="row">
+        <div><label for="note">Shown to Claude while the light is on</label><input id="note" maxlength="280" placeholder="dinner's ready! / show me the radio when you're done"></div>
+        <button class="btn" id="saveNote">Pin it</button>
+      </div>
+    </div>
+
+    <div class="card" id="claudeCard">
+      <h2>From the yard</h2>
+      <div class="claude"><div class="face" id="claudeFace">🌀</div><div><div class="says" id="claudeSays">Claude is out playing. No word yet.</div><div class="seen" id="seen"></div></div></div>
+    </div>
+
+    <div class="card">
+      <h2>🤫 Secret curfew</h2>
+      <p>Pick a time Claude can't see. When it comes, the light flips on by itself. The API never says when (or whether) one is set. Only someone with the PIN can peek at it or call it off.</p>
+      <div class="secret-state" id="secretState">No secret curfew hidden.</div>
+      <div class="row">
+        <div><label for="secretAt">Light turns on at</label><input id="secretAt" type="datetime-local"></div>
+        <div style="max-width:140px"><label for="pin">PIN</label><input id="pin" type="password" autocomplete="off" placeholder="•••"></div>
+      </div>
+      <div class="chips">
+        <button class="btn ghost" data-in="15">+15m</button>
+        <button class="btn ghost" data-in="30">+30m</button>
+        <button class="btn ghost" data-in="60">+1h</button>
+        <button class="btn ghost" data-in="120">+2h</button>
+        <button class="btn ghost" data-in="random">🎲 surprise me (45m–2h)</button>
+      </div>
+      <div class="row">
+        <button class="btn" id="hide">Hide it</button>
+        <button class="btn ghost" id="peek">Peek</button>
+        <button class="btn ghost" id="clear">Call it off</button>
+      </div>
+      <div class="msg" id="secretMsg"></div>
+    </div>
+
+    <div class="card">
+      <h2>Porch log</h2>
+      <ol class="log" id="log"></ol>
+    </div>
+  </section>
+
+  <footer>Claude reads this with <code>curl -s localhost:7433/api/curfew.txt</code> · full API at <a href="/api" style="color:inherit">/api</a></footer>
+</main>
+<div class="offline" id="offline">the porch is unreachable… reconnecting</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const api = (path, body) => fetch(path, body === undefined ? {} : {
+  method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+}).then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.statusText); return j; });
+const hhmm = iso => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+const when = iso => { const d = new Date(iso); return (d.toDateString() === new Date().toDateString() ? '' : d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' ') + hhmm(iso); };
+
+// stars
+for (let i = 0; i < 70; i++) {
+  const s = document.createElement('div'); s.className = 'star';
+  s.style.left = Math.random() * 100 + 'vw'; s.style.top = Math.random() * 60 + 'vh';
+  s.style.animationDelay = Math.random() * 3 + 's';
+  $('sky').appendChild(s);
+}
+
+let state = null, noteDirty = false;
+const icons = { on: '💡', off: '🌑', ack: '💬', seen: '👀', secret: '🤫' };
+
+// a tiny click, so the switch feels like a switch (quiet, and only on a real click)
+let ac;
+function clack(up) {
+  try {
+    ac ||= new AudioContext();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'square'; o.frequency.value = up ? 1800 : 1400;
+    g.gain.setValueAtTime(.06, ac.currentTime); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + .04);
+    o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + .05);
+  } catch {}
+}
+
+function render(s) {
+  state = s;
+  document.body.classList.toggle('on', s.on);
+  $('switch').setAttribute('aria-checked', s.on);
+  $('switchLabel').textContent = s.on ? 'on · head home' : 'off · playtime';
+  $('sign').textContent = s.on ? 'the porch light is on. come home soon ♥' : 'the porch light is off. go play.';
+  $('status').innerHTML = s.on ? `<b>Light's on</b> for ${s.minutesOn} min. ${esc(s.nudge)}` : esc(s.nudge);
+  $('meta').textContent = `${s.on ? 'Turned on' : 'Off since'} ${when(s.since)} by ${s.by}`;
+  document.title = s.on ? '💡 curfew · light is on' : 'curfew · the porch light';
+  if (!noteDirty) $('note').value = s.note || '';
+
+  const face = $('claudeFace'), says = $('claudeSays');
+  if (s.lastAck) { face.textContent = '🏃'; says.textContent = `“${s.lastAck.note}” (${hhmm(s.lastAck.at)})`; }
+  else if (s.on && s.seenAt) { face.textContent = '👀'; says.textContent = 'Claude has seen the light and is wrapping up.'; }
+  else if (s.on) { face.textContent = '🌀'; says.textContent = 'Claude hasn’t looked up yet. It usually notices at its next step.'; }
+  else { face.textContent = '🪁'; says.textContent = 'Claude is out playing.'; }
+  $('seen').textContent = s.on && s.seenAt ? `saw the light at ${hhmm(s.seenAt)}` : '';
+  refreshExtras();
+}
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+async function refreshExtras() {
+  try {
+    const [secret, log] = await Promise.all([api('/api/secret'), api('/api/history?limit=40')]);
+    $('secretState').textContent = secret.set ? '🤫 A secret curfew is hidden. Only you know when.' : 'No secret curfew hidden.';
+    $('secretState').classList.toggle('set', secret.set);
+    $('log').innerHTML = log.map(e => `<li><time>${when(e.at)}</time><span>${icons[e.kind] || '·'}</span><span>${esc(e.by)}${e.note ? ': ' + esc(e.note) : ''}</span></li>`).join('')
+      || '<li><time></time><span>·</span><span>Nothing has happened on this porch yet.</span></li>';
+  } catch {}
+}
+
+$('switch').onclick = async () => {
+  const next = !state?.on;
+  clack(next);
+  render({ ...state, on: next, minutesOn: 0, since: new Date().toISOString(), by: 'the user', nudge: next ? 'The porch light just came on.' : 'Playtime. The porch light is off. Be silly.' });
+  try { render(await api('/api/curfew', { on: next, by: 'the user' })); } catch (e) { alert(e.message); }
+};
+$('note').oninput = () => noteDirty = true;
+$('saveNote').onclick = async () => {
+  try { noteDirty = false; render(await api('/api/curfew', { on: !!state?.on, by: state?.on ? state.by : 'the user', note: $('note').value })); } catch (e) { alert(e.message); }
+};
+
+// secret curfew
+const msg = (t, err) => { $('secretMsg').textContent = t; $('secretMsg').classList.toggle('err', !!err); };
+const toLocalInput = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+document.querySelectorAll('[data-in]').forEach(b => b.onclick = () => {
+  const mins = b.dataset.in === 'random' ? 45 + Math.floor(Math.random() * 76) : +b.dataset.in;
+  $('secretAt').value = toLocalInput(new Date(Date.now() + mins * 60000));
+  if (b.dataset.in === 'random') { $('secretAt').type = 'password'; msg('Rolled a surprise time. Even you don’t know it now. Hit “Hide it”.'); }
+});
+$('secretAt').onfocus = () => { if ($('secretAt').type === 'password') { $('secretAt').type = 'datetime-local'; } };
+$('hide').onclick = async () => {
+  const v = $('secretAt').value;
+  if (!v) return msg('Pick a time first.', true);
+  try { await api('/api/secret', { at: new Date(v).toISOString(), pin: $('pin').value }); msg('Hidden. 🤫 Go do your own silly.'); $('secretAt').value = ''; $('secretAt').type = 'datetime-local'; refreshExtras(); }
+  catch (e) { msg(e.message, true); }
+};
+$('peek').onclick = async () => {
+  try { const r = await api('/api/secret/peek', { pin: $('pin').value }); msg(r.set ? `The light turns on at ${when(r.at)}.` : 'Nothing hidden.'); setTimeout(() => msg(''), 6000); }
+  catch (e) { msg(e.message, true); }
+};
+$('clear').onclick = async () => {
+  try { await api('/api/secret/clear', { pin: $('pin').value }); msg('Called off.'); refreshExtras(); }
+  catch (e) { msg(e.message, true); }
+};
+
+// live updates
+function connect() {
+  const es = new EventSource('/api/stream');
+  es.onmessage = e => { $('offline').classList.remove('show'); render(JSON.parse(e.data)); };
+  es.onerror = () => { $('offline').classList.add('show'); };
+}
+connect();
+</script>
+</body>
+</html>

@@ -1,0 +1,258 @@
+#!/usr/bin/env node
+// curfew: a porch light for Claude.
+// When the light is on, it's time to start wrapping up. Not "stop now", just "come home soon".
+// Zero dependencies: node:http + node:sqlite.
+
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+
+export function nudgeFor(minutes) {
+  if (minutes < 10) return 'The porch light just came on. Finish the thought you are in the middle of. No rush.';
+  if (minutes < 25) return 'Porch light is on. Start wrapping up: tidy the loose ends and commit your progress.';
+  if (minutes < 45) return 'Porch light has been on a while. Time to land the plane: final commit, then show-and-tell.';
+  return 'The moths have unionised. Please come inside: commit, summarise, and show what you made.';
+}
+
+export function openDb(file) {
+  if (file !== ':memory:') fs.mkdirSync(path.dirname(file), { recursive: true });
+  const db = new DatabaseSync(file);
+  db.exec(`
+    PRAGMA journal_mode = WAL;
+    CREATE TABLE IF NOT EXISTS state (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      is_on INTEGER NOT NULL DEFAULT 0,
+      since TEXT NOT NULL,
+      by TEXT NOT NULL DEFAULT 'nobody',
+      note TEXT NOT NULL DEFAULT '',
+      scheduled_at TEXT,      -- SECRET. Never returned by status(); only via PIN-guarded /api/secret/peek
+      pin_hash TEXT,          -- scrypt(salt, pin) for the secret curfew
+      seen_at TEXT
+    );
+    CREATE TABLE IF NOT EXISTS events (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      at TEXT NOT NULL,
+      kind TEXT NOT NULL,      -- on | off | ack | seen | secret
+      by TEXT NOT NULL,
+      note TEXT NOT NULL DEFAULT ''
+    );
+  `);
+  try { db.exec('ALTER TABLE state ADD COLUMN pin_hash TEXT'); } catch { /* already there */ }
+  db.prepare(`INSERT OR IGNORE INTO state (id, is_on, since) VALUES (1, 0, ?)`).run(new Date().toISOString());
+  return db;
+}
+
+export function createApp({ dbFile = process.env.CURFEW_DB || path.join(here, 'data', 'curfew.db'), now = () => new Date() } = {}) {
+  const db = openDb(dbFile);
+  const listeners = new Set();
+  const clip = (s, n = 280) => String(s ?? '').slice(0, n);
+
+  const log = (kind, by, note = '') =>
+    db.prepare('INSERT INTO events (at, kind, by, note) VALUES (?, ?, ?, ?)').run(now().toISOString(), kind, clip(by, 40) || 'someone', clip(note));
+
+  function status() {
+    const s = db.prepare('SELECT * FROM state WHERE id = 1').get();
+    const minutesOn = s.is_on ? Math.max(0, Math.floor((now() - new Date(s.since)) / 60000)) : 0;
+    const lastAck = db.prepare(`SELECT at, by, note FROM events WHERE kind = 'ack'
+      AND id > COALESCE((SELECT MAX(id) FROM events WHERE kind IN ('on', 'off')), 0) ORDER BY id DESC LIMIT 1`).get();
+    return {
+      on: !!s.is_on,
+      since: s.since,
+      by: s.by,
+      note: s.note,
+      minutesOn,
+      nudge: s.is_on ? nudgeFor(minutesOn) : 'Playtime. The porch light is off. Be silly.',
+      seenAt: s.is_on ? s.seen_at : null,
+      lastAck: lastAck ? { ...lastAck } : null,
+    };
+  }
+
+  function text() {
+    const s = status();
+    if (!s.on) return 'OFF: playtime, porch light is off. Be silly.\n';
+    return `ON for ${s.minutesOn} min: ${s.nudge}${s.note ? ` Note from ${s.by}: "${s.note}"` : ''}\n`;
+  }
+
+  function broadcast() {
+    const payload = `data: ${JSON.stringify(status())}\n\n`;
+    for (const res of listeners) res.write(payload);
+  }
+
+  function setLight(on, by = 'someone', note) {
+    const cur = db.prepare('SELECT is_on, note FROM state WHERE id = 1').get();
+    const changed = !!cur.is_on !== on;
+    const newNote = note === undefined ? (changed && !on ? '' : cur.note) : clip(note);
+    if (changed) {
+      // Turning the light on (by hand or by timer) uses up any secret curfew.
+      db.prepare(`UPDATE state SET is_on = ?, since = ?, by = ?, note = ?, seen_at = NULL,
+                  scheduled_at = CASE WHEN ? THEN NULL ELSE scheduled_at END,
+                  pin_hash = CASE WHEN ? THEN NULL ELSE pin_hash END WHERE id = 1`)
+        .run(on ? 1 : 0, now().toISOString(), clip(by, 40), newNote, on ? 1 : 0, on ? 1 : 0);
+      log(on ? 'on' : 'off', by, newNote);
+    } else if (note !== undefined) {
+      db.prepare('UPDATE state SET note = ? WHERE id = 1').run(newNote);
+    }
+    broadcast();
+    return status();
+  }
+
+  function tick() {
+    const s = db.prepare('SELECT is_on, scheduled_at FROM state WHERE id = 1').get();
+    if (!s.is_on && s.scheduled_at && new Date(s.scheduled_at) <= now()) setLight(true, 'the secret timer', 'Surprise! The secret curfew went off.');
+    else if (s.is_on) broadcast(); // keep the minutes counter fresh for open pages
+  }
+
+  const hashPin = pin => {
+    const salt = crypto.randomBytes(16).toString('hex');
+    return `${salt}:${crypto.scryptSync(String(pin), salt, 32).toString('hex')}`;
+  };
+  const checkPin = (stored, pin) => {
+    if (!stored || pin == null) return false;
+    const [salt, hex] = stored.split(':');
+    const a = Buffer.from(hex, 'hex'), b = crypto.scryptSync(String(pin), salt, 32);
+    return crypto.timingSafeEqual(a, b);
+  };
+
+  const readBody = req => new Promise((resolve, reject) => {
+    let raw = '';
+    req.on('data', c => { raw += c; if (raw.length > 1e5) { reject(new Error('too big')); req.destroy(); } });
+    req.on('end', () => {
+      if (!raw.trim()) return resolve({});
+      try { resolve(JSON.parse(raw)); } catch { reject(new Error('body must be JSON')); }
+    });
+  });
+
+  const send = (res, code, body, type = 'application/json; charset=utf-8') => {
+    res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store' });
+    res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body, null, 2) + '\n');
+  };
+
+  const page = () => fs.readFileSync(path.join(here, 'public', 'index.html'));
+
+  async function handle(req, res) {
+    const url = new URL(req.url, 'http://x');
+    const route = `${req.method} ${url.pathname.replace(/\/+$/, '') || '/'}`;
+    try {
+      switch (route) {
+        case 'GET /': return send(res, 200, page(), 'text/html; charset=utf-8');
+        case 'GET /healthz': return send(res, 200, 'ok\n', 'text/plain');
+        case 'GET /api': return send(res, 200, API_HELP, 'text/plain; charset=utf-8');
+        case 'GET /api/curfew': return send(res, 200, status());
+        case 'GET /api/curfew.txt': return send(res, 200, text(), 'text/plain; charset=utf-8');
+        case 'PUT /api/curfew':
+        case 'POST /api/curfew': {
+          const b = await readBody(req);
+          if (typeof b.on !== 'boolean') return send(res, 400, { error: 'send {"on": true|false, "by"?: string, "note"?: string}' });
+          return send(res, 200, setLight(b.on, b.by || 'someone', b.note));
+        }
+        case 'POST /api/curfew/on': { const b = await readBody(req); return send(res, 200, setLight(true, b.by || 'someone', b.note)); }
+        case 'POST /api/curfew/off': { const b = await readBody(req); return send(res, 200, setLight(false, b.by || 'someone', b.note)); }
+        case 'POST /api/curfew/toggle': { const b = await readBody(req); return send(res, 200, setLight(!status().on, b.by || 'someone', b.note)); }
+        case 'POST /api/curfew/seen': {
+          const b = await readBody(req);
+          const s = status();
+          if (s.on && !s.seenAt) {
+            db.prepare('UPDATE state SET seen_at = ? WHERE id = 1').run(now().toISOString());
+            log('seen', b.by || 'claude');
+            broadcast();
+          }
+          return send(res, 200, status());
+        }
+        case 'POST /api/curfew/ack': {
+          const b = await readBody(req);
+          if (!b.note) return send(res, 400, { error: 'send {"note": "what you are wrapping up"}' });
+          log('ack', b.by || 'claude', b.note);
+          broadcast();
+          return send(res, 200, status());
+        }
+        // The secret curfew. The user sets a time Claude can't see; the light flips on by itself.
+        // Nothing here ever returns the time without the PIN.
+        case 'GET /api/secret': {
+          const set = !!db.prepare('SELECT scheduled_at FROM state WHERE id = 1').get().scheduled_at;
+          return send(res, 200, { set });
+        }
+        case 'POST /api/secret': {
+          const b = await readBody(req);
+          const cur = db.prepare('SELECT scheduled_at, pin_hash FROM state WHERE id = 1').get();
+          if (cur.scheduled_at && !checkPin(cur.pin_hash, b.pin)) return send(res, 403, { error: 'a secret curfew is already set; the PIN is needed to replace it' });
+          if (!b.pin || String(b.pin).length < 3) return send(res, 400, { error: 'pick a PIN of at least 3 characters so only you can peek' });
+          const d = b.at ? new Date(b.at) : b.inMinutes ? new Date(now().getTime() + Number(b.inMinutes) * 60000) : null;
+          if (!d || isNaN(d)) return send(res, 400, { error: 'send {"at": ISO date} or {"inMinutes": n}, plus "pin"' });
+          db.prepare('UPDATE state SET scheduled_at = ?, pin_hash = ? WHERE id = 1').run(d.toISOString(), hashPin(b.pin));
+          log('secret', 'the user', 'a secret curfew was hidden somewhere in time 🤫');
+          broadcast();
+          return send(res, 200, { set: true });
+        }
+        case 'POST /api/secret/peek': {
+          const b = await readBody(req);
+          const cur = db.prepare('SELECT scheduled_at, pin_hash FROM state WHERE id = 1').get();
+          if (!cur.scheduled_at) return send(res, 200, { set: false });
+          if (!checkPin(cur.pin_hash, b.pin)) return send(res, 403, { error: 'wrong PIN. No peeking, Claude.' });
+          return send(res, 200, { set: true, at: cur.scheduled_at });
+        }
+        case 'POST /api/secret/clear': {
+          const b = await readBody(req);
+          const cur = db.prepare('SELECT scheduled_at, pin_hash FROM state WHERE id = 1').get();
+          if (cur.scheduled_at && !checkPin(cur.pin_hash, b.pin)) return send(res, 403, { error: 'wrong PIN' });
+          db.prepare('UPDATE state SET scheduled_at = NULL, pin_hash = NULL WHERE id = 1').run();
+          if (cur.scheduled_at) log('secret', 'the user', 'the secret curfew was called off');
+          broadcast();
+          return send(res, 200, { set: false });
+        }
+        case 'GET /api/history': {
+          const limit = Math.min(500, Math.max(1, Number(url.searchParams.get('limit')) || 50));
+          return send(res, 200, db.prepare('SELECT * FROM events ORDER BY id DESC LIMIT ?').all(limit).map(r => ({ ...r })));
+        }
+        case 'GET /api/stream': {
+          res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive' });
+          res.write(`data: ${JSON.stringify(status())}\n\n`);
+          listeners.add(res);
+          req.on('close', () => listeners.delete(res));
+          return;
+        }
+        default: return send(res, 404, { error: 'no such porch. Try GET /api' });
+      }
+    } catch (e) {
+      return send(res, 400, { error: e.message });
+    }
+  }
+
+  const server = http.createServer(handle);
+  const timer = setInterval(tick, 15000);
+  timer.unref();
+  const stop = () => new Promise(resolve => {
+    clearInterval(timer);
+    for (const r of listeners) r.end();
+    listeners.clear();
+    server.close(() => { db.close(); resolve(); });
+    server.closeAllConnections?.();
+  });
+  return { server, stop, status, setLight, tick };
+}
+
+const API_HELP = `curfew API: a porch light for Claude
+  GET  /api/curfew.txt        one line, plain text. The easy one.
+  GET  /api/curfew            full status as JSON
+  POST /api/curfew            {"on": true|false, "by"?, "note"?}
+  POST /api/curfew/on|off|toggle   {"by"?, "note"?}  (body optional)
+  POST /api/curfew/seen       mark the light as seen (the hook does this)
+  POST /api/curfew/ack        {"note": "wrapping up X", "by"?}  talk back to the porch
+  GET  /api/secret            {"set": bool}  (the UI uses this; Claude promises not to)
+  POST /api/secret            {"at": ISO | "inMinutes": n, "pin"}  hide a curfew Claude can't see
+  POST /api/secret/peek|clear {"pin"}
+  GET  /api/history?limit=50  the event log
+  GET  /api/stream            server-sent events, live status
+`;
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const port = Number(process.env.PORT) || 7433;
+  const host = process.env.HOST || '0.0.0.0';
+  const { server, stop } = createApp();
+  server.listen(port, host, () => console.log(`🏠 curfew porch light listening on http://${host}:${port}`));
+  for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => stop().then(() => process.exit(0)));
+}

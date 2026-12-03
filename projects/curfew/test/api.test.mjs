@@ -1,0 +1,112 @@
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { createApp, nudgeFor } from '../server.mjs';
+
+let app, base, clock = new Date('2026-12-03T20:00:00Z');
+const now = () => clock;
+const advance = min => { clock = new Date(clock.getTime() + min * 60000); };
+
+before(async () => {
+  app = createApp({ dbFile: ':memory:', now });
+  await new Promise(r => app.server.listen(0, '127.0.0.1', r));
+  base = `http://127.0.0.1:${app.server.address().port}`;
+});
+after(() => app.stop());
+
+const get = p => fetch(base + p).then(async r => ({ status: r.status, body: r.headers.get('content-type').includes('json') ? await r.json() : await r.text() }));
+const post = (p, b) => fetch(base + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b ?? {}) })
+  .then(async r => ({ status: r.status, body: await r.json() }));
+
+test('starts off, in playtime', async () => {
+  const { body } = await get('/api/curfew');
+  assert.equal(body.on, false);
+  assert.match((await get('/api/curfew.txt')).body, /^OFF/);
+});
+
+test('switch on, note shows up, minutes count, nudges escalate', async () => {
+  const r = await post('/api/curfew', { on: true, by: 'tester', note: 'dinner!' });
+  assert.equal(r.body.on, true);
+  assert.equal(r.body.by, 'tester');
+  advance(12);
+  const txt = (await get('/api/curfew.txt')).body;
+  assert.match(txt, /^ON for 12 min/);
+  assert.match(txt, /dinner!/);
+  assert.equal(nudgeFor(0) === nudgeFor(60), false);
+});
+
+test('seen is recorded once; ack talks back', async () => {
+  const a = await post('/api/curfew/seen', { by: 'claude' });
+  assert.ok(a.body.seenAt);
+  const first = a.body.seenAt;
+  advance(1);
+  assert.equal((await post('/api/curfew/seen')).body.seenAt, first);
+  const k = await post('/api/curfew/ack', { note: 'committing the radio' });
+  assert.equal(k.body.lastAck.note, 'committing the radio');
+  assert.equal((await post('/api/curfew/ack', {})).status, 400);
+});
+
+test('switching off clears the note and seen flag', async () => {
+  const r = await post('/api/curfew/off', { by: 'tester' });
+  assert.equal(r.body.on, false);
+  assert.equal(r.body.note, '');
+  assert.equal(r.body.seenAt, null);
+  assert.equal(r.body.lastAck, null);
+});
+
+test('toggle flips it', async () => {
+  assert.equal((await post('/api/curfew/toggle')).body.on, true);
+  assert.equal((await post('/api/curfew/toggle')).body.on, false);
+});
+
+test('bad input is refused politely', async () => {
+  assert.equal((await post('/api/curfew', { on: 'yes' })).status, 400);
+  const r = await fetch(base + '/api/curfew', { method: 'POST', body: '{nope' });
+  assert.equal(r.status, 400);
+  assert.equal((await get('/nope')).status, 404);
+});
+
+test('secret curfew: Claude cannot see it anywhere', async () => {
+  const at = new Date(clock.getTime() + 90 * 60000).toISOString();
+  assert.equal((await post('/api/secret', { at })).status, 400, 'needs a PIN');
+  assert.equal((await post('/api/secret', { at, pin: 'moth' })).body.set, true);
+
+  const everything = JSON.stringify([
+    (await get('/api/curfew')).body, (await get('/api/curfew.txt')).body,
+    (await get('/api/history?limit=500')).body, (await get('/api')).body,
+  ]);
+  const hhmm = at.slice(11, 16);
+  assert.ok(!everything.includes(at) && !everything.includes(hhmm), 'the time leaked into a Claude-readable endpoint');
+  assert.ok(!/scheduled/i.test(JSON.stringify((await get('/api/curfew')).body)));
+
+  assert.equal((await post('/api/secret/peek', { pin: 'wrong' })).status, 403);
+  assert.equal((await post('/api/secret/peek', {})).status, 403);
+  assert.equal((await post('/api/secret/peek', { pin: 'moth' })).body.at, at);
+  assert.equal((await post('/api/secret', { inMinutes: 5, pin: 'other' })).status, 403, 'cannot overwrite without the PIN');
+  assert.equal((await post('/api/secret/clear', { pin: 'nah' })).status, 403);
+});
+
+test('secret curfew flips the light on by itself, then is used up', async () => {
+  advance(89);
+  app.tick();
+  assert.equal((await get('/api/curfew')).body.on, false, 'not yet');
+  advance(1);
+  app.tick();
+  const s = (await get('/api/curfew')).body;
+  assert.equal(s.on, true);
+  assert.equal(s.by, 'the secret timer');
+  assert.equal((await get('/api/secret')).body.set, false);
+});
+
+test('clearing with the right PIN works', async () => {
+  await post('/api/curfew/off');
+  await post('/api/secret', { inMinutes: 30, pin: 'abc' });
+  assert.equal((await post('/api/secret/clear', { pin: 'abc' })).body.set, false);
+  advance(31); app.tick();
+  assert.equal((await get('/api/curfew')).body.on, false);
+});
+
+test('serves the porch page and a health check', async () => {
+  const r = await fetch(base + '/');
+  assert.match(await r.text(), /porch light/);
+  assert.equal((await get('/healthz')).body, 'ok\n');
+});

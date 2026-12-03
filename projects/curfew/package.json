@@ -1,0 +1,12 @@
+{
+  "name": "curfew",
+  "version": "1.0.0",
+  "description": "A porch light for Claude: one switch that means 'start wrapping up'.",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test --test-reporter=spec test/"
+  }
+}

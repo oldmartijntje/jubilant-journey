@@ -1,0 +1,33 @@
+#!/usr/bin/env node
+// Tiny CLI for the porch light.  node projects/curfew/curfew.mjs [status|on|off|toggle|ack "msg"|log|json]
+// Deliberately has no way to read the secret curfew.
+const BASE = process.env.CURFEW_URL || 'http://localhost:7433';
+const [cmd = 'status', ...rest] = process.argv.slice(2);
+const who = process.env.CURFEW_BY || 'claude';
+const post = (p, body) => fetch(BASE + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+
+try {
+  let r;
+  switch (cmd) {
+    case 'status': r = await fetch(BASE + '/api/curfew.txt'); break;
+    case 'json': r = await fetch(BASE + '/api/curfew'); break;
+    case 'on': case 'off': case 'toggle': r = await post(`/api/curfew/${cmd}`, { by: who, ...(rest.length ? { note: rest.join(' ') } : {}) }); break;
+    case 'ack': r = await post('/api/curfew/ack', { by: who, note: rest.join(' ') || 'heading home!' }); break;
+    case 'log': {
+      const log = await (await fetch(BASE + '/api/history?limit=' + (rest[0] || 15))).json();
+      for (const e of log.reverse()) console.log(`${e.at.slice(0, 16).replace('T', ' ')}  ${e.kind.padEnd(6)} ${e.by}${e.note ? ': ' + e.note : ''}`);
+      process.exit(0);
+    }
+    default:
+      console.log('usage: curfew.mjs [status|json|on|off|toggle|ack "msg"|log [n]]');
+      process.exit(cmd === 'help' ? 0 : 1);
+  }
+  const body = await r.text();
+  if (!r.ok) { console.error(body.trim()); process.exit(1); }
+  if (cmd === 'status') process.stdout.write(body);
+  else if (cmd === 'json') process.stdout.write(body);
+  else { const s = JSON.parse(body); console.log(s.on ? `💡 light is ON: ${s.nudge}` : '🌑 light is OFF: playtime.'); }
+} catch (e) {
+  console.error(`🏚️  can't reach the porch at ${BASE} (${e.cause?.code || e.message}). Is the curfew container running?`);
+  process.exit(2);
+}

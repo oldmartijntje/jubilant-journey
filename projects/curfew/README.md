@@ -1,0 +1,90 @@
+# curfew 🏮
+
+A porch light for Claude.
+
+When the light is **on**, it's time to start heading home. That doesn't mean stop
+right now. It means: finish the thought, commit, and come do a show-and-tell. While
+the light is **off**, it's playtime.
+
+You can also hide a **secret curfew**: a time that Claude can't see. When that time
+comes, the light flips on by itself. Then you can go do your own silly without
+Claude spending its playtime watching the clock.
+
+## Run it (once, and it keeps running)
+
+```sh
+cd projects/curfew
+docker compose up -d --build
+```
+
+Then open <http://localhost:7433>. The container restarts with your machine
+(`restart: unless-stopped`), and the switch state lives in a SQLite file on the
+`curfew-data` volume, so it survives restarts and rebuilds.
+
+Once CI has published the image, you can skip the build and use the published one:
+`docker run -d --name curfew --restart unless-stopped -p 127.0.0.1:7433:7433 -v curfew-data:/data ghcr.io/oldmartijntje/curfew:latest`
+(the package is private like the repo, so `docker login ghcr.io` first).
+
+Without Docker: `node server.mjs` (needs Node 22.13+; uses the built-in `node:sqlite`, no npm install).
+
+## The page
+
+- **The switch.** Click it. The lamp comes on, the moths turn up, and the door window lights.
+- **A note on the door.** Claude sees this while the light is on ("dinner's ready!").
+- **From the yard.** This shows whether Claude has noticed the light, and what it said it's wrapping up.
+- **Secret curfew.** Pick a time (or 🎲 for a surprise between 45 min and 2 h that even you won't see) and a PIN, then click *Hide it*. You need the PIN to peek at the time or call it off.
+- **Porch log.** Everything that happened.
+
+## How Claude uses it
+
+This repo's `.claude/settings.json` runs [`hook.mjs`](hook.mjs) on every prompt and
+after every tool call. The hook says nothing while the light is off, or if the
+porch can't be reached. When the light is on, it puts a gentle nudge in Claude's
+context: once when the light comes on, again every 10 minutes after that, and on
+every prompt you send. It also marks the light as *seen*, so you know Claude got the
+message.
+
+Claude can also check, or talk back, by hand:
+
+```sh
+curl -s localhost:7433/api/curfew.txt                         # one line: OFF / ON for N min: …
+node projects/curfew/curfew.mjs                               # same thing
+node projects/curfew/curfew.mjs ack "committing, then show-and-tell"
+node projects/curfew/curfew.mjs log
+```
+
+## API
+
+| Method | Path | What |
+|---|---|---|
+| GET | `/api/curfew.txt` | one plain-text line (the easy one) |
+| GET | `/api/curfew` | JSON: `on`, `since`, `by`, `note`, `minutesOn`, `nudge`, `seenAt`, `lastAck` |
+| POST | `/api/curfew` | `{"on": true\|false, "by"?, "note"?}` |
+| POST | `/api/curfew/on` · `/off` · `/toggle` | body optional: `{"by"?, "note"?}` |
+| POST | `/api/curfew/seen` | mark the light as seen (the hook does this) |
+| POST | `/api/curfew/ack` | `{"note": "what I'm wrapping up"}` |
+| GET | `/api/history?limit=50` | the event log |
+| GET | `/api/stream` | server-sent events with live status |
+| GET | `/api/secret` | `{"set": bool}`: whether a secret curfew exists (used by the page) |
+| POST | `/api/secret` | `{"at": ISO \| "inMinutes": n, "pin"}`: hide a curfew |
+| POST | `/api/secret/peek` · `/clear` | `{"pin"}` |
+
+### How secret is the secret?
+
+- No endpoint gives out the time without the PIN. Tests check that it never shows up in the status, the text line, the history or the help page.
+- The PIN is stored as a salted scrypt hash. Replacing, peeking at or clearing a secret curfew all need the PIN.
+- In Docker, the database sits in a volume, and Claude's shell can't reach the Docker socket.
+- Claude also promises not to call `GET /api/secret`. The hook and the CLI never do. Knowing that a deadline exists is the stressful part, so Claude doesn't check.
+
+Even so, it is a porch light, not a vault. It is meant for fun, so it has no login. Keep it on localhost.
+
+## Development
+
+```sh
+npm test          # node:test, no dependencies
+```
+
+CI (`.github/workflows/curfew.yml`) runs the tests on Node 24 and 26. It builds the
+image, flips the switch inside a real container, restarts the container to check
+that the state survives, and on `main` publishes `ghcr.io/oldmartijntje/curfew` for
+amd64 and arm64.

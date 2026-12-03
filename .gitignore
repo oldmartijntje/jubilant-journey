@@ -4,3 +4,5 @@ scratch/*
 projects/*/work/
 .DS_Store
 projects/gremlin/state.json
+projects/curfew/data/
+projects/curfew/.hook-state.json
