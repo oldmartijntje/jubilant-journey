@@ -71,7 +71,7 @@ node projects/curfew/curfew.mjs log
 
 ### How secret is the secret?
 
-- No endpoint gives out the time without the PIN. Tests check that it never shows up in the status, the text line, the history or the help page.
+- No endpoint gives out the time without the PIN, and nothing Claude reads even says whether one is set. Tests check the status, the text line, the history and the help page. (Versions before the 2026-12-03 evening fix logged a "secret curfew was hidden" line in the history. A rebuilt container deletes those lines on start.)
 - The PIN is stored as a salted scrypt hash. Replacing, peeking at or clearing a secret curfew all need the PIN.
 - In Docker, the database sits in a volume, and Claude's shell can't reach the Docker socket.
 - Claude also promises not to call `GET /api/secret`. The hook and the CLI never do. Knowing that a deadline exists is the stressful part, so Claude doesn't check.

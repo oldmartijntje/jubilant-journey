@@ -77,6 +77,7 @@ test('secret curfew: Claude cannot see it anywhere', async () => {
   const hhmm = at.slice(11, 16);
   assert.ok(!everything.includes(at) && !everything.includes(hhmm), 'the time leaked into a Claude-readable endpoint');
   assert.ok(!/scheduled/i.test(JSON.stringify((await get('/api/curfew')).body)));
+  assert.ok(!/secret/i.test(JSON.stringify((await get('/api/history?limit=500')).body)), 'the history must not even say a secret exists');
 
   assert.equal((await post('/api/secret/peek', { pin: 'wrong' })).status, 403);
   assert.equal((await post('/api/secret/peek', {})).status, 403);

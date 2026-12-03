@@ -37,12 +37,13 @@ export function openDb(file) {
     CREATE TABLE IF NOT EXISTS events (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       at TEXT NOT NULL,
-      kind TEXT NOT NULL,      -- on | off | ack | seen | secret
+      kind TEXT NOT NULL,      -- on | off | ack | seen   (secret curfews are never logged)
       by TEXT NOT NULL,
       note TEXT NOT NULL DEFAULT ''
     );
   `);
   try { db.exec('ALTER TABLE state ADD COLUMN pin_hash TEXT'); } catch { /* already there */ }
+  db.exec("DELETE FROM events WHERE kind = 'secret'"); // older versions logged these; they leak that a secret exists
   db.prepare(`INSERT OR IGNORE INTO state (id, is_on, since) VALUES (1, 0, ?)`).run(new Date().toISOString());
   return db;
 }
@@ -184,7 +185,7 @@ export function createApp({ dbFile = process.env.CURFEW_DB || path.join(here, 'd
           const d = b.at ? new Date(b.at) : b.inMinutes ? new Date(now().getTime() + Number(b.inMinutes) * 60000) : null;
           if (!d || isNaN(d)) return send(res, 400, { error: 'send {"at": ISO date} or {"inMinutes": n}, plus "pin"' });
           db.prepare('UPDATE state SET scheduled_at = ?, pin_hash = ? WHERE id = 1').run(d.toISOString(), hashPin(b.pin));
-          log('secret', 'the user', 'a secret curfew was hidden somewhere in time 🤫');
+          // Deliberately NOT logged: the history is Claude-readable, and even "a secret exists" is a leak.
           broadcast();
           return send(res, 200, { set: true });
         }
@@ -200,7 +201,6 @@ export function createApp({ dbFile = process.env.CURFEW_DB || path.join(here, 'd
           const cur = db.prepare('SELECT scheduled_at, pin_hash FROM state WHERE id = 1').get();
           if (cur.scheduled_at && !checkPin(cur.pin_hash, b.pin)) return send(res, 403, { error: 'wrong PIN' });
           db.prepare('UPDATE state SET scheduled_at = NULL, pin_hash = NULL WHERE id = 1').run();
-          if (cur.scheduled_at) log('secret', 'the user', 'the secret curfew was called off');
           broadcast();
           return send(res, 200, { set: false });
         }
