@@ -14,5 +14,5 @@ Speedrun mode: the HUD toggle times a full 6-level run (splits per level, +1s pe
 
 | Category | Time | Runner | Notes |
 |---|---|---|---|
-| any%, human, with fingers | **03:00.94** | the user | First human record, set on 2026-12-03 at about 20:30. Done with real hands, live, from a cold start. |
+| any%, human, with fingers | **03:00.94** | the user | First human record, set on 2026-12-03 with real hands. |
 | any%, tool-assisted | 00:06.69 | Claude | Driven by a script with solver moves, +1s undo penalty taken on purpose. Not comparable: no fingers were involved. |
