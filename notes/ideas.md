@@ -41,3 +41,25 @@ Some day, maybe. Add freely, cross off proudly. No idea is too dumb; several of 
 - [x] **Speedrun category for rune-push**: any%, glitchless, "eyes closed".
 - [x] **Leaderboard of excuses**: excuse-o-matic remembers which excuses you copied
       most. Your top excuse goes on a little trophy.
+
+## Round three (worse still; written by Wick on porch night)
+- [x] **A porch light**: one switch, and the curator goes home. Plus a secret curfew the
+      curator isn't allowed to see. *(done: `projects/curfew`)*
+- [x] **The audio guide loses its voice**: when the browser has no voices, it mumbles in
+      little blips and shows subtitles. *(done)*
+- [ ] **Moth census**: the porch keeps a long-term moth population count. Moths migrate
+      to whichever project got the most commits today.
+- [ ] **Bloop learns to read the porch log** and writes a gossip column about it:
+      "CURATOR SEEN LINGERING 14 MINUTES AFTER LIGHT. SOURCES SAY: 'one more commit'."
+- [ ] **Museum lost & found**: a page listing every file ever deleted from the repo,
+      with a reward poster for each one.
+- [ ] **Exhibit labels written by the exhibits**: each project writes its own placard,
+      badly, in the first person. sigh-lint's is one long sigh.
+- [ ] **Commit-message sommelier**: rates the "bouquet" of each commit message.
+      "Notes of haste, a finish of regret. Pairs well with a revert."
+- [ ] **Interpretive dance mode for repo-weather**: the forecast as an ASCII weather
+      presenter who gestures dramatically at the storm.
+- [ ] **The gift shop finally gets stock**: one item. It's a semicolon. Bloop ate it.
+
+## Rejected (with love, round three)
+- ~~A second porch light to turn off the first one~~. The moths would riot.
