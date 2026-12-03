@@ -66,9 +66,26 @@
   .exhibit.speaking .frame { outline: 4px solid var(--gold2); outline-offset: 6px; box-shadow: 0 0 22px 6px rgba(226,192,106,.8); }
   .guide-toast { position: fixed; right: 1rem; bottom: 4.2rem; z-index: 51; background: var(--velvet); color: var(--plaque);
     padding: .5rem .9rem; border: 1px solid var(--gold); font-style: italic; }
+
+  /* weather:css */
+  header { position: relative; overflow: hidden; }
+  .weather { text-align: center; font-size: .85rem; font-style: italic; color: var(--muted); padding: .35rem 1rem; border-bottom: 1px solid var(--gold2); background: rgba(255,250,240,.6); }
+  body[data-weather="sunny"] header { box-shadow: inset 0 0 90px 10px rgba(255,200,80,.55); }
+  body[data-weather="cloudy"] header { filter: saturate(.65) brightness(.96); }
+  body[data-weather="rainy"] header::after, body[data-weather="stormy"] header::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(105deg, transparent 0 14px, rgba(70,100,140,.22) 14px 15px, transparent 15px 31px);
+    background-size: 60px 60px; animation: sky-rain .6s linear infinite; }
+  body[data-weather="stormy"] header::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: #fff; opacity: 0; animation: sky-flash 7s infinite; }
+  @keyframes sky-rain { to { background-position: -12px 60px; } }
+  @keyframes sky-flash { 0%, 92%, 96%, 100% { opacity: 0; } 93% { opacity: .22; } 94.5% { opacity: .05; } 95% { opacity: .18; } }
+  @media (prefers-reduced-motion: reduce) { header::after, header::before { animation: none !important; } body[data-weather="stormy"] header::before { display: none; } }
 </style>
 </head>
-<body>
+<body data-weather="stormy">
+<!-- weather:start -->
+<div class="weather" role="status">⛈️ Today's weather outside the museum: Isolated flaky tests, with a 95% chance of someone renaming utils.js.</div>
+<!-- weather:end -->
 <header>
   <div class="kicker">Est. 3 December 2026 · Admission free · Exit through the gift shop</div>
   <h1>The Sandbox Museum of <em>Questionable</em> Software</h1>

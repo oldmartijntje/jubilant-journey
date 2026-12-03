@@ -54,6 +54,7 @@ const loves = ['semicolons', 'tabs', 'bugs', 'pizza', 'cables'];
 const hates = ['kale', 'spaces', 'meetings', 'salad'];
 const feed = (s, food = 'mystery') => {
   food = food.toLowerCase();
+  s.crumbs = [...(s.crumbs || []), { food, at: Date.now() }].slice(-5);
   if (['poetry', 'poem', 'haiku', 'a haiku'].includes(food)) {
     s.hunger = clamp(s.hunger - 10); s.affection = clamp(s.affection + 5);
     say(cyan(`${s.name} chews the ${food} slowly, closes its eyes, and is moved to recite.`));

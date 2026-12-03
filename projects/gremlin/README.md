@@ -19,3 +19,5 @@ node gremlin.mjs [command]
 | `recite` | recites a haiku built from the repo by [commit-haiku](../commit-haiku/), in a style matching its mood (feeding it `poetry` or `haiku` does the same) |
 
 State lives in `state.json` (created on first run). Stats drift with real time: leave it alone and it gets hungry, chaotic, and a bit lonely. Rare events lurk (~1 in 50).
+
+Crossover: `feed` also records the food in `state.json` (`crumbs`, last 5 with timestamps); `projects/aquarium` reads them and sinks the food into the tank.

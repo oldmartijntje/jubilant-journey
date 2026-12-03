@@ -43,5 +43,10 @@ of how few bugs were found, which is the correct emotion for QA.
 - Nobody has heard sandbox-radio. Including its author. Especially its author.
 - ~~The aquarium fish overlap like it's rush hour.~~ Depth-sorted now.
 
+## Weather
+`museum.mjs` now sets the museum's sky from repo-weather. It came out **stormy**:
+29 TODO/FIXME/HACK found. Almost all of them are in the tools that *look for*
+TODOs. The weather station is causing the weather. I am not fixing this. It's perfect.
+
 ## Mood
-good soup
+good soup (with a chance of thunder)

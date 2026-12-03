@@ -39,3 +39,5 @@ A real frame (`--once --no-color`):
 :....:....:....:....:....:....:....:....:....:....:....:....:....:....:....:....
 .:::.:::.:::.:::.:::.:::.:::.:::.:::.:::.:::.:::.:::.:::.:::.:::.:::.:::.:::.:::
 ```
+
+Crossover: food you `feed` the gremlin (last 24h, up to 5) sinks into the aquarium as pizza `◣`, semicolons `;`, bugs `ж` or `*`, labelled "from Bloop". Fish eat it (nom!), except kale, which they flee.

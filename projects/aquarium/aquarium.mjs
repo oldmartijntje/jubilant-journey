@@ -46,6 +46,15 @@ const fish = files.map((f, i) => {
     speed: 0.25 + rnd() * 0.9 - tier * 0.15, phase: rnd() * 1000, lane: rnd(), bob: rnd() * 6, label: i < 4 };
 });
 
+// ---- crumbs fed to Bloop (gremlin/state.json, read-only) sink into the tank ----
+const GLYPH = { pizza: '◣', semicolons: ';', bugs: 'ж' };
+let crumbs = [];
+try {
+  const st = JSON.parse(readFileSync(resolve(root, 'projects/gremlin/state.json'), 'utf8'));
+  crumbs = (st.crumbs || []).filter((c) => Date.now() - c.at < 864e5).slice(-5);
+} catch {}
+const foods = crumbs.map((c, i) => ({ glyph: GLYPH[c.food] ?? '*', kale: c.food === 'kale', t0: i * 6, fx: 0.15 + ((i * 37 + 11) % 60) / 100, nom: -1 }));
+
 // ---- scene ----
 function scene(W, H, t) {
   const g = Array.from({ length: H }, () => Array.from({ length: W }, () => [' ', 0]));
@@ -68,13 +77,24 @@ function scene(W, H, t) {
   const putSolid = (x, y, s, c) => { x = Math.round(x); y = Math.round(y);
     if (y < 0 || y >= H) return; const a = s.search(/\S/), b = s.search(/\s*$/);
     for (let i = Math.max(a, 0); i < b; i++) { const xx = x + i; if (xx >= 0 && xx < W) g[y][xx] = [s[i], c]; } };
+  const fy = (d) => Math.min(sandY - 1, 1 + (t - d.t0) * 0.15);
+  const live = foods.filter((d) => d.nom < 0 && t >= d.t0).map((d) => ({ d, x: Math.round(d.fx * (W - 12)) + 2, y: fy(d) }));
   for (const f of [...fish].sort((a, b) => a.tier - b.tier || a.phase - b.phase)) {
     const w = Math.max(...f.rows.map((r) => r.length)), h = f.rows.length, span = Math.max(1, W - w);
-    const p = ((f.phase + t * f.speed) % (2 * span)), right = p < span, x = right ? p : 2 * span - p;
+    const p = ((f.phase + t * f.speed) % (2 * span)); let right = p < span; const x = right ? p : 2 * span - p;
     const top = 1 + f.lane * Math.max(0, sandY - h - 2) + Math.sin(t / 6 + f.bob) * 0.8;
+    for (const o of live) { const dx = o.x - (x + w / 2), dy = o.y - (top + h / 2);
+      if (Math.abs(dx) > 8 || Math.abs(dy) > 3) continue;
+      right = o.d.kale ? dx < 0 : dx > 0;
+      if (!o.d.kale && Math.abs(dx) <= w / 2 + 1 && Math.abs(dy) <= h / 2 + 1) o.d.nom = t; }
     const rows = right ? f.rows : mirror(f.rows);
     rows.forEach((r, k) => putSolid(x, top + k, r, f.color));
     if (f.label) put(x + (w - f.name.length) / 2, top + h, f.name, 2);
+  }
+  for (const d of foods) {
+    if (d.nom >= 0 && t - d.nom < 6) put(Math.round(d.fx * (W - 12)) + 2, Math.round(fy(d)), 'nom', 93);
+    else if (d.nom < 0 && t >= d.t0) { const x = Math.round(d.fx * (W - 12)) + 2, y = Math.round(fy(d));
+      put(x, y, d.glyph, d.kale ? 32 : 93); put(x + 1, y, d.kale ? ' kale (Bloop hates it)' : ' from Bloop', 2); }
   }
   // Bloop in a sub / rubber duck, occasional
   const bc = t % 500; if (bc < 120) { const x = bc / 120 * (W + 14) - 12, y = Math.floor(H / 2);

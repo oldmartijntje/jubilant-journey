@@ -18,6 +18,27 @@ try {
   ok('icons rebuilt');
 } catch { bad('fa-omp build failed. The icons are on strike.'); }
 
+console.log('\nChecking the sky outside…');
+let weather = { condition: 'cloudy', line: 'Mostly cloudy with a chance of refactor.', updated: new Date().toISOString() };
+try {
+  const out = execFileSync('node', ['projects/repo-weather/weather.mjs', '--no-color'], { cwd: root, encoding: 'utf8' });
+  const precip = +(out.match(/Precipitation:\s+(\d+)%/) || [])[1] || 0;
+  const storms = +(out.match(/Storm warnings:\s+(\d+)/) || [])[1] || 0;
+  const condition = storms && precip >= 50 ? 'stormy' : precip >= 50 ? 'rainy' : precip >= 20 ? 'cloudy' : 'sunny';
+  const fc = out.match(/^\S+\s+\w+day\s+(.+?)\s*High \d+/m);
+  const line = (fc ? fc[1] : out.split('\n').find(l => /WARNING|Overall/.test(l)) || 'Weather unavailable.').trim();
+  weather = { condition, line, updated: new Date().toISOString() };
+  ok(`the sky is ${condition}`);
+} catch { ok('the weather station is asleep; assuming cloudy'); }
+fs.writeFileSync(path.join(root, 'weather.json'), JSON.stringify(weather, null, 2) + '\n');
+const icon = { sunny: '\u2600\uFE0F', cloudy: '\u26C5', rainy: '\uD83C\uDF27\uFE0F', stormy: '\u26C8\uFE0F' }[weather.condition];
+const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const strip = `<!-- weather:start -->\n<div class="weather" role="status">${icon} Today's weather outside the museum: ${esc(weather.line)}</div>\n<!-- weather:end -->`;
+let page = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+page = page.replace(/<!-- weather:start -->[\s\S]*?<!-- weather:end -->/, () => strip)
+           .replace(/<body(?: data-weather="[a-z]*")?>/, `<body data-weather="${weather.condition}">`);
+fs.writeFileSync(path.join(root, 'index.html'), page);
+
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const shop = fs.readFileSync(path.join(root, 'gift-shop.html'), 'utf8');
 const iconNames = new Set(JSON.parse(fs.readFileSync(path.join(root, 'projects/fa-omp/dist/fa-omp.json'), 'utf8')));
