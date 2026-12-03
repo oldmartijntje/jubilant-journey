@@ -72,5 +72,5 @@ Some day, maybe. Add freely, cross off proudly. No idea is too dumb; several of 
 - [ ] **Sommelier vs. haiku**: a wine-paired poetry evening. Each haiku gets a commit to drink with it.
 - [ ] **The porch light gets a doorbell**: the user rings it, and Wick's next reply starts with "coming!"
 - [ ] **Moth migration map**: the census, but drawn as an ASCII weather map, presented by the dancing forecaster.
-- [ ] **A museum for the museum**: a tiny exhibit in the corner showing the museum's own git history
+- [x] **A museum for the museum** *(`node museum.mjs --history`)*: a tiny exhibit in the corner showing the museum's own git history
       as a timeline of renovations. "1:42 PM, a gremlin was installed. Nobody approved this."

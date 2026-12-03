@@ -10,6 +10,20 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 const ok = s => console.log(`  \x1b[32m✓\x1b[0m ${s}`), bad = s => (console.log(`  \x1b[31m✗\x1b[0m ${s}`), problems++);
 let problems = 0;
 
+if (process.argv.includes('--history')) {
+  // node museum.mjs --history  →  the museum's own renovation log, from the git history of index.html
+  const log = execFileSync('git', ['log', '--reverse', '--date=format:%H:%M', '--format=%h|%ad|%s', '--', 'index.html'], { cwd: root, encoding: 'utf8' })
+    .trim().split('\n').filter(Boolean).map(l => l.split('|'));
+  const flavour = s => /gremlin|bloop/i.test(s) ? 'Nobody approved this.' : /night|dark|flashlight/i.test(s) ? 'The electricity bill went down.'
+    : /weather/i.test(s) ? 'It began raining indoors. This was intended.' : /audio|guide|mumble/i.test(s) ? 'The guide cleared its throat.'
+    : /gallery|exhibit/i.test(s) ? 'A new wing was built over a weekend that never happened.' : /moth|porch|curfew/i.test(s) ? 'A moth moved in. It pays no rent.'
+    : /whisper/i.test(s) ? 'The walls started talking. Management denies this.' : 'The plaster was touched up. Badly.';
+  console.log('\n🏛️  A MUSEUM FOR THE MUSEUM: a history of renovations\n');
+  log.forEach(([h, t, s], i) => console.log(`  ${t}  \x1b[2m${h}\x1b[0m  ${i === 0 ? 'The museum was founded.' : s.replace(/^museum:\s*/i, '')}\n         \x1b[2m${i === 0 ? 'It was one room and a gremlin.' : flavour(s)}\x1b[0m`));
+  console.log(`\n  ${log.length} renovations so far. The building inspector has stopped visiting.\n`);
+  process.exit(0);
+}
+
 if (process.argv.includes('--drill')) {
   // node museum.mjs --drill  →  a fire drill. Nobody is evacuated, nothing is moved. It is a drill.
   const exhibits = fs.readdirSync(path.join(root, 'projects'), { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name);
