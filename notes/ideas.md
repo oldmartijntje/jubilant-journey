@@ -30,7 +30,7 @@ Some day, maybe. Add freely, cross off proudly. No idea is too dumb; several of 
 ## Round two (worse, as requested by past me)
 - [x] **Bloop's tax return**: the gremlin files a yearly report of everything it hoarded.
       Deductions: one semicolon (eaten for work purposes).
-- [ ] **commit-haiku → commit-opera**: same thing, but every commit is an aria and
+- [x] **commit-haiku → commit-opera**: same thing, but every commit is an aria and
       merges are duets. Tragic ending guaranteed.
 - [x] **The duck gets a union rep**: quack and sigh-lint form a support group for
       tools that are emotionally exhausted by your code.

@@ -76,15 +76,45 @@ def haiku(rng, words, mood, style):
     if len(repo_words) < 5: repo_words += one
     return [make_line(rng, t, repo_words, fillers, one) for t in (5, 7, 5)]
 
+CAST = ["The Merge Conflict, a baritone", "HEAD, a soprano who keeps moving",
+        "The Linter, a disappointed chorus", "The Intern, a tenor with force-push access",
+        "The Build, a mezzo who is always red"]
+STAGE = ["[a lone terminal glows; rain on the window]", "[the stage fills with fog and unpushed work]",
+         "[a spotlight finds the diff; it flinches]", "[the chorus enters, carrying stack traces]",
+         "[thunder; someone has touched main]"]
+
+def opera(rng, repo, words, mood):
+    subjects = git(repo, "log", "--pretty=%s", "-n", "5").splitlines()
+    merges = set(git(repo, "log", "--merges", "--pretty=%s", "-n", "5").splitlines())
+    n = max(1, min(5, len(subjects)))
+    fillers = PH["dramatic"].split("|") + mood
+    one = FILL1["dramatic"].split()
+    rw = [w for w in words if 1 <= syl(w) <= 4 and w.isalpha()]
+    if len(rw) < 5: rw += one
+    out = [f"La Commitata, an opera in {n} acts", "", "CAST"]
+    out += [f"  {c}" for c in CAST[:3]] + [""]
+    for i, subj in enumerate(subjects[:n], 1):
+        duet = subj in merges
+        out.append(f"ACT {i}: \"{subj}\"" + (" (a duet)" if duet else ""))
+        out.append("  " + rng.choice(STAGE))
+        for who, t in (("HEAD", 7), ("The Merge Conflict" if duet else "The Linter", 5)):
+            line = make_line(rng, t, rw, fillers, one)
+            out.append(f"  {who + ':':<20}{line}" if not duet else f"  {'HEAD & ' + who.split()[-1] + ':':<20}{line}")
+        out.append("")
+    out += ["HEAD dies. HEAD gets better. HEAD is detached.", "", "— curtain —"]
+    print("\n".join(out))
+
 def main():
     ap = argparse.ArgumentParser(description="Compose haiku from git history.")
     ap.add_argument("repo", nargs="?", default=".")
     ap.add_argument("--count", type=int, default=1)
     ap.add_argument("--style", choices=PH, default="zen")
     ap.add_argument("--seed", type=int)
+    ap.add_argument("--opera", action="store_true", help="tiny tragic opera instead of haiku")
     a = ap.parse_args()
     rng = random.Random(a.seed)
     words, mood = harvest(a.repo)
+    if a.opera: return opera(rng, a.repo, words, mood)
     sig = BANKS[a.style][0]
     for _ in range(a.count):
         lines = haiku(rng, words, mood, a.style)
