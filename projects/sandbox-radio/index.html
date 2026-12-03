@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sandbox radio - broadcasting live from the sandbox</title>
+<style>
+  :root { --amber:#ffb454; --amber2:#ff8a3d; --wood:#4a2c1a; --wood2:#2e1a0f; --ink:#0c0a14; }
+  * { box-sizing: border-box; }
+  html,body { margin:0; min-height:100%; }
+  body {
+    background: radial-gradient(ellipse at 50% 20%, #241a3a 0%, #120d1f 55%, #07050d 100%);
+    color:#f3e3c8; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px;
+  }
+  .stars { position:fixed; inset:0; pointer-events:none;
+    background-image: radial-gradient(1px 1px at 12% 18%, #fff8 50%, transparent 51%),
+      radial-gradient(1px 1px at 78% 12%, #fff8 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 88% 40%, #fffa 50%, transparent 51%),
+      radial-gradient(1px 1px at 30% 70%, #fff6 50%, transparent 51%),
+      radial-gradient(1px 1px at 55% 8%, #fff7 50%, transparent 51%),
+      radial-gradient(1px 1px at 6% 62%, #fff6 50%, transparent 51%); }
+  .radio {
+    position:relative; width:min(760px,100%); padding:26px 28px 24px;
+    background: linear-gradient(160deg, #6b4128, var(--wood) 40%, var(--wood2));
+    border-radius:28px; border:2px solid #7d5236;
+    box-shadow: 0 30px 60px #000a, inset 0 2px 0 #ffffff22, inset 0 -6px 14px #0007;
+  }
+  .antenna { position:absolute; top:-70px; right:90px; width:4px; height:72px; background:linear-gradient(#ccc,#777);
+    transform:rotate(14deg); transform-origin:bottom; border-radius:2px; }
+  .antenna::after { content:""; position:absolute; top:-5px; left:-4px; width:12px; height:12px; border-radius:50%; background:#d6d6d6; }
+  header { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px; }
+  h1 { margin:0; font-size:1.15rem; letter-spacing:.18em; text-transform:uppercase; color:var(--amber); text-shadow:0 0 10px #ff8a3d88; }
+  .live { font-size:.75rem; letter-spacing:.2em; color:#ff6b6b; }
+  .live i { display:inline-block; width:9px; height:9px; border-radius:50%; background:#555; margin-right:6px; vertical-align:middle; }
+  .on .live i { background:#ff4d4d; box-shadow:0 0 8px #ff4d4d; }
+  .body { display:grid; grid-template-columns: minmax(0,1fr) 150px; gap:20px; }
+  .panel { min-width:0; background: var(--ink); border-radius:14px; border:2px solid #1c1308; padding:14px;
+    box-shadow: inset 0 0 30px #000, 0 0 0 3px #00000044; }
+  .dial { position:relative; height:74px; border-radius:8px; overflow:hidden;
+    background: linear-gradient(#3a2a10, #1d1406); box-shadow: inset 0 0 22px #ffb45455; }
+  .scale { position:absolute; inset:0;
+    background: repeating-linear-gradient(90deg, #ffcf8a 0 1px, transparent 1px 22px);
+    -webkit-mask: linear-gradient(transparent 55%, #000 56%, #000 80%, transparent 81%);
+            mask: linear-gradient(transparent 55%, #000 56%, #000 80%, transparent 81%); opacity:.75; }
+  .nums { position:absolute; left:0; right:0; top:10px; display:flex; justify-content:space-around; color:#ffcf8a; font-size:.7rem; opacity:.85; }
+  .needle { position:absolute; top:4px; bottom:4px; width:3px; background:#ff4a3a; box-shadow:0 0 10px #ff4a3a; left:40%; border-radius:2px; transition:left 1.6s ease-in-out; }
+  .freq { margin-top:8px; font-size:.8rem; color:var(--amber); text-align:right; }
+  canvas { display:block; width:100%; height:130px; margin-top:12px; background:#05040a; border-radius:8px; border:1px solid #2a1d10; }
+  .np { margin-top:12px; font-size:.7rem; letter-spacing:.15em; color:#a98a62; text-transform:uppercase; }
+  .song { font-size:1.05rem; color:var(--amber); min-height:1.4em; margin-top:2px; text-shadow:0 0 8px #ff8a3d55; }
+  .ticker { margin-top:12px; overflow:hidden; white-space:nowrap; background:#150f08; border:1px solid #2a1d10; border-radius:6px; padding:7px 0; }
+  .ticker span { display:inline-block; padding-left:100%; animation: scroll 28s linear infinite; color:#9be37a; font-size:.85rem; }
+  @keyframes scroll { to { transform: translateX(-100%); } }
+  .side { display:flex; flex-direction:column; gap:12px; justify-content:center; }
+  .grille { height:70px; border-radius:10px; background: repeating-linear-gradient(0deg, #1a0f08 0 5px, #2e1a0f 5px 9px); border:2px solid #20120a; }
+  button { font:inherit; cursor:pointer; color:#2a1608; background:linear-gradient(#ffd08a,#e89a4a); border:0; border-radius:10px;
+    padding:10px 8px; font-weight:700; box-shadow:0 4px 0 #8a4f1f, 0 6px 10px #0006; }
+  button:active { transform:translateY(3px); box-shadow:0 1px 0 #8a4f1f; }
+  button:focus-visible, input:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+  button[aria-pressed="true"] { background:linear-gradient(#b6ff9a,#6fc24c); box-shadow:0 4px 0 #3b7a25; }
+  button.play { font-size:1.05rem; padding:14px 8px; }
+  label { font-size:.7rem; letter-spacing:.12em; color:#d9bf99; text-transform:uppercase; display:block; }
+  input[type=range] { width:100%; accent-color:#ffb454; }
+  .msg { display:none; margin-top:12px; padding:10px 12px; background:#3a1e1e; border:1px solid #a55; border-radius:8px; font-size:.85rem; }
+  footer { margin-top:12px; font-size:.7rem; color:#a98a62; text-align:center; }
+  @media (max-width:640px){ .body { grid-template-columns:1fr; } .side { flex-direction:row; flex-wrap:wrap; } .side > * { flex:1 1 120px; } .grille{display:none;} }
+  @media (prefers-reduced-motion: reduce){ .ticker span { animation:none; padding-left:12px; white-space:normal; } .needle { transition:none; } }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<main class="radio" id="radio">
+  <div class="antenna"></div>
+  <header>
+    <h1>Sandbox Radio</h1>
+    <div class="live"><i></i>LIVE FROM THE SANDBOX</div>
+  </header>
+  <div class="body">
+    <div class="panel">
+      <div class="dial">
+        <div class="scale"></div>
+        <div class="nums"><span>88</span><span>92</span><span>96</span><span>100</span><span>104</span><span>108</span></div>
+        <div class="needle" id="needle"></div>
+      </div>
+      <div class="freq" id="freq">FM 98.4 MHz</div>
+      <canvas id="viz" width="640" height="130" aria-label="audio visualiser"></canvas>
+      <div class="np">now playing</div>
+      <div class="song" id="song">(radio is warming up its tubes)</div>
+      <div class="ticker" aria-live="polite"><span id="ticker">Welcome to Sandbox Radio. Press play. Nothing in here is real, including the traffic.</span></div>
+      <div class="msg" id="msg" role="alert"></div>
+    </div>
+    <div class="side">
+      <div class="grille"></div>
+      <button class="play" id="play" aria-pressed="false">&#9654; Play</button>
+      <button id="skip">Skip song</button>
+      <button id="crackle" aria-pressed="false">More crackle</button>
+      <div><label for="vol">Volume</label><input type="range" id="vol" min="0" max="100" value="60"></div>
+    </div>
+  </div>
+  <footer>generated live in your browser. no audio files were harmed.</footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var AC = window.AudioContext || window.webkitAudioContext;
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- seeded RNG ----------
+  function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function pick(r, arr) { return arr[Math.floor(r() * arr.length)]; }
+
+  // ---------- silly text ----------
+  var W = {
+    subj: ['gremlin', 'duck', 'soup', 'a sleepy raccoon', 'the intern', 'my last brain cell', 'a lost semicolon', 'the cron job', 'a polite goose', 'cold coffee', 'the staging server'],
+    verb: ['naps on', 'argues with', 'waltzes past', 'files a ticket about', 'hums to', 'apologises to', 'hides inside', 'dreams of'],
+    obj: ['the server rack', 'the merge conflict', 'a bathtub', 'tuesday', 'the load balancer', 'a rubber duck', 'the build pipeline', 'the sandbox', 'a tiny keyboard'],
+    tail: ['', '', ', 3am', ', again', ' (slowed)', ', part ii', ' (lo-fi mix)']
+  };
+  function title(r) {
+    var k = r();
+    if (k < 0.3) return pick(r, W.subj) + ' ' + pick(r, W.verb) + ' ' + pick(r, W.obj) + pick(r, W.tail);
+    if (k < 0.55) return 'soup for ' + pick(r, ['the merge conflict', 'the intern', 'a broken build', 'the on-call engineer']);
+    if (k < 0.8) return pick(r, ['duck in a bathtub', 'raccoon in the ceiling', 'goose at the standup', 'bug in a jar']) + pick(r, W.tail);
+    return pick(r, ['slow waltz for', 'lullaby for', 'elevator music for', 'ode to']) + ' ' + pick(r, W.obj);
+  }
+  var ARTISTS = ['Bloop', 'DJ Semicolon', 'The Null Pointers', 'Mr. Cache Miss', 'Soggy Toast', 'Lil Regex', 'Gremlin & Sons'];
+  var PRE = ['that was', 'you just heard', 'coming off the decks:', 'smooth, that was'];
+  var ON = ['semicolons', 'the heap', 'a rack of sleepy servers', 'rubber ducks', 'a broken staging env', 'bubble wrap'];
+  var NEWS = ['traffic update: 3 PRs backed up on the main branch',
+    'weather: light drizzle of deprecation warnings, clearing by noon',
+    'reminder: the sandbox is not production. we checked. twice.',
+    'a gremlin has been spotted near the server rack. he seems fine.',
+    'lost and found: one semicolon, answers to "line 42"',
+    'sponsor: tabs vs spaces, a mild disagreement since 1999',
+    'this hour of lo-fi is brought to you by a single lukewarm coffee',
+    'the build is green. please do not look at it directly',
+    'breaking: local duck declines to review code, cites bath'];
+  function announce(r, prevSong) {
+    if (prevSong && r() < 0.55) return pick(r, PRE) + ' "' + prevSong + '" by ' + pick(r, ARTISTS) + ' on ' + pick(r, ON);
+    return pick(r, NEWS);
+  }
+
+  // ---------- music data ----------
+  // chords as semitone offsets from root, jazzy 7ths
+  var Q = { maj7: [0, 4, 7, 11], m7: [0, 3, 7, 10], dom7: [0, 4, 7, 10], m9: [0, 3, 7, 10, 14], maj9: [0, 4, 7, 11, 14] };
+  var PROGS = [
+    [[2, 'm7'], [7, 'dom7'], [0, 'maj7'], [9, 'dom7']],      // ii V I VI
+    [[0, 'maj9'], [9, 'm7'], [2, 'm7'], [7, 'dom7']],        // I vi ii V
+    [[9, 'm9'], [2, 'm7'], [7, 'dom7'], [0, 'maj7']],        // vi ii V I
+    [[5, 'maj7'], [4, 'm7'], [9, 'm7'], [2, 'm9']]           // IV iii vi ii
+  ];
+  var KEYS = [48, 50, 53, 55, 57]; // C D F G A (midi, octave 3)
+  var mtof = function (m) { return 440 * Math.pow(2, (m - 69) / 12); };
+
+  // ---------- state ----------
+  var ctx, master, comp, vol, lp, analyser, noiseBuf, padBus, crackleOn = false;
+  var playing = false, timer = null, nextTime = 0, step = 0, bar = 0, song = null, lastTitle = '';
+  var songCounter = 0, rootSeed = (Date.now() & 0xffff);
+
+  function newSong() {
+    songCounter++;
+    var seed = (rootSeed * 7919 + songCounter * 104729) | 0;
+    var r = mulberry(seed);
+    var prog = pick(r, PROGS);
+    var s = {
+      r: r, title: title(r), prog: prog, key: pick(r, KEYS),
+      bpm: 75 + Math.floor(r() * 11), swing: 0.12 + r() * 0.08,
+      kickPat: pick(r, [[0, 7, 10], [0, 6, 10], [0, 7, 11]]),
+      bassStyle: Math.floor(r() * 2), bars: 8, voice: Math.floor(r() * 2)
+    };
+    return s;
+  }
+
+  // ---------- audio building ----------
+  function setup() {
+    ctx = new AC();
+    master = ctx.createGain(); master.gain.value = 0.3;
+    comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -18; comp.knee.value = 12; comp.ratio.value = 6; comp.attack.value = 0.005; comp.release.value = 0.2;
+    var limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.value = -3; limiter.knee.value = 0; limiter.ratio.value = 20; limiter.attack.value = 0.001; limiter.release.value = 0.05;
+    vol = ctx.createGain(); vol.gain.value = Math.pow($('vol').value / 100, 2);
+    analyser = ctx.createAnalyser(); analyser.fftSize = 512; analyser.smoothingTimeConstant = 0.8;
+    // warm wobbling low-pass over the musical bus
+    lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200; lp.Q.value = 0.7;
+    var lfo = ctx.createOscillator(), lfoG = ctx.createGain();
+    lfo.frequency.value = 0.18; lfoG.gain.value = 600; lfo.connect(lfoG); lfoG.connect(lp.frequency); lfo.start();
+    padBus = ctx.createGain(); padBus.gain.value = 1;
+    padBus.connect(lp); lp.connect(comp);
+    comp.connect(master); master.connect(limiter); limiter.connect(vol); vol.connect(ctx.destination); vol.connect(analyser);
+    // noise buffer
+    var len = ctx.sampleRate * 2; noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var d = noiseBuf.getChannelData(0); for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  }
+
+  function noise(t, dur, type, freq, q, gain, dest) {
+    var src = ctx.createBufferSource(); src.buffer = noiseBuf;
+    src.loopStart = 0; src.loop = true;
+    var f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+    var g = ctx.createGain(); g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    src.connect(f); f.connect(g); g.connect(dest || comp);
+    src.start(t, Math.random()); src.stop(t + dur + 0.02);
+  }
+  function kick(t) {
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+    g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+    o.connect(g); g.connect(comp); o.start(t); o.stop(t + 0.4);
+  }
+  function snare(t) { noise(t, 0.2, 'bandpass', 1800, 0.8, 0.45); noise(t, 0.08, 'highpass', 5000, 0.5, 0.15);
+    var o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(190, t); o.frequency.exponentialRampToValueAtTime(130, t + 0.08);
+    g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12); o.connect(g); g.connect(comp); o.start(t); o.stop(t + 0.15); }
+  function hat(t, open) { noise(t, open ? 0.18 : 0.04, 'highpass', 7500, 0.7, open ? 0.14 : 0.1); }
+  function bass(t, midi, dur) {
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'triangle'; o.frequency.value = mtof(midi);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.5, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(comp); o.start(t); o.stop(t + dur + 0.05);
+  }
+  // detuned warm pad / e-piano-ish tone with soft attack and decay
+  function chordVoice(t, midi, dur, voice) {
+    var det = [-7, 0, 6];
+    for (var i = 0; i < det.length; i++) {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = voice ? 'triangle' : 'sawtooth';
+      o.frequency.value = mtof(midi); o.detune.value = det[i] + (Math.random() - 0.5) * 4;
+      var peak = voice ? 0.05 : 0.025;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(peak, t + (voice ? 0.015 : 0.25));
+      g.gain.exponentialRampToValueAtTime(peak * 0.35, t + dur * 0.6);
+      g.gain.exponentialRampToValueAtTime(0.0005, t + dur);
+      o.connect(g); g.connect(padBus); o.start(t); o.stop(t + dur + 0.05);
+    }
+  }
+  function click(t) {
+    noise(t, 0.012 + Math.random() * 0.02, 'highpass', 2500 + Math.random() * 4000, 1, 0.05 + Math.random() * 0.08);
+  }
+
+  // ---------- scheduler ----------
+  function stepDur() { return 60 / song.bpm / 4; } // 16th
+  function scheduleStep(s, t) {
+    var r = song.r, sd = stepDur();
+    var inBar = s % 16;
+    var chordIdx = Math.floor(bar % 4);
+    var ch = song.prog[chordIdx];
+    var root = song.key + ch[0], notes = Q[ch[1]];
+    var swingOff = (inBar % 2 === 1) ? song.swing * sd * 2 : 0;
+    var tt = t + swingOff;
+    // drums
+    if (song.kickPat.indexOf(inBar) >= 0) kick(tt);
+    if (inBar === 4 || inBar === 12) snare(tt + 0.012);
+    if (inBar % 2 === 0) hat(tt, inBar === 14); else if (r() < 0.35) hat(tt, false);
+    // chords on 1 and the "and of 2"
+    if (inBar === 0) { for (var i = 0; i < notes.length; i++) chordVoice(tt, root + 12 + notes[i], sd * 14, song.voice); }
+    if (inBar === 6 && r() < 0.6) { for (var j = 1; j < notes.length; j++) chordVoice(tt, root + 12 + notes[j], sd * 4, song.voice); }
+    // lazy bass
+    if (inBar === 0) bass(tt, root - 12, sd * 6);
+    if (inBar === 8 + song.bassStyle * 2) bass(tt, root - 12 + (song.bassStyle ? 7 : 0), sd * 4);
+    if (inBar === 14 && r() < 0.4) bass(tt, root - 12 + 12, sd * 2);
+    // vinyl crackle
+    var p = crackleOn ? 0.55 : 0.12;
+    if (r() < p) click(t + r() * sd);
+    if (crackleOn && r() < 0.3) click(t + r() * sd);
+    if (inBar === 0) noise(t, 0.3, 'lowpass', 400, 0.5, crackleOn ? 0.012 : 0.005);
+  }
+  function loop() {
+    if (!playing) return;
+    while (nextTime < ctx.currentTime + 0.15) {
+      var inBar = step % 16;
+      if (inBar === 0 && step > 0) {
+        bar++;
+        if (bar >= song.bars) { startSong(); }
+      }
+      scheduleStep(step, nextTime);
+      nextTime += stepDur(); step++;
+    }
+    timer = setTimeout(loop, 40);
+  }
+  function startSong() {
+    var prev = lastTitle;
+    song = newSong(); bar = 0;
+    lastTitle = song.title;
+    $('song').textContent = song.title + '  (' + song.bpm + ' bpm)';
+    var ann = announce(mulberry(Date.now() & 0xffffff), prev);
+    $('ticker').textContent = ann + '   //   up next: "' + song.title + '"';
+    // restart ticker animation
+    var tk = $('ticker'); tk.style.animation = 'none'; void tk.offsetWidth; tk.style.animation = '';
+    drift(true);
+  }
+
+  // ---------- dial ----------
+  var needleX = 40, freq = 98.4;
+  function drift(jump) {
+    needleX = jump ? 15 + Math.random() * 70 : Math.max(5, Math.min(95, needleX + (Math.random() - 0.5) * 6));
+    $('needle').style.left = needleX + '%';
+    freq = 88 + needleX / 100 * 20; $('freq').textContent = 'FM ' + freq.toFixed(1) + ' MHz';
+  }
+  setInterval(function () { if (playing) drift(false); }, 2500);
+
+  // ---------- visualiser ----------
+  var cv = $('viz'), c2 = cv.getContext('2d'), buf = null;
+  function draw() {
+    requestAnimationFrame(draw);
+    var w = cv.width, h = cv.height;
+    c2.fillStyle = '#05040a'; c2.fillRect(0, 0, w, h);
+    c2.strokeStyle = '#ffb454'; c2.fillStyle = '#ffb454'; c2.shadowColor = '#ff8a3d'; c2.shadowBlur = reduce ? 0 : 8;
+    if (!analyser || !playing) {
+      c2.beginPath(); c2.moveTo(0, h / 2); c2.lineTo(w, h / 2); c2.lineWidth = 1.5; c2.stroke(); return;
+    }
+    if (!buf) buf = new Uint8Array(analyser.frequencyBinCount);
+    if (reduce) { // simplified: a single level bar, no flicker
+      analyser.getByteTimeDomainData(buf); var m = 0;
+      for (var k = 0; k < buf.length; k++) m = Math.max(m, Math.abs(buf[k] - 128));
+      c2.fillRect(0, h / 2 - 4, w * Math.min(1, m / 60), 8); return;
+    }
+    analyser.getByteFrequencyData(buf);
+    var bars = 48, bw = w / bars;
+    for (var i = 0; i < bars; i++) {
+      var v = buf[Math.floor(Math.pow(i / bars, 1.6) * 120)] / 255;
+      c2.globalAlpha = 0.35; c2.fillRect(i * bw + 1, h - v * h * 0.9, bw - 2, v * h * 0.9);
+    }
+    c2.globalAlpha = 1;
+    analyser.getByteTimeDomainData(buf);
+    c2.beginPath(); c2.lineWidth = 2;
+    for (var x = 0; x < w; x++) { var y = buf[Math.floor(x / w * buf.length)] / 255 * h; x ? c2.lineTo(x, y) : c2.moveTo(x, y); }
+    c2.stroke();
+  }
+  draw();
+
+  // ---------- controls ----------
+  function showMsg(t) { var m = $('msg'); m.textContent = t; m.style.display = 'block'; }
+  function setPlaying(p) {
+    playing = p; $('play').innerHTML = p ? '&#10074;&#10074; Pause' : '&#9654; Play';
+    $('play').setAttribute('aria-pressed', p ? 'true' : 'false');
+    $('radio').classList.toggle('on', p);
+  }
+  $('play').addEventListener('click', function () {
+    if (!AC) { showMsg('Sorry, this browser has no Web Audio. The radio is purely decorative here (but it is very cosy).'); return; }
+    try {
+      if (!ctx) setup();
+      if (playing) {
+        clearTimeout(timer); setPlaying(false);
+        if (ctx.suspend) ctx.suspend();
+        return;
+      }
+      var go = function () {
+        setPlaying(true);
+        if (!song) startSong();
+        nextTime = ctx.currentTime + 0.08; loop();
+      };
+      if (ctx.state === 'suspended') ctx.resume().then(go, go); else go();
+    } catch (e) {
+      showMsg('The radio tripped over a cable (' + (e && e.message || 'audio error') + '). Try reloading.');
+      setPlaying(false);
+    }
+  });
+  $('skip').addEventListener('click', function () {
+    if (!playing) { $('ticker').textContent = 'skip what? press play first, champ.'; return; }
+    bar = 0; step = 0; startSong(); nextTime = ctx.currentTime + 0.08;
+  });
+  $('crackle').addEventListener('click', function () {
+    crackleOn = !crackleOn; this.setAttribute('aria-pressed', crackleOn ? 'true' : 'false');
+  });
+  $('vol').addEventListener('input', function () { if (vol) vol.gain.value = Math.pow(this.value / 100, 2); });
+  if (!AC) showMsg('Web Audio is not available in this browser, so the radio cannot play. Try a recent Chrome, Firefox or Safari.');
+})();
+</script>
+</body>
+</html>

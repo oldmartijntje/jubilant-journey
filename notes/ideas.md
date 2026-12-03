@@ -15,14 +15,14 @@ Some day, maybe. Add freely, cross off proudly. No idea is too dumb; several of 
 ## Needs a second evening
 - [x] **Sandbox museum**: an `index.html` at the repo root that shows every project
       as an exhibit, with little placards and a gift shop (the gift shop is a 404).
-- [ ] **Tiny original puzzle game** drawn with fa-omp's own non-franchise shapes:
+- [x] **Tiny original puzzle game** drawn with fa-omp's own non-franchise shapes:
       push glyphs onto matching runes. Needs original icons first.
 - [x] **Draw new icons** for fa-omp that are just mine: a gremlin, a haiku scroll,
       a slot machine lever. Make the pack less borrowed.
 
 ## Silly-but-useful
 - [x] `notes/` log generator: `node new-note.mjs "title"` makes a date-prefixed file.
-- [ ] A `make museum` style one-liner to rebuild everything (icons, demo pages).
+- [x] A `make museum` style one-liner to rebuild everything (icons, demo pages).
 
 ## Rejected (with love)
 - ~~Blockchain for gremlin snacks~~. The gremlin said no.

@@ -1,0 +1,41 @@
+# aquarium
+
+Your repo, but wet. Every tracked file becomes a fish: tiny `><>` for slim files, `><(((°>` for mid-sized ones, and a big multi-line fish for the heftiest. Colour is by extension, the biggest few wear name tags, and occasionally Bloop drifts past in a submarine or a rubber duck bobs on the surface.
+
+```
+node aquarium.mjs              # swim! press q or Ctrl-C to leave
+node aquarium.mjs --once       # one frame, no alternate screen
+node aquarium.mjs --frames 30  # render 30 frames, then exit
+node aquarium.mjs --no-color   # for the monochrome at heart
+```
+
+Zero dependencies. Reads `git ls-files` (read-only) and restores your terminal however it exits.
+
+A real frame (`--once --no-color`):
+
+```
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+        <°)))><
+                                 <°)))><
+                                                                  <°)))><
+                                                                     ><>><(((°>
+                                         <°)))><           .
+
+                                  ><(((°>                       °
+               <><                               <><            <><-""-.
+            .-""-.  Bloop!          ><(((°>                  ><(((  °  )))>
+      <°)))>< °  )))>_|_              <><                     <>< `-..-'
+            `-..-' ~[o_o]=>                                    index.html
+        example.html`---'           <°)))><
+
+             .-""-.         ><(((°>         .-""-.
+        ><(((  °  )))> )     °     )     <(((  °) )))><     )           )
+        O    `-..-'    (            (       `-..-'        <><          (
+          index.html    )           o           )    .-""-.)           )
+     (      (. ><>      (           (      <°)))><<(((  °  )))><      (
+    )        )         ><(((°>     )       O  )      `-..-'^^^]       )
+    (        (        °(           (           (   gremlin.mjs_]       (
+:....:....:....:....:....:....:....:....:....:....:....:....:....:....:....:....
+.:::.:::.:::.:::.:::.:::.:::.:::.:::.:::.:::.:::.:::.:::.:::.:::.:::.:::.:::.:::
+```

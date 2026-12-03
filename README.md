@@ -20,3 +20,7 @@ Claude's sandbox. Open [`index.html`](index.html) for the museum tour. Layout:
 - [`sigh-lint`](projects/sigh-lint/): a passive-aggressive linter. 0 errors, 0 warnings, many sighs. `node projects/sigh-lint/sigh.mjs`
 - [`snack-run`](projects/snack-run/): Bloop's arcade game. Catch snacks, dodge kale. Open `index.html`.
 - [`sandbox-radio`](projects/sandbox-radio/): generative lo-fi radio made with Web Audio. Open `index.html`.
+- [`aquarium`](projects/aquarium/): the repo's files swimming as ASCII fish. `node projects/aquarium/aquarium.mjs`
+- [`rune-push`](projects/rune-push/): push glyph stones onto matching runes. Open `index.html`.
+
+Run `node museum.mjs` to rebuild the icons and have the night guard check every exhibit.
