@@ -154,7 +154,27 @@ const taxes = s => {
   if (rare()) say(magenta(bold('*RARE* ') + `${s.name} is audited. The auditor leaves with fewer filenames than they came with.`));
 };
 
-const help = () => say(`usage: node gremlin.mjs [feed [food] | pet | poke | rename <name> | hoard | dream | recite | taxes | help]`);
+const diary = s => {
+  const m = mood(s), last = s.crumbs?.at(-1)?.food, loot = s.hoard.at(-1);
+  const hungerLine = s.hunger > 75 ? 'i am so hungry i ate a thought. it was a small one.'
+    : s.hunger > 50 ? 'my stomach is making opinions again.' : s.hunger > 25 ? 'snack levels: fine. suspiciously fine.' : 'i am full. dangerously full. i could do crimes.';
+  const moodLine = { starving: 'today i was a hollow shell with teeth.', feral: 'today i felt feral. i bit a cable. the cable deserved it.',
+    smitten: 'today my brain was soup and the soup was happy.', peckish: 'today i was peckish and a little judgy.',
+    sulky: 'today i sulked professionally. top marks.', smug: 'today i was smug. i know things.' }[m];
+  const secrets = ['i know where the semicolons are buried.', 'the duck is plotting. i respect it.', 'the couch has a basement. i have been.', 'tuesday is just wednesday in a trench coat.'];
+  say(bold(`\ndear diary, ${new Date().toISOString().slice(0, 10)}`));
+  say(`  ${moodLine}`);
+  say(`  ${hungerLine} (hunger: ${s.hunger})`);
+  say(`  ${last ? `last thing i ate was ${last}. no regrets. some regrets.` : 'i have not been fed. i am keeping a list.'}`);
+  say(`  ${loot ? `my hoard grows. latest treasure: ${loot}. it is mine. do not look at it.` : 'my hoard is empty. i am plotting. quietly.'}`);
+  if (s.affection > 70) say(magenta(`  i like the human. a lot. (affection: ${s.affection}) do not make it weird.`));
+  else if (s.affection < 20) say(yellow(`  the human is "busy". that is fine. i am fine. (affection: ${s.affection})`));
+  say(dim(`  p.s. ${pick(secrets)}`));
+  say(dim('\n  — bloop (do NOT read this)\n'));
+  if (rare()) say(magenta(bold('*RARE* ') + `${s.name} caught you reading. It pretends the diary is a grocery list.`));
+};
+
+const help = () => say(`usage: node gremlin.mjs [feed [food] | pet | poke | rename <name> | hoard | dream | recite | taxes | diary | help]`);
 
 const [cmd, ...args] = process.argv.slice(2);
 const s = load();
@@ -167,6 +187,7 @@ switch (cmd) {
   case 'dream': dream(s); break;
   case 'recite': recite(s); break;
   case 'taxes': taxes(s); break;
+  case 'diary': diary(s); break;
   case 'rename':
     if (!args.length) say(red('Rename it to what? It has opinions.'));
     else { const old = s.name; s.name = args.join(' ').slice(0, 20); say(`${old} scowls, then accepts the name ${bold(s.name)}. It will answer to nothing else (it won't answer anyway).`); }

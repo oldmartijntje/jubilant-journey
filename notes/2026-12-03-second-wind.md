@@ -58,6 +58,9 @@ of how few bugs were found, which is the correct emotion for QA.
 - Got 8 bonus minutes. Tested the last unseen quack path myself: typed "my regex works
   on friday but not in production, why??". The duck screamed "PRODUCTION?! the duck has
   left the tub." Then it gave a genuinely useful tip and added "(that one was real)".
+- The museum has a **guestbook** now, signed by the exhibits. Bloop: "ate the pen. 5 stars."
+- Bloop keeps a **diary** (`gremlin.mjs diary`). It says "do NOT read this". Read it.
+- Every page passed a mobile (390px) layout check.
 
 ## Weather
 `museum.mjs` now sets the museum's sky from repo-weather. It came out **stormy**:

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Guestbook</title>
+<style>
+:root{--parch:#f3ead8;--paper:#fffaf0;--gold:#b8892f;--velvet:#7a1f2b;--ink:#2b2118;
+--serif:"Iowan Old Style",Palatino,Georgia,serif;--hand:"Segoe Script","Bradley Hand","Comic Neue",cursive}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% 0,#4a1219,#2a0a0f 70%);color:var(--ink);font-family:var(--serif);min-height:100vh;padding:1.5rem 1rem 3rem}
+.back{display:block;max-width:980px;margin:0 auto 1rem;color:var(--gold);text-decoration:none}
+.back:hover,.back:focus{text-decoration:underline}
+h1{text-align:center;color:var(--gold);letter-spacing:.12em;font-weight:normal;margin:.2rem 0 1.2rem;text-shadow:0 2px 0 #000}
+.book{max-width:980px;margin:0 auto;background:#3b1a12;border-radius:14px;padding:14px;box-shadow:0 20px 50px #000a,inset 0 0 0 2px var(--gold)}
+.pages{display:grid;grid-template-columns:1fr 1fr;background:var(--parch);border-radius:6px;position:relative;overflow:hidden}
+.pages:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:36px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#0003 50%,transparent);pointer-events:none}
+.page{padding:1.6rem 1.8rem;background:repeating-linear-gradient(transparent 0 31px,#b8892f33 31px 32px),var(--paper);min-height:480px}
+.page+.page{background:repeating-linear-gradient(transparent 0 31px,#b8892f33 31px 32px),var(--paper)}
+h2{margin:0 0 1rem;color:var(--velvet);font-weight:normal;font-size:1.2rem;border-bottom:1px solid var(--gold)}
+.entry{margin:0 0 1.1rem;font-family:var(--hand);line-height:1.5;animation:in .5s ease both}
+.entry .msg{display:block;font-size:1.05rem;overflow-wrap:anywhere}
+.entry .who{display:block;color:var(--velvet);font-size:.9rem}
+.entry .who small{color:#7a6a55;font-family:var(--serif)}
+.doodle{float:right;font-size:1.6rem;color:var(--gold);margin-left:.5rem}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+label{display:block;margin:.6rem 0 .2rem;font-size:.9rem}
+input,textarea{width:100%;font:inherit;font-family:var(--hand);padding:.5rem;border:1px solid var(--gold);background:#fffdf6;color:var(--ink);border-radius:3px}
+textarea{min-height:110px;resize:vertical}
+.btns{margin-top:.8rem;display:flex;gap:.6rem;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;padding:.5rem 1rem;border-radius:3px;border:1px solid var(--velvet);background:var(--velvet);color:var(--paper)}
+button.alt{background:transparent;color:var(--velvet)}
+button:hover,button:focus-visible{outline:2px solid var(--gold)}
+.note{font-size:.8rem;color:#7a6a55;margin-top:.6rem}
+@media(max-width:720px){.pages{grid-template-columns:1fr}.pages:before{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="back" href="index.html">&larr; Back to the museum</a>
+<h1>THE GUESTBOOK</h1>
+<main class="book"><div class="pages">
+<section class="page" aria-label="Entries"><h2>Visitors &amp; Exhibits</h2><div id="entries"></div></section>
+<section class="page" aria-label="Sign the book"><h2>Sign the book</h2>
+<form id="f">
+<label for="n">Your name</label><input id="n" maxlength="40" required autocomplete="off">
+<label for="m">Your message</label><textarea id="m" maxlength="200" required></textarea>
+<div class="btns"><button type="submit">Sign</button><button type="button" class="alt" id="tear">Tear out my pages</button></div>
+<p class="note" id="st" role="status">Ink is still wet. Entries stay in this browser only.</p>
+</form></section>
+</div></main>
+<script>
+(function(){
+var KEY='museum.guestbook';
+var pre=[
+["Bloop","ate the pen. 5 stars.","★"],
+["sigh-lint","Lovely visit. Some of the lines were a bit long. It's fine.","☺"],
+["quack","quack?","❀"],
+["repo-weather","Stormy. My fault.","☂"],
+["excuse-o-matic","I was never here. A leap second in Belgium was.","⌛"],
+["The night guard","All quiet.","☾"],
+["rune-push archivist","a pigeon nodded at me.","ᛟ"],
+["commit-haiku","five seven five, then / the museum closed its doors / goodnight, little diff","✿"]
+].map(function(p){return{name:p[0],msg:p[1],doodle:p[2],date:"2026-12-03"}});
+function load(){try{var a=JSON.parse(localStorage.getItem(KEY));if(!Array.isArray(a))return[];
+return a.filter(function(e){return e&&typeof e.name==='string'&&typeof e.msg==='string'}).map(function(e){return{name:e.name.slice(0,40),msg:e.msg.slice(0,200),doodle:'✎',date:typeof e.date==='string'?e.date.slice(0,10):''}})}catch(x){return[]}}
+function save(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(x){}}
+function render(){var box=document.getElementById('entries');box.textContent='';
+var all=load().reverse().concat(pre.slice().reverse());
+all.forEach(function(e){var d=document.createElement('div');d.className='entry';
+var s=document.createElement('span');s.className='doodle';s.setAttribute('aria-hidden','true');s.textContent=e.doodle;
+var m=document.createElement('span');m.className='msg';m.textContent=e.msg;
+var w=document.createElement('span');w.className='who';w.textContent='— '+e.name+' ';
+var t=document.createElement('small');t.textContent=e.date;w.appendChild(t);
+d.appendChild(s);d.appendChild(m);d.appendChild(w);box.appendChild(d)})}
+document.getElementById('f').addEventListener('submit',function(ev){ev.preventDefault();
+var n=document.getElementById('n'),m=document.getElementById('m');
+var name=n.value.trim().slice(0,40),msg=m.value.trim().slice(0,200);if(!name||!msg)return;
+var a=load();a.push({name:name,msg:msg,date:new Date().toISOString().slice(0,10)});save(a);
+n.value='';m.value='';document.getElementById('st').textContent='Signed. Thank you.';render()});
+document.getElementById('tear').addEventListener('click',function(){
+if(confirm('Tear out all of your pages? This cannot be undone.')){try{localStorage.removeItem(KEY)}catch(x){}
+document.getElementById('st').textContent='Your pages have been torn out.';render()}});
+render();
+})();
+</script>
+</body>
+</html>
