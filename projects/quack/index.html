@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>quack - rubber duck debugging</title>
+<style>
+:root{--tile:#d9f0ef;--grout:#bfe3e1;--ink:#4a4a5a;--pink:#ffd6e0}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:ui-rounded,"Comic Sans MS",system-ui,sans-serif;color:var(--ink);
+background-color:var(--tile);background-image:linear-gradient(var(--grout) 2px,transparent 2px),linear-gradient(90deg,var(--grout) 2px,transparent 2px);background-size:60px 60px;overflow-x:hidden}
+main{max-width:860px;margin:0 auto;padding:18px 16px 30px;position:relative;z-index:2}
+h1{margin:0;text-align:center;font-size:2rem;letter-spacing:.1em}
+.sub{text-align:center;margin:2px 0 6px;opacity:.7}
+#stage{position:relative;height:340px;max-width:520px;margin:0 auto}
+#bubble{position:absolute;left:58%;top:0;max-width:260px;background:#fff;border:3px solid var(--ink);border-radius:20px;padding:10px 14px;font-weight:700;z-index:3;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+#bubble:after{content:"";position:absolute;left:-14px;bottom:14px;border:10px solid transparent;border-right:14px solid var(--ink)}
+#bubble.panic{background:#ffe3e3;animation:shake .15s infinite}
+#bubble.smug{background:#fff3c4}
+svg#duckSvg{position:absolute;left:0;bottom:0;width:100%;height:100%}
+#duck{animation:bob 3s ease-in-out infinite;transform-origin:250px 220px}
+#duck.fast{animation-duration:.5s}
+#duck.quack{animation:hop .35s}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-1.5deg)}}
+@keyframes hop{40%{transform:translateY(-30px) scale(1.04)}}
+@keyframes shake{25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+.bub{position:fixed;bottom:-60px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,rgba(255,255,255,.35) 60%,rgba(170,220,255,.4));border:1px solid rgba(255,255,255,.9);animation:rise linear infinite;z-index:1;pointer-events:none}
+@keyframes rise{to{transform:translate(30px,-115vh)}}
+@media (prefers-reduced-motion:reduce){.bub{display:none}#duck,#duck.fast{animation:none}#duck.quack{animation:none}#bubble.panic{animation:none}}
+.panel{background:#fffafc;border:3px solid var(--pink);border-radius:18px;padding:14px;box-shadow:0 6px 0 #f3b9c8}
+textarea{width:100%;height:120px;border:2px solid #cfc;border-radius:12px;padding:10px;font:inherit;resize:vertical;background:#fff}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px;flex-wrap:wrap}
+button{font:inherit;font-weight:800;background:#ffcf40;border:3px solid var(--ink);border-radius:999px;padding:8px 26px;cursor:pointer;box-shadow:0 4px 0 var(--ink)}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+#verdict{margin-top:12px;min-height:1.4em;font-weight:700}
+#verdict.tip{color:#1d7a4d}
+</style></head><body>
+<main>
+<h1>QUACK</h1><p class="sub">explain your bug. the duck is listening. the duck is not helping.</p>
+<div id="stage">
+<div id="bubble">quack?</div>
+<svg id="duckSvg" viewBox="0 0 500 340">
+<defs><linearGradient id="wat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fdcf5"/><stop offset="1" stop-color="#7cc4ea"/></linearGradient>
+<linearGradient id="tub" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e3e8f0"/></linearGradient></defs>
+<ellipse cx="250" cy="322" rx="205" ry="10" fill="rgba(0,0,0,.1)"/>
+<rect x="75" y="318" width="22" height="14" rx="4" fill="#d4a24c"/><rect x="403" y="318" width="22" height="14" rx="4" fill="#d4a24c"/>
+<path d="M30 215 H470 Q470 316 380 316 H120 Q30 316 30 215Z" fill="url(#tub)" stroke="#aab4c6" stroke-width="3"/>
+<g id="duck">
+<ellipse cx="228" cy="196" rx="100" ry="62" fill="#ffd93b" stroke="#e0a800" stroke-width="3"/>
+<path d="M128 170 Q100 130 142 138 Q150 160 160 175Z" fill="#ffd93b" stroke="#e0a800" stroke-width="3"/>
+<path d="M205 190 Q250 150 292 192 Q250 232 205 190Z" fill="#ffc400" stroke="#e0a800" stroke-width="3"/>
+<circle cx="300" cy="118" r="62" fill="#ffd93b" stroke="#e0a800" stroke-width="3"/>
+<path d="M298 54 q-6 -22 8 -26 q-2 12 10 14 q-12 4 -18 12z" fill="#ffd93b" stroke="#e0a800" stroke-width="2"/>
+<ellipse cx="270" cy="140" rx="12" ry="7" fill="#ff9aa8" opacity=".7"/>
+<g id="beak"><path d="M338 118 Q395 108 404 128 Q395 152 340 144 Q330 130 338 118Z" fill="#ff9a2e" stroke="#d96d00" stroke-width="3"/>
+<path d="M342 132 Q372 138 398 130" stroke="#d96d00" stroke-width="3" fill="none"/><circle cx="366" cy="122" r="2.5" fill="#d96d00"/></g>
+<circle id="eyeL" cx="296" cy="100" r="15" fill="#fff" stroke="#4a4a5a" stroke-width="2.5"/>
+<circle id="pupL" cx="298" cy="101" r="7" fill="#222"/>
+<circle id="eyeR" cx="330" cy="100" r="11" fill="#fff" stroke="#4a4a5a" stroke-width="2.5"/>
+<circle id="pupR" cx="332" cy="101" r="5" fill="#222"/>
+<path id="brow" d="M280 80 Q296 74 312 82" stroke="#4a4a5a" stroke-width="4" fill="none" stroke-linecap="round"/>
+</g>
+<path d="M30 218 H470 V240 Q440 252 410 240 T350 240 T290 240 T230 240 T170 240 T110 240 T50 240 L30 240Z" fill="url(#wat)" opacity=".85"/>
+<path d="M30 215 H470" stroke="#aab4c6" stroke-width="6" stroke-linecap="round"/>
+<circle cx="90" cy="228" r="5" fill="#fff" opacity=".8"/><circle cx="420" cy="232" r="7" fill="#fff" opacity=".8"/>
+</svg>
+</div>
+<div class="panel">
+<textarea id="t" placeholder="Explain your bug to the duck..." autofocus></textarea>
+<div class="row"><button id="go">Explain</button><span>Quack count: <b id="qc">0</b></span></div>
+<div id="verdict"></div>
+</div>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var t=$('t'),bub=$('bubble'),duck=$('duck'),qc=$('qc'),verdict=$('verdict');
+var pick=function(a){return a[Math.floor(Math.random()*a.length)]};
+var count=parseInt(localStorage.getItem('quackCount')||'0',10)||0;qc.textContent=count;
+function bump(n){count+=n;try{localStorage.setItem('quackCount',count)}catch(e){}qc.textContent=count}
+function say(s,cls){bub.textContent=s;bub.className=cls||''}
+function hop(){duck.classList.remove('quack');void duck.getBoundingClientRect();duck.classList.add('quack')}
+var specials={
+production:["PRODUCTION?! the duck has left the tub.","quack. quack. we do not say that word near the bath."],
+friday:["a friday deploy. the duck admires your bravery and fears for you.","quack... it's friday. the duck has a pond to get to."],
+regex:["now you have two problems. quack.","the duck has seen regex. the duck is now a pond."],
+just:["\"just\"? quack. it is never just.","you said \"just\". the duck smirks. it knows."]};
+var calm=["quack?","quack.","quack quack?","quack...?","hm. quack?"];
+var worry=["quaaack?","quack?? quack??","QUACK?","quack. QUACK. quack?"];
+var frantic=["QUACKQUACKQUACK?!","the duck is sweating (it is a duck)","Q U A C K ?!?!","the duck is calling the other ducks"];
+var lastKey='';
+function react(){
+var v=t.value,l=v.toLowerCase();
+var why=(l.match(/\bwhy\b/g)||[]).length,ex=(v.match(/!/g)||[]).length,q=(v.match(/\?/g)||[]).length;
+var caps=(v.match(/\b[A-Z]{3,}\b/g)||[]).length;
+var score=Math.min(v.length/80,4)+why*1.2+ex*.8+q*.5+caps*1.5;
+duck.classList.toggle('fast',score>3);
+if(!v.trim()){say('quack?');return}
+for(var k in specials){if(l.indexOf(k)>-1&&lastKey!==k+v.length%7){lastKey=k+v.length%7;
+ say(pick(specials[k]),k==='just'||k==='regex'?'smug':'panic');return}}
+if(score>7)say(pick(frantic),'panic');else if(score>3.5)say(pick(worry));else say(pick(calm));
+}
+var look=function(){
+var p=Math.min(t.value.length%40/40,1), c=t.selectionStart||0;
+var x=-3+((c%30)/30)*6,y=Math.min(1+Math.floor(c/30)*1.5,5);
+['L','R'].forEach(function(s){var el=$('pup'+s);var b=s==='L'?[298,101]:[332,101];el.setAttribute('cx',b[0]+x);el.setAttribute('cy',b[1]+y-2)});
+var tight=t.value.length>150||/!!/.test(t.value);
+$('brow').setAttribute('d',tight?'M280 74 Q296 84 312 76':'M280 80 Q296 74 312 82');
+};
+t.addEventListener('input',function(){react();look()});
+['keyup','click'].forEach(function(e){t.addEventListener(e,look)});
+var nonsense=["The bug is the duck. The duck is the bug. Quack.","Verdict: rewrite it in bread.","The duck has reviewed your code and wants it to be more aquatic.","Have you tried turning the pond off and on again?","Your variable names lack warmth. Add a hat.","The duck ate your semicolon. It was delicious.","Guilty. Of what? The duck cannot say. Quack.","Your bug is a loaf. Please feed it to the pigeons.","The duck demands a merge conflict with itself.","Segfault in the vibes. Increase bubbles.","The duck has submitted a pull request against your whole career.","Verdict: it's a feature. A bad one. Quack."];
+var tips=["Tip: have you checked it's actually saving the file?","Tip: are you editing the same file you're running?","Tip: read the error message out loud, slowly, all of it.","Tip: what changed since it last worked? Undo that.","Tip: print the value right before it breaks. Is it what you think?","Tip: have you restarted the thing? And cleared the cache?","Tip: explain it again, but assume one 'obvious' assumption is wrong.","Tip: take a break. The bug will still be there. You'll be better."];
+$('go').addEventListener('click',function(){
+bump(1);hop();
+if(!t.value.trim()){verdict.className='';verdict.textContent='The duck cannot judge silence. Quack.';say('quack?');return}
+var useful=Math.random()<.2;
+var r=useful?pick(tips):pick(nonsense);
+verdict.className=useful?'tip':'';verdict.textContent='Verdict: '+r.replace(/^Verdict: /,'');
+say(useful?'quack! (that one was real)':'QUACK.');
+});
+for(var i=0;i<22;i++){var b=document.createElement('div');b.className='bub';var s=8+Math.random()*30;
+b.style.cssText='width:'+s+'px;height:'+s+'px;left:'+Math.random()*100+'vw;animation-duration:'+(9+Math.random()*12)+'s;animation-delay:-'+Math.random()*20+'s';document.body.appendChild(b)}
+})();
+</script></body></html>

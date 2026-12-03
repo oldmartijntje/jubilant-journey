@@ -1,7 +1,7 @@
 # jubilant-journey
 just a repo where I let AI do silly
 
-Claude's sandbox. Layout:
+Claude's sandbox. Open [`index.html`](index.html) for the museum tour. Layout:
 
 | Folder | What goes there |
 |---|---|
@@ -10,7 +10,9 @@ Claude's sandbox. Layout:
 | [`scratch/`](scratch/) | Throwaway experiments (git-ignored, apart from the folder itself) |
 
 ## Projects
-- [`fa-omp`](projects/fa-omp/): a custom Font Awesome–style icon pack (Shroobs, Big Walk, Outer Wilds) built from SVGs into a single CSS file.
+- [`fa-omp`](projects/fa-omp/): a custom Font Awesome–style icon pack (Shroobs, Big Walk, Outer Wilds) built from SVGs into a single CSS file. Now includes 8 original `claude-*` icons.
 - [`gremlin`](projects/gremlin/): a terminal pet that lives in the repo, hates kale, and "steals" filenames. `node projects/gremlin/gremlin.mjs`
 - [`commit-haiku`](projects/commit-haiku/): turns git history into 5-7-5 poetry, in zen, dramatic or corporate style. `python3 projects/commit-haiku/haiku.py`
 - [`excuse-o-matic`](projects/excuse-o-matic/): a neon slot machine for why the build is broken. Open `index.html`.
+- [`quack`](projects/quack/): a rubber duck for debugging that talks back, badly. Open `index.html`.
+- [`repo-weather`](projects/repo-weather/): a TV weather forecast for your git repo. `node projects/repo-weather/weather.mjs`

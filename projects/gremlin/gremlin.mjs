@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const STATE = path.join(here, 'state.json');
@@ -53,6 +54,11 @@ const loves = ['semicolons', 'tabs', 'bugs', 'pizza', 'cables'];
 const hates = ['kale', 'spaces', 'meetings', 'salad'];
 const feed = (s, food = 'mystery') => {
   food = food.toLowerCase();
+  if (['poetry', 'poem', 'haiku', 'a haiku'].includes(food)) {
+    s.hunger = clamp(s.hunger - 10); s.affection = clamp(s.affection + 5);
+    say(cyan(`${s.name} chews the ${food} slowly, closes its eyes, and is moved to recite.`));
+    return recite(s);
+  }
   if (hates.includes(food)) {
     s.affection = clamp(s.affection - 10); s.chaos = clamp(s.chaos + 8);
     say(red(`${s.name} sniffs the ${food}, gags theatrically, and flings it into the void.`));
@@ -110,7 +116,23 @@ const dream = s => {
   if (rare()) say(magenta(bold('*RARE* ') + `The dream was a prophecy. It involves you, a ladder, and pudding. Be careful Thursday.`));
 };
 
-const help = () => say(`usage: node gremlin.mjs [feed [food] | pet | poke | rename <name> | hoard | dream | help]`);
+// crossover: borrow commit-haiku's brain. style follows mood.
+const recite = s => {
+  const style = { feral: 'dramatic', starving: 'dramatic', smug: 'corporate', sulky: 'corporate' }[mood(s)] ?? 'zen';
+  let out;
+  try {
+    out = execFileSync('python3', [path.join(REPO, 'projects', 'commit-haiku', 'haiku.py'), REPO, '--style', style],
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  } catch { return say(red(`${s.name} opens its mouth. Only a small "blorp" comes out. (commit-haiku is missing, or python3 is.)`)); }
+  const lines = out.split('\n').filter(l => l.includes('|') && !l.includes('—')).map(l => l.replace(/^\s*\|\s*|\s*\|\s*$/g, ''));
+  say(magenta(`${s.name} clears its throat${style === 'dramatic' ? ' MENACINGLY' : style === 'corporate' ? ' and adjusts a tiny tie' : ''}:`));
+  for (const l of lines) say('    ' + bold(l));
+  say(dim(`      — ${s.name}, ${pick(['poet laureate of the repo', 'gremlin, probably', 'who will now accept snacks', 'unpublished, misunderstood'])}`));
+  s.affection = clamp(s.affection + 3);
+  if (rare()) say(magenta(bold('*RARE* ') + `${s.name} bows. A single rose falls from the ceiling. Nobody knows who threw it.`));
+};
+
+const help = () => say(`usage: node gremlin.mjs [feed [food] | pet | poke | rename <name> | hoard | dream | recite | help]`);
 
 const [cmd, ...args] = process.argv.slice(2);
 const s = load();
@@ -121,6 +143,7 @@ switch (cmd) {
   case 'poke': poke(s); break;
   case 'hoard': hoard(s); break;
   case 'dream': dream(s); break;
+  case 'recite': recite(s); break;
   case 'rename':
     if (!args.length) say(red('Rename it to what? It has opinions.'));
     else { const old = s.name; s.name = args.join(' ').slice(0, 20); say(`${old} scowls, then accepts the name ${bold(s.name)}. It will answer to nothing else (it won't answer anyway).`); }

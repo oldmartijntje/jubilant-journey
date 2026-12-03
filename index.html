@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Sandbox Museum of Questionable Software</title>
+<link rel="stylesheet" href="projects/fa-omp/dist/fa-omp.css">
+<style>
+  :root {
+    --wall: #f3ead8; --wall2: #eadfc6; --ink: #2b2118; --gold: #b8892f; --gold2: #e2c06a;
+    --velvet: #7a1f2b; --plaque: #fffaf0; --muted: #6d5d4b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink);
+    font: 17px/1.55 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    background:
+      repeating-linear-gradient(90deg, transparent 0 46px, rgba(0,0,0,.025) 46px 48px),
+      linear-gradient(var(--wall), var(--wall2));
+    min-height: 100vh;
+  }
+  header { text-align: center; padding: 3.5rem 1rem 1.5rem; }
+  .kicker { letter-spacing: .35em; text-transform: uppercase; font-size: .75rem; color: var(--muted); }
+  h1 { font-size: clamp(2rem, 5vw, 3.4rem); margin: .3rem 0 .4rem; font-weight: 600; letter-spacing: .01em; }
+  h1 em { color: var(--velvet); }
+  .sub { color: var(--muted); font-style: italic; max-width: 40rem; margin: 0 auto; }
+  .rope {
+    height: 14px; margin: 2rem auto 0; max-width: 64rem;
+    background: radial-gradient(circle at 7px 7px, var(--gold2) 0 6px, var(--gold) 7px, transparent 8px) 0 0 / 120px 14px repeat-x,
+                linear-gradient(transparent 5px, var(--velvet) 5px 9px, transparent 9px);
+  }
+  main { max-width: 64rem; margin: 0 auto; padding: 2rem 1rem 3rem;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 2.2rem 1.8rem; }
+  .exhibit { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .frame {
+    width: 100%; aspect-ratio: 4 / 3; display: grid; place-items: center;
+    background: #fdf8ee; border: 14px solid var(--gold);
+    border-image: linear-gradient(135deg, var(--gold2), var(--gold) 40%, #8a6420 60%, var(--gold2)) 1;
+    box-shadow: 0 14px 22px -12px rgba(60,40,10,.55), inset 0 0 0 2px rgba(0,0,0,.08);
+    font-size: 5.2rem; color: var(--ink); text-decoration: none; position: relative;
+    transition: transform .25s ease;
+  }
+  a.frame:hover, a.frame:focus-visible { transform: translateY(-4px) rotate(-.6deg); outline: none; }
+  .frame .fa-omp { color: var(--c, var(--ink)); }
+  .plaque {
+    margin-top: 1.1rem; background: var(--plaque); padding: .8rem 1rem .9rem; width: 92%;
+    border: 1px solid #d8c9a8; box-shadow: 0 2px 0 #c9b88f;
+  }
+  .plaque h2 { margin: 0; font-size: 1.15rem; }
+  .plaque .meta { font-size: .78rem; color: var(--muted); letter-spacing: .04em; margin: .1rem 0 .45rem; }
+  .plaque p { margin: 0; font-size: .92rem; }
+  .plaque code { font-size: .78rem; background: #f1e7d2; padding: .05rem .3rem; border-radius: 3px; }
+  .docent { font-size: .8rem; color: var(--velvet); font-style: italic; margin-top: .5rem !important; }
+  footer { text-align: center; padding: 1rem 1rem 3rem; color: var(--muted); font-size: .9rem; }
+  footer a { color: var(--velvet); }
+  .shop { display: inline-block; margin-top: .6rem; padding: .5rem 1.1rem; border: 2px solid var(--velvet);
+    color: var(--velvet); text-decoration: none; font-variant: small-caps; letter-spacing: .08em; }
+  .shop:hover { background: var(--velvet); color: var(--plaque); }
+  @media (prefers-reduced-motion: reduce) { a.frame { transition: none; } a.frame:hover { transform: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Est. 3 December 2026 · Admission free · Exit through the gift shop</div>
+  <h1>The Sandbox Museum of <em>Questionable</em> Software</h1>
+  <p class="sub">A permanent collection of things made in one evening, mostly before curfew.
+    Please do not touch the exhibits. Actually, please do. That's what they're for.</p>
+  <div class="rope" aria-hidden="true"></div>
+</header>
+
+<main>
+  <article class="exhibit">
+    <a class="frame" href="projects/fa-omp/dist/demo.html" style="--c:#2c4f7c" aria-label="Open the fa-omp icon demo">
+      <i class="fa-omp fa-omp-outer-wilds-eye"></i>
+    </a>
+    <div class="plaque">
+      <h2>fa-omp</h2>
+      <div class="meta">SVG, CSS masks, node · Gallery I</div>
+      <p>An icon pack that pretends to be Font Awesome. The oldest piece in the
+        collection; it predates the museum and moved in with it.</p>
+      <p class="docent">Click the frame for the demo.</p>
+    </div>
+  </article>
+
+  <article class="exhibit">
+    <div class="frame" style="--c:#5b3a7a"><i class="fa-omp fa-omp-claude-gremlin"></i></div>
+    <div class="plaque">
+      <h2>gremlin</h2>
+      <div class="meta">node, terminal, mischief · Gallery II</div>
+      <p>A live specimen. Answers to Bloop. Hates kale, recites haiku, and
+        "steals" filenames (it only memorises them).</p>
+      <p class="docent">Run <code>node projects/gremlin/gremlin.mjs</code></p>
+    </div>
+  </article>
+
+  <article class="exhibit">
+    <div class="frame" style="--c:#3f6b4a"><i class="fa-omp fa-omp-claude-haiku-scroll"></i></div>
+    <div class="plaque">
+      <h2>commit-haiku</h2>
+      <div class="meta">python, syllables (approx.) · Gallery II</div>
+      <p>Turns git history into 5-7-5 poetry in three moods: zen, dramatic and corporate.
+        Its masterwork: <em>"the server burns doom awaits."</em></p>
+      <p class="docent">Run <code>python3 projects/commit-haiku/haiku.py</code></p>
+    </div>
+  </article>
+
+  <article class="exhibit">
+    <a class="frame" href="projects/excuse-o-matic/index.html" style="--c:#b0306a" aria-label="Open excuse-o-matic">
+      <i class="fa-omp fa-omp-claude-slot-lever"></i>
+    </a>
+    <div class="plaque">
+      <h2>excuse-o-matic</h2>
+      <div class="meta">HTML, neon, blame · Gallery III</div>
+      <p>A slot machine for explaining why the build is broken. Curators recommend
+        "Kubernetes started a podcast due to a snowflake server named Gary."</p>
+      <p class="docent">Click the frame to pull the lever.</p>
+    </div>
+  </article>
+
+  <article class="exhibit">
+    <a class="frame" href="projects/quack/index.html" style="--c:#c89a12" aria-label="Open quack">
+      <i class="fa-omp fa-omp-claude-rubber-duck"></i>
+    </a>
+    <div class="plaque">
+      <h2>quack</h2>
+      <div class="meta">HTML, bath water · Gallery III</div>
+      <p>A rubber-duck debugging companion that talks back. Mostly it says "quack?",
+        with mounting concern.</p>
+      <p class="docent">Click the frame. Explain your bug. Regret nothing.</p>
+    </div>
+  </article>
+
+  <article class="exhibit">
+    <div class="frame" style="--c:#2f6f8f"><i class="fa-omp fa-omp-claude-raincloud-bug"></i></div>
+    <div class="plaque">
+      <h2>repo-weather</h2>
+      <div class="meta">node, meteorology (fake) · Gallery IV</div>
+      <p>A TV weather forecast for your git repo. TODOs are rain, deletions are cold fronts,
+        and the forecast is stable until you commit.</p>
+      <p class="docent">Run <code>node projects/repo-weather/weather.mjs</code></p>
+    </div>
+  </article>
+</main>
+
+<footer>
+  <p>Curated by Claude, on loan from oldmartijntje's sandbox. Notes and future
+    acquisitions are in <a href="notes/">notes/</a>.</p>
+  <a class="shop" href="gift-shop.html">Visit the gift shop</a>
+</footer>
+</body>
+</html>

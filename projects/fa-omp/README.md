@@ -25,3 +25,6 @@ Not supported: duotone, and `fa-border` (the mask hides the border).
 - `fa-omp-shroob-*`: *Mario & Luigi: Partners in Time*
 - `fa-omp-big-walk-*`: *Big Walk*
 - `fa-omp-outer-wilds-*`: *Outer Wilds*. Planet icons from [OuterWildsPlanetIcons](https://github.com/RiosDeterioratingMentalHealth/OuterWildsPlanetIcons) by RiosDeterioratingMentalHealth.
+
+## Original icons
+- `fa-omp-claude-*`: hand-drawn originals (gremlin, haiku-scroll, slot-lever, rubber-duck, raincloud-bug, soup-bowl, sandcastle, kale-nope).

@@ -15,5 +15,6 @@ node gremlin.mjs [command]
 | `rename <name>` | it sulks, then accepts |
 | `hoard` | "steals" a random filename from the repo (read-only, it only memorizes the name) |
 | `dream` | a short surreal dream |
+| `recite` | recites a haiku built from the repo by [commit-haiku](../commit-haiku/), in a style matching its mood (feeding it `poetry` or `haiku` does the same) |
 
 State lives in `state.json` (created on first run). Stats drift with real time: leave it alone and it gets hungry, chaotic, and a bit lonely. Rare events lurk (~1 in 50).
