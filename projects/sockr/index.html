@@ -199,9 +199,10 @@ function sockSVG(s, opts = {}) {
 }
 
 // ---------- sound (nothing until a click) ----------
-let ac = null, muted = false, master = null;
+let ac = null, muted = false, master = null, armed = false;
+["pointerdown", "keydown"].forEach(ev => addEventListener(ev, () => { armed = true; }, { capture: true }));
 function audio() {
-  if (muted) return null;
+  if (muted || !armed) return null;
   if (!ac) {
     ac = new (window.AudioContext || window.webkitAudioContext)();
     master = ac.createGain(); master.gain.value = 0.18; master.connect(ac.destination);
