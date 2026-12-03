@@ -64,13 +64,16 @@ function scene(W, H, t) {
     const sp = 0.15 + ((i * 37) % 10) / 40, y = sandY - 1 - ((t * sp + i * 13) % (sandY - 1));
     put((i * 29) % W + Math.round(Math.sin(t / 7 + i)), y, ['o', '°', '.', 'O'][i % 4], 36);
   }
-  // fish
-  for (const f of fish) {
+  // fish: painter's algorithm, back (small tier) to front (big tier); sprites opaque inside silhouette
+  const putSolid = (x, y, s, c) => { x = Math.round(x); y = Math.round(y);
+    if (y < 0 || y >= H) return; const a = s.search(/\S/), b = s.search(/\s*$/);
+    for (let i = Math.max(a, 0); i < b; i++) { const xx = x + i; if (xx >= 0 && xx < W) g[y][xx] = [s[i], c]; } };
+  for (const f of [...fish].sort((a, b) => a.tier - b.tier || a.phase - b.phase)) {
     const w = Math.max(...f.rows.map((r) => r.length)), h = f.rows.length, span = Math.max(1, W - w);
     const p = ((f.phase + t * f.speed) % (2 * span)), right = p < span, x = right ? p : 2 * span - p;
     const top = 1 + f.lane * Math.max(0, sandY - h - 2) + Math.sin(t / 6 + f.bob) * 0.8;
     const rows = right ? f.rows : mirror(f.rows);
-    rows.forEach((r, k) => put(x, top + k, r, f.color));
+    rows.forEach((r, k) => putSolid(x, top + k, r, f.color));
     if (f.label) put(x + (w - f.name.length) / 2, top + h, f.name, 2);
   }
   // Bloop in a sub / rubber duck, occasional

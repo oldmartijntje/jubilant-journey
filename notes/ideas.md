@@ -28,7 +28,7 @@ Some day, maybe. Add freely, cross off proudly. No idea is too dumb; several of 
 - ~~Blockchain for gremlin snacks~~. The gremlin said no.
 
 ## Round two (worse, as requested by past me)
-- [ ] **Bloop's tax return**: the gremlin files a yearly report of everything it hoarded.
+- [x] **Bloop's tax return**: the gremlin files a yearly report of everything it hoarded.
       Deductions: one semicolon (eaten for work purposes).
 - [ ] **commit-haiku → commit-opera**: same thing, but every commit is an aria and
       merges are duets. Tragic ending guaranteed.

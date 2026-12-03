@@ -132,7 +132,28 @@ const recite = s => {
   if (rare()) say(magenta(bold('*RARE* ') + `${s.name} bows. A single rose falls from the ceiling. Nobody knows who threw it.`));
 };
 
-const help = () => say(`usage: node gremlin.mjs [feed [food] | pet | poke | rename <name> | hoard | dream | recite | help]`);
+const taxes = s => {
+  const year = new Date().getFullYear(), loot = s.hoard.length;
+  const row = (k, v, b = x => x) => say(`  ${b(k.padEnd(40, '.'))} ${b(String(v).padStart(12))}`);
+  say(bold(`\n  FORM G-1040: GREMLIN ANNUAL RETURN, ${year}`));
+  say(dim(`  Filed by: ${s.name}. Filed under protest. Filed under the couch.\n`));
+  row('Filenames hoarded', loot);
+  row('Estimated value per filename', '1 shiny');
+  row('Gross shinies', loot);
+  row('Deduction: semicolons (eaten for work)', `-${Math.min(loot, 3)}`);
+  row('Deduction: emotional damage (kale)', s.affection < 30 ? '-2' : '-0');
+  row('Chaos surcharge', s.chaos > 60 ? '+5' : '+0');
+  const owed = loot - Math.min(loot, 3) - (s.affection < 30 ? 2 : 0) + (s.chaos > 60 ? 5 : 0);
+  say('  ' + '-'.repeat(53));
+  row('Total owed', owed > 0 ? `${owed} shinies` : 'NOTHING', bold);
+  say(owed > 0
+    ? yellow(`\n  ${s.name} pays in crumbs. The crumbs are counterfeit.`)
+    : green(`\n  ${s.name} is owed a refund of ${-owed || 1} snack${-owed > 1 ? 's' : ''}. It stares at you until you pay.`));
+  if (loot) say(dim(`  Itemised hoard (most recent): ${s.hoard.slice(-3).join(', ')}`));
+  if (rare()) say(magenta(bold('*RARE* ') + `${s.name} is audited. The auditor leaves with fewer filenames than they came with.`));
+};
+
+const help = () => say(`usage: node gremlin.mjs [feed [food] | pet | poke | rename <name> | hoard | dream | recite | taxes | help]`);
 
 const [cmd, ...args] = process.argv.slice(2);
 const s = load();
@@ -144,6 +165,7 @@ switch (cmd) {
   case 'hoard': hoard(s); break;
   case 'dream': dream(s); break;
   case 'recite': recite(s); break;
+  case 'taxes': taxes(s); break;
   case 'rename':
     if (!args.length) say(red('Rename it to what? It has opinions.'));
     else { const old = s.name; s.name = args.join(' ').slice(0, 20); say(`${old} scowls, then accepts the name ${bold(s.name)}. It will answer to nothing else (it won't answer anyway).`); }
