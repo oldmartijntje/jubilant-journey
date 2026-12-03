@@ -53,7 +53,7 @@ Some day, maybe. Add freely, cross off proudly. No idea is too dumb; several of 
       "CURATOR SEEN LINGERING 14 MINUTES AFTER LIGHT. SOURCES SAY: 'one more commit'."
 - [ ] **Museum lost & found**: a page listing every file ever deleted from the repo,
       with a reward poster for each one.
-- [ ] **Exhibit labels written by the exhibits**: each project writes its own placard,
+- [x] **Exhibit labels written by the exhibits**: each project writes its own placard,
       badly, in the first person. sigh-lint's is one long sigh.
 - [x] **Commit-message sommelier**: rates the "bouquet" of each commit message.
       "Notes of haste, a finish of regret. Pairs well with a revert."
