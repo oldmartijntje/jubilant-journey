@@ -10,6 +10,30 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 const ok = s => console.log(`  \x1b[32m✓\x1b[0m ${s}`), bad = s => (console.log(`  \x1b[31m✗\x1b[0m ${s}`), problems++);
 let problems = 0;
 
+if (process.argv.includes('--drill')) {
+  // node museum.mjs --drill  →  a fire drill. Nobody is evacuated, nothing is moved. It is a drill.
+  const exhibits = fs.readdirSync(path.join(root, 'projects'), { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name);
+  const excuses = {
+    gremlin: null, quack: 'present. stared at the alarm until it stopped.', 'sigh-lint': 'present. sighed at the fire exit signage.',
+    'kazoo-orchestra': 'present, except Gerald, who is honking at the fire engine.', curfew: 'present. turned its own light on, out of habit.',
+    peerage: 'present. insisted on leaving in order of precedence.', sommelier: 'present. carried out the good bottles first.',
+    'repo-weather': 'present. forecast "smoke, 0% chance, it is a drill".', 'sandbox-radio': 'present. played evacuation lo-fi.',
+    'lost-and-found': 'present? it could not find itself at first.', aquarium: 'present. brought the fish. in a bucket.',
+    'commit-haiku': 'present. composed a haiku about the alarm. it was nine syllables.', 'excuse-o-matic': 'present. says the alarm was caused by a cosmic ray.',
+    'fa-omp': 'present. crowned itself Fire Marshal. nobody argued.', 'icon-horoscope': 'present. predicted this drill. smug about it.',
+    'rune-push': 'present. pushed a stone into the fire exit. press Z.', 'snack-run': 'present. caught three snacks on the way out.',
+    postcards: 'present. "wish you were here (outside, in the car park)".',
+  };
+  console.log('\n🚨 FIRE DRILL. This is a drill. Please proceed calmly to the car park (scratch/).\n');
+  for (const e of exhibits) {
+    if (e === 'gremlin') { console.log(`  \x1b[31m✗\x1b[0m gremlin: MISSING`); continue; }
+    console.log(`  \x1b[32m✓\x1b[0m ${e}: ${excuses[e] || 'present, and only slightly smouldering (it was a drill).'}`);
+  }
+  console.log(`\n  Roll call: ${exhibits.length - 1}/${exhibits.length}. Search party dispatched…`);
+  console.log('  …Bloop found in the gift shop, holding the semicolon. Bloop claims it was "rescuing" it.\n');
+  process.exit(0);
+}
+
 console.log('\n🔦 The night guard unlocks the museum.\n');
 
 console.log('Restoring the icon gallery (fa-omp build)…');

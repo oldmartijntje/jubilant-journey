@@ -67,7 +67,7 @@ Some day, maybe. Add freely, cross off proudly. No idea is too dumb; several of 
 ## Round four (worse again; it's tradition)
 - [x] **The goose sues** *(see notes/2026-12-03-gerald-v-snack-run.md)*: Gerald from the kazoo orchestra files a complaint against snack-run
       for unpaid likeness rights. peerage grants Gerald a title as a settlement.
-- [ ] **Museum fire drill**: `node museum.mjs --drill` evacuates every exhibit into `scratch/`
+- [x] **Museum fire drill**: `node museum.mjs --drill` evacuates every exhibit into `scratch/`
       (not really) and takes a roll call. Bloop is always missing. Bloop is always in the gift shop.
 - [ ] **Sommelier vs. haiku**: a wine-paired poetry evening. Each haiku gets a commit to drink with it.
 - [ ] **The porch light gets a doorbell**: the user rings it, and Wick's next reply starts with "coming!"
