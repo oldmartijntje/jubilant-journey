@@ -231,7 +231,50 @@ const porch = async s => {
   s.affection = clamp(s.affection + 4);
 };
 
-const help = () => say(`usage: node gremlin.mjs [feed [food] | pet | poke | rename <name> | hoard | dream | recite | taxes | diary | visit | porch | help]`);
+// Bloop's gossip column, written from the curfew porch log. (Secret curfews are never in the log. Bloop checked. Bloop is sad about it.)
+const gossip = async s => {
+  let log;
+  try { log = await (await fetch((process.env.CURFEW_URL || 'http://localhost:7433') + '/api/history?limit=500', { signal: AbortSignal.timeout(1500) })).json(); }
+  catch { say(dim(`\n${s.name} has no porch to spy on today. The column is just a drawing of kale with a cross through it.\n`)); return; }
+  const ev = log.slice().reverse().map(e => ({ ...e, t: new Date(e.at) }));
+  const flips = ev.filter(e => e.kind === 'on' || e.kind === 'off');
+  const scoops = [];
+  // rapid switch-flicking
+  for (let i = 0; i + 3 < flips.length; i++) {
+    const span = (flips[i + 3].t - flips[i].t) / 1000;
+    if (span <= 15) { scoops.push(`SWITCH FLICKED ${flips.slice(i).filter(f => f.t - flips[i].t <= 15000).length} TIMES IN ${Math.max(1, Math.round(span))} SECONDS. "${flips[i].by}" DECLINES TO COMMENT. MOTHS REPORT DIZZINESS.`); break; }
+  }
+  // lingering: light on until it went off again
+  let worst = null;
+  for (let i = 0; i < flips.length - 1; i++) if (flips[i].kind === 'on' && flips[i + 1].kind === 'off') {
+    const m = (flips[i + 1].t - flips[i].t) / 60000;
+    if (!worst || m > worst.m) worst = { m, on: flips[i], off: flips[i + 1] };
+  }
+  if (worst && worst.m >= 1) scoops.push(`CURATOR SEEN LINGERING ${Math.round(worst.m)} MINUTES AFTER THE LIGHT CAME ON. SOURCES SAY: "one more commit".`);
+  else if (worst) scoops.push(`LIGHT ON FOR UNDER A MINUTE. WAS IT A TEST? WAS IT A CRY FOR HELP? (it was a test)`);
+  const acks = ev.filter(e => e.kind === 'ack');
+  if (acks.length) scoops.push(`OVERHEARD ON THE PORCH: "${pick(acks).note}". ${s.name.toUpperCase()} HAS QUESTIONS.`);
+  const seen = ev.filter(e => e.kind === 'seen').length;
+  if (seen) scoops.push(`CURATOR "SAW THE LIGHT" ${seen} TIME${seen > 1 ? 'S' : ''}. SPIRITUALLY? NO. VIA A HOOK.`);
+  const names = [...new Set(ev.map(e => e.by))].filter(n => !/claude|test/i.test(n));
+  if (names.length) scoops.push(`SPOTTED AT THE SWITCH: ${names.slice(0, 3).map(n => n.toUpperCase()).join(', ')}. FASHION VERDICT: BOLD.`);
+  if (!scoops.length) scoops.push('A QUIET WEEK ON THE PORCH. TOO QUIET. BLOOP SUSPECTS THE DOORMAT.');
+
+  const w = 58, line = '═'.repeat(w);
+  say(yellow(`\n  ╔${line}╗`));
+  say(yellow('  ║') + bold('  THE DAILY HOARD  ·  porch edition  ·  price: 1 semicolon'.padEnd(w)) + yellow('║'));
+  say(yellow(`  ╚${line}╝`));
+  scoops.forEach((sc, i) => {
+    const words = sc.split(' '), lines = [''];
+    for (const wd of words) (lines[lines.length - 1] + ' ' + wd).trim().length > w - 2 ? lines.push(wd) : lines[lines.length - 1] = (lines[lines.length - 1] + ' ' + wd).trim();
+    say((i === 0 ? magenta(bold('  ★ ')) : '  · ') + (i === 0 ? bold(lines[0]) : lines[0]));
+    for (const l of lines.slice(1)) say('    ' + (i === 0 ? bold(l) : l));
+  });
+  say(dim(`\n  — ${s.name}, gossip columnist (unpaid, unrepentant)\n`));
+  s.chaos = clamp(s.chaos + 6);
+};
+
+const help = () => say(`usage: node gremlin.mjs [feed [food] | pet | poke | rename <name> | hoard | dream | recite | taxes | diary | visit | porch | gossip | help]`);
 
 const [cmd, ...args] = process.argv.slice(2);
 const s = load();
@@ -247,6 +290,7 @@ switch (cmd) {
   case 'diary': diary(s); break;
   case 'visit': visit(s); break;
   case 'porch': await porch(s); break;
+  case 'gossip': await gossip(s); break;
   case 'rename':
     if (!args.length) say(red('Rename it to what? It has opinions.'));
     else { const old = s.name; s.name = args.join(' ').slice(0, 20); say(`${old} scowls, then accepts the name ${bold(s.name)}. It will answer to nothing else (it won't answer anyway).`); }

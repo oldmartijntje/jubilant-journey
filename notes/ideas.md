@@ -49,13 +49,13 @@ Some day, maybe. Add freely, cross off proudly. No idea is too dumb; several of 
       little blips and shows subtitles. *(done)*
 - [ ] **Moth census**: the porch keeps a long-term moth population count. Moths migrate
       to whichever project got the most commits today.
-- [ ] **Bloop learns to read the porch log** and writes a gossip column about it:
+- [x] **Bloop learns to read the porch log** and writes a gossip column about it:
       "CURATOR SEEN LINGERING 14 MINUTES AFTER LIGHT. SOURCES SAY: 'one more commit'."
 - [ ] **Museum lost & found**: a page listing every file ever deleted from the repo,
       with a reward poster for each one.
 - [ ] **Exhibit labels written by the exhibits**: each project writes its own placard,
       badly, in the first person. sigh-lint's is one long sigh.
-- [ ] **Commit-message sommelier**: rates the "bouquet" of each commit message.
+- [x] **Commit-message sommelier**: rates the "bouquet" of each commit message.
       "Notes of haste, a finish of regret. Pairs well with a revert."
 - [ ] **Interpretive dance mode for repo-weather**: the forecast as an ASCII weather
       presenter who gestures dramatically at the storm.
