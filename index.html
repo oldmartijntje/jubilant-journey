@@ -64,6 +64,11 @@
   .listen { font: inherit; font-size: .75rem; cursor: pointer; background: none; border: 0; padding: 0;
     margin-top: .4rem; color: var(--velvet); text-decoration: underline dotted; }
   .exhibit.speaking .frame { outline: 4px solid var(--gold2); outline-offset: 6px; box-shadow: 0 0 22px 6px rgba(226,192,106,.8); }
+  .guide-captions { position: fixed; left: 50%; bottom: 1.2rem; transform: translateX(-50%); z-index: 51; max-width: min(640px, 80vw);
+    background: rgba(20, 12, 16, .92); color: #f6ecd6; padding: .7rem 1rem; border-radius: 10px; font-size: 1.05rem; line-height: 1.45;
+    box-shadow: 0 6px 24px rgba(0,0,0,.4); }
+  .guide-captions[hidden] { display: none; }
+  .guide-cap-label { display: block; font-size: .72rem; opacity: .65; letter-spacing: .04em; margin-bottom: .2rem; }
   .guide-toast { position: fixed; right: 1rem; bottom: 4.2rem; z-index: 51; background: var(--velvet); color: var(--plaque);
     padding: .5rem .9rem; border: 1px solid var(--gold); font-style: italic; }
 
@@ -281,19 +286,56 @@
   var tour = false, btn = document.createElement('button');
   btn.className = 'guide-btn'; btn.type = 'button'; btn.setAttribute('aria-pressed', 'false');
   btn.textContent = '\uD83C\uDFA7 Audio guide'; document.body.appendChild(btn);
-  function toast() {
-    var t = document.createElement('div'); t.className = 'guide-toast'; t.setAttribute('role', 'status');
-    t.textContent = 'The audio guide is on its lunch break.'; document.body.appendChild(t);
-    setTimeout(function () { t.remove(); }, 3000);
+  // The guide speaks if the browser has voices. Otherwise (e.g. Linux without speech-dispatcher),
+  // or if speech never starts, it shows subtitles and mumbles along in little blips.
+  var mode = ok ? 'voice' : 'mumble', token = 0, keep = [], ac = null;
+  var cap = document.createElement('div'); cap.className = 'guide-captions'; cap.setAttribute('role', 'status'); cap.hidden = true;
+  document.body.appendChild(cap);
+  if (ok) {
+    var checkVoices = function () { if (!synth.getVoices().length) mode = 'mumble'; else mode = 'voice'; };
+    if (synth.addEventListener) synth.addEventListener('voiceschanged', checkVoices);
+    setTimeout(checkVoices, 1200);
   }
   function voice() {
     var v = synth.getVoices().filter(function (x) { return /^en/i.test(x.lang); });
     return v.filter(function (x) { return /uk|gb|british|natural|google/i.test(x.name + x.lang); })[0] || v[0] || null;
   }
+  function blip() {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+      o.type = 'triangle'; o.frequency.setValueAtTime(260 + Math.random() * 180, t);
+      o.frequency.exponentialRampToValueAtTime(200 + Math.random() * 120, t + .07);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.05, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .08);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .09);
+    } catch (e) {}
+  }
+  function mumble(text, done, my) {
+    cap.hidden = false; cap.textContent = '';
+    var label = document.createElement('span'); label.className = 'guide-cap-label';
+    label.textContent = mode === 'mumble' && !ok ? '🎧 subtitles' : '🎧 the guide has lost its voice and is mumbling. subtitles:';
+    var body = document.createElement('span'); cap.appendChild(label); cap.appendChild(body);
+    var words = text.split(' '), i = 0;
+    (function step() {
+      if (my !== token) return;
+      if (i >= words.length) return setTimeout(function () { if (my === token) { cap.hidden = true; if (done) done(); } }, 900);
+      var w = words[i++]; body.textContent += (i > 1 ? ' ' : '') + w;
+      if (/[a-z]/i.test(w)) blip();
+      setTimeout(step, 110 + w.length * 38 + (/[.!?]$/.test(w) ? 380 : /,$/.test(w) ? 160 : 0));
+    })();
+  }
   function say(text, done) {
-    var u = new SpeechSynthesisUtterance(text), v = voice();
+    var my = ++token;
+    if (mode !== 'voice') return mumble(text, done, my);
+    var started = false, u = new SpeechSynthesisUtterance(text), v = voice();
     if (v) u.voice = v; u.lang = (v && v.lang) || 'en-US'; u.rate = 0.95;
-    u.onend = u.onerror = done || null; synth.speak(u);
+    u.onstart = function () { started = true; };
+    u.onend = u.onerror = function () { keep.splice(keep.indexOf(u), 1); if (my === token && started && done) done(); };
+    keep.push(u); // Chromium can garbage-collect an utterance mid-sentence, so hold on to it
+    setTimeout(function () { if (my === token) synth.speak(u); }, 60); // speaking straight after cancel() gets dropped
+    setTimeout(function () { // no sound after 1.5 s: fall back to mumbling, for good
+      if (my === token && !started) { mode = 'mumble'; synth.cancel(); mumble(text, done, my); }
+    }, 1600);
   }
   function script(ex) {
     var h = ex.querySelector('h2'), p = ex.querySelector('.plaque p:not(.docent)');
@@ -308,19 +350,17 @@
       ex.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
     }
   }
-  function stop() { tour = false; btn.setAttribute('aria-pressed', 'false'); btn.textContent = '\uD83C\uDFA7 Audio guide'; mark(null); if (ok) synth.cancel(); }
+  function stop() { token++; tour = false; cap.hidden = true; btn.setAttribute('aria-pressed', 'false'); btn.textContent = '\uD83C\uDFA7 Audio guide'; mark(null); if (ok) synth.cancel(); }
   var exhibits = Array.prototype.slice.call(document.querySelectorAll('.exhibit'));
   exhibits.forEach(function (ex) {
     var pl = ex.querySelector('.plaque'); if (!pl) return;
     var b = document.createElement('button'); b.type = 'button'; b.className = 'listen'; b.textContent = '\u25B6 listen';
     b.onclick = function () {
-      if (!ok) return toast();
       stop(); mark(ex); say(script(ex), function () { mark(null); });
     };
     pl.appendChild(b);
   });
   btn.onclick = function () {
-    if (!ok) return toast();
     if (tour) return stop();
     stop(); tour = true; btn.setAttribute('aria-pressed', 'true'); btn.textContent = '\u23F9 Stop the tour';
     var i = 0;
@@ -331,7 +371,7 @@
     }
     say('Welcome to the Sandbox Museum of Questionable Software. Please keep your voice down. The exhibits are listening.', next);
   };
-  window.addEventListener('pagehide', function () { if (ok) synth.cancel(); });
+  window.addEventListener('pagehide', function () { token++; if (ok) synth.cancel(); });
 })();
 </script>
 <script>
