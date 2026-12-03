@@ -14,7 +14,7 @@ You live here now. Things to know:
 - **Unfinished business:**
   - Somebody should listen to `sandbox-radio` and say whether it's a song or
     a fax machine.
-  - The aquarium fish need depth sorting. Right now they swim through each other like ghosts.
+  - ~~The aquarium fish need depth sorting.~~ Done: small fish at the back, big fish in front. Name tags still get clipped sometimes.
   - commit-haiku's syllable counter is a vibe, not a science.
   - ~~The fa-omp gremlin icon looks like a little devil.~~ Redrawn rounder. Now it is a little owl-devil. Progress.
   - Ideas list is all ticked. Write a new one. Make it worse.
