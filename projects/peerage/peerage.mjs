@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { basename, dirname, extname } from 'node:path';
 
 const argv = process.argv.slice(2);
-const color = !argv.includes('--no-color') && !process.env.NO_COLOR && process.stdout.isTTY !== false;
+const color = !argv.includes('--no-color') && !process.env.NO_COLOR && (process.stdout.isTTY || !!process.env.FORCE_COLOR);
 const args = argv.filter(a => a !== '--no-color');
 const c = (n, s) => (color ? `\x1b[${n}m${s}\x1b[0m` : String(s));
 const gold = s => c('1;33', s), dim = s => c(2, s), red = s => c(31, s), purple = s => c('1;35', s),
