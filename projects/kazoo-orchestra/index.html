@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Kazoo Orchestra</title>
+<style>
+  :root { --ink:#f6ecd9; --muted:#b9a68d; --velvet:#7a1f2b; --gold:#e2c06a; --bg:#140d18; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--ink); background:
+      radial-gradient(ellipse at 50% 0%, #3a1d33 0%, var(--bg) 70%);
+    font: 16px/1.5 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  header { text-align: center; padding: 1.2rem 1rem .4rem; }
+  .kicker { letter-spacing: .35em; text-transform: uppercase; font-size: .7rem; color: var(--muted); }
+  h1 { margin: .1rem 0 0; font-size: clamp(1.6rem, 4vw, 2.6rem); font-weight: 600; }
+  h1 em { color: var(--gold); }
+  .wrap { position: relative; width: min(960px, 96vw); aspect-ratio: 16 / 9; }
+  canvas {
+    width: 100%; height: 100%; display: block; image-rendering: pixelated;
+    border-radius: 6px; box-shadow: 0 0 0 3px #2b1a14, 0 0 0 6px var(--gold), 0 20px 60px #000a;
+    cursor: none; touch-action: none;
+  }
+  .overlay {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: #140d18cc; border-radius: 6px; cursor: pointer; text-align: center; padding: 1rem;
+  }
+  .overlay h2 { margin: 0 0 .3rem; font-size: clamp(1.3rem, 3.5vw, 2.2rem); color: var(--gold); }
+  .overlay p { margin: .2rem 0; color: var(--ink); max-width: 34rem; }
+  .overlay .small { color: var(--muted); font-size: .85rem; font-style: italic; }
+  .hidden { display: none !important; }
+  .controls {
+    position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; align-items: center;
+  }
+  button.chip {
+    font: inherit; font-size: .85rem; color: var(--ink); background: #1d1220e6; border: 2px solid var(--gold);
+    border-radius: 999px; padding: .25rem .8rem; cursor: pointer;
+  }
+  button.chip:hover { background: #3a1d33; }
+  #encore {
+    position: absolute; left: 50%; top: 18%; transform: translateX(-50%);
+    font: inherit; font-size: clamp(1rem, 3vw, 1.6rem); font-weight: 700; letter-spacing: .12em;
+    color: #2b1a14; background: linear-gradient(#ffe48a, #d9a43a); border: 3px solid #2b1a14;
+    border-radius: 10px; padding: .4rem 1.2rem; cursor: pointer; box-shadow: 0 6px 0 #2b1a14;
+  }
+  #encore:active { transform: translateX(-50%) translateY(3px); box-shadow: 0 3px 0 #2b1a14; }
+  #ticker {
+    width: min(960px, 96vw); min-height: 3.2em; margin: .9rem 0 .2rem; text-align: center;
+    font-style: italic; color: var(--ink); transition: opacity .4s;
+  }
+  .programme {
+    width: min(960px, 96vw); display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: .5rem; margin: .6rem 0 2rem; font-size: .85rem; color: var(--muted);
+  }
+  .programme div { border-top: 1px solid #e2c06a55; padding-top: .3rem; }
+  .programme b { color: var(--ink); display: block; }
+  footer { color: var(--muted); font-size: .8rem; padding-bottom: 1.5rem; }
+  footer a { color: var(--gold); }
+  @media (prefers-reduced-motion: reduce) { #ticker { transition: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Tonight only &middot; and possibly tomorrow</div>
+  <h1>The <em>Kazoo</em> Orchestra</h1>
+</header>
+
+<div class="wrap">
+  <canvas id="stage" width="320" height="180" aria-label="A tiny stage with five questionable musicians"></canvas>
+  <div class="controls">
+    <button class="chip" id="mute" aria-pressed="false" title="Mute (M)">&#128264; Sound on</button>
+  </div>
+  <button id="encore" class="hidden">ENCORE!</button>
+  <div class="overlay" id="start" role="button" tabindex="0">
+    <h2>Click to raise the baton</h2>
+    <p>Wave your mouse (or finger) over the stage to conduct. Wave faster for more tempo, more volume and more musicians.</p>
+    <p>Keep them going long enough and something wonderful happens.</p>
+    <p class="small">Sound starts gently after you click. There is a mute button. The goose has been asked to behave.</p>
+  </div>
+</div>
+
+<div id="ticker" aria-live="polite">The orchestra is tuning. The kettle is tuning especially hard.</div>
+
+<section class="programme" aria-label="Tonight's programme">
+  <div><b>Pip</b>kazoo, melody. Has had one lesson.</div>
+  <div><b>Gerald</b>goose, bass honks. Was not invited.</div>
+  <div><b>Dame Kettleby</b>kettle, sustained whistling. Runs hot.</div>
+  <div><b>Sir Squeaksalot</b>rubber duck, soloist. Improvises. Constantly.</div>
+  <div><b>Flutter</b>moth, triangle. Easily distracted by the lamp.</div>
+</section>
+<footer>Part of <a href="../../index.html">The Sandbox Museum of Questionable Software</a>. Press M to mute.</footer>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------- setup
+const cv = document.getElementById("stage");
+const g = cv.getContext("2d");
+g.imageSmoothingEnabled = false;
+const W = 320, H = 180;
+const params = new URLSearchParams(location.search);
+const DEMO = params.get("demo");               // for screenshots: ?demo=1 or ?demo=ovation
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+
+// ---------------------------------------------------------------- sprites
+const PAL = {
+  k: "#1b1420", w: "#f4f1e8", g: "#b9b4a8", o: "#f08a24", y: "#ffd23f", Y: "#d9a400",
+  r: "#d6334a", s: "#a9bccf", S: "#5f7189", h: "#ffffff", b: "#6b3f22", p: "#f2c29b",
+  B: "#3b6fd6", m: "#d8c39a", M: "#8c7556"
+};
+function sprite(rows) {
+  const w = Math.max(...rows.map(r => r.length)), h = rows.length;
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const x = c.getContext("2d");
+  rows.forEach((row, j) => [...row].forEach((ch, i) => {
+    if (PAL[ch]) { x.fillStyle = PAL[ch]; x.fillRect(i, j, 1, 1); }
+  }));
+  return c;
+}
+const SPR = {
+  pip: sprite([
+    "...kkkkkk.....",
+    "..kbbbbbbk....",
+    ".kbbbbbbbbk...",
+    ".kbppppppbk...",
+    ".kpkppppkpk...",
+    ".kppppppppkkkk",
+    ".kppppprrrrrry",
+    "..kpppppkkkkk.",
+    "...kkkkkk.....",
+    "..kBBBBBBk....",
+    ".kBBBBBBBBk...",
+    "kpkBBBBBBkpk..",
+    "kpkBBBBBBkpk..",
+    "..kBBBBBBk....",
+    "..kBkkkkBk....",
+    "..kBk..kBk....",
+    "..kkk..kkk....",
+  ]),
+  goose: sprite([
+    "......kkk.......",
+    ".....kwwwk......",
+    "....okwkwk......",
+    "...ookwwwk......",
+    "....kkwwk.......",
+    "......kwk.......",
+    "......kwk.......",
+    "......kwwk......",
+    "...kkkwwwwkkk...",
+    "..kwwwwwwwwwwk..",
+    ".kwwwwgwwwwwwwk.",
+    ".kwwwggggwwwwk..",
+    "..kwwwwwwwwwk...",
+    "...kkkkkkkkk....",
+    ".....o...o......",
+    "....oo..oo......",
+  ]),
+  kettle: sprite([
+    "......kkkk.......",
+    ".....kSSSSk......",
+    "...kkkkkkkkkk....",
+    "..kssssssssssk.kk",
+    ".kshssssssssssk.k",
+    "kkshskssssksssk.k",
+    "ksshssssssssssk.k",
+    ".kssssskkkssssskk",
+    "..kssssssssssssk.",
+    "..kssssssssssssk.",
+    "...kkkkkkkkkkkk..",
+  ]),
+  duck: sprite([
+    "....kkkk....",
+    "...kyyyyk...",
+    "..kyykyyk...",
+    ".ookyyyyk...",
+    "ooookyyk....",
+    ".kkkyyyykkk.",
+    ".kyyyyyyyyyk",
+    "kyyyyYyyyyyk",
+    "kyyyYYYyyyk.",
+    ".kyyyyyyyk..",
+    "..kkkkkkk...",
+  ]),
+  moth: sprite([
+    "..k......k..",
+    "...k....k...",
+    "kkk.kkkk.kkk",
+    "kmmkmMMmkmmk",
+    "kmMmkMMkmMmk",
+    "kmmmkmmkmmmk",
+    ".kmmkMMkmmk.",
+    "..kk.kk.kk..",
+  ]),
+};
+const NOTE = ["..xx.", "..x.x", "..x..", "..x..", "xxx..", "xxx..", ".x..."];
+
+// ---------------------------------------------------------------- musicians
+const M = {
+  kettle: { name: "Dame Kettleby", x: 62,  feet: 128, spr: SPR.kettle, col: "#a9bccf", bounce: 0, joinAt: 0.42 },
+  goose:  { name: "Gerald",        x: 106, feet: 134, spr: SPR.goose,  col: "#f4f1e8", bounce: 0, joinAt: 0.2 },
+  pip:    { name: "Pip",           x: 160, feet: 136, spr: SPR.pip,    col: "#d6334a", bounce: 0, joinAt: 0.05 },
+  duck:   { name: "Sir Squeaksalot", x: 212, feet: 120, spr: SPR.duck, col: "#ffd23f", bounce: 0, joinAt: 0.6 },
+  moth:   { name: "Flutter",       x: 256, feet: 112, spr: SPR.moth,   col: "#d8c39a", bounce: 0, joinAt: 0.3 },
+};
+const JOIN_LINES = {
+  pip: "Pip lifts the kazoo. Pip has had one lesson, and it shows.",
+  goose: "Gerald the goose joins on bass honk. Gerald was not invited.",
+  moth: "Flutter the moth begins on triangle, eyes firmly on the lamp.",
+  kettle: "Dame Kettleby comes to the boil. Sustained whistling achieved.",
+  duck: "Sir Squeaksalot rises for his solo. Nobody asked. Nobody ever asks.",
+};
+
+// ---------------------------------------------------------------- state
+let actx = null, master = null, analyser = null, noiseBuf = null;
+let muted = false;
+const VOL = 0.5;               // gentle overall level
+let energy = 0, rawSpeed = 0;
+let mouse = { x: W / 2, y: H / 2, px: W / 2, py: H / 2, seen: false };
+let trail = [];
+let state = "play";            // play | finale | ovation | bows | encore
+let stateT = 0;                // seconds since state started
+let meter = 0;                 // crescendo meter, 0..1
+let ovations = 0;
+let transpose = 0;
+let joined = {};
+let idleFor = 0;
+let event = null;              // { kind, t, bars }
+let barsSinceEvent = 0;
+let step = 0, nextTime = 0, encoreSteps = 0;
+const visQ = [];               // scheduled visual hits { t, who, txt }
+let particles = [];
+let audienceStand = 0;
+let shake = 0;
+let time = 0;
+
+const audience = [];
+for (let i = 0; i < 22; i++) {
+  const row = i % 2;
+  audience.push({
+    x: 14 + i * 13.8 + (row ? 6 : 0), row, hue: pick(["#2a1f36", "#33243f", "#261a2e", "#3a2a44", "#2e2438"]),
+    hair: pick(["#120c16", "#4a2b1a", "#6d6d6d", "#7a4a2a", "#1a1a2a", "#b98c3a"]),
+    hat: Math.random() < 0.18, phase: Math.random() * 6.28, standDelay: Math.random() * 1.2
+  });
+}
+
+// ---------------------------------------------------------------- ticker
+const ticker = document.getElementById("ticker");
+let tickerLock = 0;
+function say(text, hold = 3) {
+  if (time < tickerLock && hold < 3) return;
+  ticker.textContent = text;
+  tickerLock = time + hold;
+}
+
+// ---------------------------------------------------------------- audio
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+function initAudio() {
+  if (actx) { actx.resume(); return; }
+  actx = new (window.AudioContext || window.webkitAudioContext)();
+  master = actx.createGain();
+  master.gain.value = muted ? 0 : VOL;
+  const comp = actx.createDynamicsCompressor();
+  comp.threshold.value = -18; comp.ratio.value = 6; comp.attack.value = 0.005; comp.release.value = 0.2;
+  analyser = actx.createAnalyser(); analyser.fftSize = 1024;
+  master.connect(comp); comp.connect(analyser); analyser.connect(actx.destination);
+  noiseBuf = actx.createBuffer(1, actx.sampleRate * 2, actx.sampleRate);
+  const d = noiseBuf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  nextTime = actx.currentTime + 0.1;
+  setInterval(scheduler, 25);
+}
+function env(gain, t, a, hold, r, peak) {
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(peak, t + a);
+  gain.gain.setValueAtTime(peak, t + a + hold);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + a + hold + r);
+  return t + a + hold + r + 0.05;
+}
+function osc(type, f, t, end) {
+  const o = actx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t);
+  o.start(t); o.stop(end); return o;
+}
+function noise(t, end) {
+  const n = actx.createBufferSource(); n.buffer = noiseBuf; n.loop = true;
+  n.start(t, Math.random() * 1.5); n.stop(end); return n;
+}
+let shaperCurve = null;
+function shaper() {
+  const s = actx.createWaveShaper();
+  if (!shaperCurve) {
+    shaperCurve = new Float32Array(256);
+    for (let i = 0; i < 256; i++) { const x = i / 128 - 1; shaperCurve[i] = Math.tanh(x * 3); }
+  }
+  s.curve = shaperCurve; return s;
+}
+
+const SND = {
+  kazoo(t, m, dur, v) {
+    const f = mtof(m), out = actx.createGain();
+    const end = env(out, t, 0.02, Math.max(0.02, dur - 0.08), 0.06, 0.11 * v);
+    const a = osc("sawtooth", f * 0.93, t, end);
+    a.frequency.exponentialRampToValueAtTime(f, t + 0.045);
+    const b = osc("square", f * 1.006, t, end);
+    const bg = actx.createGain(); bg.gain.value = 0.35;
+    const lfo = osc("sine", 5.5 + Math.random(), t, end);
+    const lg = actx.createGain(); lg.gain.value = f * 0.012;
+    lfo.connect(lg); lg.connect(a.frequency); lg.connect(b.frequency);
+    const sh = shaper();
+    const pk = actx.createBiquadFilter(); pk.type = "peaking"; pk.frequency.value = 1300; pk.Q.value = 2; pk.gain.value = 12;
+    const lp = actx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3800;
+    a.connect(sh); b.connect(bg); bg.connect(sh); sh.connect(pk); pk.connect(lp); lp.connect(out); out.connect(master);
+  },
+  goose(t, m, v, wild) {
+    const f = mtof(m) * (wild ? rnd(0.9, 1.5) : 1), out = actx.createGain();
+    const len = wild ? 0.16 : 0.2;
+    const end = env(out, t, 0.01, len, 0.06, 0.2 * v);
+    const a = osc("square", f * 1.35, t, end), b = osc("sawtooth", f * 1.01, t, end);
+    a.frequency.exponentialRampToValueAtTime(f, t + 0.03);
+    a.frequency.setValueAtTime(f, t + len * 0.6);
+    a.frequency.exponentialRampToValueAtTime(f * 1.18, t + len * 0.7);   // the "-k" of HON-k
+    a.frequency.exponentialRampToValueAtTime(f * 0.8, end);
+    b.frequency.exponentialRampToValueAtTime(f * 0.82, end);
+    const bp = actx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 950; bp.Q.value = 3.5;
+    const hp = actx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 280;
+    a.connect(bp); b.connect(bp); bp.connect(hp); hp.connect(out); out.connect(master);
+  },
+  kettle(t, m, dur, v) {
+    const f = mtof(m), out = actx.createGain();
+    out.gain.setValueAtTime(0.0001, t);
+    out.gain.exponentialRampToValueAtTime(0.05 * v, t + Math.min(0.35, dur * 0.4));
+    out.gain.setValueAtTime(0.05 * v, t + dur * 0.8);
+    out.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.1);
+    const end = t + dur + 0.15;
+    const a = osc("sine", f, t, end);
+    a.frequency.linearRampToValueAtTime(f * 1.02, t + dur);             // getting hotter
+    const lfo = osc("sine", 7, t, end), lg = actx.createGain(); lg.gain.value = f * 0.006;
+    lfo.connect(lg); lg.connect(a.frequency);
+    const n = noise(t, end), hp = actx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 5000;
+    const ng = actx.createGain(); ng.gain.value = 0.15;
+    n.connect(hp); hp.connect(ng); ng.connect(out); a.connect(out); out.connect(master);
+  },
+  duck(t, m, v) {
+    const f = mtof(m), out = actx.createGain();
+    const end = env(out, t, 0.008, 0.07, 0.07, 0.09 * v);
+    const a = osc("triangle", f * 0.75, t, end);
+    a.frequency.exponentialRampToValueAtTime(f * 1.25, t + 0.04);
+    a.frequency.exponentialRampToValueAtTime(f, t + 0.12);
+    const lfo = osc("sine", 28, t, end), lg = actx.createGain(); lg.gain.value = f * 0.04;
+    lfo.connect(lg); lg.connect(a.frequency);
+    const b = osc("square", f * 2, t, end), bg = actx.createGain(); bg.gain.value = 0.12;
+    b.connect(bg); bg.connect(out); a.connect(out); out.connect(master);
+  },
+  triangle(t, v, accent) {
+    const f = 2637, out = actx.createGain();
+    out.gain.setValueAtTime(0.0001, t);
+    out.gain.exponentialRampToValueAtTime((accent ? 0.06 : 0.035) * v, t + 0.003);
+    out.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+    const a = osc("sine", f, t, t + 0.75), b = osc("sine", f * 2.76, t, t + 0.75);
+    const bg = actx.createGain(); bg.gain.value = 0.3;
+    a.connect(out); b.connect(bg); bg.connect(out); out.connect(master);
+  },
+  clap(t, v) {
+    const out = actx.createGain(), end = t + 0.08;
+    out.gain.setValueAtTime(0.0001, t);
+    out.gain.exponentialRampToValueAtTime(0.12 * v, t + 0.002);
+    out.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+    const n = noise(t, end), bp = actx.createBiquadFilter(); bp.type = "bandpass";
+    bp.frequency.value = rnd(900, 2200); bp.Q.value = 1.2;
+    n.connect(bp); bp.connect(out); out.connect(master);
+  },
+  applause(t, dur, v) {
+    const n = Math.floor(dur * 45);
+    for (let i = 0; i < n; i++) {
+      const tt = t + Math.pow(Math.random(), 0.8) * dur;
+      const fade = 1 - (tt - t) / dur;
+      SND.clap(tt, v * (0.4 + 0.6 * fade));
+    }
+    const out = actx.createGain(), end = t + dur + 0.5;    // the crowd "wash"
+    out.gain.setValueAtTime(0.0001, t);
+    out.gain.exponentialRampToValueAtTime(0.05 * v, t + 0.5);
+    out.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    const nz = noise(t, end), bp = actx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1800; bp.Q.value = 0.6;
+    nz.connect(bp); bp.connect(out); out.connect(master);
+  },
+  cough(t) {
+    [0, 0.16].forEach(o => {
+      const out = actx.createGain();
+      env(out, t + o, 0.01, 0.04, 0.08, 0.07);
+      const n = noise(t + o, t + o + 0.2), bp = actx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 520; bp.Q.value = 2;
+      n.connect(bp); bp.connect(out); out.connect(master);
+    });
+  },
+  scream(t, v) {                                   // kettle boils over
+    const out = actx.createGain(), end = t + 2.4;
+    out.gain.setValueAtTime(0.0001, t);
+    out.gain.exponentialRampToValueAtTime(0.06 * v, t + 0.6);
+    out.gain.exponentialRampToValueAtTime(0.0001, end);
+    const a = osc("sine", 1400, t, end); a.frequency.exponentialRampToValueAtTime(3100, t + 2.0);
+    const lfo = osc("sine", 9, t, end), lg = actx.createGain(); lg.gain.value = 60; lfo.connect(lg); lg.connect(a.frequency);
+    const n = noise(t, end), hp = actx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 3500;
+    const ng = actx.createGain(); ng.gain.value = 0.4;
+    a.connect(out); n.connect(hp); hp.connect(ng); ng.connect(out); out.connect(master);
+  },
+  tink(t) {                                        // moth bonking the lamp
+    const out = actx.createGain(); env(out, t, 0.002, 0.005, 0.08, 0.04);
+    const a = osc("square", rnd(3000, 4200), t, t + 0.12);
+    const hp = actx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 2000;
+    a.connect(hp); hp.connect(out); out.connect(master);
+  },
+};
+
+// ---------------------------------------------------------------- the score
+// four bars of eight eighth-notes: C, Am, F, G (MIDI numbers, null = rest)
+const MELODY = [
+  [72, null, 76, 79, 76, null, 72, 74],
+  [76, null, 72, 69, 72, null, null, 69],
+  [65, 69, 72, null, 77, 76, 74, 72],
+  [74, null, 71, 67, 74, 76, 74, null],
+];
+const ROOTS = [48, 45, 41, 43];
+const KETTLE = [79, 76, 77, 74];
+const PENTA = [0, 2, 4, 7, 9];
+
+function bpmNow() {
+  if (state === "encore") return 196;
+  return 78 + 112 * energy;
+}
+function active(who) {
+  if (state === "encore") return true;
+  if (event && event.kind === "moth" && who === "moth") return false;
+  return energy >= M[who].joinAt;
+}
+function hit(t, who, txt) { visQ.push({ t, who, txt }); }
+
+function scheduler() {
+  if (!actx) return;
+  const playing = state === "encore" || (state === "play" && energy > 0.04);
+  if (!playing) {
+    step = 0; nextTime = actx.currentTime + 0.05;
+    return;
+  }
+  while (nextTime < actx.currentTime + 0.12) {
+    const dur = 60 / bpmNow() / 2;
+    playStep(step, nextTime, dur);
+    nextTime += dur;
+    step = (step + 1) % 32;
+    if (state === "encore" && ++encoreSteps >= 128) { startFinale(nextTime); break; }
+  }
+}
+
+function playStep(s, t, dur) {
+  const bar = Math.floor(s / 8), e = s % 8, tr = transpose;
+  const v = state === "encore" ? 1 : 0.45 + 0.55 * energy;
+  if (e === 0) newBar(t);
+  // Pip: melody (doubles notes when the encore is on)
+  const n = MELODY[bar][e];
+  if (active("pip") && n != null) {
+    let len = 1; while (e + len < 8 && MELODY[bar][e + len] == null && len < 2) len++;
+    SND.kazoo(t, n + tr, dur * len * 0.95, v); hit(t, "pip");
+  }
+  // Gerald: bass honks on 1 and 3 (or chaos)
+  if (active("goose")) {
+    if (event && event.kind === "goose") {
+      if (Math.random() < 0.8) { SND.goose(t, ROOTS[bar] + 12 + tr + pick([0, 6, 11, 13]), v, true); hit(t, "goose", "HONK"); }
+    } else if (e === 0 || e === 4 || (state === "encore" && e % 2 === 0)) {
+      SND.goose(t, ROOTS[bar] + 12 + tr, v); hit(t, "goose", e === 0 && Math.random() < 0.3 ? "honk" : null);
+    }
+  }
+  // Dame Kettleby: one long whistle per bar
+  if (active("kettle") && e === 0 && !(event && event.kind === "kettle")) {
+    SND.kettle(t, KETTLE[bar] + tr, dur * 7.6, v); hit(t, "kettle");
+  }
+  // Flutter: triangle on every beat
+  if (active("moth") && e % 2 === 0) { SND.triangle(t, v, e === 0); hit(t, "moth"); }
+  if (event && event.kind === "moth" && Math.random() < 0.35) { SND.tink(t); hit(t, "lamp"); }
+  // Sir Squeaksalot: improvised squeaks
+  if (active("duck")) {
+    const enlightened = event && event.kind === "duck";
+    const p = enlightened ? 1 : (state === "encore" ? 0.6 : 0.25 + 0.35 * energy);
+    if (Math.random() < p && (enlightened || e % 2 === 1 || Math.random() < 0.3)) {
+      const deg = enlightened ? (s % 5) + Math.floor((s % 10) / 5) * 5 : Math.floor(Math.random() * 7);
+      const m = 84 + tr + PENTA[deg % 5] + 12 * Math.floor(deg / 5);
+      SND.duck(t, m, v); hit(t, "duck");
+    }
+  }
+}
+
+function newBar(t) {
+  if (state !== "play") return;
+  if (event && --event.bars <= 0) { endEvent(); }
+  barsSinceEvent++;
+  // audience cough during quiet passages
+  if (energy < 0.3 && Math.random() < 0.12) { SND.cough(t + 0.2); visQ.push({ t: t + 0.2, who: "cough" }); }
+  if (!event && barsSinceEvent > 3 && energy > 0.18 && Math.random() < 0.16) startEvent(t);
+}
+
+function startEvent(t) {
+  const options = ["goose", "moth", "key"];
+  if (energy >= M.kettle.joinAt) options.push("kettle", "kettle");
+  if (energy >= M.duck.joinAt && Math.random() < 0.35) options.push("duck");
+  const kind = pick(options);
+  barsSinceEvent = 0;
+  if (kind === "key") {
+    transpose = transpose >= 5 ? 0 : transpose + 1;
+    say(transpose === 0
+      ? "The duck has changed key back. Everyone pretends this was planned."
+      : "Sir Squeaksalot has changed key. Nobody asked. Everyone follows, resentfully.", 5);
+    return;
+  }
+  event = { kind, bars: kind === "duck" ? 2 : 2, t: time };
+  if (kind === "goose") say("Gerald has gone rogue. He is honking in a key that does not exist.", 5);
+  if (kind === "moth") say("Flutter has spotted the lamp. The triangle section is temporarily unavailable.", 5);
+  if (kind === "kettle") { SND.scream(t, 0.5 + 0.5 * energy); say("Dame Kettleby is BOILING OVER. Please remain seated.", 5); }
+  if (kind === "duck") say("Sir Squeaksalot has achieved enlightenment. The squeaks are now in perfect order.", 5);
+}
+function endEvent() { event = null; }
+
+function startFinale(t) {
+  state = "finale"; stateT = 0; event = null;
+  const tt = (t || actx.currentTime) + 0.05, tr = transpose;
+  SND.kazoo(tt, 72 + tr, 1.6, 1); SND.kazoo(tt, 76 + tr, 1.6, 0.6);
+  SND.goose(tt, 48 + tr, 1); SND.goose(tt + 0.5, 48 + tr, 1); SND.goose(tt + 1.0, 36 + tr + 12, 1);
+  SND.kettle(tt, 79 + tr, 1.8, 1);
+  [0, 0.12, 0.24, 0.36, 0.5, 1.2].forEach((o, i) => SND.duck(tt + o, 84 + tr + [0, 4, 7, 12, 16, 24][i], 1));
+  [0, 0.4, 0.8, 1.2].forEach(o => SND.triangle(tt + o, 1, true));
+  ["pip", "goose", "kettle", "duck", "moth"].forEach(w => hit(tt, w));
+  say(ovations ? "And they stick the landing! Mostly!" : "A triumphant final chord! The goose holds it for slightly too long.", 4);
+}
+
+// ---------------------------------------------------------------- input
+function toCanvas(ev) {
+  const r = cv.getBoundingClientRect();
+  return { x: (ev.clientX - r.left) / r.width * W, y: (ev.clientY - r.top) / r.height * H };
+}
+let lastMoveT = performance.now();
+cv.addEventListener("pointermove", ev => {
+  const p = toCanvas(ev), now = performance.now();
+  const dt = Math.max(8, now - lastMoveT) / 1000;
+  const d = Math.hypot(p.x - mouse.x, p.y - mouse.y);
+  rawSpeed = Math.max(rawSpeed, d / dt);
+  lastMoveT = now;
+  mouse.x = p.x; mouse.y = p.y; mouse.seen = true;
+});
+cv.addEventListener("pointerleave", () => { mouse.seen = false; });
+
+const startEl = document.getElementById("start");
+function begin() {
+  initAudio();
+  startEl.classList.add("hidden");
+  say("The baton is raised. Wave it about. The orchestra is watching. The goose is glaring.", 4);
+}
+startEl.addEventListener("click", begin);
+startEl.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); begin(); } });
+
+const muteBtn = document.getElementById("mute");
+function setMute(m) {
+  muted = m;
+  muteBtn.innerHTML = m ? "&#128263; Muted" : "&#128264; Sound on";
+  muteBtn.setAttribute("aria-pressed", String(m));
+  if (master) master.gain.setTargetAtTime(m ? 0 : VOL, actx.currentTime, 0.03);
+}
+muteBtn.addEventListener("click", () => setMute(!muted));
+addEventListener("keydown", e => { if (e.key === "m" || e.key === "M") setMute(!muted); });
+
+const encoreBtn = document.getElementById("encore");
+encoreBtn.addEventListener("click", () => {
+  initAudio();
+  encoreBtn.classList.add("hidden");
+  state = "encore"; stateT = 0; encoreSteps = 0; step = 0;
+  nextTime = actx.currentTime + 0.15;
+  say("ENCORE! Double time! Everyone at once! Gerald is crying a bit!", 6);
+});
+
+// ---------------------------------------------------------------- update
+function update(dt) {
+  time += dt; stateT += dt;
+  // energy: chase the mouse speed, rise fast, fall slowly
+  const target = clamp(rawSpeed / 520, 0, 1);
+  rawSpeed *= Math.pow(0.02, dt);
+  energy += (target - energy) * (target > energy ? 1 - Math.pow(0.002, dt) : 1 - Math.pow(0.45, dt));
+  if (DEMO) energy = DEMO === "calm" ? 0.35 : 0.85;
+  if (state === "encore") energy = 1;
+
+  if (mouse.seen) { trail.push({ x: mouse.x, y: mouse.y, life: 1 }); }
+  trail.forEach(p => p.life -= dt * 3); trail = trail.filter(p => p.life > 0).slice(-30);
+
+  if (state === "play") {
+    for (const w in M) {
+      if (energy >= M[w].joinAt && !joined[w] && actx) { joined[w] = true; say(JOIN_LINES[w], 2.5); }
+    }
+    if (energy < 0.04) {
+      idleFor += dt;
+      if (idleFor > 2.5 && Object.keys(joined).length) {
+        joined = {}; event = null;
+        say(pick([
+          "The orchestra has stopped. They await your baton, mildly concerned.",
+          "Silence. Gerald uses it to stare at you.",
+          "A pause. Flutter takes the opportunity to look at the lamp.",
+        ]), 3);
+      }
+    } else idleFor = 0;
+    if (actx) {
+      if (energy > 0.55) meter += dt / 22; else meter -= dt / 70;
+      meter = clamp(meter, 0, 1);
+      if (meter >= 1) startFinale();
+    }
+  }
+  if (state === "finale" && stateT > 2.2) {
+    state = "ovation"; stateT = 0; ovations++;
+    if (actx) SND.applause(actx.currentTime, 7, 1);
+    say(ovations > 1
+      ? "A SECOND standing ovation! Someone has thrown a rose. Gerald has eaten it."
+      : "A standing ovation! The audience is on its feet! Someone in row C is weeping into a programme.", 7);
+    for (let i = 0; i < 26; i++) particles.push(rose());
+  }
+  if (state === "ovation") {
+    audienceStand = Math.min(1, audienceStand + dt * 2);
+    if (Math.random() < dt * 4) particles.push(rose());
+    if (stateT > 6.5) {
+      state = "bows"; stateT = 0;
+      if (ovations === 1) encoreBtn.classList.remove("hidden");
+      else { encoreBtn.classList.add("hidden"); }
+    }
+  }
+  if (state === "bows") {
+    audienceStand = Math.max(0.6, audienceStand - dt * 0.2);
+    if (ovations > 1 && stateT > 3) resetShow("The musicians bow, again, and are ready to play once more. Pip asks if anyone filmed it.");
+    if (ovations === 1 && stateT > 25) { encoreBtn.classList.add("hidden"); resetShow("No encore? Fine. Gerald honks once, quietly, in protest."); }
+  } else if (state !== "ovation") audienceStand = Math.max(0, audienceStand - dt * 1.5);
+  if (state === "encore" && Math.random() < dt * 30) particles.push(confetti());
+
+  // visual hits
+  const now = actx ? actx.currentTime : 0;
+  while (visQ.length && visQ[0].t <= now) {
+    const h = visQ.shift();
+    if (h.who === "cough") { say(pick(["Someone in the audience coughs. Gerald turns his head slowly.", "A cough from row F. The kettle simmers with disapproval."]), 1); continue; }
+    if (h.who === "lamp") { burst(282, 82, "#fff2b0", 3); continue; }
+    const m = M[h.who]; if (!m) continue;
+    m.bounce = 1;
+    if (Math.random() < 0.5) particles.push(noteP(m));
+    if (h.txt) particles.push({ kind: "txt", txt: h.txt, x: m.x - 8, y: m.feet - 40, vy: -14, life: 1, col: "#fff" });
+  }
+  for (const w in M) M[w].bounce = Math.max(0, M[w].bounce - dt * 6);
+
+  // events with visuals
+  if (event && event.kind === "kettle" && Math.random() < dt * 40) {
+    particles.push({ kind: "steam", x: M.kettle.x - 14 + rnd(-2, 2), y: M.kettle.feet - 18, vx: rnd(-14, -4), vy: rnd(-26, -12), life: 1 });
+  }
+  shake = (event && event.kind === "kettle" && !reduceMotion) ? 1 : 0;
+
+  particles.forEach(p => {
+    p.life -= dt * (p.kind === "rose" ? 0.25 : p.kind === "confetti" ? 0.35 : 0.8);
+    p.x += (p.vx || 0) * dt; p.y += (p.vy || 0) * dt;
+    if (p.kind === "rose" || p.kind === "confetti") { p.vy += 40 * dt; if (p.y > p.floor) { p.y = p.floor; p.vy = 0; p.vx *= 0.9; } p.rot += p.vr * dt; }
+  });
+  particles = particles.filter(p => p.life > 0).slice(-400);
+}
+function noteP(m) { return { kind: "note", x: m.x + rnd(-8, 8), y: m.feet - 34, vx: rnd(-6, 6), vy: rnd(-26, -16), life: 1, col: m.col }; }
+function burst(x, y, col, n) { for (let i = 0; i < n; i++) particles.push({ kind: "dot", x, y, vx: rnd(-30, 30), vy: rnd(-30, 10), life: 0.6, col }); }
+function rose() { return { kind: "rose", x: rnd(40, 280), y: rnd(-30, 0), vx: rnd(-10, 10), vy: rnd(10, 30), life: 3, floor: rnd(128, 146), rot: rnd(0, 6), vr: rnd(-4, 4) }; }
+function confetti() { return { kind: "confetti", x: rnd(30, 290), y: -4, vx: rnd(-15, 15), vy: rnd(10, 40), life: 2.5, floor: rnd(132, 148), rot: rnd(0, 6), vr: rnd(-8, 8), col: pick(["#ffd23f", "#d6334a", "#3b6fd6", "#7be0a0", "#f08a24", "#f4f1e8"]) }; }
+function resetShow(msg) {
+  state = "play"; stateT = 0; meter = 0; joined = {}; transpose = 0; event = null;
+  if (ovations > 1) ovations = 0;
+  say(msg, 4);
+}
+
+// ---------------------------------------------------------------- draw
+function rect(x, y, w, h, c) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); }
+function drawSprite(spr, cx, feet, s = 2, flip = false) {
+  const w = spr.width * s, h = spr.height * s;
+  g.save();
+  g.translate(Math.round(cx), Math.round(feet - h));
+  if (flip) { g.scale(-1, 1); g.translate(-w, 0); g.translate(0, 0); g.drawImage(spr, 0, 0, w, h); }
+  else g.drawImage(spr, -w / 2, 0, w, h);
+  g.restore();
+}
+
+function drawBackdrop() {
+  // back wall
+  rect(0, 0, W, 140, "#2a1630");
+  for (let x = 0; x < W; x += 16) rect(x, 14, 1, 120, "#321b3a");
+  // banner
+  rect(104, 22, 112, 18, "#e2c06a"); rect(106, 24, 108, 14, "#7a1f2b");
+  g.fillStyle = "#ffe9a8"; g.font = "bold 9px Georgia, serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText(state === "encore" ? "ENCORE!!" : "TONIGHT: KAZOO", 160, 31.5);
+  // stage floor
+  rect(0, 112, W, 40, "#7b4a2a");
+  for (let y = 112; y < 152; y += 6) rect(0, y, W, 1, "#5e3720");
+  for (let i = 0; i < 14; i++) rect((i * 47 + (i % 3) * 13) % W, 113 + (i % 6) * 6, 1, 5, "#5e3720");
+  rect(0, 112, W, 2, "#a0663b");
+  rect(0, 150, W, 4, "#3d2212");
+  // footlights
+  for (let x = 30; x < 300; x += 20) { rect(x, 148, 6, 3, energy > 0.05 || state !== "play" ? "#ffe6a0" : "#8a7550"); }
+}
+function drawSpotlights() {
+  const a = 0.05 + energy * 0.12 + (state !== "play" ? 0.1 : 0);
+  g.save(); g.globalCompositeOperation = "lighter";
+  const spots = state === "encore" ? [60, 106, 160, 212, 256].map((x, i) => x + Math.sin(time * 3 + i) * 20) : [M.duck.x, M.pip.x];
+  spots.forEach(x => {
+    g.fillStyle = `rgba(255,236,180,${a})`;
+    g.beginPath(); g.moveTo(x - 6, 0); g.lineTo(x + 6, 0); g.lineTo(x + 26, 142); g.lineTo(x - 26, 142); g.closePath(); g.fill();
+    g.fillStyle = `rgba(255,236,180,${a * 0.8})`;
+    g.beginPath(); g.ellipse(x, 140, 26, 5, 0, 0, Math.PI * 2); g.fill();
+  });
+  g.restore();
+}
+function drawLamp() {
+  const lx = 282, ly = 82;
+  rect(lx - 1, ly, 2, 58, "#3b2c22"); rect(lx - 6, 138, 12, 3, "#3b2c22");
+  g.fillStyle = "#e9d8a6";
+  g.beginPath(); g.moveTo(lx - 5, ly - 10); g.lineTo(lx + 5, ly - 10); g.lineTo(lx + 9, ly); g.lineTo(lx - 9, ly); g.closePath(); g.fill();
+  g.save(); g.globalCompositeOperation = "lighter";
+  const r = g.createRadialGradient(lx, ly + 2, 1, lx, ly + 2, 22);
+  r.addColorStop(0, "rgba(255,240,170,.55)"); r.addColorStop(1, "rgba(255,240,170,0)");
+  g.fillStyle = r; g.fillRect(lx - 24, ly - 20, 48, 46); g.restore();
+  rect(lx - 2, ly, 4, 3, "#fff6c8");
+}
+function drawMusicians() {
+  const bob = (w, amt = 1) => -Math.round(M[w].bounce * 3 * amt);
+  // kettle on a stool
+  const k = M.kettle;
+  rect(k.x - 12, k.feet, 24, 3, "#4a2c18"); rect(k.x - 10, k.feet + 3, 2, 8, "#4a2c18"); rect(k.x + 8, k.feet + 3, 2, 8, "#4a2c18");
+  const kShake = shake ? rnd(-1, 1) : 0;
+  drawSprite(k.spr, k.x + kShake, k.feet + bob("kettle", 0.6));
+  if (event && event.kind === "kettle") rect(k.x - 2, k.feet - 16, 6, 2, "#ff7a7a");
+
+  // goose (runs across the stage when rogue)
+  const go = M.goose;
+  let gx = go.x, flip = false;
+  if (event && event.kind === "goose") {
+    const t = time - event.t;
+    gx = go.x + Math.sin(t * 2.2) * 40; flip = Math.cos(t * 2.2) > 0;
+  }
+  drawSprite(go.spr, gx, go.feet + bob("goose"), 2, flip);
+  if (event && event.kind === "goose") { rect(flip ? gx + 18 : gx - 18, go.feet - 30, 2, 2, "#ff3b3b"); }
+
+  // pip
+  const p = M.pip;
+  drawSprite(p.spr, p.x + 4, p.feet + bob("pip"));
+
+  // duck on a pedestal labelled SOLO
+  const d = M.duck;
+  rect(d.x - 14, d.feet, 28, 16, "#c9a24a"); rect(d.x - 14, d.feet, 28, 2, "#f0d27a"); rect(d.x - 12, d.feet + 14, 24, 2, "#8a6a2a");
+  g.fillStyle = "#4a2c18"; g.font = "bold 6px monospace"; g.textAlign = "center"; g.fillText("SOLO", d.x, d.feet + 8.5);
+  const dTilt = M.duck.bounce > 0.5 ? -1 : 0;
+  drawSprite(d.spr, d.x + dTilt, d.feet + bob("duck", 1.5));
+  if (event && event.kind === "duck") {
+    g.strokeStyle = "#ffe066"; g.lineWidth = 1.5;
+    g.beginPath(); g.ellipse(d.x - 2, d.feet - 25 + Math.sin(time * 4), 7, 2, 0, 0, Math.PI * 2); g.stroke();
+    g.save(); g.globalCompositeOperation = "lighter";
+    g.fillStyle = "rgba(255,224,102,.15)"; g.beginPath(); g.arc(d.x, d.feet - 12, 20, 0, 7); g.fill(); g.restore();
+  }
+
+  // flutter the moth with a triangle (or orbiting the lamp)
+  const mo = M.moth;
+  let mx = mo.x, my = mo.feet - 14 + Math.sin(time * 7) * 2;
+  if (event && event.kind === "moth") {
+    const t = (time - event.t) * 6;
+    mx = 282 + Math.cos(t) * 12; my = 70 + Math.sin(t * 1.3) * 7;
+  } else {
+    // triangle hanging below
+    const tx = mo.x + 2, ty = mo.feet - 2 + bob("moth", 0.6);
+    g.strokeStyle = "#cfd8e3"; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(tx, ty - 9); g.lineTo(tx + 6, ty + 2); g.lineTo(tx - 6, ty + 2); g.closePath(); g.stroke();
+    rect(tx, ty - 14, 1, 5, "#8a8a8a");
+    if (mo.bounce > 0.6) { rect(tx + 8, ty - 6, 1, 1, "#fff"); rect(tx + 10, ty - 8, 1, 1, "#fff"); }
+  }
+  const flap = Math.sin(time * 30) > 0;
+  g.save(); g.translate(Math.round(mx), Math.round(my));
+  g.scale(1, flap ? 1 : 0.75);
+  g.drawImage(mo.spr, -12, -8, 24, 16); g.restore();
+}
+function drawCurtains() {
+  const open = 30;
+  for (const side of [0, 1]) {
+    for (let i = 0; i < open; i++) {
+      const x = side ? W - open + i : i;
+      const fold = Math.sin((i + (side ? 3 : 0)) * 0.7);
+      const c = fold > 0.5 ? "#c22a44" : fold > -0.3 ? "#9b1b30" : "#6e1022";
+      const hang = side ? (open - i) : i;
+      rect(x, 0, 1, 152 - Math.max(0, hang - open + 8) * 0, c);
+    }
+  }
+  // valance
+  for (let x = 0; x < W; x++) {
+    const sag = Math.round(3 * Math.abs(Math.sin(x / W * Math.PI * 4)));
+    rect(x, 0, 1, 14 + sag, (x % 10 < 5) ? "#9b1b30" : "#87162a");
+    rect(x, 14 + sag, 1, 2, "#e2c06a");
+    if (x % 4 === 0) rect(x, 16 + sag, 1, 2, "#b8892f");
+  }
+}
+function drawAudience() {
+  rect(0, 154, W, 26, "#120a14");
+  const beat = Math.sin(time * Math.PI * bpmNow() / 60) * energy;
+  for (const a of audience) {
+    const stand = clamp((audienceStand * 1.6 - a.standDelay * 0.5), 0, 1);
+    const base = (a.row ? 172 : 164) - Math.round(stand * 9) + (state === "play" && energy > 0.5 ? Math.round(beat * (a.row ? 1 : -1)) : 0);
+    const x = Math.round(a.x);
+    // shoulders
+    rect(x - 7, base + 6, 14, 20, a.hue);
+    // head
+    rect(x - 4, base - 3, 8, 9, a.hue);
+    rect(x - 4, base - 4, 8, 3, a.hair);
+    if (a.hat) { rect(x - 5, base - 5, 10, 2, "#111"); rect(x - 3, base - 10, 6, 5, "#111"); }
+    if (stand > 0.6) {
+      const wave = Math.round(Math.sin(time * 10 + a.phase) * 2);
+      rect(x - 9, base - 6 + wave, 2, 12, a.hue); rect(x + 7, base - 6 - wave, 2, 12, a.hue);
+    }
+  }
+}
+function drawParticles() {
+  for (const p of particles) {
+    const al = clamp(p.life, 0, 1);
+    g.globalAlpha = al;
+    if (p.kind === "note") {
+      g.fillStyle = p.col;
+      NOTE.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === "x") g.fillRect(Math.round(p.x) + i, Math.round(p.y) + j, 1, 1); }));
+    } else if (p.kind === "txt") {
+      g.font = "bold 8px monospace"; g.textAlign = "left";
+      g.fillStyle = "#1b1420"; g.fillText(p.txt, Math.round(p.x) + 1, Math.round(p.y) + 1);
+      g.fillStyle = p.col; g.fillText(p.txt, Math.round(p.x), Math.round(p.y));
+    } else if (p.kind === "steam") {
+      g.fillStyle = "#e8eef5"; const r = 2 + (1 - p.life) * 5;
+      g.beginPath(); g.arc(p.x, p.y, r, 0, 7); g.fill();
+    } else if (p.kind === "dot") {
+      rect(p.x, p.y, 1, 1, p.col);
+    } else if (p.kind === "rose") {
+      g.save(); g.translate(p.x, p.y); g.rotate(p.rot);
+      g.fillStyle = "#3f8a3a"; g.fillRect(-4, 0, 8, 1);
+      g.fillStyle = "#d6334a"; g.fillRect(3, -1, 3, 3); g.restore();
+    } else if (p.kind === "confetti") {
+      g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.fillStyle = p.col; g.fillRect(-1, -1, 3, 2); g.restore();
+    }
+  }
+  g.globalAlpha = 1;
+}
+function drawHUD() {
+  // crescendo meter on the left curtain
+  const x = 8, y = 30, h = 90;
+  rect(x - 1, y - 1, 8, h + 2, "#2b1a14"); rect(x, y, 6, h, "#3a1420");
+  const fh = Math.round(h * meter);
+  const c = meter > 0.8 ? (Math.floor(time * 8) % 2 ? "#ffe066" : "#ff9e3d") : "#e2c06a";
+  rect(x, y + h - fh, 6, fh, c);
+  g.save(); g.translate(x + 3, y + h + 12); g.fillStyle = "#e2c06a"; g.font = "bold 6px monospace"; g.textAlign = "center";
+  g.fillText("BRAVO", 0, 0); g.restore();
+  // tempo dial on right curtain
+  const bx = 306, by = 48;
+  g.fillStyle = "#2b1a14"; g.beginPath(); g.arc(bx, by, 9, 0, 7); g.fill();
+  g.fillStyle = "#f6ecd9"; g.beginPath(); g.arc(bx, by, 7.5, 0, 7); g.fill();
+  const ang = Math.PI * (0.8 + 1.4 * energy);
+  g.strokeStyle = "#d6334a"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(bx, by); g.lineTo(bx + Math.cos(ang) * 6, by + Math.sin(ang) * 6); g.stroke();
+  g.fillStyle = "#e2c06a"; g.font = "bold 6px monospace"; g.textAlign = "center"; g.fillText("TEMPO", bx - 1, by + 17);
+}
+function drawBaton() {
+  if (!mouse.seen) return;
+  // sparkle trail
+  for (const p of trail) {
+    const s = p.life * (0.4 + energy);
+    g.globalAlpha = clamp(p.life * (0.3 + energy), 0, 1);
+    rect(p.x, p.y, s > 0.8 ? 2 : 1, s > 0.8 ? 2 : 1, energy > 0.6 ? "#ffe066" : "#fff6dd");
+  }
+  g.globalAlpha = 1;
+  // baton: tip at the pointer, handle trailing down-right
+  g.strokeStyle = "#1b1420"; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(mouse.x, mouse.y); g.lineTo(mouse.x + 14, mouse.y + 12); g.stroke();
+  g.strokeStyle = "#f6ecd9"; g.lineWidth = 1.5;
+  g.beginPath(); g.moveTo(mouse.x, mouse.y); g.lineTo(mouse.x + 14, mouse.y + 12); g.stroke();
+  rect(mouse.x + 12, mouse.y + 10, 4, 4, "#6b3f22");
+}
+function draw() {
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  drawBackdrop();
+  drawSpotlights();
+  drawLamp();
+  drawMusicians();
+  drawParticles();
+  drawCurtains();
+  drawAudience();
+  drawHUD();
+  drawBaton();
+  if (!actx && !DEMO) { g.fillStyle = "rgba(20,13,24,.25)"; g.fillRect(0, 0, W, H); }
+}
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  update(dt); draw();
+  requestAnimationFrame(frame);
+}
+
+// demo hooks for screenshots (no audio needed)
+if (DEMO) {
+  startEl.classList.add("hidden");
+  mouse = { x: 200, y: 60, seen: true };
+  for (let i = 0; i < 20; i++) trail.push({ x: 150 + i * 2.5, y: 80 - Math.sin(i / 3) * 18, life: i / 20 });
+  joined = { pip: 1, goose: 1, moth: 1, kettle: 1, duck: 1 };
+  if (DEMO === "ovation") { state = "ovation"; audienceStand = 1; for (let i = 0; i < 40; i++) particles.push(rose()); }
+  if (DEMO === "goose" || DEMO === "kettle" || DEMO === "moth" || DEMO === "duck") event = { kind: DEMO, bars: 99, t: 0 };
+  for (const w in M) { particles.push(noteP(M[w])); M[w].bounce = Math.random(); }
+  particles.push({ kind: "txt", txt: "HONK", x: M.goose.x - 8, y: M.goose.feet - 42, vy: 0, life: 1, col: "#fff" });
+  meter = 0.6;
+}
+window.orchestra = { get actx() { return actx; }, get analyser() { return analyser; }, get state() { return state; }, begin, setMute,
+  wave(v) { rawSpeed = v * 520; }, finale() { meter = 1; } };
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
