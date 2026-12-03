@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400" font-family="Georgia, serif"><title>Good Soup</title><rect width="600" height="400" fill="#f3ead8"/><rect x="10" y="10" width="580" height="380" fill="none" stroke="#b8892f" stroke-width="4"/>
+<rect x="22" y="22" width="556" height="356" fill="#f0dcb0"/>
+<text x="300" y="62" text-anchor="middle" font-size="30" font-weight="bold" fill="#7a1f2b" font-style="italic">Greetings from the Kitchen</text>
+<g fill="none" stroke="#b8892f" stroke-width="6" stroke-linecap="round" opacity=".8"><path d="M240 190q-25-30 0-55t0-50"/><path d="M300 190q-25-30 0-55t0-60"/><path d="M360 190q-25-30 0-55t0-50"/></g>
+<path d="M130 210h340q0 100-80 125H210q-80-25-80-125z" fill="#7a1f2b" stroke="#2b2118" stroke-width="4"/>
+<ellipse cx="300" cy="210" rx="170" ry="22" fill="#e08a2c" stroke="#2b2118" stroke-width="4"/>
+<g fill="#6b8e3a"><circle cx="250" cy="208" r="6"/><circle cx="330" cy="212" r="7"/><circle cx="370" cy="206" r="5"/></g>
+<ellipse cx="300" cy="340" rx="110" ry="10" fill="#2b2118" opacity=".25"/>
+<path d="M150 255q150 25 300 0" stroke="#b8892f" stroke-width="4" fill="none"/>
+<text x="300" y="375" text-anchor="middle" font-size="26" font-style="italic" fill="#2b2118">Good soup.</text></svg>

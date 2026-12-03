@@ -1,0 +1,1 @@
+Postcards: the one item actually in stock at the Sandbox Museum gift shop. Six hand-written SVG vintage travel postcards (600x400, no external fonts or images) plus an index.html that displays them as a tilted rack on museum-palette parchment, each card linking to its SVG.

@@ -19,6 +19,7 @@ try {
 } catch { bad('fa-omp build failed. The icons are on strike.'); }
 
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const shop = fs.readFileSync(path.join(root, 'gift-shop.html'), 'utf8');
 const iconNames = new Set(JSON.parse(fs.readFileSync(path.join(root, 'projects/fa-omp/dist/fa-omp.json'), 'utf8')));
 
 console.log('\nChecking every frame and placard…');
@@ -33,6 +34,7 @@ for (const [, name] of html.matchAll(/fa-omp-([a-z0-9-]+)/g)) {
 
 console.log('\nCounting the collection…');
 for (const p of fs.readdirSync(path.join(root, 'projects'), { withFileTypes: true }).filter(d => d.isDirectory())) {
+  if (shop.includes(`<a href="projects/${p.name}/`)) { ok(`${p.name} is for sale in the gift shop`); continue; }
   html.includes(`<h2>${p.name}</h2>`) ? ok(`${p.name} has an exhibit`) : bad(`${p.name} has no exhibit. It is wandering the halls unlabelled.`);
 }
 

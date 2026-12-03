@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400" font-family="Georgia, serif"><title>Greetings from the Sandbox</title>
+<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c76a"/><stop offset="1" stop-color="#f3ead8"/></linearGradient></defs>
+<rect width="600" height="400" fill="url(#sk)"/>
+<circle cx="500" cy="110" r="45" fill="#e9a23b"/><g stroke="#e9a23b" stroke-width="5"><path d="M500 45v-20M500 175v20M435 110h-20M565 110h20M454 64l-14-14M546 156l14 14M546 64l14-14M454 156l-14 14"/></g>
+<rect y="270" width="600" height="130" fill="#d9b36a"/>
+<g fill="#c99d4e"><circle cx="60" cy="320" r="3"/><circle cx="150" cy="360" r="3"/><circle cx="400" cy="340" r="3"/><circle cx="540" cy="370" r="3"/></g>
+<g fill="#b8892f" stroke="#2b2118" stroke-width="2"><rect x="200" y="250" width="110" height="60"/><rect x="215" y="215" width="30" height="35"/><rect x="265" y="215" width="30" height="35"/><rect x="230" y="190" width="50" height="25"/></g>
+<g fill="#b8892f" stroke="#2b2118" stroke-width="2"><path d="M215 215v-12h6v6h6v-6h6v6h6v-6h6v12zM265 215v-12h6v6h6v-6h6v6h6v-6h6v12z"/></g>
+<path d="M255 310v-30a10 10 0 0 1 10 0v30z" fill="#2b2118"/><path d="M255 190v-35" stroke="#2b2118" stroke-width="2"/><path d="M255 155l25 8-25 8z" fill="#7a1f2b"/>
+<g transform="translate(0 0)"><text x="250" y="80" text-anchor="middle" font-size="22" font-style="italic" fill="#7a1f2b">Greetings from</text>
+<text x="250" y="140" text-anchor="middle" font-size="54" font-weight="bold" fill="#7a1f2b" stroke="#2b2118" stroke-width="2" letter-spacing="3">THE SANDBOX</text></g>
+<rect x="10" y="10" width="580" height="380" fill="none" stroke="#b8892f" stroke-width="4"/></svg>

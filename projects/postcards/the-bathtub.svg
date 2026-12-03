@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400" font-family="Georgia, serif"><title>The Bathtub</title><rect width="600" height="400" fill="#f3ead8"/><rect x="10" y="10" width="580" height="380" fill="none" stroke="#b8892f" stroke-width="4"/>
+<rect x="22" y="22" width="556" height="230" fill="#bfe0e6"/><g fill="#fff" opacity=".7"><circle cx="90" cy="80" r="14"/><circle cx="120" cy="120" r="8"/><circle cx="510" cy="90" r="16"/><circle cx="480" cy="140" r="9"/></g>
+<text x="300" y="58" text-anchor="middle" font-size="30" font-weight="bold" fill="#7a1f2b" font-style="italic">Greetings from The Bathtub</text>
+<g fill="#b8892f" stroke="#2b2118" stroke-width="3"><rect x="130" y="320" width="14" height="25"/><rect x="456" y="320" width="14" height="25"/></g>
+<path d="M90 230h420v50q0 55-60 55H150q-60 0-60-55z" fill="#fbf7ee" stroke="#2b2118" stroke-width="4"/>
+<path d="M105 245h390" stroke="#7fc4d4" stroke-width="10"/>
+<ellipse cx="300" cy="215" rx="85" ry="55" fill="#f5c518" stroke="#2b2118" stroke-width="3"/>
+<circle cx="350" cy="150" r="42" fill="#f5c518" stroke="#2b2118" stroke-width="3"/>
+<path d="M385 150q40-8 38 10q-20 14-42 4z" fill="#e8742a" stroke="#2b2118" stroke-width="3"/>
+<circle cx="360" cy="140" r="6" fill="#2b2118"/><path d="M240 205q30 25 70 5" fill="none" stroke="#d9a800" stroke-width="4"/>
+<path d="M105 245q50-14 100 0t100 0 100 0 90 0v30H105z" fill="#7fc4d4" opacity=".6"/>
+<text x="300" y="375" text-anchor="middle" font-size="24" font-style="italic" fill="#2b2118">"quack?" — the duck</text></svg>

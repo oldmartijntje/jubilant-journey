@@ -20,7 +20,7 @@ function loadFiles() {
   const all = names.map((n) => {
     let lines = 1;
     try { lines = readFileSync(resolve(root, n), 'utf8').split('\n').length; } catch {}
-    return { name: basename(n), ext: extname(n) || '.', lines };
+    return { name: /^(index\.html|README\.md)$/.test(basename(n)) ? basename(dirname(n)) + '/' + basename(n) : basename(n), ext: extname(n) || '.', lines };
   }).sort((a, b) => b.lines - a.lines);
   const pick = all.slice(0, 8), seen = new Set(pick.map((f) => f.ext));
   for (const f of all.slice(8)) if (pick.length < 25 && !seen.has(f.ext)) { pick.push(f); seen.add(f.ext); }
