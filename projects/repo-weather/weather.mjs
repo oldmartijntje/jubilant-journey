@@ -104,4 +104,11 @@ for (let i = 1; i <= 5; i++) {
 }
 say('');
 say(cyan(pick(['That is all from the Repo Weather Centre. Remember: always commit before the storm. Goodnight!', 'Stay dry, stay merged, and may your diffs be small. Back after these commits!', 'This has been your repo-weather. Whatever happens, do not force-push. Goodnight!'])));
-console.log(L.join('\n'));
+const danceArg = args.find(a => a === '--dance' || a.startsWith('--dance='));
+if (danceArg) {
+  const secs = Math.min(120, Math.max(3, +(danceArg.split('=')[1]) || 12));
+  const { dance } = await import('./dance.mjs');
+  await dance({ name, hash: head.trim(), cond, pressure, temp, wind, rain, marks, stormy, drought, add, del,
+    fpc: (n ? commits.reduce((s, x) => s + x.files, 0) / n : 0).toFixed(1),
+    ageText: lastAge < 1 ? 'mere minutes' : lastAge < 48 ? Math.round(lastAge) + ' hours' : Math.round(lastAge / 24) + ' days' }, secs, color);
+} else console.log(L.join('\n'));

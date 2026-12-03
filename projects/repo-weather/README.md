@@ -8,7 +8,35 @@ commit is a storm warning. Zero dependencies, read-only git, no author names.
 node weather.mjs              # forecast for the current directory
 node weather.mjs ../other     # forecast for another repo
 node weather.mjs --no-color   # for the colour-averse (NO_COLOR works too)
+node weather.mjs --dance      # the forecast, as interpretive dance (12 s)
+node weather.mjs --dance=30   # a longer, more emotional performance (3-120 s)
 ```
+
+## Interpretive dance mode
+
+`--dance` hands the forecast to a small ASCII weather presenter, who performs
+it at 8 fps. One scene per fact, and the poses follow the real numbers:
+
+| forecast                       | the presenter...                      |
+|--------------------------------|---------------------------------------|
+| thunder / storm warnings       | gestures grandly at the lightning     |
+| sun / no TODOs                 | points at the sky, suspiciously       |
+| rain / TODOs (they drift in from the west) | cowers                    |
+| wind > 30 km/h                 | spins across the stage (high winds of refactoring) |
+| hot / cold                     | fans themself / shivers               |
+| drought                        | wilts next to a cactus                |
+| cloudy                         | shrugs                                |
+
+Overwrought subtitles narrate each scene ("And lo... the TODOs gather in the
+west..."). It draws on the alternate screen and puts your cursor and terminal
+back when it ends or when you press Ctrl+C. After the bow, the final frame
+stays on screen.
+
+When stdout is not a TTY (a pipe, a file, a test), there is no animation. You
+get one fully narrated key frame per scene instead:
+`node weather.mjs --dance --no-color | less`. Default output is untouched, so
+the museum's weather strip keeps working. The dance lives in `dance.mjs`, which
+is only loaded with `--dance`.
 
 The 5-day outlook is seeded from the HEAD hash: same commit, same forecast.
 New commit, new destiny.
