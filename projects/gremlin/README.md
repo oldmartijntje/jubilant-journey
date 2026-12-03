@@ -17,6 +17,7 @@ node gremlin.mjs [command]
 | `dream` | a short surreal dream |
 | `taxes` | files its annual gremlin tax return, based on what it hoarded |
 | `diary` | Bloop's secret diary entry for today, written from its mood, hunger, last meal, latest hoard and affection (printed, never saved) |
+| `visit` | Bloop sneaks into the museum after hours: reads the exhibit names (`<h2>`s) from the root `index.html`, reacts to each, signs the guestbook if there is one. Chaos +10 |
 | `recite` | recites a haiku built from the repo by [commit-haiku](../commit-haiku/), in a style matching its mood (feeding it `poetry` or `haiku` does the same) |
 
 State lives in `state.json` (created on first run). Stats drift with real time: leave it alone and it gets hungry, chaotic, and a bit lonely. Rare events lurk (~1 in 50).

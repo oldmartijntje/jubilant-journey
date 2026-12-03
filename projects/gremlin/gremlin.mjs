@@ -174,7 +174,28 @@ const diary = s => {
   if (rare()) say(magenta(bold('*RARE* ') + `${s.name} caught you reading. It pretends the diary is a grocery list.`));
 };
 
-const help = () => say(`usage: node gremlin.mjs [feed [food] | pet | poke | rename <name> | hoard | dream | recite | taxes | diary | help]`);
+const visit = s => {
+  let html = '';
+  try { html = fs.readFileSync(path.join(REPO, 'index.html'), 'utf8'); } catch {}
+  const names = [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/gi)].map(m => m[1].replace(/<[^>]+>/g, '').trim()).filter(Boolean);
+  const special = {
+    'gremlin': "it's me. i'm the exhibit. i'm beautiful.",
+    'quack': 'the duck stares. i stare back. neither of us blinks.',
+    'sigh-lint': 'it sighed at me. i bit it.',
+    'snack-run': 'this game is about me and i have never been paid.',
+    'excuse-o-matic': 'i pulled the lever. it said a leap second did it. i agree.',
+  };
+  const generic = ['licked the frame.', "hoarded the placard's filename.", 'did not understand. respected it.'];
+  say(cyan(bold(`\n${s.name} sneaks into the museum after hours.`)));
+  if (!names.length) say(dim('  the halls are empty. it hoards the silence.'));
+  for (const n of names) say(`  ${bold(n)}: ${special[n.toLowerCase()] ? yellow(special[n.toLowerCase()]) : pick(generic)}`);
+  if (fs.existsSync(path.join(REPO, 'guestbook.html'))) say(green("  signs the guestbook: 'ate the pen. 5 stars.'"));
+  say(bold('\nThe night guard says: All quiet. (It was not quiet.)'));
+  s.chaos = clamp(s.chaos + 10);
+  if (rare()) say(magenta(bold('*RARE* ') + `${s.name} unplugs the security camera and leaves a tiny gremlin-shaped hole in the footage.`));
+};
+
+const help = () => say(`usage: node gremlin.mjs [feed [food] | pet | poke | rename <name> | hoard | dream | recite | taxes | diary | visit | help]`);
 
 const [cmd, ...args] = process.argv.slice(2);
 const s = load();
@@ -188,6 +209,7 @@ switch (cmd) {
   case 'recite': recite(s); break;
   case 'taxes': taxes(s); break;
   case 'diary': diary(s); break;
+  case 'visit': visit(s); break;
   case 'rename':
     if (!args.length) say(red('Rename it to what? It has opinions.'));
     else { const old = s.name; s.name = args.join(' ').slice(0, 20); say(`${old} scowls, then accepts the name ${bold(s.name)}. It will answer to nothing else (it won't answer anyway).`); }
