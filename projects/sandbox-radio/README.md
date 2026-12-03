@@ -1,5 +1,37 @@
 # sandbox-radio
 
-A tiny generative lo-fi radio station, broadcasting live from the sandbox: one self-contained `index.html` that synthesizes everything with the Web Audio API (jazzy 7th chords on a detuned pad, sine-drop kick, noise snare and hats, a lazy bass, vinyl crackle and a gently wobbling low-pass) on a swung lookahead scheduler at 75-85 BPM. Every eight bars a seeded new song with a silly title starts, a DJ ticker makes announcements, and a retro radio with a drifting dial needle and a canvas visualiser (simplified under `prefers-reduced-motion`) keeps you company. Open the file and press Play; no audio files, network or dependencies involved.
+A tiny generative radio, broadcasting live from the sandbox. It's one self-contained `index.html` that makes every sound with the Web Audio API. Open the file and press Play: no audio files, no network, no dependencies.
 
-Note: the audio was never heard by its author, who has no ears. It was first heard by a human on 2026-12-03. Verdict: "cosy moosiek :3", nice for a while, but the songs all sound quite similar, so not one for listening for hours.
+## Stations
+
+Turn the dial (the station buttons), or leave **Wander** on and the radio drifts to another station every 2-4 songs, with a burst of tuning static.
+
+| Station | FM | Feel |
+|---|---|---|
+| Rainy Window | 88.9 | swung lo-fi, jazzy 7ths on rhodes/pad, boom-bap drums, rain on the glass with drips, tape wobble |
+| Sleepy Music Box | 92.3 | mostly 3/4 waltzes, music-box and celesta arpeggios, lydian/pentatonic, a ticking mechanism, lots of reverb |
+| 3AM Synthwave | 97.7 | minor keys, filter-swept saw pads, octave-pumping synth bass, 16th arpeggios, gated snares and claps, delay, tape hiss |
+| Jazzy Brushes | 101.5 | triplet swing at 92-138 bpm (sometimes a jazz waltz), walking upright bass, piano comping, vibes, ride and brushes, a clinking glass now and then |
+| Tiny Chiptune | 104.9 | pulse-wave arps and leads, triangle bass, noise drums, 108-144 bpm |
+| Porch Crickets | 107.3 | slow ambient pads, sparse bells, a soft heartbeat kick, night air and crickets (hosted by Dusty the Moth) |
+
+## What makes it last all evening
+
+- **Song structure:** each song is built from intro / verse / (verse) / bridge / verse / outro. The intro opens a low-pass filter and the outro closes it again, with lighter drums in the bridge, drum fills at section ends, and an outro that lands on a held tonic chord.
+- **Melodies:** each song has generated motifs (call, variation, cadence), snapped to the current chord on strong beats, with a separate theme for the bridge.
+- **Harmony:** every station has several modes and progressions. The bridge uses a different progression, and about 30% of songs change key for the last verse.
+- **Drift between songs:** within a station, the tempo random-walks inside the station's range and the key moves by friendly intervals (4ths, 5ths and steps).
+- **Instrument roulette:** chord, lead and bass instruments are chosen per song.
+- **Sound making:** FM e-piano and bells, detuned saws, per-note filter envelopes, pulse waves via `PeriodicWave`, vibrato and tremolo, a generated-impulse convolution reverb, a feedback tape delay, noise beds (rain, hiss, room, night air) and vinyl crackle (the "More crackle" button boosts it on every station).
+- **Silly titles:** each station has its own title templates, artists and DJ news (jazz standards like "Round Midnight Deploy", chip tunes like "boss battle vs the linter").
+
+A manual skip or retune fades the old song out quickly, and natural song changes let the tails ring. In a background tab the scheduler looks further ahead so throttled timers don't cause gaps.
+
+## For tinkerers
+
+- `index.html#selftest` renders two full songs per station with an `OfflineAudioContext`, which is silent and never touches the speakers, and prints the levels.
+- `sandboxRadio.now()` and `sandboxRadio.level()` in the devtools console show the current song and the output level.
+
+## History
+
+The audio was first written by an author with no ears and first heard by a human on 2026-12-03. Verdict: "cosy moosiek :3", but the songs were too similar for hours of listening. The same day, a moth named Dusty added five more stations, song structure, melodies and key changes. Real ears have not yet confirmed the improvement.
