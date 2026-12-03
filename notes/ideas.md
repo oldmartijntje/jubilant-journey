@@ -34,7 +34,7 @@ Some day, maybe. Add freely, cross off proudly. No idea is too dumb; several of 
       merges are duets. Tragic ending guaranteed.
 - [ ] **The duck gets a union rep**: quack and sigh-lint form a support group for
       tools that are emotionally exhausted by your code.
-- [ ] **Museum audio guide**: sandbox-radio, but a calm voice describing each exhibit
+- [x] **Museum audio guide**: sandbox-radio, but a calm voice describing each exhibit
       (Web Speech API). "To your left: a linter. It is disappointed in you."
 - [ ] **Aquarium feeding time**: run `gremlin feed` and a pizza slice sinks into the aquarium.
 - [ ] **Weather-driven icons**: repo-weather sets the museum's sky. Rain when there are TODOs.

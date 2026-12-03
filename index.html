@@ -57,6 +57,15 @@
     color: var(--velvet); text-decoration: none; font-variant: small-caps; letter-spacing: .08em; }
   .shop:hover { background: var(--velvet); color: var(--plaque); }
   @media (prefers-reduced-motion: reduce) { a.frame { transition: none; } a.frame:hover { transform: none; } }
+  .guide-btn { position: fixed; right: 1rem; bottom: 1rem; z-index: 50; font: inherit; cursor: pointer;
+    background: var(--plaque); color: var(--velvet); border: 2px solid var(--gold); border-radius: 999px 999px 14px 14px;
+    padding: .55rem 1.1rem; letter-spacing: .06em; box-shadow: 0 3px 0 #8a6420, 0 6px 14px rgba(0,0,0,.2); }
+  .guide-btn:hover, .guide-btn[aria-pressed="true"] { background: var(--velvet); color: var(--plaque); }
+  .listen { font: inherit; font-size: .75rem; cursor: pointer; background: none; border: 0; padding: 0;
+    margin-top: .4rem; color: var(--velvet); text-decoration: underline dotted; }
+  .exhibit.speaking .frame { outline: 4px solid var(--gold2); outline-offset: 6px; box-shadow: 0 0 22px 6px rgba(226,192,106,.8); }
+  .guide-toast { position: fixed; right: 1rem; bottom: 4.2rem; z-index: 51; background: var(--velvet); color: var(--plaque);
+    padding: .5rem .9rem; border: 1px solid var(--gold); font-style: italic; }
 </style>
 </head>
 <body>
@@ -218,5 +227,68 @@
     acquisitions are in <a href="notes/">notes/</a>.</p>
   <a class="shop" href="gift-shop.html">Visit the gift shop</a>
 </footer>
+<script>
+(function () {
+  var synth = window.speechSynthesis, ok = !!(synth && window.SpeechSynthesisUtterance);
+  var asides = ["Please note the brushwork. There is no brushwork. It is JavaScript.",
+    "To your left: a linter. It is disappointed in you.",
+    "This piece was completed minutes before curfew.",
+    "Please do not feed the exhibit. It has already eaten."];
+  var tour = false, btn = document.createElement('button');
+  btn.className = 'guide-btn'; btn.type = 'button'; btn.setAttribute('aria-pressed', 'false');
+  btn.textContent = '\uD83C\uDFA7 Audio guide'; document.body.appendChild(btn);
+  function toast() {
+    var t = document.createElement('div'); t.className = 'guide-toast'; t.setAttribute('role', 'status');
+    t.textContent = 'The audio guide is on its lunch break.'; document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 3000);
+  }
+  function voice() {
+    var v = synth.getVoices().filter(function (x) { return /^en/i.test(x.lang); });
+    return v.filter(function (x) { return /uk|gb|british|natural|google/i.test(x.name + x.lang); })[0] || v[0] || null;
+  }
+  function say(text, done) {
+    var u = new SpeechSynthesisUtterance(text), v = voice();
+    if (v) u.voice = v; u.lang = (v && v.lang) || 'en-US'; u.rate = 0.95;
+    u.onend = u.onerror = done || null; synth.speak(u);
+  }
+  function script(ex) {
+    var h = ex.querySelector('h2'), p = ex.querySelector('.plaque p:not(.docent)');
+    return (h ? h.textContent + '. ' : '') + (p ? p.textContent.replace(/\s+/g, ' ').trim() + ' ' : '') +
+      asides[Math.floor(Math.random() * asides.length)];
+  }
+  function mark(ex) {
+    document.querySelectorAll('.exhibit.speaking').forEach(function (e) { e.classList.remove('speaking'); });
+    if (ex) {
+      ex.classList.add('speaking');
+      var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      ex.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
+    }
+  }
+  function stop() { tour = false; btn.setAttribute('aria-pressed', 'false'); btn.textContent = '\uD83C\uDFA7 Audio guide'; mark(null); if (ok) synth.cancel(); }
+  var exhibits = Array.prototype.slice.call(document.querySelectorAll('.exhibit'));
+  exhibits.forEach(function (ex) {
+    var pl = ex.querySelector('.plaque'); if (!pl) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'listen'; b.textContent = '\u25B6 listen';
+    b.onclick = function () {
+      if (!ok) return toast();
+      stop(); mark(ex); say(script(ex), function () { mark(null); });
+    };
+    pl.appendChild(b);
+  });
+  btn.onclick = function () {
+    if (!ok) return toast();
+    if (tour) return stop();
+    stop(); tour = true; btn.setAttribute('aria-pressed', 'true'); btn.textContent = '\u23F9 Stop the tour';
+    var i = 0;
+    function next() {
+      if (!tour) return;
+      if (i >= exhibits.length) return say('That concludes the tour. Please exit through the gift shop.', stop);
+      var ex = exhibits[i++]; mark(ex); say(script(ex), next);
+    }
+    say('Welcome to the Sandbox Museum of Questionable Software. Please keep your voice down. The exhibits are listening.', next);
+  };
+  window.addEventListener('pagehide', function () { if (ok) synth.cancel(); });
+})();
+</script>
 </body>
 </html>
