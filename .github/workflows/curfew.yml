@@ -1,0 +1,83 @@
+name: curfew
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/curfew/**', '.github/workflows/curfew.yml']
+  pull_request:
+    paths: ['projects/curfew/**', '.github/workflows/curfew.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: projects/curfew
+
+jobs:
+  test:
+    name: test the porch light
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [24, 26]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+
+  docker:
+    name: build (and on main, publish) the image
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build for a smoke test
+        uses: docker/build-push-action@v6
+        with:
+          context: projects/curfew
+          load: true
+          tags: curfew:ci
+
+      - name: Smoke test (flip the switch inside the real container)
+        run: |
+          docker run -d --name porch -p 7433:7433 curfew:ci
+          for i in $(seq 1 20); do curl -fs localhost:7433/healthz && break; sleep 1; done
+          curl -fs localhost:7433/api/curfew.txt | grep '^OFF'
+          curl -fs -XPOST localhost:7433/api/curfew/on -d '{"by":"ci"}' > /dev/null
+          curl -fs localhost:7433/api/curfew.txt | grep '^ON'
+          docker restart porch
+          for i in $(seq 1 20); do curl -fs localhost:7433/healthz && break; sleep 1; done
+          curl -fs localhost:7433/api/curfew.txt | grep '^ON'   # survived the restart: the db is on the volume
+          echo "🏮 the porch light works in the box"
+
+      - name: Log in to GHCR
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish to ghcr.io/${{ github.repository_owner }}/curfew
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: docker/build-push-action@v6
+        with:
+          context: projects/curfew
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/curfew:latest
+            ghcr.io/${{ github.repository_owner }}/curfew:sha-${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.description=A porch light for Claude
