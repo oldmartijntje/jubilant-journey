@@ -38,6 +38,6 @@ Some day, maybe. Add freely, cross off proudly. No idea is too dumb; several of 
       (Web Speech API). "To your left: a linter. It is disappointed in you."
 - [x] **Aquarium feeding time**: run `gremlin feed` and a pizza slice sinks into the aquarium.
 - [x] **Weather-driven icons**: repo-weather sets the museum's sky. Rain when there are TODOs.
-- [ ] **Speedrun category for rune-push**: any%, glitchless, "eyes closed".
+- [x] **Speedrun category for rune-push**: any%, glitchless, "eyes closed".
 - [x] **Leaderboard of excuses**: excuse-o-matic remembers which excuses you copied
       most. Your top excuse goes on a little trophy.

@@ -17,7 +17,8 @@ h1{margin:0;font-size:1.6rem;letter-spacing:.05em}h1 small{display:block;font-si
 .stone.ok{background:linear-gradient(#e7b36a,var(--accent));box-shadow:0 4px 0 #8c3f1b}
 .me{transition:transform .12s ease-out;z-index:3;width:var(--cell);height:var(--cell)}
 .me svg{width:90%;height:90%;filter:drop-shadow(0 3px 0 #0003)}
-@media (prefers-reduced-motion:reduce){.stone,.me,.toast{transition:none!important;animation:none!important}}
+#sr{font:inherit;font-size:.85rem;border:0;border-radius:99px;padding:0 10px;cursor:pointer;background:#fff8}#sr[aria-pressed=true]{background:var(--accent);color:#fff}#srp{font-size:.85rem;background:#fff6;padding:6px 14px;border-radius:14px;text-align:center}#srp[hidden],#pen[hidden]{display:none}#srt{font-size:1.2rem;font-variant-numeric:tabular-nums}#pen{color:#c0392b;font-weight:bold;margin-left:6px;animation:pop .35s ease-out}#spl{margin:4px 0 0;padding-left:1.4em;text-align:left;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.stone,.me,.toast,#pen{transition:none!important;animation:none!important}}
 .pad{display:grid;grid-template-columns:repeat(3,52px);gap:6px}
 .pad button,.bar button{font:inherit;background:var(--stone);color:#fff8e8;border:0;border-radius:10px;height:44px;box-shadow:0 3px 0 #5e5646;cursor:pointer;padding:0 14px}
 .pad button:active,.bar button:active{transform:translateY(2px);box-shadow:none}
@@ -28,7 +29,8 @@ h1{margin:0;font-size:1.6rem;letter-spacing:.05em}h1 small{display:block;font-si
 .help{font-size:.8rem;opacity:.7;text-align:center}
 </style></head><body>
 <h1>rune-push<small>THE TINY SANDCASTLE ARCHIVE</small></h1>
-<div class="hud"><span id="lvl"></span><span id="mv"></span><span id="best"></span></div>
+<div class="hud"><span id="lvl"></span><span id="mv"></span><span id="best"></span><button id="sr" aria-pressed="false">⏱ speedrun</button></div>
+<div id="srp" hidden><b id="srt">00:00.00</b><span id="pen" hidden>+1s</span><div id="srcat">any%, glitchless, pigeon-approved</div><ol id="spl"></ol><div id="srb"></div></div>
 <div id="board"></div>
 <div class="bar"><button id="undo">undo</button><button id="rst">restart</button><button id="prev">&lt; prev</button><button id="nxt">next &gt;</button></div>
 <div class="pad"><span></span><button data-d="U">&uarr;</button><span></span><button data-d="L">&larr;</button><button data-d="D">&darr;</button><button data-d="R">&rarr;</button></div>
@@ -71,15 +73,27 @@ function move(d){if(solved)return;const[dx,dy]=D[d],nx=me.x+dx,ny=me.y+dy;if(wal
  const s=stones.find(s=>s.x==nx&&s.y==ny);
  if(s){const mx=nx+dx,my=ny+dy;if(walls.has(mx+','+my)||stones.some(o=>o.x==mx&&o.y==my))return;
   hist.push({mx:me.x,my:me.y,s,sx:s.x,sy:s.y});s.x=mx;s.y=my}else hist.push({mx:me.x,my:me.y});
- me.x=nx;me.y=ny;mv++;draw();
+ me.x=nx;me.y=ny;mv++;draw();srStart();
  if(stones.every(s=>plates[s.x+','+s.y]===s.s)){solved=true;const b=getBest(li);let extra='';
-  if(!b||mv<b){localStorage.setItem(bestKey(li),mv);extra=' (new best: '+mv+')'}draw();
+  if(!b||mv<b){localStorage.setItem(bestKey(li),mv);extra=' (new best: '+mv+')'}draw();srSolved();
   $('flav').textContent=FLAV[(li+mv)%FLAV.length]+extra;$('go').textContent=li<LEVELS.length-1?'next level (N)':'replay (N)';$('toast').hidden=false}}
-function undo(){const h=hist.pop();if(!h)return;if(solved){solved=false;$('toast').hidden=true}me.x=h.mx;me.y=h.my;if(h.s){h.s.x=h.sx;h.s.y=h.sy}mv--;draw()}
+function undo(){const h=hist.pop();if(!h)return;if(solved){solved=false;$('toast').hidden=true}me.x=h.mx;me.y=h.my;if(h.s){h.s.x=h.sx;h.s.y=h.sy}mv--;draw();srUndo()}
 function next(){if(solved)load(li<LEVELS.length-1?li+1:0)}
 addEventListener('keydown',e=>{const k=e.key.toLowerCase(),m={arrowup:'U',w:'U',arrowdown:'D',s:'D',arrowleft:'L',a:'L',arrowright:'R',d:'R'}[k];
  if(m){move(m);e.preventDefault()}else if(k=='z'||k=='backspace'){undo();e.preventDefault()}else if(k=='r')load(li);else if(k=='n')next()});
 document.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>move(b.dataset.d));
 $('undo').onclick=undo;$('rst').onclick=()=>load(li);$('go').onclick=next;$('prev').onclick=()=>load(li-1);$('nxt').onclick=()=>{if(solved||getBest(li))load(li+1)};
+
+let sr=0,t0=0,pen=0,run=0,fin=0,spl=[],raf=0;
+const fmt=t=>{t=Math.floor(t/10);return String(Math.floor(t/6000)).padStart(2,'0')+':'+String(Math.floor(t/100)%60).padStart(2,'0')+'.'+String(t%100).padStart(2,'0')};
+const el=()=>performance.now()-t0+pen*1000;
+function srShowBest(){const b=+localStorage.getItem('rp.speedrun.best');$('srb').textContent='best run '+(b?fmt(b):'-')}
+function srTick(){$('srt').textContent=fmt(run?el():fin||0);if(run)raf=requestAnimationFrame(srTick)}
+function srReset(){run=0;fin=0;pen=0;spl=[];$('spl').innerHTML='';cancelAnimationFrame(raf);$('srt').textContent=fmt(0)}
+function srStart(){if(sr&&!run&&!fin&&li==0){t0=performance.now();run=1;srTick()}}
+function srSolved(){if(!sr||!run||spl[li]!=null)return;spl[li]=el();const o=document.createElement('li');o.textContent='L'+(li+1)+' '+fmt(spl[li]);$('spl').appendChild(o);
+ if(li==LEVELS.length-1){fin=spl[li];run=0;srTick();const b=+localStorage.getItem('rp.speedrun.best');if(!b||fin<b){localStorage.setItem('rp.speedrun.best',Math.round(fin));o.textContent+=' (new best!)'}srShowBest()}}
+function srUndo(){if(!sr||!run)return;pen++;const p=$('pen');p.hidden=false;p.style.animation='none';p.offsetWidth;p.style.animation='';clearTimeout(srUndo.t);srUndo.t=setTimeout(()=>p.hidden=true,900)}
+$('sr').onclick=()=>{sr=!sr;$('sr').setAttribute('aria-pressed',sr);$('srp').hidden=!sr;srReset();srShowBest();$('pen').hidden=true}
 load(li);
 </script></body></html>
