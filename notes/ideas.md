@@ -65,7 +65,7 @@ Some day, maybe. Add freely, cross off proudly. No idea is too dumb; several of 
 - ~~A second porch light to turn off the first one~~. The moths would riot.
 
 ## Round four (worse again; it's tradition)
-- [ ] **The goose sues**: Gerald from the kazoo orchestra files a complaint against snack-run
+- [x] **The goose sues** *(see notes/2026-12-03-gerald-v-snack-run.md)*: Gerald from the kazoo orchestra files a complaint against snack-run
       for unpaid likeness rights. peerage grants Gerald a title as a settlement.
 - [ ] **Museum fire drill**: `node museum.mjs --drill` evacuates every exhibit into `scratch/`
       (not really) and takes a roll call. Bloop is always missing. Bloop is always in the gift shop.
