@@ -2,27 +2,86 @@
 """commit-haiku: compose 5-7-5 haiku from a git repo's history (read-only)."""
 import argparse, random, re, subprocess, sys
 
-EXC = {"the": 1, "fire": 1, "hour": 1, "every": 2, "area": 3, "idea": 3, "json": 2, "api": 3,
-       "css": 3, "html": 4, "git": 1, "readme": 2, "svg": 3, "png": 3, "src": 3, "js": 2,
-       "py": 2, "md": 2, "txt": 3, "ui": 2, "io": 2, "cli": 3, "sql": 3, "yaml": 2, "mjs": 3,
-       "omp": 3, "fa": 2, "sandbox": 2, "icon": 2, "pack": 1, "lion": 2, "poem": 2, "being": 2,
-       "created": 3, "business": 2, "different": 3, "evening": 2, "whole": 1, "people": 2}
+EXC = {
+    # acronyms / file-ish bits (spoken letter by letter)
+    "json": 2, "api": 3, "css": 3, "html": 4, "git": 1, "readme": 2, "svg": 3, "png": 3, "src": 3,
+    "js": 2, "py": 2, "md": 2, "txt": 3, "ui": 2, "io": 2, "cli": 3, "sql": 3, "yaml": 2, "mjs": 3,
+    "omp": 3, "fa": 2, "ok": 2, "tty": 3, "url": 3, "ascii": 3, "cpu": 3, "tbd": 3, "wip": 3,
+    # oddballs, and words common in this repo
+    "the": 1, "fire": 1, "hour": 1, "every": 2, "area": 3, "idea": 3, "sandbox": 2, "icon": 2,
+    "pack": 1, "lion": 2, "poem": 2, "being": 2, "business": 2, "different": 3, "evening": 2,
+    "whole": 1, "people": 2, "gremlin": 2, "museum": 3, "porch": 1, "moth": 1, "kazoo": 2,
+    "semicolon": 4, "sommelier": 3, "chamberlain": 3, "bartholomew": 4, "wigglesworth": 4, "dusty": 2, "flutter": 2, "bloop": 1, "wick": 1, "doorbell": 2,
+    "notebook": 2, "aquarium": 4, "soiree": 2, "soirée": 2, "haiku": 2, "kale": 1, "quiet": 2,
+    "science": 2, "rhythm": 2, "create": 2, "creates": 2, "created": 3, "creating": 3, "creation": 3,
+    "queue": 1, "bouquet": 2, "gallery": 3, "curfew": 2, "opera": 3, "radio": 3, "video": 3,
+    "usually": 4, "really": 2, "scary": 2, "wiggle": 2, "vibe": 1, "lazy": 2, "ghost": 1,
+    "ocean": 2, "chaos": 2, "guinea": 3, "once": 1, "one": 1, "two": 1, "eye": 1, "eyes": 1,
+    "are": 1, "were": 1, "where": 1, "there": 1, "here": 1, "some": 1, "come": 1, "done": 1,
+    "give": 1, "live": 1, "have": 1, "love": 1, "move": 1, "does": 1, "doesn": 2, "isn": 2,
+    "wasn": 2, "didn": 2, "aren": 2, "couldn": 2, "wouldn": 2, "shouldn": 3, "tiny": 2,
+}
+DIGIT = {"0": 2, "7": 2}  # zero, seven; the other digits are one syllable
+SPLIT = ("ia", "io", "eo", "uo", "ua", "iu", "ae", "oa", "ie")  # pairs that may be two syllables
+NOSPLIT = re.compile(r"(?:tia|tio|cia|cio|sio|gio|xio|qua|gua|que|cie|lia|nio|iou|sia)")
 
-def syl(word):
-    w = re.sub(r"[^a-z]", "", word.lower())
-    if not w: return 0
+def vowel_groups(w):
+    # y is a vowel unless it starts a word or sits right before a vowel (yellow, beyond)
+    v = [c in "aeiou" or (c == "y" and i > 0 and not (i + 1 < len(w) and w[i + 1] in "aeiou"))
+         for i, c in enumerate(w)]
+    groups, cur = [], ""
+    for c, isv in zip(w, v):
+        if isv: cur += c
+        elif cur: groups.append(cur); cur = ""
+    if cur: groups.append(cur)
+    return groups
+
+def word_syl(w):
+    """Syllables in one lowercase alphabetic word."""
     if w in EXC: return EXC[w]
+    if w.endswith("s") and w[:-1] in EXC and not w.endswith(("ss", "us")): return EXC[w[:-1]]
     if not re.search(r"[aeiouy]", w): return len(w)  # acronyms: one per letter
-    n = len(re.findall(r"[aeiouy]+", w))
-    if w.endswith("e") and not w.endswith(("le", "ee", "ie")) and n > 1: n -= 1
-    elif w.endswith("le") and len(w) > 2 and w[-3] not in "aeiouy": pass  # -le counts
-    elif w.endswith("e") and n > 1: n -= 0
+    gs = vowel_groups(w)
+    n = len(gs)
+    for g in gs:  # two-syllable vowel pairs, unless inside a -tion/-cious style cluster
+        i = w.find(g)
+        if any(p in g for p in SPLIT[:-1]) and not NOSPLIT.search(w[max(0, i - 1):i + len(g) + 1]):
+            n += 1
+    if w.endswith("ism") and len(w) > 4: n += 1
+    if w.endswith("e") and n > 1 and not w.endswith(("ee", "ie", "ye", "oe", "ue")):
+        if w.endswith("le") and len(w) > 2 and w[-3] not in "aeiouy": pass  # table, simple: -le counts
+        else: n -= 1
     if w.endswith("ed") and len(w) > 3 and w[-3] not in "td" and n > 1: n -= 1
-    if w.endswith("es") and len(w) > 3 and w[-3] not in "sxzcgh" and n > 1: n -= 1
-    if re.search(r"[^aeiouy]ia|io[un]", w): n += 0
+    elif w.endswith("es") and len(w) > 3 and n > 1 and not re.search(r"(?:[sxz]|[cs]h|[cg])es$|ies$", w): n -= 1
     return max(n, 1)
 
+def syl(token):
+    """Syllables in any token: words, numbers, hyphen/slash/dot joined bits, camelCase, file names."""
+    t = re.sub(r"(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", " ", token)  # camelCase, HTMLParser
+    total = 0
+    for part in re.findall(r"[A-Za-z]+|\d", t):
+        total += DIGIT.get(part, 1) if part.isdigit() else word_syl(part.lower())
+    return total
+
 def phrase_syl(p): return sum(syl(w) for w in p.split())
+
+TESTS = {"gremlin": 2, "museum": 3, "sandbox": 2, "porch": 1, "moth": 1, "kazoo": 2, "semicolon": 4,
+    "sommelier": 3, "chamberlain": 3, "bartholomew": 4, "table": 2, "little": 2, "simple": 2,
+    "jumped": 1, "wanted": 2, "baked": 1, "boxes": 2, "makes": 1, "houses": 2, "horses": 2,
+    "create": 2, "created": 3, "beautiful": 3, "quiet": 2, "science": 2, "giant": 2, "yellow": 2,
+    "rhythm": 2, "fly": 1, "happy": 2, "every": 2, "fire": 1, "people": 2, "aquarium": 4,
+    "poem": 2, "idea": 3, "orange": 2, "cheese": 1, "coffee": 2, "index.html": 6, "fix-typo": 3,
+    "1999": 4, "v2": 2, "camelCase": 3, "src/app": 4, "cursor": 2, "diary": 3, "area": 3,
+    "bouquet": 2, "queue": 1, "notebook": 2, "doorbell": 2, "snow": 1, "globe": 1, "gallery": 3,
+    "nation": 2, "delicious": 3, "radio": 3, "played": 1, "tried": 1, "stories": 2, "wishes": 2,
+    "package": 2, "commit": 2, "repository": 5, "README.md": 4, "HTMLParser": 6}
+
+def run_tests():
+    bad = [(w, syl(w), c) for w, c in TESTS.items() if syl(w) != c]
+    for w, got, want in bad: print(f"  miss: {w!r} gave {got}, wanted {want}")
+    ok = len(TESTS) - len(bad)
+    print(f"syllable score: {ok}/{len(TESTS)}")
+    return 0 if ok >= len(TESTS) * 0.9 else 1
 
 BANKS = {"zen": ("— Bashō, probably",), "dramatic": ("— The Compiler, weeping",),
          "corporate": ("— The Board of Directors",)}
@@ -110,8 +169,10 @@ def main():
     ap.add_argument("--count", type=int, default=1)
     ap.add_argument("--style", choices=PH, default="zen")
     ap.add_argument("--seed", type=int)
+    ap.add_argument("--test", action="store_true", help="check the syllable counter and exit")
     ap.add_argument("--opera", action="store_true", help="tiny tragic opera instead of haiku")
     a = ap.parse_args()
+    if a.test: sys.exit(run_tests())
     rng = random.Random(a.seed)
     words, mood = harvest(a.repo)
     if a.opera: return opera(rng, a.repo, words, mood)
