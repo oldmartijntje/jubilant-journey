@@ -321,6 +321,90 @@ function lost(realm) {
   console.log(dim(`\n  ${houses.length} house${houses.length === 1 ? '' : 's'} lost. Their names live on in \`git log\`, where nobody looks.`));
 }
 
+function almanac(realm, people) {
+  const now = new Date();
+  const rule = dim('  ' + '─'.repeat(62));
+  const head = t => console.log(`\n${gold('  ' + t)}\n${rule}`);
+  console.log(gold(CROWN.join('\n')));
+  console.log(`\n${bold('        THE ROYAL ALMANAC & GAZETTE OF THE REALM')}`);
+  console.log(dim(`   Printed for the Court of ${basename(ROOT)} by Sir Bartholomew Wigglesworth III, Royal Printer,`));
+  console.log(dim(`   for the year of the Repository ${roman(realm.commits.length)}, ${now.toISOString().slice(0, 10)}. Price: one crumb.`));
+
+  head('I. THE ORDERS OF PRECEDENCE');
+  for (let r = 0; r <= 6; r++) {
+    const tier = people.filter(p => p.rank === r);
+    if (!tier.length) continue;
+    const [m, w, style, col] = RANKS[r];
+    const f = tier.filter(p => p.female).length;
+    console.log(`  ${col(String(r === 0 ? 'The Sovereign' : m === 'Marquess' ? 'Marquesses' : m + 's').padEnd(15))} ${String(tier.length).padStart(4)}  ${dim(r === 0 ? `styled "${style}"` : `styled "${style}"; ${tier.length - f} male, ${f} female`)}`);
+    console.log(`  ${dim('                      foremost: ')}${shortName(tier[0])} ${dim(`(${basename(tier[0].f)})`)}`);
+  }
+
+  head('II. HONOURS & ORDERS OF CHIVALRY');
+  const honours = new Map();
+  for (const p of people) honours.set(p.honour, (honours.get(p.honour) || 0) + 1);
+  for (const [h, n] of [...honours].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 8)) console.log(`  ${String(n).padStart(4)}  ${h}`);
+  console.log(dim(`  ${honours.size} orders in all; membership requires only a file extension and a good attitude.`));
+
+  head('III. THE GREAT OFFICES OF STATE, BY TERRITORY');
+  const lands = new Map();
+  for (const p of people) { const pl = place(p.f); (lands.get(pl) || lands.set(pl, []).get(pl)).push(p); }
+  for (const [pl, ps] of [...lands].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])).slice(0, 10)) {
+    const top = ps[0];
+    console.log(`  ${bold(pl.padEnd(26))} ${dim(String(ps.length).padStart(3) + ' peers; seat of')} ${top.col(basename(top.f))}`);
+  }
+  if (lands.size > 10) console.log(dim(`  ...and ${lands.size - 10} lesser territories, listed in the supplement (which does not exist).`));
+
+  head('IV. BIRTHS');
+  const births = [...people].sort((a, b) => b.born - a.born || a.f.localeCompare(b.f));
+  const byDay = new Map();
+  for (const p of people) { const d = new Date(p.born).toISOString().slice(0, 10); byDay.set(d, (byDay.get(d) || 0) + 1); }
+  const busiest = [...byDay].sort((a, b) => b[1] - a[1] || b[0].localeCompare(a[0]))[0];
+  for (const p of births.slice(0, 8)) {
+    console.log(`  ${dim('b.')} ${new Date(p.born).toISOString().slice(0, 10)}  ${p.female ? 'a daughter' : 'a son'}, ${bold(p.name)}, ${dim(`created ${p.rank === 6 ? 'a humble' : 'the ' + p.title}; both doing well`)}`);
+  }
+  console.log(dim(`  The busiest lying-in was ${busiest[0]}, with ${busiest[1]} blessed arrivals. The midwife has since retired.`));
+
+  head('V. DEATHS');
+  const dead = lostHouses(realm);
+  if (!dead.length) console.log(dim('  None. The realm enjoys remarkable health, or merely a reluctance to run `git rm`.'));
+  for (const [f, cm] of dead.slice(0, 8)) {
+    console.log(`  ${dim('✝')} ${new Date(cm.time).toISOString().slice(0, 10)}  ${bold(basename(f))}, late of ${place(f)}, ${dim(`taken by ${epithet(cm)}`)}`);
+  }
+  if (dead.length > 8) console.log(dim(`  ...and ${dead.length - 8} others. Flowers by request, no commits.`));
+  if (dead.length) console.log(dim(`  Total: ${dead.length}. Births to deaths stands at ${people.length} : ${dead.length}.`));
+
+  head('VI. NOTABLE MARRIAGES');
+  const byF = new Map(people.map(p => [p.f, p]));
+  const pairs = new Map();
+  for (const cm of realm.commits) {
+    const fs = [...new Set(cm.files)].filter(f => byF.has(f) && !/\.(svg|png|ico)$/i.test(f)).sort();
+    if (fs.length < 2 || fs.length > 12) continue;
+    for (let i = 0; i < fs.length; i++) for (let j = i + 1; j < fs.length; j++) { const k = fs[i] + '\0' + fs[j]; pairs.set(k, (pairs.get(k) || 0) + 1); }
+  }
+  const unions = [...pairs].sort((x, y) => y[1] - x[1] || hash(x[0]) - hash(y[0])).slice(0, 5);
+  if (!unions.length) console.log(dim('  No banns have been read. The realm is a bachelor realm.'));
+  for (const [k, n] of unions) {
+    const [A, B] = k.split('\0').map(f => byF.get(f));
+    console.log(`  ${red('♥')} ${shortName(A)} ${dim('and')} ${shortName(B)}`);
+    console.log(`    ${dim(`wed ${n} times (${n === 1 ? 'a quiet ceremony' : n < 4 ? 'a modest ceremony' : n < 8 ? 'a lavish ceremony' : 'a union of such regularity that the vicar has stopped asking'}). Witnesses: the commit log.`)}`);
+  }
+
+  head('VII. RECORDS & REMARKS');
+  const oldest = [...people].sort((a, b) => a.born - b.born || a.f.localeCompare(b.f))[0];
+  const busy = [...people].sort((a, b) => b.commits - a.commits || a.f.localeCompare(b.f))[0];
+  const stale = [...people].sort((a, b) => a.last - b.last || a.f.localeCompare(b.f))[0];
+  const sov = people[0];
+  console.log(`  ${dim('Eldest peer:       ')}${shortName(oldest)}, ${days(oldest.born)} days of age`);
+  console.log(`  ${dim('Most prolific:     ')}${shortName(busy)}, ${busy.commits} generations`);
+  console.log(`  ${dim('Longest resting:   ')}${shortName(stale)}, untouched ${days(stale.last)} days`);
+  console.log(`  ${dim('The Sovereign:     ')}${shortName(sov)}, ${kb(sov.size)}, ${sov.lines} lines`);
+  const authors = new Map(); for (const cm of realm.commits) authors.set(cm.author, (authors.get(cm.author) || 0) + 1);
+  console.log(`  ${dim('Heralds of record: ')}${[...authors].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([a, n]) => `${a} (${n})`).join(', ')}`);
+  console.log(`\n${ital(dim('  Wanted: one under-footman, to dust the Almanac. Apply within. No kale.'))}`);
+  console.log(ital(dim('  Errors and omissions excepted. God save the HEAD.')));
+}
+
 function help() {
   console.log(`${gold('THE PEERAGE')} ${dim('· every file a noble, every commit an ancestor')}
 
@@ -331,6 +415,7 @@ function help() {
   node peerage.mjs knight          knighthoods for files changed today
   node peerage.mjs decree          today's royal decree from the Monarch
   node peerage.mjs coronation      the order of service for crowning the biggest file
+  node peerage.mjs almanac         the Royal Almanac: precedence, births, deaths, marriages
   node peerage.mjs lost            the Lost Houses (files deleted from history)
   --no-color                       for the austere`);
 }
@@ -349,5 +434,6 @@ switch (cmd) {
   case 'decree': decree(realm, people); break;
   case 'coronation': case 'crown': coronation(people); break;
   case 'lost': lost(realm); break;
+  case 'almanac': case 'gazette': almanac(realm, people); break;
   default: console.log(`"${cmd}" is not a recognised ceremony. The Lord Chamberlain coughs discreetly.\n`); help();
 }
