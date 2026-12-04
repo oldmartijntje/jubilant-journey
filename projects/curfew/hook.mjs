@@ -28,8 +28,9 @@ try {
   const input = await readStdin();
   const event = input.hook_event_name || 'UserPromptSubmit';
   const s = await (await get('/api/curfew')).json();
-  // Remember per session, so a subagent's tool call can't "use up" the main session's nudge.
-  const sid = input.session_id || 'default';
+  // Remember per caller, so a subagent's tool call can't "use up" the main session's nudge.
+  // Subagents share the main session's session_id, but their hook input carries an agent_id.
+  const sid = (input.session_id || 'default') + (input.agent_id ? ':' + input.agent_id : '');
   let all = {};
   try { all = JSON.parse(fs.readFileSync(stateFile, 'utf8')); } catch {}
   if (all.since !== undefined || all.toldAt !== undefined) all = {}; // old single-session format
