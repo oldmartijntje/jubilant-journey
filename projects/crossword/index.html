@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Sir Bartholomew Wigglesworth III Cryptic-ish Crossword, No. 1</title>
+<style>
+  :root { --ink:#1d1a16; --paper:#f4eedf; --rule:#b9ab8c; --hi:#f2d37a; --word:#dfe8f0; --bad:#b3261e; --rev:#5a6b8c; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#d9cfb8; color:var(--ink); font-family: Georgia, "Times New Roman", serif; }
+  main { max-width: 1060px; margin: 18px auto; background: var(--paper); padding: 18px 26px 26px; box-shadow: 0 2px 14px #0003; }
+  header { text-align:center; border-bottom: 3px double var(--ink); padding-bottom: 8px; }
+  header .mast { font-size: 13px; letter-spacing: .3em; text-transform: uppercase; }
+  h1 { margin: 6px 0 2px; font-size: clamp(22px, 3.4vw, 34px); font-weight: normal; font-variant: small-caps; }
+  header .sub { font-style: italic; font-size: 14px; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin: 12px 0; font-size: 14px; }
+  .bar .btns { display:flex; flex-wrap:wrap; gap:6px; }
+  button { font: inherit; font-size: 13px; background: var(--paper); border: 1px solid var(--ink); padding: 4px 10px; cursor: pointer; border-radius: 2px; }
+  button:hover { background: var(--ink); color: var(--paper); }
+  #timer { font-variant-numeric: tabular-nums; }
+  .layout { display:grid; grid-template-columns: minmax(300px, 520px) 1fr; gap: 26px; align-items:start; }
+  @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } }
+  #current { min-height: 2.8em; padding: 8px 10px; background: var(--word); border-left: 4px solid var(--ink); font-size: 15px; margin-bottom: 10px; }
+  #grid { display:grid; grid-template-columns: repeat(13, 1fr); border: 2px solid var(--ink); background: var(--ink); gap: 1px; user-select:none; outline: none; }
+  .cell { position:relative; aspect-ratio: 1; background: #fff; display:flex; align-items:center; justify-content:center;
+          font: bold clamp(14px, 2.6vw, 24px) "Helvetica Neue", Arial, sans-serif; text-transform: uppercase; cursor: pointer; }
+  .cell.black { background: var(--ink); cursor: default; }
+  .cell .num { position:absolute; top:1px; left:2px; font: 9px Arial, sans-serif; }
+  .cell.inword { background: var(--word); }
+  .cell.sel { background: var(--hi); }
+  .cell.bad { color: var(--bad); }
+  .cell.bad::after { content:""; position:absolute; inset:0; background: linear-gradient(to top right, transparent 47%, var(--bad) 48%, var(--bad) 52%, transparent 53%); opacity:.55; }
+  .cell.rev { color: var(--rev); }
+  .cell.rev::before { content:""; position:absolute; right:2px; top:2px; border: 4px solid transparent; border-top-color: var(--rev); border-right-color: var(--rev); }
+  .clues { display:grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 520px) { .clues { grid-template-columns: 1fr; } }
+  .clues h2 { font-size: 16px; text-transform: uppercase; letter-spacing: .15em; border-bottom: 1px solid var(--rule); margin: 0 0 6px; padding-bottom: 3px; }
+  .clues ol { list-style: none; padding: 0; margin: 0; font-size: 14px; line-height: 1.35; }
+  .clues li { padding: 3px 5px; cursor: pointer; border-radius: 2px; }
+  .clues li b { display:inline-block; min-width: 1.7em; }
+  .clues li.cur { background: var(--hi); }
+  .clues li.done { color: #7a705e; }
+  #remark { min-height: 1.4em; font-style: italic; font-size: 14px; margin-top: 10px; }
+  footer { margin-top: 18px; font-size: 12px; text-align:center; font-style: italic; border-top: 1px solid var(--rule); padding-top: 8px; }
+  footer a { color: inherit; }
+  #card { position: fixed; inset: 0; background: #0006; display:none; align-items:center; justify-content:center; z-index: 5; }
+  #card.show { display:flex; }
+  #card .inner { background: #fffaf0; max-width: 420px; padding: 26px 30px; border: 1px solid var(--ink); outline: 6px double var(--rule); outline-offset: -14px; text-align:center; box-shadow: 0 8px 30px #0005; }
+  #card h3 { font-variant: small-caps; font-size: 24px; margin: 4px 0 10px; font-weight: normal; }
+  #card .sig { font-family: "Brush Script MT", "Segoe Script", cursive; font-size: 24px; margin-top: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="mast">The Sandbox Museum of Questionable Software &middot; Puzzles Department</div>
+    <h1>The Sir Bartholomew Wigglesworth III Cryptic-ish Crossword</h1>
+    <div class="sub">No. 1 &middot; set, clued and personally vouched for by Sir Bartholomew Wigglesworth III</div>
+  </header>
+
+  <div class="bar">
+    <div>Time: <span id="timer">0:00</span></div>
+    <div class="btns">
+      <button id="checkL">Check letter</button>
+      <button id="checkW">Check word</button>
+      <button id="revealW">Reveal word</button>
+      <button id="revealA">Reveal all</button>
+      <button id="clear">Clear</button>
+      <button id="mute" aria-pressed="false">Sound: on</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div>
+      <div id="current">Click a square to begin. Sir Bartholomew Wigglesworth III is watching, supportively.</div>
+      <div id="grid" tabindex="0" aria-label="Crossword grid"></div>
+      <div id="remark"></div>
+    </div>
+    <div class="clues">
+      <section><h2>Across</h2><ol id="across"></ol></section>
+      <section><h2>Down</h2><ol id="down"></ol></section>
+    </div>
+  </div>
+
+  <footer>Type letters &middot; arrows move &middot; Tab / Shift+Tab for the next / previous clue &middot; click a square twice (or press Space) to change direction &middot; your progress is kept in this browser. <a href="README.md">README</a></footer>
+</main>
+
+<div id="card" role="dialog" aria-modal="true"><div class="inner">
+  <div style="letter-spacing:.3em;font-size:12px">CERTIFICATE OF SOLUTION</div>
+  <h3>Well Solved, Indeed</h3>
+  <p id="cardText"></p>
+  <div class="sig">Sir Bartholomew Wigglesworth III</div>
+  <div style="font-size:12px;font-style:italic">Setter, Clue-Writer &amp; Keeper of the Grid</div>
+  <p><button id="cardClose">Return to the grid</button></p>
+</div></div>
+
+<script id="puzzle" type="application/json">
+{
+  "grid": ["######SCARF#M","E##ARIA#####U","E##N##GOOSE#S","LIFT##A##T##E","#####B#C#A##U","#A##CLOAKROOM","#P###O#N###W#","SEMICOLON##L#","O##D#P#E#####","I##E##H##OBOE","R#KAZOO##R##L","E#####NOTE##M","E#QUACK######"],
+  "clues": {
+    "across": {
+      "1":  {"answer":"SCARF", "clue":"Neckwear for a goose of rank; one does not ask how long (5)"},
+      "4":  {"answer":"ARIA", "clue":"Air a fresh song, as attempted nightly in the karaoke booth (4)"},
+      "5":  {"answer":"GOOSE", "clue":"Gerald, taxonomically speaking; never say it to his face (5)"},
+      "7":  {"answer":"LIFT", "clue":"It goes up, it comes down, it plays bossa nova in between (4)"},
+      "11": {"answer":"CLOAKROOM", "clue":"Conceal space where one's hat awaits, and umbrellas are lost forever (5,4)"},
+      "13": {"answer":"SEMICOLON", "clue":"Punctuation of rank: half a colon, twice the dignity (9)"},
+      "16": {"answer":"OBOE", "clue":"Reed instrument; Sir B. hears it as an ill wind (4)"},
+      "18": {"answer":"KAZOO", "clue":"King, a zoo, and the buzzing thereof (5)"},
+      "19": {"answer":"NOTE", "clue":"Musical unit, or what trustees pass during agenda item four (4)"},
+      "20": {"answer":"QUACK", "clue":"Duck's remark; also, one sincerely hopes not, the museum doctor (5)"}
+    },
+    "down": {
+      "1":  {"answer":"SAGA", "clue":"A gas sent back for a lengthy tale, as told by the Mayor at every soirée (4)"},
+      "2":  {"answer":"MUSEUM", "clue":"This establishment, questionable software and all (6)"},
+      "3":  {"answer":"EEL", "clue":"Slippery aquarium resident; one does not shake hands (3)"},
+      "4":  {"answer":"ANT", "clue":"Pant, losing its head: a tiny, uninvited worker (3)"},
+      "6":  {"answer":"STAR", "clue":"Rats! Turned around, it shines in the planetarium (4)"},
+      "8":  {"answer":"BLOOP", "clue":"The museum's most beloved noise, species unconfirmed (5)"},
+      "9":  {"answer":"CANOE", "clue":"Ocean, reorganised, makes a small boat for the pond (5)"},
+      "10": {"answer":"APE", "clue":"Imitate, as the gift shop imitates a proper museum (3)"},
+      "12": {"answer":"OWL", "clue":"Night bird, wiser than the Board of Trustees by most measures (3)"},
+      "13": {"answer":"SOIREE", "clue":"Evening party at which one must have opinions on canapés (6)"},
+      "14": {"answer":"IDEA", "clue":"Aide, reshuffled, has a bright notion (4)"},
+      "15": {"answer":"HONK", "clue":"Gerald's opening statement and, frankly, his closing one (4)"},
+      "16": {"answer":"ORE", "clue":"Unrefined stuff found in the store room (3)"},
+      "17": {"answer":"ELM", "clue":"Tree concealed in the gavel mallet (3)"}
+    }
+  }
+}
+</script>
+
+<script>
+(() => {
+  const P = JSON.parse(document.getElementById('puzzle').textContent);
+  const G = P.grid, N = G.length, KEY = 'sbw3-crossword-1';
+  const $ = id => document.getElementById(id);
+  const isL = (r, c) => r >= 0 && c >= 0 && r < N && c < N && G[r][c] !== '#';
+
+  // ---- build entries ----
+  const words = [];            // {dir, num, cells:[[r,c]], answer, clue}
+  const num = {};              // "r,c" -> number
+  let n = 0;
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    if (!isL(r, c)) continue;
+    const a = !isL(r, c-1) && isL(r, c+1), d = !isL(r-1, c) && isL(r+1, c);
+    if (!a && !d) continue;
+    num[r+','+c] = ++n;
+    for (const [dir, ok, dr, dc] of [['across', a, 0, 1], ['down', d, 1, 0]]) {
+      if (!ok) continue;
+      const cells = []; for (let i = 0; isL(r+dr*i, c+dc*i); i++) cells.push([r+dr*i, c+dc*i]);
+      words.push({ dir, num: n, cells, ...P.clues[dir][n] });
+    }
+  }
+  words.sort((x, y) => (x.dir === y.dir ? x.num - y.num : x.dir === 'across' ? -1 : 1));
+  const wordAt = (r, c, dir) => words.find(w => w.dir === dir && w.cells.some(([a, b]) => a === r && b === c));
+
+  // ---- state ----
+  const blank = () => G.map(row => row.replace(/[A-Z]/g, ' ').split(''));
+  let S = { fill: blank(), rev: [], elapsed: 0, done: false, revealed: false, muted: false };
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.fill && s.fill.length === N) S = Object.assign(S, s); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  let sel = null, dir = 'across', bad = new Set(), started = false;
+
+  // ---- render grid ----
+  const gridEl = $('grid'), cellEl = [];
+  for (let r = 0; r < N; r++) { cellEl.push([]); for (let c = 0; c < N; c++) {
+    const d = document.createElement('div');
+    d.className = 'cell' + (isL(r, c) ? '' : ' black');
+    if (num[r+','+c]) d.innerHTML = `<span class="num">${num[r+','+c]}</span>`;
+    d.appendChild(document.createElement('span'));
+    if (isL(r, c)) d.addEventListener('mousedown', e => { e.preventDefault(); click(r, c); });
+    gridEl.appendChild(d); cellEl[r].push(d);
+  } }
+  for (const w of words) {
+    const li = document.createElement('li');
+    li.innerHTML = `<b>${w.num}</b> ${w.clue.replace(/&/g, '&amp;').replace(/</g, '&lt;')}`;
+    li.addEventListener('click', () => { dir = w.dir; select(...w.cells[0]); gridEl.focus(); });
+    $(w.dir).appendChild(li); w.li = li;
+  }
+
+  function draw() {
+    const cw = sel && wordAt(sel[0], sel[1], dir);
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      if (!isL(r, c)) continue;
+      const el = cellEl[r][c], k = r+','+c;
+      el.lastChild.textContent = S.fill[r][c].trim();
+      el.classList.toggle('sel', !!sel && sel[0] === r && sel[1] === c);
+      el.classList.toggle('inword', !!cw && cw.cells.some(([a, b]) => a === r && b === c));
+      el.classList.toggle('bad', bad.has(k));
+      el.classList.toggle('rev', S.rev.includes(k));
+    }
+    for (const w of words) {
+      w.li.classList.toggle('cur', w === cw);
+      w.li.classList.toggle('done', w.cells.every(([r, c]) => S.fill[r][c] !== ' '));
+    }
+    $('current').innerHTML = cw ? `<b>${cw.num} ${cw.dir}</b> &mdash; ${cw.li.innerHTML.replace(/^<b>.*?<\/b>/, '')}` : $('current').innerHTML;
+    if (cw && cw.li.scrollIntoViewIfNeeded) cw.li.scrollIntoViewIfNeeded();
+  }
+
+  function select(r, c) {
+    sel = [r, c];
+    if (!wordAt(r, c, dir)) dir = dir === 'across' ? 'down' : 'across';
+    draw();
+  }
+  function click(r, c) {
+    gridEl.focus(); wake();
+    if (sel && sel[0] === r && sel[1] === c && wordAt(r, c, dir === 'across' ? 'down' : 'across')) dir = dir === 'across' ? 'down' : 'across';
+    select(r, c);
+  }
+  function step(dr, dc) {
+    if (!sel) return;
+    let [r, c] = sel;
+    do { r += dr; c += dc; } while (r >= 0 && c >= 0 && r < N && c < N && !isL(r, c));
+    if (isL(r, c)) { sel = [r, c]; if (!wordAt(r, c, dir)) dir = dir === 'across' ? 'down' : 'across'; }
+    draw();
+  }
+  function nextWord(back) {
+    const cw = sel && wordAt(sel[0], sel[1], dir);
+    let i = words.indexOf(cw) + (back ? -1 : 1);
+    i = (i + words.length) % words.length;
+    dir = words[i].dir; const empty = words[i].cells.find(([r, c]) => S.fill[r][c] === ' ');
+    select(...(empty || words[i].cells[0]));
+  }
+
+  // ---- input ----
+  gridEl.addEventListener('keydown', e => {
+    if (!sel || S.done && !/^Arrow|Tab/.test(e.key)) { if (e.key === 'Tab' && !sel) { e.preventDefault(); nextWord(); } return; }
+    wake();
+    const [r, c] = sel, k = r+','+c;
+    if (/^[a-zA-Z]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault(); startTimer();
+      S.fill[r][c] = e.key.toUpperCase(); bad.delete(k); scratch();
+      const cw = wordAt(r, c, dir), i = cw.cells.findIndex(([a, b]) => a === r && b === c);
+      if (i < cw.cells.length - 1) sel = cw.cells[i + 1];
+      save(); draw(); checkDone();
+    } else if (e.key === 'Backspace' || e.key === 'Delete') {
+      e.preventDefault();
+      if (S.fill[r][c] === ' ' && e.key === 'Backspace') {
+        const cw = wordAt(r, c, dir), i = cw.cells.findIndex(([a, b]) => a === r && b === c);
+        if (i > 0) { sel = cw.cells[i - 1]; S.fill[sel[0]][sel[1]] = ' '; bad.delete(sel.join()); }
+      } else { S.fill[r][c] = ' '; bad.delete(k); }
+      save(); draw();
+    } else if (e.key.startsWith('Arrow')) {
+      e.preventDefault();
+      const nd = (e.key === 'ArrowLeft' || e.key === 'ArrowRight') ? 'across' : 'down';
+      if (nd !== dir && wordAt(r, c, nd)) { dir = nd; draw(); return; }
+      step(...{ ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key]);
+    } else if (e.key === 'Tab' || e.key === 'Enter') { e.preventDefault(); nextWord(e.shiftKey);
+    } else if (e.key === ' ') { e.preventDefault(); if (wordAt(r, c, dir === 'across' ? 'down' : 'across')) { dir = dir === 'across' ? 'down' : 'across'; draw(); } }
+  });
+
+  // ---- remarks ----
+  const remark = t => { $('remark').textContent = t; };
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const DISAPPOINT = [
+    'Sir Bartholomew Wigglesworth III lowers his monocle. He says nothing. It is worse than saying something.',
+    'Revealed. Sir Bartholomew Wigglesworth III shall record this in the minutes, in very small handwriting.',
+    'One had hoped for more. One had, in fact, written clues of the utmost fairness.',
+    'Sir Bartholomew Wigglesworth III sighs into his cravat. Gerald honks, in what may be solidarity.',
+  ];
+
+  $('checkL').onclick = () => { if (!sel) return remark('Select a square first, if you would be so kind.');
+    const [r, c] = sel; if (S.fill[r][c] === ' ') return remark('One cannot check an empty square. Even Sir Bartholomew Wigglesworth III has limits.');
+    if (S.fill[r][c] !== G[r][c]) { bad.add(r+','+c); remark('Ahem. That letter is mistaken.'); } else remark('Quite correct. Carry on.');
+    draw(); gridEl.focus(); };
+  $('checkW').onclick = () => { const cw = sel && wordAt(sel[0], sel[1], dir); if (!cw) return remark('Select a word first, if you would be so kind.');
+    let wrong = 0; for (const [r, c] of cw.cells) if (S.fill[r][c] !== ' ' && S.fill[r][c] !== G[r][c]) { bad.add(r+','+c); wrong++; }
+    remark(wrong ? `${wrong} letter${wrong > 1 ? 's' : ''} in error. Struck through, with regret.` : 'No errors found in what you have written. Admirable.');
+    draw(); gridEl.focus(); };
+  function reveal(cells) {
+    for (const [r, c] of cells) if (S.fill[r][c] !== G[r][c]) { S.fill[r][c] = G[r][c]; bad.delete(r+','+c); if (!S.rev.includes(r+','+c)) S.rev.push(r+','+c); }
+    S.revealed = true; startTimer(); save(); draw(); remark(pick(DISAPPOINT)); checkDone();
+  }
+  $('revealW').onclick = () => { const cw = sel && wordAt(sel[0], sel[1], dir); if (!cw) return remark('Select a word to surrender, if you must.'); reveal(cw.cells); gridEl.focus(); };
+  $('revealA').onclick = () => { if (S.done) return; if (!confirm('Reveal the entire solution? Sir Bartholomew Wigglesworth III will be ever so slightly let down.')) return;
+    reveal(words.flatMap(w => w.cells)); };
+  $('clear').onclick = () => { if (!confirm('Clear the grid and begin anew? The clock resets too.')) return;
+    S = { fill: blank(), rev: [], elapsed: 0, done: false, revealed: false, muted: S.muted }; started = false; bad.clear(); save(); tick(); draw(); remark('A fresh grid. Sir Bartholomew Wigglesworth III straightens his cravat in anticipation.'); };
+
+  // ---- timer ----
+  let t0 = 0;
+  const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  const tick = () => { $('timer').textContent = fmt(Math.floor(S.elapsed / 1000)); };
+  function startTimer() { if (started || S.done) return; started = true; t0 = Date.now() - S.elapsed; }
+  setInterval(() => { if (started && !S.done) { S.elapsed = Date.now() - t0; tick(); if (S.elapsed % 5000 < 1000) save(); } }, 1000);
+  addEventListener('beforeunload', save);
+  tick();
+
+  // ---- completion ----
+  function checkDone() {
+    if (S.done) return;
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (isL(r, c) && S.fill[r][c] !== G[r][c]) return;
+    if (started) S.elapsed = Date.now() - t0;
+    S.done = true; save(); tick(); chime(); showCard();
+  }
+  function showCard() {
+    const secs = Math.floor(S.elapsed / 1000);
+    $('cardText').textContent = S.revealed
+      ? `The grid is complete, in ${fmt(secs)}, though not without ${S.rev.length} square${S.rev.length === 1 ? '' : 's'} of assistance. Sir Bartholomew Wigglesworth III signs below nonetheless, magnanimously, and with only a small sigh.`
+      : `You have solved Cryptic-ish Crossword No. 1 unaided, in ${fmt(secs)}. Sir Bartholomew Wigglesworth III is delighted, and has had it entered into the museum ledger in his best ink.`;
+    $('card').classList.add('show');
+  }
+  $('cardClose').onclick = () => $('card').classList.remove('show');
+
+  // ---- sound (original, Web Audio, silent until the first click) ----
+  let ac = null;
+  function wake() { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ac && ac.state === 'suspended') ac.resume(); }
+  addEventListener('pointerdown', wake, { once: true });
+  function scratch() {
+    if (!ac || S.muted) return;
+    const t = ac.currentTime, len = 0.07 + Math.random() * 0.04, buf = ac.createBuffer(1, Math.ceil(ac.sampleRate * len), ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (0.6 + 0.4 * Math.sin(i / 90));
+    const src = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain();
+    src.buffer = buf; bp.type = 'bandpass'; bp.frequency.setValueAtTime(2600 + Math.random() * 900, t); bp.frequency.linearRampToValueAtTime(3800, t + len); bp.Q.value = 1.4;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.09, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    src.connect(bp).connect(g).connect(ac.destination); src.start(t);
+  }
+  function chime() {
+    if (!ac || S.muted) return;
+    const t = ac.currentTime;
+    [[659.25, 0], [830.61, 0.18], [987.77, 0.36], [1318.5, 0.6]].forEach(([f, dt]) => {
+      for (const [mult, amp] of [[1, 0.12], [2.76, 0.03], [5.4, 0.012]]) {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'sine'; o.frequency.value = f * mult;
+        g.gain.setValueAtTime(0.0001, t + dt); g.gain.exponentialRampToValueAtTime(amp, t + dt + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dt + 1.6 / mult);
+        o.connect(g).connect(ac.destination); o.start(t + dt); o.stop(t + dt + 1.7);
+      }
+    });
+  }
+  const muteLabel = () => { $('mute').textContent = S.muted ? 'Sound: off' : 'Sound: on'; $('mute').setAttribute('aria-pressed', S.muted); };
+  $('mute').onclick = () => { S.muted = !S.muted; save(); muteLabel(); gridEl.focus(); };
+  muteLabel();
+
+  // ---- go ----
+  draw();
+  if (S.done) remark('This grid stands solved. Sir Bartholomew Wigglesworth III admires it from a respectful distance. (Clear to begin anew.)');
+  else if (S.elapsed) { remark('Welcome back. Your progress was kept safe, in a velvet-lined drawer.'); }
+  window.__xw = { words, S };
+})();
+</script>
+</body>
+</html>
