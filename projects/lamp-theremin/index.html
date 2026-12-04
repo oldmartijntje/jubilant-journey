@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lamp Theremin</title>
+<style>
+html,body{margin:0;height:100%;background:#0d0a1a;color:#ffe9a8;font-family:Georgia,serif;overflow:hidden}
+canvas{display:block;width:100%;height:100%;cursor:none}
+#ui{position:fixed;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+button{pointer-events:auto;background:#2a2140;color:#ffe9a8;border:1px solid #ffe9a8;border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
+#msg{text-shadow:0 0 6px #000}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="ui"><div id="msg">Click to wake the lamps. Be a moth: fly near one.</div><button id="mute" aria-label="Mute">Mute</button></div>
+<script>
+const c=document.getElementById('c'),g=c.getContext('2d');
+let W,H;function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();addEventListener('resize',rs);
+const notes=[261.63,293.66,329.63,392,440,523.25]; // C pentatonic
+const lamps=notes.map((f,i)=>({f,x:0,y:0,i,osc:null,gain:null,hue:40+i*8}));
+function place(){lamps.forEach((l,i)=>{l.x=W*(i+.5)/lamps.length;l.y=H*(.35+.3*Math.sin(i*1.7)*.5+.15)})}place();addEventListener('resize',place);
+let mx=W/2,my=H/2,ac=null,muted=false,master=null;
+addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY});
+addEventListener('pointerdown',e=>{mx=e.clientX;my=e.clientY;start()});
+function start(){
+  if(ac)return;
+  ac=new (window.AudioContext||window.webkitAudioContext)();
+  master=ac.createGain();master.gain.value=muted?0:.5;master.connect(ac.destination);
+  lamps.forEach(l=>{l.osc=ac.createOscillator();l.osc.type='sine';l.osc.frequency.value=l.f;
+    l.gain=ac.createGain();l.gain.gain.value=0;l.osc.connect(l.gain).connect(master);l.osc.start()});
+  document.getElementById('msg').textContent='Fly close to a lamp to hear it. Beware: they hum in a chord.';
+}
+document.getElementById('mute').onclick=e=>{muted=!muted;e.target.textContent=muted?'Unmute':'Mute';if(master)master.gain.value=muted?0:.5};
+let t=0;
+function frame(){
+  t+=.016;g.fillStyle='rgba(13,10,26,.35)';g.fillRect(0,0,W,H);
+  lamps.forEach(l=>{
+    const d=Math.hypot(mx-l.x,my-l.y),near=Math.max(0,1-d/220);
+    if(l.gain)l.gain.gain.setTargetAtTime(near*near*.35,ac.currentTime,.05);
+    if(l.osc)l.osc.frequency.setTargetAtTime(l.f*(1+Math.sin(t*5)*.004*near),ac.currentTime,.05);
+    const r=22+near*40+Math.sin(t*3+l.i)*2;
+    const gr=g.createRadialGradient(l.x,l.y,2,l.x,l.y,r*3);
+    gr.addColorStop(0,`hsla(${l.hue},100%,80%,${.5+near*.5})`);gr.addColorStop(1,'hsla(40,100%,60%,0)');
+    g.fillStyle=gr;g.beginPath();g.arc(l.x,l.y,r*3,0,7);g.fill();
+    g.fillStyle=`hsl(${l.hue},100%,${70+near*25}%)`;g.beginPath();g.arc(l.x,l.y,10+near*6,0,7);g.fill();
+    g.fillStyle='#ffe9a8aa';g.fillRect(l.x-2,l.y+14,4,H);
+  });
+  // moth
+  const wf=Math.sin(t*40)*.6;g.save();g.translate(mx,my);
+  g.fillStyle='#d8c9a8';
+  g.beginPath();g.ellipse(-9,0,10,6+wf*5,-.3,0,7);g.fill();
+  g.beginPath();g.ellipse(9,0,10,6+wf*5,.3,0,7);g.fill();
+  g.fillStyle='#5a4a3a';g.fillRect(-2,-7,4,14);g.restore();
+  requestAnimationFrame(frame);
+}
+frame();
+</script></body></html>
