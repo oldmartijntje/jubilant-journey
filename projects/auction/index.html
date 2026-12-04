@@ -83,14 +83,14 @@
   .easel .leg.b { left: calc(50% - 5px); height: 300px; transform: rotate(0); opacity: .7; }
   .easel .ledge { position: absolute; left: 12%; right: 12%; bottom: 80px; height: 12px; background: #5a3a20; border-radius: 3px; box-shadow: 0 3px 0 #0007; }
   .board {
-    position: absolute; left: 14%; right: 14%; bottom: 92px; height: 225px;
+    position: absolute; left: 14%; right: 14%; bottom: 92px; min-height: 225px; max-height: 320px;
     background: var(--paper); color: var(--ink); border: 10px solid #8a6a2c;
     border-image: linear-gradient(135deg, var(--brass-hi), var(--brass-lo), var(--brass-hi)) 1;
     box-shadow: 0 6px 20px #000a; text-align: center; padding: .5rem .6rem; overflow: hidden;
     display: flex; flex-direction: column; justify-content: center; gap: .2rem;
   }
   .board .lotno { font-variant: small-caps; letter-spacing: .15em; color: var(--velvet2); font-size: .85rem; }
-  .board .glyph { font-size: 3.6rem; line-height: 1.1; }
+  .board .glyph { font-size: 2.8rem; line-height: 1.1; }
   .board .name { font-weight: bold; font-size: 1.05rem; }
   .board .est { font-size: .78rem; color: #6b5233; font-style: italic; }
   .board.swap { animation: swap .6s ease; }
@@ -109,9 +109,9 @@
     background: linear-gradient(180deg, #6b4425, #3e2512); border-radius: 6px 6px 0 0; border-top: 6px solid var(--brass);
     text-align: center; font-variant: small-caps; font-size: .7rem; color: var(--brass-hi); padding-top: .4rem;
   }
-  .podium .moth { position: absolute; bottom: 112px; left: 36%; transform: translateX(-50%); font-size: .75rem; text-align: center; color: var(--brass-hi); }
+  .podium .moth { position: absolute; bottom: 124px; left: 30%; transform: translateX(-50%); font-size: .75rem; text-align: center; color: var(--brass-hi); }
   .podium .moth .monocle { font-size: 2.6rem; display: block; }
-  .gavel { position: absolute; bottom: 120px; right: 6px; width: 70px; height: 70px; transform-origin: 85% 85%; transform: rotate(-35deg); transition: transform .08s; }
+  .gavel { position: absolute; bottom: 120px; right: -6px; width: 70px; height: 70px; transform-origin: 85% 85%; transform: rotate(-35deg); transition: transform .08s; }
   .gavel.knock { transform: rotate(10deg); }
   .gavel .head { position: absolute; left: 4px; top: 6px; width: 38px; height: 20px; background: linear-gradient(180deg, #8b5a2b, #4a2c14); border-radius: 5px; border-left: 4px solid var(--brass); border-right: 4px solid var(--brass); }
   .gavel .handle { position: absolute; left: 20px; top: 20px; width: 7px; height: 48px; background: linear-gradient(90deg, #a06a35, #5a3518); border-radius: 3px; transform: rotate(-45deg); transform-origin: top; }
