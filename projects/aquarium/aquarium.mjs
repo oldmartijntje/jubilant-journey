@@ -79,6 +79,7 @@ function scene(W, H, t) {
     for (let i = Math.max(a, 0); i < b; i++) { const xx = x + i; if (xx >= 0 && xx < W) g[y][xx] = [s[i], c]; } };
   const fy = (d) => Math.min(sandY - 1, 1 + (t - d.t0) * 0.15);
   const live = foods.filter((d) => d.nom < 0 && t >= d.t0).map((d) => ({ d, x: Math.round(d.fx * (W - 12)) + 2, y: fy(d) }));
+  const tags = []; // name tags are drawn last so no fish (or Bloop's sub) swims over them
   for (const f of [...fish].sort((a, b) => a.tier - b.tier || a.phase - b.phase)) {
     const w = Math.max(...f.rows.map((r) => r.length)), h = f.rows.length, span = Math.max(1, W - w);
     const p = ((f.phase + t * f.speed) % (2 * span)); let right = p < span; const x = right ? p : 2 * span - p;
@@ -89,7 +90,11 @@ function scene(W, H, t) {
       if (!o.d.kale && Math.abs(dx) <= w / 2 + 1 && Math.abs(dy) <= h / 2 + 1) o.d.nom = t; }
     const rows = right ? f.rows : mirror(f.rows);
     rows.forEach((r, k) => putSolid(x, top + k, r, f.color));
-    if (f.label) put(x + (w - f.name.length) / 2, top + h, f.name, 2);
+    if (f.label) { // keep the tag inside the tank: truncate with an ellipsis, clamp to the edges, stay above the sand
+      const room = Math.max(1, W - 2), name = f.name.length > room ? f.name.slice(0, Math.max(0, room - 1)) + '…' : f.name;
+      const tx = Math.min(Math.max(1, Math.round(x + (w - name.length) / 2)), Math.max(0, W - name.length - 1));
+      tags.push([tx, Math.min(Math.round(top + h), sandY - 1), name]);
+    }
   }
   for (const d of foods) {
     if (d.nom >= 0 && t - d.nom < 6) put(Math.round(d.fx * (W - 12)) + 2, Math.round(fy(d)), 'nom', 93);
@@ -101,6 +106,7 @@ function scene(W, H, t) {
     put(x, y - 1, '  _|_ ', 33); put(x, y, '~[o_o]=>', 32); put(x, y + 1, ' `---\'', 33); put(x + 1, y - 2, 'Bloop!', 2); }
   const dc = (t + 250) % 600; if (dc < 150) { const x = W - dc / 150 * (W + 8);
     put(x, 0, '__', 33); put(x - 1, 0, '<(·)', 93); put(x, 1, '~~~', 34); }
+  for (const [tx, ty, name] of tags) put(tx, ty, name, 2);
   return g.map((row) => { let s = '', cur = 0;
     for (const [ch, c] of row) { if (COLOR && c !== cur) { s += `\x1b[0${c ? ';' + c : ''}m`; cur = c; } s += ch; }
     return s + (COLOR && cur ? '\x1b[0m' : ''); }).join('\n');
