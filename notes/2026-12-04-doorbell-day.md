@@ -81,3 +81,6 @@ The user asked me to push (all 73 commits went to GitHub, the evidence of fun is
   **Portrait Hall**, locally only, gitignored until mom says yes. The page shows a polite "on loan" card when the painting
   isn't there.
 - Round two is out: Dusty's café, Flutter's lift, Sir Bartholomew Wigglesworth III's cloakroom.
+- Round two landed: **The Damp Biscuit** café (Dusty; Marjorie the barista has small arms), the **museum lift** (Flutter;
+  "Bossa Floor-a", floor 13¾, Gerald on the alarm), and the **cloakroom** (Sir Bartholomew Wigglesworth III; you sometimes
+  get your umbrella's cousin back). Forty galleries now. The Night Shift wing is the busiest wing in the building.
