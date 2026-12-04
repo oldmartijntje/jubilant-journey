@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Royal Draughts at the Museum</title>
+<style>
+  :root { --ink:#2b1d12; --paper:#f4ead6; --gold:#c9a13b; --wood1:#e2c08d; --wood2:#7a4a26; --felt:#29402f; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; background:radial-gradient(ellipse at top,#3b5a43,var(--felt) 70%); color:var(--paper);
+    font-family:Georgia,'Times New Roman',serif; display:flex; flex-direction:column; align-items:center; }
+  header { text-align:center; padding:18px 10px 4px; }
+  h1 { margin:0; font-size:clamp(1.5rem,3.5vw,2.4rem); letter-spacing:.06em; font-variant:small-caps; color:#f7e2a6; text-shadow:0 2px 0 #0006; }
+  header p { margin:4px 0 0; font-style:italic; opacity:.8; }
+  main { display:flex; gap:22px; padding:14px; flex-wrap:wrap; justify-content:center; align-items:flex-start; }
+  .boardwrap { padding:16px; background:linear-gradient(135deg,#5a3418,#8b5a2b 40%,#4a2a12); border-radius:10px; box-shadow:0 12px 30px #0008, inset 0 0 0 3px #c9a13b88; position:relative; }
+  #board { display:grid; grid-template-columns:repeat(8,1fr); width:min(78vw,520px); aspect-ratio:1; border:3px solid #2a1608; }
+  .sq { position:relative; display:flex; align-items:center; justify-content:center; }
+  .sq.l { background:linear-gradient(135deg,#ecd3a3,#d9b77e); }
+  .sq.d { background:linear-gradient(135deg,#8a5530,#6b3e1f); cursor:pointer; }
+  .sq .num { position:absolute; left:3px; top:1px; font-size:9px; opacity:.45; color:#f4dcb0; pointer-events:none; }
+  .sq.last { box-shadow:inset 0 0 0 3px #f2c75c99; }
+  .sq.can::after { content:''; position:absolute; inset:0; box-shadow:inset 0 0 0 3px #9fe0a6; pointer-events:none; }
+  .sq.sel { box-shadow:inset 0 0 0 4px #ffe27a; }
+  .sq.tgt::before { content:''; width:28%; height:28%; border-radius:50%; background:#ffe27acc; box-shadow:0 0 12px #ffe27a; position:absolute; }
+  .pc { width:78%; height:78%; border-radius:50%; position:relative; transition:transform .15s; pointer-events:none; }
+  .pc.g { background:radial-gradient(circle at 35% 30%,#fff,#e8e2d4 60%,#b9b0a0); box-shadow:0 3px 0 #8d8474, 0 5px 8px #0007; }
+  .pc.s { background:radial-gradient(circle at 35% 30%,#4b3a52,#24192a 65%,#120b16); box-shadow:0 3px 0 #08040a, 0 5px 8px #0008; }
+  .pc svg { position:absolute; inset:12%; width:76%; height:76%; }
+  .pc .crown { position:absolute; left:22%; top:-24%; width:56%; height:40%; inset:auto; }
+  .sq.sel .pc { transform:translateY(-4px) scale(1.04); }
+  aside { width:min(92vw,360px); display:flex; flex-direction:column; gap:12px; }
+  .card { background:var(--paper); color:var(--ink); border-radius:8px; padding:12px 14px; box-shadow:0 6px 16px #0006; border:1px solid #b89a5e; }
+  .card h2 { margin:0 0 6px; font-size:1rem; font-variant:small-caps; letter-spacing:.08em; color:#6b3e1f; border-bottom:1px solid #c9a13b88; padding-bottom:3px; }
+  #status { font-weight:bold; }
+  #commentary { height:190px; overflow-y:auto; font-size:.92rem; line-height:1.35; }
+  #commentary p { margin:0 0 7px; }
+  #commentary p b { color:#6b3e1f; }
+  #commentary p.bloop { color:#2e6b55; font-style:italic; }
+  .controls { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  button, select { font:inherit; font-size:.85rem; background:#6b3e1f; color:#f7e9c8; border:1px solid #c9a13b; border-radius:5px; padding:5px 9px; cursor:pointer; }
+  button:hover { background:#84502a; }
+  select { background:#fffaf0; color:var(--ink); }
+  #moves { font-family:'Courier New',monospace; font-size:.85rem; max-height:130px; overflow-y:auto; columns:2; }
+  #moves div { break-inside:avoid; }
+  .trays { display:flex; gap:10px; }
+  .tray { flex:1; min-height:46px; background:#d9c49b; border-radius:6px; padding:5px; display:flex; flex-wrap:wrap; gap:2px; position:relative; box-shadow:inset 0 2px 5px #0004; }
+  .tray .mini { width:16px; height:16px; border-radius:50%; }
+  .tray .mini.g { background:#f3efe6; border:1px solid #9c9282; }
+  .tray .mini.s { background:#2b1f30; border:1px solid #000; }
+  .tray .lbl { width:100%; font-size:.7rem; font-variant:small-caps; color:#5a3a20; }
+  #bloop { position:absolute; right:-6px; bottom:-14px; width:54px; cursor:pointer; display:none; animation:wob .6s infinite alternate; }
+  @keyframes wob { from { transform:rotate(-6deg); } to { transform:rotate(6deg) translateY(-3px); } }
+  .think { opacity:.7; font-style:italic; }
+  footer { font-size:.75rem; opacity:.6; padding:10px; text-align:center; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Royal Draughts at the Museum</h1>
+  <p>The Geese (you) versus the Semicolons (Sir Bartholomew Wigglesworth III). English rules. Dark moves first.</p>
+</header>
+<main>
+  <div class="boardwrap"><div id="board" aria-label="Draughts board"></div></div>
+  <aside>
+    <div class="card"><div id="status">Preparing the board…</div>
+      <div class="controls" style="margin-top:8px">
+        <select id="level" title="Opponent depth">
+          <option value="polite">Polite</option>
+          <option value="earnest" selected>Earnest</option>
+          <option value="ruthless">Ruthless (one apologises in advance)</option>
+        </select>
+        <button id="new">New game</button>
+        <button id="undo">Undo</button>
+        <button id="mute">Sound: on</button>
+      </div>
+    </div>
+    <div class="card"><h2>Commentary</h2><div id="commentary"></div></div>
+    <div class="card"><h2>Captured</h2>
+      <div class="trays">
+        <div class="tray" id="trayS"><span class="lbl">Semicolons taken by you</span></div>
+        <div class="tray" id="trayG"><span class="lbl">Geese taken by His Lordship</span>
+          <svg id="bloop" viewBox="0 0 60 50" aria-label="Bloop"><ellipse cx="30" cy="30" rx="26" ry="18" fill="#6fc3a0" stroke="#2e6b55" stroke-width="2"/><circle cx="20" cy="24" r="5" fill="#fff"/><circle cx="21" cy="24" r="2.5" fill="#111"/><circle cx="38" cy="24" r="5" fill="#fff"/><circle cx="39" cy="24" r="2.5" fill="#111"/><path d="M18 36 Q30 46 42 36" fill="#2e6b55"/></svg>
+        </div>
+      </div>
+    </div>
+    <div class="card"><h2>Moves</h2><div id="moves"></div></div>
+  </aside>
+</main>
+<footer>The Sandbox Museum of Questionable Software · Games Room · Please do not feed the punctuation.</footer>
+
+<script>
+// RULES-BEGIN (rules.test.mjs extracts this block and tests it in node)
+const Rules = (() => {
+  const isDark = (r, c) => (r + c) % 2 === 1;
+  const owner = p => p ? p.toLowerCase() : '';
+  const isKing = p => !!p && p === p.toUpperCase();
+  const other = s => s === 'g' ? 's' : 'g';
+  const sqNum = i => (i >> 3) * 4 + ((i & 7) >> 1) + 1;
+  const crownRow = s => s === 'g' ? 0 : 7;
+  const ALL = [[-1,-1],[-1,1],[1,-1],[1,1]];
+  const dirs = p => isKing(p) ? ALL : owner(p) === 'g' ? ALL.slice(0, 2) : ALL.slice(2);
+  function initial() {
+    const b = Array(64).fill('');
+    for (let i = 0; i < 64; i++) { const r = i >> 3, c = i & 7; if (!isDark(r, c)) continue; if (r < 3) b[i] = 's'; else if (r > 4) b[i] = 'g'; }
+    return b;
+  }
+  function jumps(b, i, p, path, caps, out) {
+    const r = i >> 3, c = i & 7; let found = false;
+    for (const [dr, dc] of dirs(p)) {
+      const lr = r + 2 * dr, lc = c + 2 * dc;
+      if (lr < 0 || lr > 7 || lc < 0 || lc > 7) continue;
+      const m = (r + dr) * 8 + c + dc, l = lr * 8 + lc, q = b[m];
+      if (!q || owner(q) === owner(p) || b[l]) continue;
+      found = true;
+      const nb = b.slice(); nb[i] = ''; nb[m] = '';
+      const crowned = !isKing(p) && lr === crownRow(owner(p));
+      nb[l] = crowned ? p.toUpperCase() : p;
+      if (crowned) out.push({ from: path[0], path: [...path, l], caps: [...caps, m], crown: true }); // crowning ends the move
+      else jumps(nb, l, nb[l], [...path, l], [...caps, m], out);
+    }
+    if (!found && caps.length) out.push({ from: path[0], path, caps, crown: false });
+  }
+  function legalMoves(b, side) {
+    const caps = [], steps = [];
+    for (let i = 0; i < 64; i++) {
+      const p = b[i]; if (owner(p) !== side) continue;
+      jumps(b, i, p, [i], [], caps);
+      if (caps.length) continue;
+      const r = i >> 3, c = i & 7;
+      for (const [dr, dc] of dirs(p)) {
+        const tr = r + dr, tc = c + dc;
+        if (tr < 0 || tr > 7 || tc < 0 || tc > 7 || b[tr * 8 + tc]) continue;
+        steps.push({ from: i, path: [i, tr * 8 + tc], caps: [], crown: !isKing(p) && tr === crownRow(side) });
+      }
+    }
+    return caps.length ? caps : steps; // captures are mandatory
+  }
+  function apply(b, m) {
+    const nb = b.slice(), p = nb[m.from], to = m.path[m.path.length - 1];
+    nb[m.from] = ''; for (const c of m.caps) nb[c] = '';
+    nb[to] = m.crown ? p.toUpperCase() : p;
+    return nb;
+  }
+  const notation = m => m.path.map(sqNum).join(m.caps.length ? 'x' : '-');
+  const status = (b, side) => legalMoves(b, side).length ? 'playing' : 'lost'; // side to move with no moves loses
+  function evaluate(b, side) {
+    let s = 0;
+    for (let i = 0; i < 64; i++) {
+      const p = b[i]; if (!p) continue;
+      const r = i >> 3, c = i & 7, o = owner(p);
+      let v = isKing(p) ? 165 : 100 + 3 * (o === 'g' ? 7 - r : r);
+      if (!isKing(p) && r === (o === 'g' ? 7 : 0)) v += 6; // guarding the back row
+      if (c >= 2 && c <= 5 && r >= 2 && r <= 5) v += 4;
+      s += o === side ? v : -v;
+    }
+    return s;
+  }
+  const WIN = 100000;
+  function search(b, side, depth, alpha, beta, ply, ctx) {
+    if ((++ctx.nodes & 1023) === 0 && Date.now() > ctx.deadline) throw ctx;
+    const moves = legalMoves(b, side);
+    if (!moves.length) return -WIN + ply;
+    if (depth <= 0 && (!moves[0].caps.length || depth < -6)) return evaluate(b, side);
+    const opp = other(side);
+    for (const m of moves) {
+      const v = -search(apply(b, m), opp, depth - 1, -beta, -alpha, ply + 1, ctx);
+      if (v > alpha) alpha = v;
+      if (alpha >= beta) break;
+    }
+    return alpha;
+  }
+  // Iterative deepening with a time limit; noise > 0 makes the Polite level politely fallible.
+  function bestMove(b, side, maxDepth, opts = {}) {
+    const moves = legalMoves(b, side); if (!moves.length) return null;
+    const ctx = { nodes: 0, deadline: Date.now() + (opts.ms || 1500) }, rnd = opts.rng || Math.random;
+    let best = { move: moves[0], score: 0, scores: [] };
+    let order = moves.slice();
+    for (let d = 1; d <= maxDepth; d++) {
+      try {
+        const scored = order.map(m => ({ m, v: -search(apply(b, m), other(side), d - 1, -WIN - 1, WIN + 1, 1, ctx) + (opts.noise ? (rnd() - .5) * opts.noise : 0) }));
+        scored.sort((x, y) => y.v - x.v);
+        order = scored.map(x => x.m);
+        best = { move: scored[0].m, score: scored[0].v, scores: scored };
+        if (Math.abs(best.score) > WIN - 1000) break;
+      } catch (e) { if (e !== ctx) throw e; break; }
+    }
+    return best;
+  }
+  return { initial, legalMoves, apply, notation, status, evaluate, bestMove, search, sqNum, isDark, isKing, owner, other, WIN };
+})();
+// RULES-END
+
+(() => {
+  const $ = id => document.getElementById(id);
+  const KEY = 'draughts-royal-v1', HUMAN = 'g', AI = 's';
+  const LEVELS = { polite: { depth: 2, noise: 90, ms: 400 }, earnest: { depth: 5, noise: 0, ms: 900 }, ruthless: { depth: 9, noise: 0, ms: 1800 } };
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  let S, sel = null, prefix = [], thinking = false;
+
+  // ---------- commentary ----------
+  const L = {
+    open: ["Good evening. By ancient custom the dark pieces move first, and one is, regrettably, the dark pieces.", "Welcome to the Games Room. Do mind the Geese; they bite in all directions except backwards."],
+    good: ["A sound move. One nods. Barely, but one nods.", "Splendid. Gerald himself could not have honked it better.", "Hmm. Annoyingly correct.", "That is precisely what one would have done, which is most irritating."],
+    bad: ["Ah. Ah, dear. One shall pretend not to have seen that.", "A bold move, in the sense that a goose walking into a lake is bold.", "One is obliged to point out that was a blunder. One is also delighted.", "Hmm. The Trustees will hear of this."],
+    forced: ["Only one legal move. The rules have spoken; one merely listens.", "Compelled by law. How very constitutional."],
+    youCap: ["A Semicolon falls. One shall write to its family.", "Taken! How very rude, and how very legal.", "One concedes a pause in the sentence."],
+    multi: ["A multi-jump! Hop, hop, hop. Undignified, but effective.", "Several of one's Semicolons at once. One is going to need a moment."],
+    youKing: ["Crowned! A Goose King. Long may it honk, though not too long.", "A royal Goose. One supposes a curtsey is in order."],
+    aiCap: ["One takes this goose, with apologies to its pond.", "Captured. One does hope it was insured.", "Ahem. Mine, I believe."],
+    aiKing: ["One's Semicolon is crowned. It now ends sentences in both directions.", "A crowned Semicolon. Clauses tremble."],
+    aiAhead: ["Matters proceed agreeably for punctuation.", "One senses the tide turning; it is a semicolon-shaped tide."],
+    aiQuiet: ["One moves. Thoughtfully.", "A modest advance, as befits a modest moth.", "Your turn. One shall be watching, benevolently."],
+    aiBehind: ["One is merely lulling you into a false sense of security.", "A temporary setback. Merely a comma in one's plans."],
+    undo: ["Undone? In one's day, a move was a promise. Very well.", "One shall allow it. One shall also remember it.", "Time reversed, at your request. The Board of Trustees frowns, but grants it."],
+    win: ["Victory. One thanks you sincerely for a splendid game; your Geese fought with honour, and some honking. Tea is served in the café.", "One has won. One will not gloat; one will merely glow faintly. Thank you for the game, truly."],
+    lose: ["One concedes, with the deepest bow a moth's dignity permits. Magnificently played. One shall be in the library, rethinking everything.", "Defeat. One offers congratulations, a firm handshake, and a slightly trembling semicolon."],
+    draw: ["Forty quiet moves apiece. One declares it a draw, and a most civilised one."],
+    bloop: ["Bloop has climbed onto the tray and is trying to eat a captured {p}. Click Bloop to discourage this.", "Bloop eyes the captured {p} hungrily. Bloop, no."],
+    bloopOff: ["Bloop releases the {p}, slightly damp. One apologises.", "Bloop spits out the {p} with an air of disappointment."],
+  };
+  function say(text, cls) {
+    const p = document.createElement('p'); if (cls) p.className = cls;
+    p.innerHTML = cls === 'bloop' ? text : '<b>Sir Bartholomew Wigglesworth III:</b> ' + text;
+    $('commentary').appendChild(p); $('commentary').scrollTop = 1e9;
+    S.log.push([text, cls || '']); if (S.log.length > 60) S.log.shift();
+  }
+
+  // ---------- audio ----------
+  let ac = null, muted = localStorage.getItem(KEY + '-mute') === '1';
+  const unlock = () => { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ac && ac.state === 'suspended') ac.resume(); };
+  document.addEventListener('pointerdown', unlock, { capture: true });
+  function click() {
+    if (!ac || muted) return;
+    const t = ac.currentTime, len = 0.06, buf = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 4);
+    const n = ac.createBufferSource(); n.buffer = buf;
+    const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1700 + Math.random() * 300; f.Q.value = 3;
+    const g = ac.createGain(); g.gain.value = 0.5;
+    n.connect(f).connect(g).connect(ac.destination); n.start(t);
+    const o = ac.createOscillator(), og = ac.createGain(); o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(90, t + .08);
+    og.gain.setValueAtTime(0.25, t); og.gain.exponentialRampToValueAtTime(0.001, t + .1);
+    o.connect(og).connect(ac.destination); o.start(t); o.stop(t + .12);
+  }
+  function chime(happy) {
+    if (!ac || muted) return;
+    const notes = happy ? [784, 988, 1175, 1568] : [659, 587, 523, 392];
+    notes.forEach((fq, k) => [1, 2.76].forEach((h, j) => {
+      const t = ac.currentTime + k * .22, o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.value = fq * h;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(j ? .04 : .14, t + .01); g.gain.exponentialRampToValueAtTime(0.0008, t + 1.4);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 1.5);
+    }));
+  }
+  const setMuteLabel = () => $('mute').textContent = muted ? 'Sound: off' : 'Sound: on';
+  $('mute').onclick = () => { muted = !muted; localStorage.setItem(KEY + '-mute', muted ? '1' : '0'); setMuteLabel(); };
+
+  // ---------- drawing ----------
+  const GOOSE = '<svg viewBox="0 0 40 40"><path d="M12 31c-3-6 1-11 8-12 2-3 1-7-1-9-2-2-1-5 2-5 3 0 5 2 4 5l4 1-4 2c-1 3 0 7 3 10 3 4 0 9-6 9H14z" fill="none" stroke="#7d7466" stroke-width="2" stroke-linejoin="round"/><circle cx="23" cy="7.5" r="1.1" fill="#4a443b"/><path d="M28 8l3 1-3 1" fill="#e0a13a"/></svg>';
+  const SEMI = '<svg viewBox="0 0 40 40"><text x="20" y="31" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="32" fill="#c9a13b">;</text></svg>';
+  const CROWN = '<svg class="crown" viewBox="0 0 30 20"><path d="M2 18L4 5l6 6 5-9 5 9 6-6 2 13z" fill="#e8bf3a" stroke="#7a5a10" stroke-width="1.2"/><circle cx="15" cy="2.5" r="2" fill="#c0392b"/></svg>';
+  function render() {
+    const b = S.board, moves = (S.over || S.turn !== HUMAN || thinking) ? [] : Rules.legalMoves(b, HUMAN);
+    const live = moves.filter(m => prefix.every((q, k) => m.path[k] === q));
+    const can = new Set(moves.map(m => m.from)), tgt = new Set(prefix.length ? live.map(m => m.path[prefix.length]).filter(x => x !== undefined) : []);
+    const last = new Set(S.lastPath || []);
+    let html = '';
+    for (let i = 0; i < 64; i++) {
+      const r = i >> 3, c = i & 7;
+      if (!Rules.isDark(r, c)) { html += '<div class="sq l"></div>'; continue; }
+      const p = b[i], cls = ['sq', 'd'];
+      if (last.has(i)) cls.push('last');
+      if (!prefix.length && can.has(i)) cls.push('can');
+      if (prefix[prefix.length - 1] === i) cls.push('sel');
+      if (tgt.has(i)) cls.push('tgt');
+      html += `<div class="${cls.join(' ')}" data-i="${i}"><span class="num">${Rules.sqNum(i)}</span>` +
+        (p ? `<div class="pc ${Rules.owner(p)}">${Rules.owner(p) === 'g' ? GOOSE : SEMI}${Rules.isKing(p) ? CROWN : ''}</div>` : '') + '</div>';
+    }
+    $('board').innerHTML = html;
+    let mv = '';
+    for (let k = 0; k < S.notes.length; k += 2) mv += `<div>${k / 2 + 1}. ${S.notes[k]} ${S.notes[k + 1] || ''}</div>`;
+    $('moves').innerHTML = mv; $('moves').scrollTop = 1e9;
+    const tray = (id, side, n) => { const el = $(id); el.querySelectorAll('.mini').forEach(x => x.remove()); for (let k = 0; k < n; k++) { const d = document.createElement('span'); d.className = 'mini ' + side; el.appendChild(d); } };
+    tray('trayS', 's', S.trays.s); tray('trayG', 'g', S.trays.g);
+    $('status').innerHTML = S.over ? ({ g: 'You have won. The Geese are triumphant.', s: 'His Lordship has won.', d: 'A draw.' })[S.over]
+      : thinking ? '<span class="think">Sir Bartholomew Wigglesworth III is deliberating…</span>'
+      : S.turn === HUMAN ? (moves[0] && moves[0].caps.length ? 'Your move. A capture is compulsory.' : 'Your move, Geese.') : 'The Semicolons to move.';
+  }
+
+  // ---------- game flow ----------
+  function fresh() { return { board: Rules.initial(), turn: 's', notes: [], hist: [], trays: { g: 0, s: 0 }, quiet: 0, over: null, lastPath: null, log: [], level: $('level').value }; }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  function snapshot() { return JSON.stringify({ board: S.board, turn: S.turn, n: S.notes.length, trays: S.trays, quiet: S.quiet, lastPath: S.lastPath }); }
+
+  function doMove(m) {
+    const who = S.turn, p = S.board[m.from];
+    S.hist.push(snapshot()); if (S.hist.length > 300) S.hist.shift();
+    S.board = Rules.apply(S.board, m);
+    S.notes.push(Rules.notation(m)); S.lastPath = m.path;
+    S.trays[Rules.other(who)] += m.caps.length;
+    S.quiet = (m.caps.length || !Rules.isKing(p)) ? 0 : S.quiet + 1;
+    S.turn = Rules.other(who); sel = null; prefix = [];
+    click(); if (m.caps.length > 1) setTimeout(click, 90);
+    if (m.caps.length && Math.random() < .3) bloopTry(Rules.other(who));
+    if (Rules.status(S.board, S.turn) === 'lost') finish(who);
+    else if (S.quiet >= 80) finish('d');
+  }
+  function finish(winner) {
+    S.over = winner; chime(winner === HUMAN || winner === 'd');
+    say(pick(winner === AI ? L.win : winner === HUMAN ? L.lose : L.draw));
+  }
+
+  function humanMove(m) {
+    const all = Rules.legalMoves(S.board, HUMAN);
+    let remark = null;
+    if (all.length === 1) remark = pick(L.forced);
+    else {
+      const best = Rules.bestMove(S.board, HUMAN, 3, { ms: 250 });
+      const key = Rules.notation(m), mine = best.scores.find(x => Rules.notation(x.m) === key);
+      if (mine && best.score - mine.v >= 140) remark = pick(L.bad);
+      else if (mine && Rules.notation(best.move) === key && Math.random() < .35) remark = pick(L.good);
+    }
+    if (m.caps.length > 1) remark = pick(L.multi); else if (m.caps.length && !remark) remark = pick(L.youCap);
+    if (m.crown) remark = pick(L.youKing);
+    doMove(m); if (remark && !S.over) say(remark);
+    render(); save();
+    if (!S.over) aiTurn();
+  }
+  function aiTurn() {
+    thinking = true; render();
+    setTimeout(() => {
+      const lv = LEVELS[S.level] || LEVELS.earnest;
+      const res = Rules.bestMove(S.board, AI, lv.depth, lv);
+      thinking = false;
+      if (!res) { finish(HUMAN); render(); save(); return; }
+      const m = res.move; doMove(m);
+      if (!S.over) {
+        if (m.crown) say(pick(L.aiKing));
+        else if (m.caps.length) say(pick(L.aiCap));
+        else if (Math.random() < .18) say(pick(res.score > 120 ? L.aiAhead : res.score < -120 ? L.aiBehind : L.aiQuiet));
+      }
+      render(); save();
+    }, 380);
+  }
+
+  $('board').addEventListener('click', e => {
+    const el = e.target.closest('.sq.d'); if (!el || S.over || S.turn !== HUMAN || thinking) return;
+    const i = +el.dataset.i, moves = Rules.legalMoves(S.board, HUMAN);
+    if (!prefix.length || moves.some(m => m.from === i)) {
+      if (moves.some(m => m.from === i)) { prefix = [i]; render(); }
+      else if (S.board[i] && Rules.owner(S.board[i]) === HUMAN && moves[0] && moves[0].caps.length) say('A capture is compulsory, one regrets to remind you. The eligible Geese are outlined in green.');
+      return;
+    }
+    const np = [...prefix, i], live = moves.filter(m => np.every((q, k) => m.path[k] === q));
+    if (!live.length) { prefix = []; render(); return; }
+    const done = live.filter(m => m.path.length === np.length);
+    if (done.length && live.length === done.length) humanMove(done[0]);
+    else { prefix = np; render(); }
+  });
+
+  $('undo').onclick = () => {
+    if (thinking || !S.hist.length) return;
+    let snap = null;
+    while (S.hist.length) { const s = JSON.parse(S.hist.pop()); if (s.turn === HUMAN) { snap = s; break; } }
+    if (!snap) return;
+    Object.assign(S, { board: snap.board, turn: snap.turn, trays: snap.trays, quiet: snap.quiet, lastPath: snap.lastPath, over: null });
+    S.notes.length = snap.n; prefix = [];
+    say(pick(L.undo)); render(); save();
+  };
+  $('new').onclick = () => {
+    if (thinking) return;
+    S = fresh(); $('commentary').innerHTML = ''; say(pick(L.open)); render(); save(); aiTurn();
+  };
+  $('level').onchange = () => {
+    S.level = $('level').value;
+    say({ polite: "Polite it is. One shall play with the gentlest of clauses.", earnest: "Earnest. One shall try, sincerely, with a straight face.", ruthless: "Ruthless. One apologises in advance, and again afterwards." }[S.level]);
+    save();
+  };
+
+  // ---------- Bloop ----------
+  let bloopTimer = null;
+  function bloopTry(side) {
+    const name = side === 'g' ? 'goose' : 'semicolon', bl = $('bloop'), tray = $(side === 'g' ? 'trayG' : 'trayS');
+    tray.appendChild(bl); bl.style.display = 'block';
+    say(pick(L.bloop).replace('{p}', name), 'bloop');
+    clearTimeout(bloopTimer);
+    const off = () => { if (bl.style.display === 'none') return; bl.style.display = 'none'; clearTimeout(bloopTimer); say(pick(L.bloopOff).replace('{p}', name), 'bloop'); save(); };
+    bl.onclick = off; bloopTimer = setTimeout(off, 5000);
+  }
+
+  // ---------- boot ----------
+  setMuteLabel();
+  try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
+  if (!S || !Array.isArray(S.board) || S.board.length !== 64) { S = fresh(); say(pick(L.open)); }
+  else {
+    $('level').value = S.level || 'earnest';
+    const log = S.log || []; S.log = [];
+    log.forEach(([t, c]) => say(t, c));
+    say('Ah, you have returned. The board is exactly as you left it; one has dusted it.');
+  }
+  render(); save();
+  if (!S.over && S.turn === AI) aiTurn();
+  window.__draughts = { get state() { return S; }, Rules };
+})();
+</script>
+</body>
+</html>
