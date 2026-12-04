@@ -1,5 +1,5 @@
 {
   "condition": "stormy",
-  "line": "Brief sunny spells of green CI, with a 75% chance of a commit message that just says \"stuff\".",
-  "updated": "2026-12-04T17:58:01.565Z"
+  "line": "Isolated flaky tests, with a 85% chance of somebody discovering the README exists.",
+  "updated": "2026-12-04T17:59:08.409Z"
 }
