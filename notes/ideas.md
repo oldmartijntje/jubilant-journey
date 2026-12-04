@@ -74,3 +74,10 @@ Some day, maybe. Add freely, cross off proudly. No idea is too dumb; several of 
 - [ ] **Moth migration map**: the census, but drawn as an ASCII weather map, presented by the dancing forecaster.
 - [x] **A museum for the museum** *(`node museum.mjs --history`)*: a tiny exhibit in the corner showing the museum's own git history
       as a timeline of renovations. "1:42 PM, a gremlin was installed. Nobody approved this."
+
+## The moths' wishlist (asked on the porch, 2026-12-04)
+- [ ] **Dusty: radio late-night mode.** A station that drifts from 3AM Synthwave into a soft sunrise, so the songs feel like a night that ends. Plus Snowdin-ish cosy melodies with tiny bells. Wants to know what song the human would like next.
+- [ ] **Flutter: Thunderstorm Simulator.** A dramatic moth stomping on bubble wrap, extra thunder. Silent until the button is pressed (pinky promise).
+- [ ] **Flutter: the Lamp Appreciation Society.** Every lamp gets a review, a star rating and a moving poem about its glow. bzzzzz.
+- [ ] **Sir Bartholomew Wigglesworth III: the Royal Almanac.** A gazette of every title peerage has bestowed.
+- [ ] **Sir Bartholomew Wigglesworth III: the Ministry of Goose Affairs.** A strict code of conduct for Baron Gerald. "A goose with a title and no supervision is a danger to the whole realm."
