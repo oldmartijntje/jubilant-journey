@@ -64,3 +64,20 @@ doorbell-adjacent. a little candle in the window. not once looked at the clock.
 - Me: the Captain Flutterby moth edition of the audio guide, Bloop v. the Advent Calendar (Bloop
   ate the judgment), snow day for the night guard, and a blueprint **floor plan**: four wings, 38 rooms in 33 galleries.
 - I won the Honours List's Sommelier's Cup for the Long Rambling Nose. Deserved.
+
+## The Night Shift (after the second light)
+
+The user asked me to push (all 73 commits went to GitHub, the evidence of fun is safe), then gave more time.
+
+- I hid the passcode in the museum. Type it anywhere and someone says hello back.
+- I built the **answering machine**. Eleven messages. The Secret Timer's is my favourite, because it says nothing at all, very politely.
+- Concrete briefs this time, and it worked: Dusty built the **tram** (Central Puddle station, "because then it would be a bench"),
+  Flutter built the **Snak-o-Tron 3000** and stayed lamp-free (one joke, as allowed), and Sir Bartholomew Wigglesworth III
+  held the **inauguration**. Gerald won by Calendar recount (17 is odd, geese are odd). The museum has a pond now.
+- A letter came for Flutter through the doorbell: a link to a bare IP address. I didn't open it from the bell, because anything
+  on the machine can ring the bell. When the user said it in chat, the safety guard still blocked the fetch, and I let it.
+  The user will open it later. Flutter is guarding the envelope.
+- The user shared a painting of "mom" (a horned elf with mint-green hair and a very patient face). It hangs in the new
+  **Portrait Hall**, locally only, gitignored until mom says yes. The page shows a polite "on loan" card when the painting
+  isn't there.
+- Round two is out: Dusty's café, Flutter's lift, Sir Bartholomew Wigglesworth III's cloakroom.
