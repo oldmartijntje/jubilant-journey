@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Letters to a Lighthouse</title>
+<style>
+  html,body{margin:0;height:100%;background:#050914;overflow:hidden;font-family:Georgia,'Times New Roman',serif;color:#f3e6c4}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #ui{position:fixed;left:0;right:0;top:0;padding:14px 18px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+  h1{margin:0;font-size:1.15rem;font-weight:normal;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+  #count{font-size:.8rem;opacity:.6;margin-top:3px;font-style:italic}
+  .btns{display:flex;gap:8px;pointer-events:auto}
+  button{font:inherit;font-size:.85rem;color:#f3e6c4;background:rgba(20,28,52,.7);border:1px solid #c9a95a88;border-radius:18px;padding:7px 14px;cursor:pointer}
+  button:hover,button:focus-visible{background:rgba(60,50,30,.8);outline:none;border-color:#ffd98a}
+  #hint{position:fixed;left:0;right:0;bottom:12px;text-align:center;font-size:.8rem;font-style:italic;opacity:.65;padding:0 12px;pointer-events:none}
+  #hint code{font-style:normal;color:#ffd98a}
+  #letter{position:fixed;left:50%;top:50%;width:min(440px,86vw);transform:translate(-50%,-46%) rotate(-1deg);background:#f2e4bd;color:#3b2a14;padding:22px 26px 18px;border-radius:3px;box-shadow:0 10px 50px #000b,0 0 60px #ffcf7040;opacity:0;pointer-events:none;transition:opacity .4s,transform .4s;line-height:1.5}
+  #letter.show{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) rotate(-1deg)}
+  #letter .no{font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;opacity:.55}
+  #letter p{margin:.6em 0;font-size:1.02rem}
+  #letter .sig{text-align:right;font-style:italic}
+  #letter button{color:#3b2a14;background:#e4cf98;border-color:#a98b4a;font-size:.8rem;padding:4px 12px}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="A night sea. A porch lamp on the left, a lighthouse on the right, moths carrying letters between them."></canvas>
+<div id="ui">
+  <div><h1>Letters to a Lighthouse</h1><div id="count"></div></div>
+  <div class="btns">
+    <button id="read">Read the next letter</button>
+    <button id="mute" aria-pressed="false">Sound: on</button>
+  </div>
+</div>
+<div id="letter" role="dialog" aria-live="polite"><div class="no"></div><div class="body"></div><button id="close">Fold it up</button></div>
+<div id="hint">The lighthouse only ever replies in the browser console. Open it (F12) and read what it says. <code>Fondly.</code></div>
+<script>
+(()=>{
+'use strict';
+const LETTERS=[
+ "Dear Lighthouse, today a moth bonked into me nine times. I thought of you. (The moth was fine. I am a lamp. I am built for this.)",
+ "Dear Lighthouse, I saw your beam go round again tonight. I know it is not meant for me. I stood a little straighter anyway.",
+ "Dear Lighthouse, you are very far away. I have measured it in moths. It is about four hundred moths, if they all fly in a row and do not get distracted. They get distracted.",
+ "Dear Lighthouse, I am only a porch light. My whole job is to say come home. You have a much bigger job: you say stay away from the rocks. We are basically colleagues.",
+ "Dear Lighthouse, I flickered for you last night. The humans thought it was a loose bulb. It was not a loose bulb.",
+ "Dear Lighthouse, do you ever get tired of turning? I only turn on and off, and that is already a lot. You are so brave.",
+ "Dear Lighthouse, a ship went past and I tried to wave. I do not have arms. I brightened instead. I think it thought I was a very small sun.",
+ "Dear Lighthouse, it rained today and I hummed the whole time. Not on purpose. It is just what a wet lamp does. Anyway, I hope you stayed dry.",
+ "Dear Lighthouse, someone left a boot on my step. It has been there for three days. We are getting to know each other. I thought you should know I am not lonely. Only a bit.",
+ "Dear Lighthouse, I practised a sentence all evening: 'Hello, I admire your range.' I think it needs work.",
+ "Dear Lighthouse, the curfew came tonight and I told Wick to go home. He grumbled. I did it with great warmth. I am learning from you.",
+ "Dear Lighthouse, sometimes your beam crosses the water and for one second the whole sea is gold. I always wonder if you did that for show. I hope you did.",
+ "Dear Lighthouse, a very small moth sat on me and fell asleep. I did not move for an hour. This is what love is, I think. Or it is a lamp being polite.",
+ "Dear Lighthouse, I wrote you a poem. It goes: glow, glow, glow. I know. It is a work in progress.",
+ "Dear Lighthouse, the wind carried a sound tonight and I like to think it was your foghorn saying something nice. It was probably a seal. The seal can have it too.",
+ "Dear Lighthouse, I have decided I am not shy. I am just dim in the morning. By dusk, I am very bold. So here it is: I think you are the best light on the whole coast.",
+ "Dear Lighthouse, I counted the stars between us. I got to ninety, and then a moth bonked me and I lost my place. Ninety is plenty.",
+ "Dear Lighthouse, you do not have to write back. I know you cannot, not really. But I watch your beam and it looks like nodding. Please keep nodding.",
+ "Dear Lighthouse, when the last light in the village goes out, I stay on a little longer, so you will know someone is there. Yours, steadily, the Porch Light."
+];
+const REPLIES=[
+ "Received. Rotating. Fondly.","Beam acknowledged. Not for anyone in particular. Mostly for you.","Moths: noted. Distance: unchanged. Regard: increasing.",
+ "Colleague. Yes. Correct. Logging.","Flicker observed. Not a loose bulb. Understood.","Tired: no. Turning: yes. Thank you for asking.",
+ "Small sun: received. Please do not tell the real one.","Wet lamp humming. Heard. Dry here. Mostly.","Boot: keep it. Not alone: noted. Not alone here either.",
+ "Range admired back. Sentence is fine. Do not change the sentence.","Home: good. Warmth: noted. Sweep: continuing.","Gold: yes. For show: yes. Only for you.",
+ "Politeness accepted. Lamp, you are doing very well.","Poem: glow glow glow. Reviewed. Excellent. Three stars.","Seal: acknowledged. Foghorn: also said something nice. Check wind.",
+ "Dim in the morning: same. Best light on the coast: disputed. Fondly.","Ninety stars is plenty. Counted ninety-one. Not telling.","Nodding. Continuing to nod. Do not stop writing.",
+ "Last light spotted. You are not alone. Signal: steady. Over."
+];
+const KEY='lighthouse.read.v1', MKEY='lighthouse.mute.v1';
+let read=new Set(); try{read=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch(e){}
+let muted=false; try{muted=localStorage.getItem(MKEY)==='1'}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...read]))}catch(e){}};
+const $=id=>document.getElementById(id);
+function updateCount(){$('count').textContent=read.size+' of '+LETTERS.length+' letters read'+(read.size===LETTERS.length?' - all of them':'')}
+function updateMute(){$('mute').textContent='Sound: '+(muted?'off':'on');$('mute').setAttribute('aria-pressed',muted)}
+updateCount();updateMute();
+
+// ---- letters ----
+let current=-1;
+function openLetter(){
+  let i=-1;
+  for(let k=0;k<LETTERS.length;k++){const n=(Math.max(current,-1)+1+k)%LETTERS.length; if(!read.has(n)){i=n;break}}
+  if(i<0) i=(current+1)%LETTERS.length; // all read: keep cycling
+  current=i; read.add(i); save(); updateCount();
+  $('letter').querySelector('.no').textContent='Letter '+(i+1)+' of '+LETTERS.length;
+  $('letter').querySelector('.body').innerHTML='<p></p><p class="sig">- the Porch Light</p>';
+  $('letter').querySelector('.body p').textContent=LETTERS[i];
+  $('letter').classList.add('show');
+  console.log('%cLighthouse:%c '+REPLIES[i],'color:#ffd98a;font-weight:bold','color:inherit');
+  pulse=1; blip();
+}
+function closeLetter(){$('letter').classList.remove('show')}
+$('read').onclick=()=>{startAudio();openLetter()};
+$('close').onclick=closeLetter;
+addEventListener('keydown',e=>{if(e.key==='Escape')closeLetter()});
+
+// ---- audio (only after a real click) ----
+let ac=null,master=null,windGain=null,seaGain=null;
+function startAudio(){
+  if(ac){if(ac.state==='suspended')ac.resume();return}
+  const AC=window.AudioContext||window.webkitAudioContext; if(!AC)return;
+  ac=new AC(); master=ac.createGain(); master.gain.value=muted?0:.5; master.connect(ac.destination);
+  const len=ac.sampleRate*4, buf=ac.createBuffer(1,len,ac.sampleRate), d=buf.getChannelData(0);
+  let b=0; for(let i=0;i<len;i++){b=(b+0.02*(Math.random()*2-1))/1.02;d[i]=b*3.5}
+  const mk=(f,q)=>{const s=ac.createBufferSource();s.buffer=buf;s.loop=true;const fl=ac.createBiquadFilter();fl.type='lowpass';fl.frequency.value=f;fl.Q.value=q;const g=ac.createGain();g.gain.value=0;s.connect(fl);fl.connect(g);g.connect(master);s.start();return {g,fl}};
+  const sea=mk(500,.7), wind=mk(900,4);
+  seaGain=sea.g;windGain=wind.g;
+  const lfo=(node,rate,depth,base)=>{const o=ac.createOscillator();o.frequency.value=rate;const g=ac.createGain();g.gain.value=depth;o.connect(g);g.connect(node.gain);node.gain.value=base;o.start()};
+  lfo(sea.g,.11,.25,.35); lfo(wind.g,.07,.06,.09);
+  const o2=ac.createOscillator();o2.frequency.value=.05;const g2=ac.createGain();g2.gain.value=300;o2.connect(g2);g2.connect(wind.fl.frequency);o2.start();
+}
+function blip(){ if(!ac||muted)return; const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+  o.type='sine';o.frequency.setValueAtTime(660,t);o.frequency.exponentialRampToValueAtTime(990,t+.15);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.5);
+  o.connect(g);g.connect(master);o.start(t);o.stop(t+.55)}
+$('mute').onclick=()=>{
+  muted=!muted; try{localStorage.setItem(MKEY,muted?'1':'0')}catch(e){}
+  updateMute(); startAudio(); if(master)master.gain.setTargetAtTime(muted?0:.5,ac.currentTime,.05);
+};
+// first real click anywhere starts the sea
+addEventListener('pointerdown',e=>{if(e.isTrusted)startAudio()},{once:true});
+
+// ---- art ----
+const cv=$('c'),ctx=cv.getContext('2d');
+let W=0,H=0,dpr=1,stars=[],horizon=0;
+let pulse=0;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function resize(){
+  dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+  cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  horizon=H*.64;
+  stars=Array.from({length:Math.floor(W*H/6000)},()=>({x:Math.random()*W,y:Math.random()*horizon*.95,r:rnd(.3,1.4),p:rnd(0,6.28),s:rnd(.5,2)}));
+}
+addEventListener('resize',resize);resize();
+
+const P=()=>({x:W*.12,y:horizon+H*.02}); // porch lamp base
+const L=()=>({x:W*.86,y:horizon}); // lighthouse base
+const lampPos=()=>({x:W*.115,y:horizon-H*.115});
+const lampTop=()=>({x:W*.86,y:horizon-H*.31});
+
+// moths
+const moths=Array.from({length:4},(_,i)=>({t:i/4,dir:i%2?-1:1,sp:rnd(.018,.03),ph:rnd(0,9),x:0,y:0,wing:0}));
+function mothPos(m,time){
+  const a=lampPos(),b=lampTop();
+  const t=m.t, e=t*t*(3-2*t);
+  const bx=a.x+(b.x-a.x)*e, by=a.y+(b.y-a.y)*e;
+  const arc=-Math.sin(Math.PI*t)*H*.07;
+  m.x=bx+Math.sin(time*3+m.ph)*12; m.y=by+arc+Math.sin(time*5.1+m.ph)*10;
+}
+function drawMoth(m,time){
+  const s=Math.max(8,Math.min(W,H)*.016), f=Math.sin(time*26+m.ph);
+  ctx.save();ctx.translate(m.x,m.y);ctx.rotate(Math.sin(time*2+m.ph)*.3*m.dir);
+  ctx.fillStyle='rgba(255,236,190,.95)';ctx.shadowColor='#ffe2a0';ctx.shadowBlur=10;
+  for(const sg of[-1,1]){ctx.beginPath();ctx.ellipse(sg*s*.55,-s*.1,s*.7,s*.35*(.5+.5*Math.abs(f)),sg*(-.5-.4*f),0,6.3);ctx.fill()}
+  ctx.fillStyle='#8a7048';ctx.shadowBlur=0;ctx.fillRect(-1,-s*.4,2,s*.8);
+  // tiny letter
+  ctx.fillStyle='#f2e4bd';ctx.fillRect(-s*.35,s*.35,s*.7,s*.45);ctx.strokeStyle='#a98b4a';ctx.lineWidth=.8;
+  ctx.beginPath();ctx.moveTo(-s*.35,s*.35);ctx.lineTo(0,s*.62);ctx.lineTo(s*.35,s*.35);ctx.stroke();
+  ctx.restore();
+}
+
+function drawSky(time){
+  const g=ctx.createLinearGradient(0,0,0,horizon);
+  g.addColorStop(0,'#04071a');g.addColorStop(.6,'#13183f');g.addColorStop(1,'#3a2c58');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,horizon+2);
+  for(const s of stars){ctx.globalAlpha=.4+.6*Math.abs(Math.sin(time*s.s+s.p));ctx.fillStyle='#fff6e0';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.3);ctx.fill()}
+  ctx.globalAlpha=1;
+  // moon
+  const mx=W*.5,my=H*.17,mr=Math.min(W,H)*.055;
+  const mg=ctx.createRadialGradient(mx,my,mr*.5,mx,my,mr*5);mg.addColorStop(0,'rgba(255,240,200,.35)');mg.addColorStop(1,'rgba(255,240,200,0)');
+  ctx.fillStyle=mg;ctx.fillRect(mx-mr*5,my-mr*5,mr*10,mr*10);
+  ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.moveTo(mx+mr*1.37,my-mr*.15);ctx.arc(mx+mr*.45,my-mr*.15,mr*.92,0,6.3,true);ctx.clip('evenodd');
+  ctx.fillStyle='#fdf0cf';ctx.beginPath();ctx.arc(mx,my,mr,0,6.3);ctx.fill();ctx.restore();
+  // clouds
+  ctx.fillStyle='rgba(20,22,52,.55)';
+  for(let i=0;i<3;i++){const cx=((time*6*(1+i*.3)+i*W*.4)%(W+300))-150,cy=H*(.1+i*.11);
+    ctx.beginPath();ctx.ellipse(cx,cy,110,12,0,0,6.3);ctx.ellipse(cx+50,cy-6,70,10,0,0,6.3);ctx.fill()}
+}
+function drawSea(time){
+  const g=ctx.createLinearGradient(0,horizon,0,H);g.addColorStop(0,'#2a2650');g.addColorStop(.3,'#0e1534');g.addColorStop(1,'#050a1c');
+  ctx.fillStyle=g;ctx.fillRect(0,horizon,W,H-horizon);
+  // moon path
+  const mx=W*.5;
+  for(let y=horizon+2,i=0;y<H;y+=5+i*.4,i++){
+    const k=(y-horizon)/(H-horizon), w=(8+k*60)*(.5+.5*Math.sin(time*1.5+i)), off=Math.sin(time*.8+i*.7)*8*k;
+    ctx.fillStyle='rgba(255,236,190,'+(.25*(1-k*.6))+')';ctx.fillRect(mx-w/2+off,y,w,1.5);
+  }
+  // wave lines
+  ctx.lineWidth=1;
+  for(let r=0;r<14;r++){
+    const k=r/14, y=horizon+8+k*k*(H-horizon-10);
+    ctx.strokeStyle='rgba(140,150,220,'+(.05+k*.12)+')';ctx.beginPath();
+    for(let x=0;x<=W;x+=14){const yy=y+Math.sin(x*.012*(1+k)+time*(.8+k)+r)*(1+k*5);x?ctx.lineTo(x,yy):ctx.moveTo(x,yy)}
+    ctx.stroke();
+  }
+}
+function drawBeam(time){
+  const t=lampTop(), ang=time*.55; // rotation
+  const c=Math.cos(ang), s=Math.sin(ang);
+  // projected rotation: beam points left/right, width and length scale with |cos|
+  const dir=c>=0?1:-1, len=Math.abs(c)*W*1.2, spread=.03+.1*(1-Math.abs(c));
+  for(const sgn of[1,-1]){ // two opposing beams
+    const dd=dir*sgn, ln=len*(sgn===1?1:1), a=Math.abs(c);
+    if(a<.04)continue;
+    const x2=t.x+dd*ln, g=ctx.createLinearGradient(t.x,t.y,x2,t.y);
+    g.addColorStop(0,'rgba(255,230,150,'+(.55*a)+')');g.addColorStop(1,'rgba(255,230,150,0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(t.x,t.y-2);
+    ctx.lineTo(x2,t.y-ln*spread*.5-6+Math.sin(ang)*6);ctx.lineTo(x2,t.y+ln*spread*.5+6+Math.sin(ang)*6);ctx.lineTo(t.x,t.y+2);ctx.fill();
+  }
+  // lamp glow
+  const gl=ctx.createRadialGradient(t.x,t.y,0,t.x,t.y,60+pulse*40);gl.addColorStop(0,'rgba(255,240,180,.95)');gl.addColorStop(.2,'rgba(255,220,130,.4)');gl.addColorStop(1,'rgba(255,220,130,0)');
+  ctx.fillStyle=gl;ctx.fillRect(t.x-110,t.y-110,220,220);
+}
+function drawLighthouse(){
+  const b=L(), top=lampTop(), h=b.y-top.y, w0=H*.05, w1=H*.032;
+  // island
+  ctx.fillStyle='#0a0d1d';ctx.beginPath();ctx.ellipse(b.x,b.y+4,w0*2.8,H*.018,0,Math.PI,0);ctx.fill();
+  ctx.fillRect(b.x-w0*2.8,b.y+3,w0*5.6,3);
+  // tower
+  ctx.fillStyle='#d9d2e3';ctx.beginPath();ctx.moveTo(b.x-w0,b.y);ctx.lineTo(b.x-w1,top.y+h*.1);ctx.lineTo(b.x+w1,top.y+h*.1);ctx.lineTo(b.x+w0,b.y);ctx.fill();
+  ctx.fillStyle='#2f3358';
+  for(let i=0;i<3;i++){const y0=top.y+h*(.18+i*.28),y1=y0+h*.13,f=u=>w1+(w0-w1)*((u-(top.y+h*.1))/(h*.9));
+    ctx.beginPath();ctx.moveTo(b.x-f(y0),y0);ctx.lineTo(b.x+f(y0),y0);ctx.lineTo(b.x+f(y1),y1);ctx.lineTo(b.x-f(y1),y1);ctx.fill()}
+  ctx.fillStyle='rgba(8,10,30,.35)';ctx.beginPath();ctx.moveTo(b.x+w0*.1,b.y);ctx.lineTo(b.x+w1*.1,top.y+h*.1);ctx.lineTo(b.x+w1,top.y+h*.1);ctx.lineTo(b.x+w0,b.y);ctx.fill();
+  // gallery, lantern, roof
+  ctx.fillStyle='#1b1e3d';ctx.fillRect(b.x-w1*1.5,top.y+h*.08,w1*3,h*.03);
+  ctx.fillStyle='#fff0b0';ctx.fillRect(b.x-w1*.7,top.y-h*.04,w1*1.4,h*.12);
+  ctx.fillStyle='#1b1e3d';ctx.beginPath();ctx.moveTo(b.x-w1,top.y-h*.04);ctx.lineTo(b.x,top.y-h*.15);ctx.lineTo(b.x+w1,top.y-h*.04);ctx.fill();
+}
+function drawPorch(time){
+  const p=P(), lp=lampPos(), u=H*.01;
+  // water reflection of lamp
+  ctx.fillStyle='rgba(255,200,110,.12)';
+  for(let i=0;i<8;i++)ctx.fillRect(lp.x-20+Math.sin(time*2+i)*5,horizon+6+i*H*.045,40-i*2,2);
+  // ground / deck
+  ctx.fillStyle='#0b0d1e';ctx.fillRect(0,p.y-u*1.5,W*.25,H);
+  ctx.fillStyle='#161a33';ctx.fillRect(0,p.y-u*1.5,W*.25,u*.6);
+  // post, roof, railing
+  const x0=W*.04,x1=W*.2;
+  ctx.fillStyle='#0b0d1e';
+  ctx.fillRect(x0,lp.y-u*3,u*.9,p.y-lp.y+u*1.5);ctx.fillRect(x1,lp.y-u*3,u*.9,p.y-lp.y+u*1.5);
+  ctx.beginPath();ctx.moveTo(x0-u*3,lp.y-u*3);ctx.lineTo((x0+x1)/2,lp.y-u*8);ctx.lineTo(x1+u*4,lp.y-u*3);ctx.fill();
+  ctx.fillRect(x0-u*3,lp.y-u*3,x1-x0+u*7,u*.8);
+  ctx.fillRect(x0,p.y-u*5,x1-x0,u*.5);
+  for(let x=x0;x<=x1;x+=u*2.6)ctx.fillRect(x,p.y-u*5,u*.5,u*3.5);
+  // lamp
+  const fl=1+Math.sin(time*7)*.03+Math.sin(time*13)*.02+pulse*.4;
+  ctx.fillStyle='#0b0d1e';ctx.fillRect(lp.x-1,lp.y-u*3,2,u*1.3);
+  const gl=ctx.createRadialGradient(lp.x,lp.y,0,lp.x,lp.y,H*.2*fl);gl.addColorStop(0,'rgba(255,214,120,.85)');gl.addColorStop(.15,'rgba(255,190,90,.35)');gl.addColorStop(1,'rgba(255,170,70,0)');
+  ctx.fillStyle=gl;ctx.fillRect(lp.x-H*.25,lp.y-H*.25,H*.5,H*.5);
+  ctx.fillStyle='#ffefb8';ctx.beginPath();ctx.moveTo(lp.x-u*.9,lp.y-u*1.7);ctx.lineTo(lp.x+u*.9,lp.y-u*1.7);ctx.lineTo(lp.x+u*1.2,lp.y+u*.4);ctx.lineTo(lp.x-u*1.2,lp.y+u*.4);ctx.fill();
+  ctx.strokeStyle='#0b0d1e';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(lp.x-u*.9,lp.y-u*1.7);ctx.lineTo(lp.x+u*.9,lp.y-u*1.7);ctx.moveTo(lp.x,lp.y-u*1.7);ctx.lineTo(lp.x,lp.y+u*.4);ctx.stroke();
+}
+
+let last=performance.now()/1000;
+function frame(now){
+  const time=now/1000, dt=Math.min(.05,time-last);last=time;
+  pulse=Math.max(0,pulse-dt*1.2);
+  ctx.clearRect(0,0,W,H);
+  drawSky(time);drawSea(time);drawLighthouse();drawBeam(time);drawPorch(time);
+  for(const m of moths){
+    m.t+=m.dir*m.sp*dt; if(m.t>1){m.t=1;m.dir=-1}else if(m.t<0){m.t=0;m.dir=1}
+    mothPos(m,time);drawMoth(m,time);
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+cv.addEventListener('pointerdown',e=>{
+  const r=Math.max(24,Math.min(W,H)*.04);
+  for(const m of moths){ if(Math.hypot(e.clientX-m.x,e.clientY-m.y)<r){openLetter();return} }
+});
+cv.addEventListener('pointermove',e=>{
+  const r=Math.max(24,Math.min(W,H)*.04);
+  cv.style.cursor=moths.some(m=>Math.hypot(e.clientX-m.x,e.clientY-m.y)<r)?'pointer':'default';
+});
+window.__lighthouse={moths,LETTERS};
+})();
+</script>
+</body>
+</html>
