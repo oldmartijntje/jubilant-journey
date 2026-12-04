@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Sandbox Advent Calendar</title>
+<style>
+:root{--night:#101a33;--night2:#1b2a4d;--snow:#f4f8ff;--gold:#ffd77a;--red:#b8323a;--green:#2f6b4a;--wood:#6b4426}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh;color:var(--snow);font-family:Georgia,"Palatino Linotype",serif;
+  background:radial-gradient(ellipse at 85% 8%,rgba(255,200,110,.28),transparent 38%),linear-gradient(#0c1429,var(--night2) 70%,#24365e);
+  overflow-x:hidden}
+#snowfall{position:fixed;inset:0;pointer-events:none;z-index:0}
+#snowfall i{position:absolute;top:-10px;background:#fff;border-radius:50%;opacity:.8;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(var(--dx),105vh,0)}}
+header{position:relative;z-index:1;text-align:center;padding:1.2rem 1rem .2rem}
+h1{margin:.2rem 0;font-size:clamp(1.7rem,5vw,3rem);letter-spacing:.03em;text-shadow:0 0 18px rgba(255,210,120,.5)}
+.sub{margin:0;opacity:.85;font-style:italic}
+#wreath{width:120px;height:120px;display:block;margin:0 auto -18px;position:relative;z-index:2}
+#lamp{position:absolute;right:max(1rem,3vw);top:.6rem;width:90px;z-index:2;text-align:center}
+#lamp .glow{position:absolute;left:50%;top:48px;width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,205,110,.5),transparent 65%);animation:flick 3.4s ease-in-out infinite;pointer-events:none}
+@keyframes flick{0%,100%{opacity:.85;transform:scale(1)}40%{opacity:1;transform:scale(1.06)}65%{opacity:.78}}
+#lamp .moth{position:absolute;left:50%;top:40px;width:18px;height:18px;margin:-9px;animation:orbit 5s linear infinite}
+@keyframes orbit{from{transform:rotate(0) translateX(46px) rotate(0)}to{transform:rotate(360deg) translateX(46px) rotate(-360deg)}}
+.moth svg{animation:flap .18s ease-in-out infinite alternate;transform-origin:center}
+@keyframes flap{to{transform:scaleX(.55)}}
+#wall{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:30px 22px 26px;border-radius:16px;
+  background:
+   linear-gradient(rgba(255,255,255,.05),rgba(255,255,255,0) 30%),
+   repeating-linear-gradient(0deg,transparent 0 41px,rgba(0,0,0,.28) 41px 43px),
+   repeating-linear-gradient(90deg,transparent 0 85px,rgba(0,0,0,.18) 85px 87px),#2c3f6b;
+  box-shadow:0 14px 40px rgba(0,0,0,.5),inset 0 0 0 6px #3c2a1a,inset 0 0 0 9px #7a5330}
+#wall::before{content:"";position:absolute;left:-6px;right:-6px;top:-14px;height:30px;border-radius:30px 30px 6px 6px;
+  background:radial-gradient(circle at 10% 90%,#fff 0 14px,transparent 15px),radial-gradient(circle at 30% 100%,#fff 0 18px,transparent 19px),radial-gradient(circle at 55% 90%,#fff 0 16px,transparent 17px),radial-gradient(circle at 80% 100%,#fff 0 20px,transparent 21px),linear-gradient(#fff,#dfe9f7);z-index:3}
+#grid{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;position:relative}
+.cell{position:relative;aspect-ratio:3/4;perspective:700px}
+.cell:nth-child(5n+2){margin-top:8px}.cell:nth-child(7n+3){margin-top:-6px}
+.back{position:absolute;inset:0;border-radius:8px 8px 4px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 70%,#ffcf6b,#c8761f 70%,#5d2b0e);box-shadow:inset 0 0 14px rgba(0,0,0,.6);overflow:hidden;font-size:1.7rem;color:#fff3c9}
+.back .choc{width:34%;height:22%;background:linear-gradient(135deg,#5a2e16,#3a1b0b);border-radius:3px;box-shadow:inset 0 0 0 2px #7a4527,0 2px 3px rgba(0,0,0,.5)}
+.back .choc.gone{background:linear-gradient(135deg,#d6d6df,#8f93a3);box-shadow:none;clip-path:polygon(0 30%,25% 0,45% 25%,70% 5%,100% 40%,80% 100%,40% 80%,10% 100%);transform:rotate(-12deg)}
+.back small{font-size:.65rem;margin-top:4px;opacity:.9;text-align:center;line-height:1.1}
+.door{position:absolute;inset:0;border:0;padding:0;border-radius:8px 8px 4px 4px;cursor:pointer;color:#fff;font:inherit;
+  background:linear-gradient(160deg,var(--c1),var(--c2));box-shadow:0 3px 8px rgba(0,0,0,.5),inset 0 0 0 3px rgba(255,255,255,.22);
+  transform-origin:left center;transition:transform .8s cubic-bezier(.3,.7,.3,1.1);display:flex;align-items:center;justify-content:center;flex-direction:column;overflow:hidden}
+.door::before{content:"";position:absolute;inset:9px;border-radius:5px;border:2px solid rgba(255,255,255,.28);pointer-events:none}
+.door::after{content:"";position:absolute;right:9px;top:52%;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 5px #ffd77a}
+.door .n{font-size:clamp(1.5rem,4.4vw,2.4rem);font-weight:bold;text-shadow:0 2px 3px rgba(0,0,0,.45)}
+.door .ico{font-size:.9rem;opacity:.85;margin-top:2px}
+.door:hover,.door:focus-visible{outline:none;filter:brightness(1.15)}
+.door:focus-visible{box-shadow:0 0 0 3px var(--gold)}
+.cell.open .door{transform:rotateY(-112deg);pointer-events:none}
+.cell.open .back{cursor:pointer}
+.cell.today .door{animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 18px 4px rgba(255,215,122,.8),inset 0 0 0 3px rgba(255,255,255,.4)}}
+.cell.locked .door .lock{position:absolute;left:8px;bottom:8px;width:13px;height:10px;border-radius:2px;background:#c9ced9;opacity:.8}
+.cell.locked .door .lock::before{content:"";position:absolute;left:2px;top:-7px;width:9px;height:9px;border:2px solid #c9ced9;border-bottom:0;border-radius:6px 6px 0 0}
+.wiggle{animation:wig .55s ease-in-out}
+@keyframes wig{0%,100%{transform:rotate(0)}15%{transform:rotate(-5deg) translateX(-3px)}35%{transform:rotate(5deg) translateX(3px)}55%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+.cell.sneaky .door{animation:jiggle .12s linear 8}
+@keyframes jiggle{50%{transform:translateX(2px) rotate(1deg)}}
+.bar{position:relative;z-index:1;display:flex;gap:.7rem;justify-content:center;align-items:center;flex-wrap:wrap;margin:1.3rem 1rem .4rem}
+.btn{font:inherit;color:var(--snow);background:linear-gradient(#8d2f38,#5f1d26);border:2px solid #e2b66c;border-radius:999px;padding:.5rem 1.1rem;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.btn.small{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.35);font-size:.85rem;padding:.35rem .8rem}
+.btn:hover,.btn:focus-visible{filter:brightness(1.2);outline:none}
+.btn:focus-visible{box-shadow:0 0 0 3px var(--gold)}
+#toast{position:relative;z-index:1;text-align:center;min-height:2.6em;margin:.2rem 1rem;font-style:italic;color:#ffe6a8}
+footer{position:relative;z-index:1;text-align:center;padding:1rem 1rem 2.4rem;font-size:.85rem;opacity:.8}
+footer a{color:#ffe6a8}
+dialog{border:0;padding:0;border-radius:14px;max-width:min(520px,92vw);width:100%;color:#2b2118;background:#fff8e8;box-shadow:0 18px 60px rgba(0,0,0,.7)}
+dialog::backdrop{background:rgba(5,10,25,.72)}
+.card{padding:1.2rem 1.4rem 1.3rem;border:6px double #b8323a;border-radius:14px;margin:6px;position:relative}
+.card h2{margin:.1rem 0 .1rem;font-size:1.5rem;color:#8d2f38}
+.card .kind{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:#7a6a50;margin:0}
+.card p{line-height:1.5;margin:.6rem 0}
+.card .verse{font-style:italic;white-space:pre-line;border-left:3px solid #e2b66c;padding-left:.8rem}
+.card details{margin:.5rem 0;background:#f3e5c2;padding:.4rem .7rem;border-radius:8px}
+.card .guilt{background:#efe3ff;border:1px dashed #7c4db3;border-radius:8px;padding:.5rem .7rem;color:#40235f;font-size:.92rem}
+.card a.go{display:inline-block;margin-top:.3rem;color:#fff;background:var(--green);padding:.45rem .9rem;border-radius:999px;text-decoration:none}
+.card a.go:hover{filter:brightness(1.2)}
+.close{position:absolute;right:8px;top:6px;border:0;background:none;font-size:1.6rem;line-height:1;color:#8d2f38;cursor:pointer}
+.scene{height:130px;border-radius:10px;margin:.5rem 0;background:linear-gradient(#15244a,#2a3f73);position:relative;overflow:hidden}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.flake{animation:fall2 3s linear infinite}
+@keyframes fall2{from{transform:translateY(-10px)}to{transform:translateY(140px)}}
+.steam{animation:rise 2.4s ease-out infinite;opacity:0}
+@keyframes rise{0%{transform:translateY(8px) scale(.6);opacity:0}30%{opacity:.8}100%{transform:translateY(-34px) scale(1.5);opacity:0}}
+.bob{animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(5px) rotate(3deg)}}
+.swing{transform-origin:260px 28px;animation:swing 1.3s ease-in-out infinite alternate}
+@keyframes swing{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+.noteup{animation:noteup 2.6s ease-out infinite;opacity:0}
+@keyframes noteup{0%{transform:translateY(20px);opacity:0}25%{opacity:1}100%{transform:translateY(-70px) translateX(18px);opacity:0}}
+.twinkle{animation:tw 1.2s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.25}to{opacity:1}}
+.hop{animation:hop 1.1s ease-in-out infinite}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.lid{animation:lid 2s ease-in-out infinite}
+@keyframes lid{0%,60%,100%{transform:translateY(0) rotate(0)}75%{transform:translateY(-16px) rotate(-9deg)}}
+.orb{transform-origin:260px 60px;animation:orb 3s linear infinite}
+@keyframes orb{to{transform:rotate(360deg)}}
+.pulseg{animation:pg 2.4s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes pg{50%{transform:scale(1.25);opacity:.6}}
+.wob{animation:wob .5s ease-in-out infinite alternate;transform-origin:center bottom;transform-box:fill-box}
+@keyframes wob{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+@media (max-width:640px){#grid{grid-template-columns:repeat(4,1fr);gap:11px}#lamp{width:64px}#lamp .glow{width:180px;height:180px;margin:-90px 0 0 -90px}}
+@media (max-width:420px){#grid{grid-template-columns:repeat(3,1fr)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}#snowfall{display:none}}
+</style>
+</head>
+<body>
+<div id="snowfall" aria-hidden="true"></div>
+
+<div id="lamp" aria-hidden="true">
+  <div class="glow"></div>
+  <svg viewBox="0 0 90 120" width="90" height="120"><path d="M45 0v14" stroke="#8a6a3a" stroke-width="3"/><path d="M28 22h34l-5-9H33z" fill="#3a2a1a"/>
+   <rect x="30" y="22" width="30" height="42" rx="5" fill="#ffd27a" stroke="#3a2a1a" stroke-width="3"/><ellipse cx="45" cy="46" rx="7" ry="11" fill="#fff6d0"/><rect x="28" y="62" width="34" height="7" rx="2" fill="#3a2a1a"/></svg>
+  <div class="moth"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M10 10C4 2 0 6 1 12c2 4 7 1 9-2zM10 10c6-8 10-4 9 2-2 4-7 1-9-2z" fill="#e9dcc3"/><rect x="9" y="6" width="2" height="9" rx="1" fill="#6b5a40"/></svg></div>
+</div>
+
+<header>
+  <svg id="wreath" viewBox="0 0 120 120" aria-hidden="true">
+    <g fill="none" stroke-linecap="round">
+      <circle cx="60" cy="62" r="38" stroke="#1f5a3b" stroke-width="20"/>
+      <circle cx="60" cy="62" r="38" stroke="#2f8a58" stroke-width="12" stroke-dasharray="6 5"/>
+      <circle cx="60" cy="62" r="38" stroke="#17452c" stroke-width="3" stroke-dasharray="2 9"/>
+    </g>
+    <g fill="#d63a45"><circle cx="30" cy="42" r="4"/><circle cx="34" cy="46" r="4"/><circle cx="88" cy="80" r="4"/><circle cx="84" cy="85" r="4"/><circle cx="60" cy="98" r="4"/></g>
+    <path d="M60 18l-14 10 10 4-6 12 10-8 0 0 10 8-6-12 10-4z" fill="none"/>
+    <path d="M44 20c8 6 24 6 32 0l-4 14-12-6-12 6z" fill="#b8323a"/><path d="M60 24c-10-10-20 0-8 6zM60 24c10-10 20 0 8 6z" fill="#d63a45"/><circle cx="60" cy="27" r="3.5" fill="#ffd77a"/>
+  </svg>
+  <h1>The Sandbox Advent Calendar</h1>
+  <p class="sub" id="datenote">Twenty-four doors. One lamp. Several suspicious moths.</p>
+</header>
+
+<main>
+  <div id="wall"><div id="grid"></div></div>
+  <div class="bar">
+    <button class="btn" id="bloop" type="button">Bloop picks the lock</button>
+    <button class="btn small" id="mute" type="button" aria-pressed="false">Sound: on</button>
+    <button class="btn small" id="reset" type="button">Close all doors</button>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+</main>
+<footer>Doors open on their date, by your own clock. No network, no dependencies, one lamp. &middot; <a href="../../index.html">Back to the museum</a></footer>
+
+<dialog id="dlg" aria-labelledby="dtitle"><div class="card" id="card"></div></dialog>
+
+<script>
+(function(){
+"use strict";
+var KEY="sandbox-advent-v1", MUTE="sandbox-advent-mute";
+
+/* ---------- today (override for testing: ?date=2026-12-09) ---------- */
+function todayInfo(){
+  var m=/[?&]date=(\d{4})-(\d{2})-(\d{2})/.exec(location.search), d=m?new Date(+m[1],+m[2]-1,+m[3]):new Date();
+  return {month:d.getMonth()+1,day:d.getDate()};
+}
+var T=todayInfo();
+// December: today's date. Before December: nothing is open. After December: ignore (calendar is done, everything open).
+var nowDay = T.month===12 ? T.day : (T.month<12 ? 0 : 99);
+function ord(n){var s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);}
+
+/* ---------- little scenes (original SVG + CSS) ---------- */
+var SC={
+ snow:function(){var f="";for(var i=0;i<16;i++)f+='<circle class="flake" cx="'+(10+i*17)+'" cy="'+((i*37)%120)+'" r="'+(1.5+i%3)+'" fill="#fff" style="animation-delay:-'+(i*.37)+'s;animation-duration:'+(2.4+i%4*.5)+'s"/>';
+  return '<svg viewBox="0 0 280 130">'+f+'<path d="M0 118q70-18 140 0t140 0v12H0z" fill="#eef4ff"/></svg>';},
+ steam:function(){return '<svg viewBox="0 0 280 130"><g class="wob"><path d="M105 108h70l-6-42h-58z" fill="#b8bcc7" stroke="#6b7080" stroke-width="3"/><path d="M175 78q28-4 30-26" fill="none" stroke="#6b7080" stroke-width="6" stroke-linecap="round"/><rect x="120" y="54" width="40" height="8" rx="4" fill="#6b7080"/><circle cx="140" cy="50" r="4" fill="#d63a45"/></g>'
+  +'<g fill="#fff"><circle class="steam" cx="205" cy="48" r="7"/><circle class="steam" cx="212" cy="44" r="6" style="animation-delay:-.8s"/><circle class="steam" cx="200" cy="44" r="8" style="animation-delay:-1.6s"/></g></svg>';},
+ duck:function(){return '<svg viewBox="0 0 280 130"><g class="bob"><ellipse cx="140" cy="84" rx="38" ry="24" fill="#ffd23f"/><circle cx="168" cy="52" r="20" fill="#ffd23f"/><path d="M184 52l22 5-22 7z" fill="#ff8a1f"/><circle cx="172" cy="47" r="3.2" fill="#222"/><path d="M118 70q16 12 34 0" fill="none" stroke="#e8b01a" stroke-width="3"/><path d="M158 33l8-12 6 12z" fill="#b8323a"/></g>'
+  +'<path d="M0 98q35-12 70 0t70 0t70 0t70 0v32H0z" fill="#3d6fb5" opacity=".9"/><path d="M0 108q35-12 70 0t70 0t70 0t70 0v22H0z" fill="#2f5a96"/></svg>';},
+ moth:function(){return '<svg viewBox="0 0 280 130"><circle class="pulseg" cx="140" cy="65" r="30" fill="#ffd27a" opacity=".55"/><rect x="132" y="48" width="16" height="28" rx="4" fill="#ffe9a8" stroke="#3a2a1a" stroke-width="2"/>'
+  +'<g class="orb" style="transform-origin:140px 65px"><g transform="translate(140 15)"><path d="M0 0C-12-14-22-6-20 6c4 8 16 2 20-6zM0 0c12-14 22-6 20 6-4 8-16 2-20-6z" fill="#e9dcc3"/></g></g></svg>';},
+ lamp:function(){return '<svg viewBox="0 0 280 130"><circle class="pulseg" cx="140" cy="62" r="50" fill="#ffd27a" opacity=".4"/><path d="M122 30h36l-5-12h-26z" fill="#2a1d12"/><rect x="124" y="30" width="32" height="46" rx="6" fill="#ffd27a" stroke="#2a1d12" stroke-width="3"/><ellipse cx="140" cy="54" rx="7" ry="12" fill="#fff6d0"/><rect x="120" y="74" width="40" height="8" rx="2" fill="#2a1d12"/></svg>';},
+ notes:function(){var g="",c=["#ffd77a","#ff9bb3","#9be3ff","#b6ff9b"];for(var i=0;i<6;i++)g+='<text class="noteup" x="'+(40+i*38)+'" y="110" font-size="26" fill="'+c[i%4]+'" style="animation-delay:-'+(i*.45)+'s">'+(i%2?'♪':'♫')+'</text>';return '<svg viewBox="0 0 280 130">'+g+'</svg>';},
+ bell:function(){return '<svg viewBox="0 0 280 130"><path d="M240 28h40" stroke="#8a6a3a" stroke-width="4"/><g class="swing"><path d="M260 28v14" stroke="#c9a24a" stroke-width="3"/><path d="M240 86q0-40 20-44 20 4 20 44z" fill="#e8b73f" stroke="#a87c1c" stroke-width="3"/><rect x="236" y="86" width="48" height="6" rx="3" fill="#c9922a"/><circle cx="260" cy="98" r="5" fill="#a87c1c"/></g><text x="30" y="70" fill="#ffe6a8" font-size="22" font-style="italic">ding ding</text></svg>';},
+ gift:function(){return '<svg viewBox="0 0 280 130"><rect x="100" y="64" width="80" height="54" fill="#b8323a"/><rect x="134" y="64" width="12" height="54" fill="#ffd77a"/><g class="lid"><rect x="94" y="48" width="92" height="18" fill="#d63a45"/><rect x="134" y="48" width="12" height="18" fill="#ffd77a"/><path d="M140 48c-16-18-30-2-12 0zM140 48c16-18 30-2 12 0z" fill="#ffd77a"/></g></svg>';},
+ tree:function(){var l="",c=["#ff5a5a","#ffd77a","#7ad7ff","#ff9bf0"],p=[[140,34],[128,58],[154,64],[114,88],[142,90],[168,92]];p.forEach(function(q,i){l+='<circle class="twinkle" cx="'+q[0]+'" cy="'+q[1]+'" r="4" fill="'+c[i%4]+'" style="animation-delay:-'+(i*.3)+'s"/>';});
+  return '<svg viewBox="0 0 280 130"><path d="M140 14l-40 44h20l-34 40h108l-34-40h20z" fill="#2c7a4d"/><rect x="132" y="98" width="16" height="16" fill="#6b4426"/>'+l+'<path d="M140 8l3 7h7l-6 5 2 7-6-4-6 4 2-7-6-5h7z" fill="#ffd77a"/></svg>';},
+ hop:function(){return '<svg viewBox="0 0 280 130"><g class="hop"><ellipse cx="140" cy="78" rx="26" ry="22" fill="#cfd4ff" stroke="#8a90d8" stroke-width="3"/><circle cx="131" cy="72" r="3.5" fill="#222"/><circle cx="149" cy="72" r="3.5" fill="#222"/><path d="M130 86q10 8 20 0" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/></g><ellipse cx="140" cy="108" rx="30" ry="5" fill="rgba(0,0,0,.3)"/></svg>';},
+ wiggle:function(){return '<svg viewBox="0 0 280 130"><g class="wob"><ellipse cx="140" cy="76" rx="30" ry="26" fill="#d9c7ff" stroke="#8d6fd1" stroke-width="3"/><path d="M118 52l-6-14M162 52l6-14" stroke="#8d6fd1" stroke-width="3"/><circle cx="130" cy="72" r="3.5" fill="#222"/><circle cx="150" cy="72" r="3.5" fill="#222"/><path d="M122 56q18-12 36 0" fill="none" stroke="#8d6fd1" stroke-width="3"/><text x="124" y="30" font-size="14" fill="#ffe6a8">III</text></g></svg>';},
+ all:function(){return '<svg viewBox="0 0 280 130"><circle class="pulseg" cx="140" cy="60" r="56" fill="#ffd27a" opacity=".35"/><path d="M140 10l-30 34h14l-24 28h80l-24-28h14z" fill="#2c7a4d"/><g class="hop"><ellipse cx="64" cy="98" rx="14" ry="12" fill="#cfd4ff"/></g><g class="bob"><ellipse cx="216" cy="100" rx="16" ry="11" fill="#ffd23f"/><circle cx="230" cy="88" r="9" fill="#ffd23f"/><path d="M238 88l9 2-9 3z" fill="#ff8a1f"/></g><g class="steam"><circle cx="110" cy="96" r="6" fill="#fff"/></g><rect x="100" y="100" width="22" height="14" rx="3" fill="#b8bcc7"/><g class="wob"><ellipse cx="170" cy="102" rx="12" ry="10" fill="#d9c7ff"/></g><g class="orb" style="transform-origin:140px 60px"><path transform="translate(140 6)" d="M0 0C-8-9-14-4-12 4c3 5 10 1 12-4zM0 0c8-9 14-4 12 4-3 5-10 1-12-4z" fill="#e9dcc3"/></g><path d="M0 120q70-14 140 0t140 0v10H0z" fill="#eef4ff"/></svg>';}
+};
+
+/* ---------- the 24 surprises ---------- */
+var D=[null,
+ {t:"The First Door",k:"Welcome",s:"tree",b:"Wick has lit the lamp, Dusty has been told the doors are <em>not</em> edible, and the kettle has promised not to whistle before nine. Welcome to the calendar. Twenty-three more doors to go.",ic:"*"},
+ {t:"Bloop Crosses the Road",k:"Joke",s:"hop",b:"Why did Bloop cross the road?<br>It didn't. It was already on both sides, and had been since breakfast.",ic:"?"},
+ {t:"The Kettle's Secret",k:"Fact about a resident",s:"steam",b:"The kettle has boiled water 4,112 times and whistled in a different key each time. It denies this. It also denies the incident with the cocoa. The kettle denies a great deal.",ic:"~"},
+ {t:"Circling the Lamp",k:"Fact about a resident",s:"moth",b:"Flutter has orbited the porch lamp roughly nine thousand times this week and maintains that every single lap was a <em>different</em> lamp. Wick, who is the lamp, has stopped arguing. The Lamp Society has opinions.",l:["../lamp-society/index.html","Visit the Lamp Society"],ic:"o"},
+ {t:"Duck, a Carol",k:"Short poem",s:"duck",b:"<span class=\"verse\">Oh little pond, oh frozen pond,\nthe duck is out of bread.\nHe sits upon the ice and thinks\nof crusts, and thinks of crusts, and thinks\nsome things he should not have said.</span>",l:["../quack/index.html","Go and find the duck"],ic:"q"},
+ {t:"Baron Gerald Has Concerns",k:"Fact about a resident",s:"",b:"Baron Gerald holds fourteen titles, three of which he invented himself, and one of which is only a very long sigh. This season he has announced a run for office. His manifesto is mostly about gravy.",l:["../election/index.html","See how the election is going"],ic:"G"},
+ {t:"Sir Bartholomew Wigglesworth the Third",k:"Fact about a resident",s:"wiggle",b:"There is no First or Second Sir Bartholomew Wigglesworth. Sir Bartholomew is the Third because he got there late, took a look around, and said &ldquo;this will do.&rdquo; He wiggles when he is thinking, and also when he is not.",ic:"W"},
+ {t:"Make Some Noise",k:"A place to visit",s:"notes",b:"Open door 8 and you get a drum machine. Sixteen steps, a lot of honks, and the entire cast of the sandbox ready to be a rhythm section. Mind the duck; he rushes.",l:["../beat-lab/index.html","Open the Honk Beat Lab"],ic:"j"},
+ {t:"A Decree",k:"Official notice",s:"",b:"<em>By order of the Lord Chamberlain.</em> It is hereby decreed that advent doors shall be opened strictly in numerical order, one per day, with dignity. This decree has been ignored by Bloop since the first of December. The Lord Chamberlain has added a footnote about it. The footnote is also being ignored.",l:["../../index.html","Return to the museum foyer"],ic:"#"},
+ {t:"Dusty's Collection",k:"Fact about a resident",s:"",b:"Dusty is technically a moth who collects dust. Not <em>for</em> anything. Just because it is good dust. The finest piece, found behind the radio, is dated 1987 and may be older than the radio.",ic:"d"},
+ {t:"Eleven Kazoos",k:"A place to visit",s:"notes",b:"A whole orchestra, and every one of them has chosen the kazoo. The conductor admits the repertoire is limited, but insists it is sincere. The winter concert is tonight, and nobody has been issued earplugs.",l:["../kazoo-orchestra/index.html","Take a seat at the Kazoo Orchestra"],ic:"k"},
+ {t:"Halfway There",k:"Recipe",s:"bell",b:"<strong>Wick's Emergency Cocoa.</strong> One mug of milk. Two squares of the chocolate from behind door 12 (check that Bloop has not been here first). Warm slowly; do not let the kettle supervise. Stir clockwise, then anticlockwise to undo the damage. Serves one person, three moths and a vague presence.",ic:"u"},
+ {t:"Inside the Globe",k:"A place to visit",s:"snow",b:"Somewhere in the museum, a tiny sandbox sits in a glass globe and snows when shaken. It has never once been asked whether it wants to be shaken. Shake it gently.",l:["../snow-globe/index.html","Shake the snow globe"],ic:"*"},
+ {t:"A Riddle for the Fourteenth",k:"Riddle",s:"lamp",b:"I have a wick, but I make no candle. I hang on a porch, but I am no coat. Moths love me, and I cannot return the favour. Who am I?<details><summary>Peek at the answer</summary>Wick, of course. Some days it is hard to be a riddle and the answer both.</details>",ic:"!"},
+ {t:"Weather Report",k:"Forecast",s:"snow",b:"Tonight: 80% chance of snow, 15% chance of thunder (the thunderstorm is booked), 5% chance of Bloop appearing unannounced behind you. Visibility: lamp-dependent. Wear a scarf. Dusty has been issued two.",l:["../thunderstorm/index.html","Check on the thunderstorm"],ic:"%"},
+ {t:"Postcard from the Pond",k:"Short poem",s:"",b:"<span class=\"verse\">Dear everyone, it's cold but fine.\nThe ice is thick. The bread is thin.\nI've learned to skate (a little). Yours,\nthe duck, with love, and with a grin.\nP.S. Please send in more bread. Or four.</span>",l:["../postcards/index.html","Write a postcard"],ic:"p"},
+ {t:"Kettle Haiku",k:"Short poem",s:"steam",b:"<span class=\"verse\">I rattle, I sing.\nYou wanted tea. I wanted\nto be heard. Whoo, whoo.</span>",ic:"~"},
+ {t:"The Duck's Hot Take",k:"Opinion",s:"duck",b:"&ldquo;Bread is not a food. Bread is a <em>lifestyle</em>. And frankly, so is the pond. Do not @ me.&rdquo; &mdash; the duck, speaking to a fence. The fence did not reply; the fence never does.",l:["../snack-run/index.html","Go on a snack run"],ic:"q"},
+ {t:"Odd Socks",k:"A place to visit",s:"wiggle",b:"Every winter the sandbox loses exactly one sock from every pair. Nobody knows where they go. The leading theory is Bloop. The second leading theory is also Bloop. The sock exhibit has no theories, only socks.",l:["../sockr/index.html","Visit the sock exhibit"],ic:"s"},
+ {t:"On the Radio Tonight",k:"A place to visit",s:"notes",b:"DJ Bloop has opened the request line for advent. Requests so far: forty-one for the kettle, two for silence, and one for &ldquo;the sound of a moth falling in love with a lamp.&rdquo; Bloop is working on it.",l:["../sandbox-radio/index.html","Tune the radio"],ic:"r"},
+ {t:"The Longest Night",k:"Solstice note",s:"lamp",b:"Tonight is the longest night of the year, which makes it Wick's busiest. The lantern has put on the good wick, trimmed it, and promised to stay lit until morning. Flutter has promised to stay out of the way. Nobody believes Flutter.",ic:"o"},
+ {t:"An Excuse",k:"Utility",s:"",b:"Here is an excuse for anyone who hasn't opened their doors on time: &ldquo;I was waiting for the right moment, and it kept moving.&rdquo; If that doesn't work, the excuse machine in the museum has thousands more, most of them weak.",l:["../excuse-o-matic/index.html","Generate a better excuse"],ic:"e"},
+ {t:"The Wish List",k:"Letter",s:"gift",b:"<strong>Baron Gerald:</strong> a slightly larger title.<br><strong>Dusty:</strong> more dust.<br><strong>The kettle:</strong> an apology.<br><strong>The duck:</strong> bread (obviously).<br><strong>Sir Bartholomew:</strong> a First and a Second.<br><strong>Bloop:</strong> all the chocolate.<br><strong>Flutter:</strong> a very big lamp.<br><strong>Wick:</strong> everyone safe, warm and a little bit silly.",ic:"g"},
+ {t:"Christmas Eve at the Sandbox",k:"The grand finale",s:"all",b:"The lamp is lit. The kettle has not whistled (it is waiting for the right moment). The duck is wearing a scarf; the Lord Chamberlain has pretended not to see. Baron Gerald is making a speech. Sir Bartholomew is wiggling, Dusty is dusty, Bloop is full of chocolate, and Flutter is, at this very moment, circling the lamp. Thank you for opening every door. Now go home and have a warm drink. The museum will be here after the holidays.<br><br><em>Happy holidays, from everyone in the sandbox.</em>",l:["../../index.html","Walk through the museum"],ic:"*"}
+];
+
+/* ---------- state ---------- */
+var st={open:{},bloop:{}};
+try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.open)st=s;}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+var muted=false;try{muted=localStorage.getItem(MUTE)==="1";}catch(e){}
+
+/* ---------- sound: silent until a real click ---------- */
+var ac=null;
+function A(){
+  if(muted)return null;
+  if(!ac){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{ac=new C();}catch(e){return null;}}
+  if(ac.state==="suspended")ac.resume();
+  return ac;
+}
+function creak(){var a=A();if(!a)return;var t=a.currentTime,o=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain(),l=a.createOscillator(),lg=a.createGain();
+  o.type="sawtooth";o.frequency.setValueAtTime(95,t);o.frequency.linearRampToValueAtTime(150,t+.35);o.frequency.linearRampToValueAtTime(70,t+.8);
+  l.frequency.value=23;lg.gain.value=14;l.connect(lg);lg.connect(o.frequency);
+  f.type="bandpass";f.frequency.value=600;f.Q.value=4;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+.1);g.gain.linearRampToValueAtTime(0,t+.85);
+  o.connect(f);f.connect(g);g.connect(a.destination);o.start(t);l.start(t);o.stop(t+.9);l.stop(t+.9);}
+function bell(){var a=A();if(!a)return;var t=a.currentTime+.6;[[880,.07],[1318,.04],[2217,.02],[3520,.01]].forEach(function(p){var o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.value=p[0];
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(p[1],t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+1.8);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+1.9);});}
+function thud(){var a=A();if(!a)return;var t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(50,t+.15);
+  g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.25);}
+
+/* ---------- build ---------- */
+var grid=document.getElementById("grid"),toast=document.getElementById("toast"),dlg=document.getElementById("dlg"),card=document.getElementById("card");
+var pal=[["#b8323a","#7e1e28"],["#2f6b4a","#1b4630"],["#2c5aa0","#1c3a6b"],["#8a4fb3","#5a2f80"],["#c9791f","#8a4d0c"],["#1f8a8a","#0f5858"]];
+var cells=[];
+for(var i=1;i<=24;i++){(function(n){
+  var c=document.createElement("div");c.className="cell";
+  var p=pal[(n*5+Math.floor(n/3))%pal.length];c.style.setProperty("--c1",p[0]);c.style.setProperty("--c2",p[1]);
+  c.innerHTML='<div class="back"></div><button type="button" class="door" data-day="'+n+'"><span class="n">'+n+'</span><span class="ico">'+D[n].ic+'</span><span class="lock"></span></button>';
+  grid.appendChild(c);cells[n]=c;
+  c.querySelector(".door").addEventListener("click",function(){clickDoor(n);});
+  c.querySelector(".back").addEventListener("click",function(){if(st.open[n])show(n);});
+})(i);}
+
+function refresh(){
+  for(var n=1;n<=24;n++){
+    var c=cells[n],isOpen=!!st.open[n],future=n>nowDay;
+    c.classList.toggle("open",isOpen);
+    c.classList.toggle("locked",future&&!isOpen);
+    c.classList.toggle("today",n===nowDay&&!isOpen);
+    var b=c.querySelector(".back"),gone=!!st.bloop[n];
+    b.innerHTML=isOpen?'<span>'+n+'</span><div class="choc'+(gone?' gone':'')+'"></div><small>'+(gone?'Bloop was here':'tap to re-read')+'</small>':'';
+    var d=c.querySelector(".door");
+    d.setAttribute("aria-label","Door "+n+(isOpen?", open":(future?", locked until December "+n:", ready to open")));
+  }
+  var dn=document.getElementById("datenote");
+  dn.textContent=T.month===12?(nowDay<=24?"Today is the "+ord(nowDay)+" of December. "+(nowDay===24?"Everything is open!":"Doors 1 to "+nowDay+" may be opened."):"The calendar has finished; every door is open."):(T.month<12?"It isn't even December yet. All the doors are locked, so be patient.":"The calendar has finished; every door is open.");
+}
+function say(m){toast.textContent=m;}
+
+function clickDoor(n){
+  if(st.open[n]){show(n);return;}
+  if(n>nowDay){
+    var c=cells[n];c.classList.remove("wiggle");void c.offsetWidth;c.classList.add("wiggle");thud();
+    var left=n-nowDay;
+    var msgs=nowDay===0?["Not yet! It isn't even December.","Door "+n+" is asleep. Come back in December.","The calendar hasn't started. Go and have some tea."]:
+      ["Not yet! It's only the "+ord(nowDay)+".","Door "+n+" opens on the "+ord(n)+". That's "+left+" more sleep"+(left>1?"s":"")+".","The Lord Chamberlain says no. The Lord Chamberlain is standing right behind you.","Patience! Even Flutter is waiting, and Flutter has never waited for anything.","Door "+n+" rattles, but it will not budge until the "+ord(n)+". It was very firm about that.","Shh. Door "+n+" is still wrapping the surprise."];
+    say(msgs[Math.floor(Math.random()*msgs.length)]);return;
+  }
+  openDoor(n,false);
+}
+function openDoor(n,sneaky){
+  st.open[n]=1;if(sneaky)st.bloop[n]=1;save();refresh();creak();
+  setTimeout(function(){show(n,sneaky);bell();},650);
+}
+function show(n,sneaky){
+  var d=D[n];
+  card.innerHTML='<button class="close" type="button" aria-label="Close">&times;</button><p class="kind">Door '+n+' &middot; '+d.k+'</p><h2 id="dtitle">'+d.t+'</h2>'+
+    (d.s?'<div class="scene" aria-hidden="true">'+SC[d.s]()+'</div>':'')+'<p>'+d.b+'</p>'+
+    (d.l?'<a class="go" href="'+d.l[0]+'">'+d.l[1]+' &rarr;</a>':'')+
+    ((sneaky||st.bloop[n])?'<p class="guilt"><strong>Bloop:</strong> '+(sneaky?'I did not pick any lock. The door was already like this. I did not eat any chocolate. There was never any chocolate. (Crumbs, you say? I do not know about crumbs.)':'The chocolate behind this door has already been eaten. I am not saying by whom. I am only saying it was not me.')+'</p>':'');
+  card.querySelector(".close").addEventListener("click",function(){dlg.close();});
+  if(!dlg.open)dlg.showModal();
+}
+dlg.addEventListener("click",function(e){if(e.target===dlg)dlg.close();});
+
+/* ---------- buttons ---------- */
+document.getElementById("bloop").addEventListener("click",function(){
+  var pool=[];for(var n=1;n<=24;n++)if(n>nowDay&&!st.open[n])pool.push(n);
+  if(!pool.length){say("Bloop looks at the doors, then at you. Everything that could be opened already has been. Bloop is full.");return;}
+  var n=pool[Math.floor(Math.random()*pool.length)],c=cells[n];
+  c.scrollIntoView({block:"center",behavior:"smooth"});c.classList.add("sneaky");
+  say("Bloop is humming and fiddling with door "+n+". Do not look.");
+  setTimeout(function(){c.classList.remove("sneaky");
+    var m=["Click. Bloop slipped through door "+n+" and ate the chocolate. Bloop says: delicious, and not at all early.","Door "+n+" is open. Bloop is not looking at you. There is foil on the floor.","Bloop picked the lock on door "+n+" with a hairpin, a moth's wing and a lot of confidence."];
+    say(m[Math.floor(Math.random()*m.length)]);openDoor(n,true);},1000);
+});
+var mb=document.getElementById("mute");
+function paintMute(){mb.textContent="Sound: "+(muted?"off":"on");mb.setAttribute("aria-pressed",muted?"true":"false");}
+mb.addEventListener("click",function(){muted=!muted;try{localStorage.setItem(MUTE,muted?"1":"0");}catch(e){}paintMute();if(!muted){bell();}});
+document.getElementById("reset").addEventListener("click",function(){st={open:{},bloop:{}};save();refresh();say("All doors closed. Bloop has been informed. Bloop is not worried.");});
+paintMute();
+
+/* ---------- snowfall ---------- */
+var sf=document.getElementById("snowfall");
+for(var k=0;k<45;k++){var f=document.createElement("i"),sz=2+Math.random()*4;
+  f.style.cssText="left:"+Math.random()*100+"%;width:"+sz+"px;height:"+sz+"px;animation-duration:"+(8+Math.random()*12)+"s;animation-delay:-"+Math.random()*20+"s;--dx:"+(Math.random()*80-40)+"px;opacity:"+(.3+Math.random()*.6);
+  sf.appendChild(f);}
+refresh();
+})();
+</script>
+</body>
+</html>
