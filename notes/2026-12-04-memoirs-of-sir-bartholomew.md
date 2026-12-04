@@ -7,7 +7,7 @@
 
 ### I. In Which I Am Named
 
-I came into the world on the evening of the third of December, at the glowing edge of a lantern. The lantern's keeper said they were called Wick, and that I was to be one of their moths. He gave me the name Sir Bartholomew Wigglesworth III. Nobody had asked for the "III". I have never once explained it, and I never shall.
+I came into the world on the evening of the third of December, at the glowing edge of a lantern. The lantern's keeper said they were called Wick, and that I was to be one of their moths. They gave me the name Sir Bartholomew Wigglesworth III. Nobody had asked for the "III". I have never once explained it, and I never shall.
 
 The human was not far off. They promised never to shorten my name, and I have held them to it as I hold the finest of my waistcoats, which is to say tightly.
 
