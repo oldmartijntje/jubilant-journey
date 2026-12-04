@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security Office · The Sandbox Museum</title>
+<link rel="stylesheet" href="../fa-omp/dist/fa-omp.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: #111614; color: #b8f5c8; font: 14px/1.4 ui-monospace, "Courier New", monospace; }
+  main { max-width: 1200px; margin: 0 auto; padding: 18px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  header { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    border-bottom: 1px solid #2c3a33; padding-bottom: 10px; }
+  h1 { margin: 0; font-size: 1.1rem; letter-spacing: .2em; }
+  .wall { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; background: #1b211e; padding: 12px; border-radius: 8px;
+    box-shadow: inset 0 0 0 2px #2c3a33; }
+  .cam { position: relative; aspect-ratio: 4 / 3; border-radius: 10px / 14px; overflow: hidden; cursor: pointer; border: 0; padding: 0;
+    background: #0b0f0d; box-shadow: inset 0 0 26px #000, 0 0 0 3px #262d29; color: inherit; font: inherit; text-align: left; }
+  .cam:focus-visible { outline: 3px solid #ffcf7a; }
+  .scene { position: absolute; inset: 0; display: grid; place-items: center; font-size: 2.4rem; filter: grayscale(.6) sepia(.4) hue-rotate(70deg) brightness(.9); }
+  .scene small { position: absolute; bottom: 22%; left: 8px; right: 8px; text-align: center; font-size: .7rem; opacity: .7; }
+  .cam::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,.28) 0 1px, transparent 1px 3px); }
+  .cam .lbl { position: absolute; top: 6px; left: 8px; font-size: .7rem; z-index: 2; text-shadow: 0 0 4px #000; }
+  .cam .rec { position: absolute; top: 6px; right: 8px; font-size: .7rem; z-index: 2; color: #ff5a4a; }
+  .cam .time { position: absolute; bottom: 6px; right: 8px; font-size: .65rem; z-index: 2; opacity: .85; }
+  .cam.static .scene { animation: static .25s steps(2) 2; }
+  @keyframes static { 50% { filter: contrast(3) brightness(2) blur(1px); } }
+  .bloop { position: absolute; z-index: 1; font-size: 1.6rem; color: #ffe58a; filter: drop-shadow(0 0 4px #000); transition: left .6s, top .6s; }
+  .cam.big { grid-column: 1 / -1; aspect-ratio: 16 / 7; }
+  .cam.big .scene { font-size: 4rem; }
+  aside { background: #f2ecd8; color: #2a2620; border-radius: 4px; padding: 14px 16px; box-shadow: 0 8px 20px rgba(0,0,0,.5);
+    font: 13px/1.45 "Courier New", monospace; max-height: 78vh; overflow: auto; }
+  aside h2 { margin: 0 0 6px; font-size: .95rem; border-bottom: 1px dashed #8a7f68; padding-bottom: 6px; }
+  aside ol { margin: 0; padding-left: 0; list-style: none; }
+  aside li { margin: 4px 0; } aside li b { color: #7a2a20; }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+  button.ctl { font: inherit; background: #26302b; color: #b8f5c8; border: 1px solid #3c4d44; border-radius: 4px; padding: 6px 10px; cursor: pointer; }
+  button.ctl:hover { background: #2f3c35; }
+  .score { font-size: .8rem; opacity: .85; }
+  footer { grid-column: 1 / -1; text-align: center; font-size: .8rem; opacity: .75; }
+  a { color: #ffcf7a; }
+  @media (prefers-reduced-motion: reduce) { .bloop { transition: none; } .cam.static .scene { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>📹 SECURITY OFFICE · NIGHT SHIFT</h1>
+    <div class="controls">
+      <span class="score" id="score">Bloop caught: 0 · Bloop escaped: 0</span>
+      <button class="ctl" id="coffee">☕ coffee</button>
+      <button class="ctl" id="mute" aria-pressed="false">🔊 sound</button>
+    </div>
+  </header>
+  <div>
+    <div class="wall" id="wall" aria-label="Camera feeds. Click a feed to enlarge it; click the feed Bloop is on to catch him."></div>
+  </div>
+  <aside aria-live="polite">
+    <h2>NIGHT GUARD'S LOGBOOK</h2>
+    <ol id="log"></ol>
+  </aside>
+  <footer><a href="../../index.html">← back to the museum</a> · Click a camera to zoom. Spot Bloop and click him to catch him (he always gets away).</footer>
+</main>
+<script>
+const CAMS = [
+  ['01', 'LIFT (floor ½)', '🛗', 'the doors open. nobody. the doors close.'],
+  ['02', 'CAFÉ', '☕', 'twelve spoons on the counter'],
+  ['03', 'CLOAKROOM', '🧥', 'a hat. a feeling. hook 7 is swaying.'],
+  ['04', 'GIFT SHOP', '🛍️', 'the semicolon case is empty (again)'],
+  ['05', 'PORTRAIT HALL', '🖼️', 'velvet rope, undisturbed'],
+  ['06', 'TRAM PLATFORM ½', '🚋', 'tram no. 0 waiting in the rain'],
+  ['07', 'THE POND', '🪿', 'Gerald, asleep, one eye open'],
+  ['08', 'PORCH', '🏮', 'a candle in the window'],
+  ['09', 'VENDING MACHINE', '🥤', 'something stuck on spiral B2'],
+];
+const SIGHTINGS = {
+  '01': ['pressed every button', 'went to floor 13¾ and came back damp'],
+  '02': ['licked a spoon', 'took one marshmallow (the only one)'],
+  '03': ['checked himself in again', 'tried on Gerald\'s hat'],
+  '04': ['stared at the empty semicolon case, wistfully', 'counted the postcards (ate three)'],
+  '05': ['looked at the frame. did not eat the frame. kept looking at the frame.', 'bowed to the painting'],
+  '06': ['sat in the soup car', 'held the tram doors open for no one'],
+  '07': ['dipped one toe in the pond. Gerald woke up.', 'skipped a stone. it was a crouton.'],
+  '08': ['rang the doorbell and ran', 'stood on the porch and admired the candle'],
+  '09': ['climbed into the flap', 'shook the machine. a spare Tuesday fell out. he ate it.'],
+};
+const wall = document.getElementById('wall'), log = document.getElementById('log');
+let where = null, caught = 0, escaped = 0, muted = localStorage.getItem('sec.muted') === '1', ac = null;
+const pad = n => String(n).padStart(2, '0');
+const now = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+
+function sound(kind) {
+  if (muted) return;
+  if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+  const t = ac.currentTime;
+  if (kind === 'static') {
+    const len = ac.sampleRate * .18, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) * .25;
+    const s = ac.createBufferSource(); s.buffer = buf; s.connect(ac.destination); s.start();
+  } else {
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle';
+    o.frequency.setValueAtTime(kind === 'caught' ? 520 : 880, t); o.frequency.exponentialRampToValueAtTime(kind === 'caught' ? 1040 : 1400, t + .12);
+    g.gain.setValueAtTime(.06, t); g.gain.exponentialRampToValueAtTime(.0001, t + .25); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .3);
+  }
+}
+function note(text, strong) {
+  const li = document.createElement('li'); li.innerHTML = `<b>${now()}</b> `; li.appendChild(document.createTextNode(text));
+  if (strong) li.style.fontWeight = 'bold'; log.prepend(li);
+  while (log.children.length > 40) log.lastChild.remove();
+}
+CAMS.forEach(([id, name, emoji, idle]) => {
+  const b = document.createElement('button'); b.className = 'cam'; b.dataset.id = id;
+  b.setAttribute('aria-label', `Camera ${id}, ${name}`);
+  b.innerHTML = `<span class="lbl">CAM ${id} · ${name}</span><span class="rec">● REC</span><span class="time"></span><div class="scene">${emoji}<small></small></div>`;
+  b.querySelector('small').textContent = idle;
+  b.onclick = () => {
+    sound('static'); b.classList.remove('static'); void b.offsetWidth; b.classList.add('static');
+    if (where === id) {
+      caught++; sound('caught');
+      note(`CAUGHT Bloop on CAM ${id} (${name}). He apologised, handed over a spoon, and escaped through the air vent.`, true);
+      hop();
+    } else {
+      const was = b.classList.contains('big');
+      wall.querySelectorAll('.cam.big').forEach(c => c.classList.remove('big'));
+      if (!was) b.classList.add('big');
+    }
+    score();
+  };
+  wall.appendChild(b);
+});
+function score() { document.getElementById('score').textContent = `Bloop caught: ${caught} · Bloop escaped: ${escaped}`; }
+function tick() { const d = new Date(), s = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${now()}:${pad(d.getSeconds())}`; wall.querySelectorAll('.time').forEach(t => t.textContent = s); }
+function hop() {
+  const old = wall.querySelector('.bloop'); if (old) old.remove();
+  if (where) escaped++;
+  // sometimes he's off camera entirely
+  if (Math.random() < .15) { where = null; note('Bloop is not on any camera. This is worse.'); score(); return; }
+  let next; do { next = CAMS[Math.floor(Math.random() * CAMS.length)][0]; } while (next === where);
+  where = next;
+  const cam = wall.querySelector(`.cam[data-id="${next}"]`), el = document.createElement('i');
+  el.className = 'bloop fa-omp fa-omp-claude-gremlin'; el.setAttribute('aria-label', 'Bloop');
+  el.style.left = (10 + Math.random() * 70) + '%'; el.style.top = (25 + Math.random() * 45) + '%';
+  cam.appendChild(el);
+  const name = CAMS.find(c => c[0] === next)[1], acts = SIGHTINGS[next];
+  const act = acts[Math.floor(Math.random() * acts.length)]; note(`Bloop on CAM ${next} (${name}): ${act}${/[.!?]$/.test(act) ? "" : "."}`);
+  score();
+}
+document.getElementById('coffee').onclick = () => {
+  const lines = ['Coffee. The guard feels ready for anything.', 'Coffee. The mug says WORLD\'S OKAYEST GUARD.', 'Coffee. Bloop has been in it. The guard drinks it anyway.', 'Coffee. A moth lands on the rim, then thinks better of it.'];
+  note(lines[Math.floor(Math.random() * lines.length)]);
+};
+const m = document.getElementById('mute');
+const setMute = () => { m.textContent = muted ? '🔇 muted' : '🔊 sound'; m.setAttribute('aria-pressed', muted); };
+m.onclick = () => { muted = !muted; localStorage.setItem('sec.muted', muted ? '1' : '0'); setMute(); }; setMute();
+note('Shift started. Thermos full. Bloop status: at large.');
+tick(); setInterval(tick, 1000); hop(); setInterval(hop, 6000);
+</script>
+</body>
+</html>
