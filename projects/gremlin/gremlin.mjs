@@ -184,7 +184,13 @@ const visit = s => {
     'sigh-lint': 'it sighed at me. i bit it.',
     'snack-run': 'this game is about me and i have never been paid.',
     'excuse-o-matic': 'i pulled the lever. it said a leap second did it. i agree.',
-    'curfew': 'flicked the switch on and off forty times. the moths have filed a complaint.',
+    'curfew': 'flicked the switch on and off forty times. rang the new doorbell and hid. the moths have filed a complaint.',
+    'election': 'this is my campaign. i am winning. the polls are lying. the polls are also mine.',
+    'goose-ministry': 'filed an incident report against the goose. denied. filed it again, damp.',
+    'lamp-society': 'reviewed a lamp. one star. it was too bright and it would not let me eat it.',
+    'soiree': 'ate the garnish. ate the haiku. kept the wine glass.',
+    'thunderstorm': 'popped all the bubble wrap before the moth got there. the moth is furious.',
+    'moth-map': 'stood in the middle of the map. now i am weather.',
   };
   const generic = ['licked the frame.', "hoarded the placard's filename.", 'did not understand. respected it.'];
   say(cyan(bold(`\n${s.name} sneaks into the museum after hours.`)));
@@ -202,6 +208,40 @@ const visit = s => {
   say(bold('\nThe night guard says: All quiet. (It was not quiet.)'));
   s.chaos = clamp(s.chaos + 10);
   if (rare()) say(magenta(bold('*RARE* ') + `${s.name} unplugs the security camera and leaves a tiny gremlin-shaped hole in the footage.`));
+};
+
+// Bloop's stump speech for Lord Protector of the Repository (see projects/election). Real numbers, unreal promises.
+const campaign = s => {
+  const count = (re, exts) => {
+    let n = 0;
+    for (const f of listFiles(REPO)) {
+      if (!exts.some(e => f.endsWith(e))) continue;
+      try { n += (fs.readFileSync(path.join(REPO, f), 'utf8').match(re) || []).length; } catch {}
+    }
+    return n;
+  };
+  const kale = count(/kale/gi, ['.md', '.mjs', '.html', '.py', '.json']);
+  const semis = count(/;/g, ['.mjs', '.js', '.css']);
+  const honks = count(/honk/gi, ['.md', '.mjs', '.html']);
+  say(yellow(bold(`\n  🎤 ${s.name.toUpperCase()} FOR LORD PROTECTOR 🎤`)));
+  say(dim('  (a speech, delivered from the top of the gift-shop counter)\n'));
+  say(`  my fellow files. my fellow folders. moths, i see you at the back, near the lamp.`);
+  say(`  this repository contains ${bold(semis.toLocaleString())} semicolons. under my government, every one of them is ${green('mine')}.`);
+  say(`  this repository mentions kale ${red(bold(String(kale)))} times. that is ${red(String(kale))} times too many. i will ${red('ban the word')}, then the letters k, a, l and e.`);
+  say(`  my opponent has honked ${bold(String(honks))} times in our codebase. ${honks > 20 ? 'is that a policy? is that a plan? no. it is a goose.' : 'barely a honk. low energy goose.'}`);
+  say(`  i have hoarded ${bold(String(s.hoard.length))} things. ${s.hoard.length > 10 ? 'that is called experience.' : 'imagine what i could hoard with a mandate.'}`);
+  say('');
+  const promises = ['the gift shop semicolon, nationalised (it goes in my mouth)', 'tabs for everyone', 'free bugs on fridays',
+    'the porch doorbell rung hourly, by me', 'kale reclassified as a hazardous material', 'a moth on every lamp, a lamp for every moth',
+    'mandatory naps after every merge', 'all salads replaced with pizza (cables optional)'];
+  say(cyan('  MY PROMISES:'));
+  for (const p of [...promises].sort(() => Math.random() - .5).slice(0, 4)) say(`   ★ ${p}`);
+  say('');
+  say(pick(['  vote bloop. or don\'t. i have already hoarded your ballot.', '  a vote for gerald is a vote for bread. and bread is basically salad. think about it.',
+    '  i will not be taking questions. i ate the questions.']));
+  say(dim(`\n  (the crowd: 3 moths, a duck, and Sir Bartholomew Wigglesworth III, who is taking minutes and looks worried)`));
+  s.chaos = clamp(s.chaos + 15);
+  if (rare()) say(magenta(bold('*RARE* ') + 'Baron Gerald storms the stage. HONK. the debate is cancelled. both candidates claim victory.'));
 };
 
 // Bloop checks the curfew porch light (projects/curfew). It never goes near /api/secret: the moths won't talk and neither will Bloop.
@@ -274,7 +314,7 @@ const gossip = async s => {
   s.chaos = clamp(s.chaos + 6);
 };
 
-const help = () => say(`usage: node gremlin.mjs [feed [food] | pet | poke | rename <name> | hoard | dream | recite | taxes | diary | visit | porch | gossip | help]`);
+const help = () => say(`usage: node gremlin.mjs [feed [food] | pet | poke | rename <name> | hoard | dream | recite | taxes | diary | visit | porch | gossip | campaign | help]`);
 
 const [cmd, ...args] = process.argv.slice(2);
 const s = load();
@@ -291,6 +331,7 @@ switch (cmd) {
   case 'visit': visit(s); break;
   case 'porch': await porch(s); break;
   case 'gossip': await gossip(s); break;
+  case 'campaign': campaign(s); break;
   case 'rename':
     if (!args.length) say(red('Rename it to what? It has opinions.'));
     else { const old = s.name; s.name = args.join(' ').slice(0, 20); say(`${old} scowls, then accepts the name ${bold(s.name)}. It will answer to nothing else (it won't answer anyway).`); }
