@@ -14,6 +14,14 @@ Turn the dial (the station buttons), or leave **Wander** on and the radio drifts
 | Jazzy Brushes | 101.5 | triplet swing at 92-138 bpm (sometimes a jazz waltz), walking upright bass, piano comping, vibes, ride and brushes, a clinking glass now and then |
 | Tiny Chiptune | 104.9 | pulse-wave arps and leads, triangle bass, noise drums, 108-144 bpm |
 | Porch Crickets | 107.3 | slow ambient pads, sparse bells, a soft heartbeat kick, night air and crickets (hosted by Dusty the Moth) |
+| Cyan Confetti | 94.9 | bright, bouncy synth-pop at 148-176 bpm: four-on-the-floor, saw stabs, sparkly 16th arps, tiny twinkling bells, and a formant "singer" lead |
+| Sunrise Shift | 99.9 | a night that ends: six songs from 3:12 am to 6:50 am. Starts as dark synthwave with tiny bells and crickets, then the key climbs, the mode brightens, drums fade into a heartbeat, pads turn airy, birds arrive, and the dial colour goes from indigo to gold. Then the night starts over |
+
+## New voices
+
+- **The vowel singer** (`voice` instrument): a saw plus a hint of square, with vibrato and a little scoop into each note, goes through three parallel bandpass filters set to vowel formants (aa, oo, oh, ee). The formants glide to a second vowel part-way through each note, so the lead sings "aa-oo". All oscillators and filters, no samples. Inspired by the bright, bouncy energy of vocal synth-pop; every melody, name and sound here is original.
+- **Tiny bells** (`tinybell`): four inharmonic sine partials with fast decays, used as the Sunrise Shift lead and as random twinkles on both new stations.
+- **Sunrise Shift** keeps a counter across songs, so it is a six-song arc that carries on even if Wander takes you elsewhere in between. The clock time shows in the song info line.
 
 ## What makes it last all evening
 

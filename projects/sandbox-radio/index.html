@@ -97,7 +97,7 @@
       <div class="np">now playing</div>
       <div class="song" id="song">(radio is warming up its tubes)</div>
       <div class="meta" id="meta"></div>
-      <div class="ticker" aria-live="polite"><span id="ticker">Welcome to Sandbox Radio. Six stations, zero real musicians. Press play. Nothing in here is real, including the traffic.</span></div>
+      <div class="ticker" aria-live="polite"><span id="ticker">Welcome to Sandbox Radio. Eight stations, zero real musicians. Press play. Nothing in here is real, including the traffic.</span></div>
       <div class="msg" id="msg" role="alert"></div>
       <div id="selftest"></div>
     </div>
@@ -256,7 +256,44 @@
       pool: { n: ['five', 'ten', 'forty-five', 'a few'] },
       artists: ['Dusty the Moth', 'The Crickets (unpaid)', 'Porch Swing Collective', 'Bloop (half asleep)', 'The Night Guard'],
       news: ['the porch light is on. the moths are delighted. the user is not.', 'crickets report: chirping at normal levels.',
-        'a moth has asked to dedicate this song to the light bulb. again.'] }
+        'a moth has asked to dedicate this song to the light bulb. again.'] },
+
+    { id: 'pop', trim: 0.7, name: 'Cyan Confetti', freq: 94.9, color: '#3ee8d8', dj: 'DJ Aqua Pixel',
+      bpm: [148, 176], swing16: [0, 0], keys: [50, 58], waltz: 0, grid: 1, chordBars: [1],
+      harm: [['ionian', ['0maj 7maj 9min 5maj', '5maj 7maj 4min 9min', '0maj 9min 5maj 7maj', '0add9 7maj 9m7 5maj7']],
+        ['lydian', ['0maj 2maj 9min 7maj', '0maj7 2maj 4min 7maj']],
+        ['mixolydian', ['0maj 10maj 5maj 0maj', '0maj 5maj 10maj 7maj']]],
+      chordInst: ['stab', 'stab', 'pluck'], chordStyle: ['block'],
+      leadInst: ['voice'], leadP: 1, density: [0.42, 0.62], leadOct: 12,
+      bassInst: ['synthbass'], bassStyle: ['octave8'], kit: 'pop', arp: 0.85,
+      lp: 7500, lfo: 600, wobble: 0, rev: 0.32, del: 0.3, crackle: 0, bed: null, events: 'sparkle', sparkle: 0.2,
+      tpl: ['{adj} {noun}', 'sparkle {noun} {tail}', 'teal {noun}', 'confetti over {place}', '{adj} {animal} anthem', 'dancing with {obj}',
+        'turbo {noun}', '{noun} at the speed of {obj}', 'high score heart {tail}'],
+      pool: { adj: ['neon', 'glittery', 'bouncy', 'turquoise', 'sugar-rush', 'sparkly', 'fizzy', 'extra bright'],
+        noun: ['daydream', 'heartbeat', 'rollercoaster', 'balloon', 'supernova', 'sprinkle', 'jetpack', 'cloud', 'firework'],
+        place: ['the parking garage', 'the data centre', 'the bike shed', 'the moon'],
+        tail: ['', '', '(sing-along mix)', '(aa-aa-oo edit)', '(2x speed)', '(confetti cut)'] },
+      artists: ['Aqua Pixel', 'The Formant Sisters', 'Miss Sawtooth', 'Vowel Movement', 'Cyan Sprinkle', 'Lil Vocoder (not a robot)'],
+      news: ['the singer on this station is a pile of oscillators and three filters. she is doing her best and sounds great.',
+        'confetti warning: the floor is now teal.', 'please remember to hydrate between choruses. the aa-oo is not easy.'] },
+
+    { id: 'dawn', trim: 0.7, name: 'Sunrise Shift', freq: 99.9, color: '#8f8cff', dj: 'Pip the Early Moth', dawn: true,
+      bpm: [80, 104], swing16: [0, 0], keys: [45, 54], waltz: 0.1, grid: 1, chordBars: [1, 2],
+      harm: [['aeolian', ['0min 8maj 3maj 10maj', '0min 10maj 8maj 10maj', '0m9 8maj7 10maj 7min']],
+        ['dorian', ['0m7 5maj 3maj 10maj', '0m9 10maj 5maj 7min']],
+        ['ionian', ['0maj9 5maj7', '9m9 5maj7 0add9 7sus4', '0add9 4m7 5maj9 5maj9']],
+        ['lydian', ['0maj7 2maj', '0maj9 2dom7 7maj7 0maj7']]],
+      chordInst: ['sawpad'], chordStyle: ['pad'],
+      leadInst: ['tinybell'], leadP: 1, density: [0.14, 0.26], leadOct: 24,
+      bassInst: ['synthbass'], bassStyle: ['octave8', 'drive'], kit: 'gated', arp: 0.6,
+      lp: 2400, lfo: 700, wobble: 3, rev: 0.5, del: 0.28, crackle: 0.02, bed: 'night', bedP: 1, events: 'dawn', sparkle: 0.06,
+      tpl: ['3am, still awake', 'neon nightlight', 'the streetlamp hums', 'last train from {place}', 'one more hour of {obj}', 'sleepless {animal}',
+        'blue hour at {place}', 'the pager is quiet'],
+      tpl2: ['first light on {obj}', 'sunrise over {place}', 'the {animal} yawns', 'good morning, {obj}', 'a warm window and {obj}', 'the birds have opinions',
+        'coffee and {obj}', 'the night shift clocks out'],
+      pool: {}, artists: ['Pip the Early Moth', 'The Night Shift', 'Neon Raccoon (clocking out)', 'Dawn Chorus Collective', 'Bloop (just woke up)'],
+      news: ['a night in six songs. it starts at 3am and ends with the first birds.', 'this station gets a little brighter every song. no, you are not imagining it.',
+        'the moth would like to remind you that the sun is a very large porch light.'] },
   ];
   var ON = ['semicolons', 'the heap', 'a rack of sleepy servers', 'rubber ducks', 'a broken staging env', 'bubble wrap', 'a borrowed kazoo', 'one (1) spoon'];
   var PRE = ['that was', 'you just heard', 'coming off the decks:', 'smooth, that was', 'lovely, that was'];
@@ -310,10 +347,18 @@
     return out;
   }
 
+  var dawnCount = 0, CLOCK = ['3:12 am', '3:58 am', '4:41 am', '5:30 am', '6:07 am, sunrise', '6:50 am'];
+  function mixHex(a, b, k) {
+    var o = '#';
+    for (var i = 1; i < 7; i += 2) { var x = parseInt(a.substr(i, 2), 16), y = parseInt(b.substr(i, 2), 16); o += ('0' + Math.round(x + (y - x) * k).toString(16)).slice(-2); }
+    return o;
+  }
   function makeSong(st, prev) {
     songCounter++;
+    var dp = 0, dawnIdx = 0;
+    if (st.dawn) { dawnIdx = dawnCount % 6; dp = dawnIdx / 5; dawnCount++; }
     var r = mulberry((rootSeed * 7919 + songCounter * 104729) | 0);
-    var h = pick(r, st.harm), mode = h[0], progs = h[1].slice();
+    var h = st.dawn ? st.harm[Math.min(st.harm.length - 1, Math.floor(dp * (st.harm.length - 0.4) + r() * 0.5))] : pick(r, st.harm), mode = h[0], progs = h[1].slice();
     var iA = Math.floor(r() * progs.length), A = P(progs[iA]);
     progs.splice(iA, 1);
     var B = progs.length ? P(pick(r, progs)) : A.slice().reverse();
@@ -321,8 +366,9 @@
     var key;
     if (prev && prev.st === st) { key = prev.baseKey + pick(r, [0, 5, 7, -5, 2, -2, 3, -3]); }
     else key = st.keys[0] + Math.floor(r() * (st.keys[1] - st.keys[0] + 1));
+    if (st.dawn) key = st.keys[0] + Math.round(dp * 6) + Math.floor(r() * 2);
     while (key > st.keys[1]) key -= 12; while (key < st.keys[0]) key += 12;
-    var bpm = prev && prev.st === st ? clamp(prev.bpm + Math.round(rr(r, -7, 7)), st.bpm[0], st.bpm[1]) : Math.round(rr(r, st.bpm[0], st.bpm[1]));
+    var bpm = st.dawn ? Math.round(st.bpm[0] + dp * 18 + rr(r, -3, 3)) : prev && prev.st === st ? clamp(prev.bpm + Math.round(rr(r, -7, 7)), st.bpm[0], st.bpm[1]) : Math.round(rr(r, st.bpm[0], st.bpm[1]));
     var S = {
       st: st, r: r, mode: mode, scale: MODES[mode], minor: !!MINOR[mode], A: A, B: B, spb: spb, baseKey: key, bpm: bpm,
       swing16: pick(r, st.swing16), swing8: st.swing8 || 0, chordBars: pick(r, st.chordBars),
@@ -332,9 +378,14 @@
       blockPat: pick(r, [[[0, 14], [6, 4]], [[0, 10], [10, 6]], [[0, 6], [6, 3], [10, 6]], [[0, 16]], [[0, 8], [8, 8]]]),
       arpPat: pick(r, [[0, 1, 2, 3], [0, 2, 1, 3], [0, 1, 2, 3, 2, 1], [0, 2, 3, 1], [3, 2, 1, 0]]),
       four: r() < 0.6, bedLvl: r() < (st.bedP || 0) ? rr(r, 0.5, 1.3) : 0,
-      title: fill(r, pick(r, st.tpl), st.pool), artist: pick(r, st.artists)
+      title: fill(r, pick(r, st.dawn && dp >= 0.5 ? st.tpl2 : st.tpl), st.pool), artist: pick(r, st.artists)
     };
     var dens = rr(r, st.density[0], st.density[1]);
+    if (st.dawn) { // the night ends: pads brighten, drums fade, the key climbs, the lead gets more bell-like
+      S.dawnP = dp; S.clock = CLOCK[dawnIdx]; S.color = mixHex('#8f8cff', '#ffb36b', dp); S.lpBase = st.lp * (0.8 + dp * 2.4);
+      S.chordInst = dp < 0.5 ? 'sawpad' : 'airpad'; S.bassInst = dp < 0.7 ? 'synthbass' : 'sub'; S.bassStyle = dp < 0.7 ? S.bassStyle : 'soft';
+      S.kit = dp < 0.4 ? 'gated' : dp < 0.8 ? 'heartbeat' : 'ticks'; S.hasLead = true; S.chordStyle = 'pad';
+    }
     S.themes = { A: makeTheme(r, spb, dens, S.scale.length, st.grid), B: makeTheme(r, spb, dens * 0.9, S.scale.length, st.grid) };
     S.themes.A2 = S.themes.A.slice();
     for (var q = 4 * spb; q < 8 * spb; q++) if (S.themes.A2[q] && r() < 0.5) S.themes.A2[q] = { deg: S.themes.A2[q].deg + pick(r, [-1, 1, 2]), len: S.themes.A2[q].len };
@@ -356,6 +407,7 @@
     var forms = [[intro, v1, br, v3, outro], [intro, v1, v2, br, v3, outro], [intro, v1, br, v2, outro]];
     var form = pick(r, forms);
     if (form.length === 5 && form[3] === v2) v2.shift = keyUp, outro.shift = keyUp;
+    if (st.dawn) form.forEach(function (x) { if (dp >= 0.5) x.arp = false; if (dp >= 0.8 && x.drums > 1) x.drums = 1; });
     S.sections = form;
     S.barMap = [];
     form.forEach(function (s, si) { for (var b = 0; b < s.bars; b++) S.barMap.push({ si: si, b: b }); });
@@ -459,6 +511,7 @@
     g.gain.setTargetAtTime(pk * v * 0.25, t + 0.005, decay); g.gain.setTargetAtTime(0.0001, t + dur, 0.08 + decay * 0.2);
     c.connect(g); out(g, o);
   }
+  var voiceN = 0;
   var INST = {
     rhodes: function (t, m, dur, v, o) { fm(t, m, dur, v, o, 1, 1.4, 0.25, 0.1, 0.9); },
     piano: function (t, m, dur, v, o) { fm(t, m, dur, v, o, 1, 2.2, 0.08, 0.09, 0.45); },
@@ -514,6 +567,39 @@
       vibrato(a, t, Math.min(0.3, dur), 5.5, 12, t + dur + 0.4); vibrato(b, t, Math.min(0.3, dur), 5.5, 12, t + dur + 0.4);
       var bg = G(0.5); a.connect(flt); b.connect(bg); bg.connect(flt);
       adsr(g, t, 0.01, 0.045 * v, 0.4, 0.8, t + dur, 0.07); flt.connect(g); o.del = Math.max(o.del || 0, 0.35); out(g, o);
+    },
+    tinybell: function (t, m, dur, v, o) {
+      var f = mtof(m), g = ctx.createGain(), w = wob(t), parts = [[1, 0.07, 0.9], [2.76, 0.03, 0.3], [5.4, 0.014, 0.1], [8.93, 0.005, 0.04]];
+      for (var i = 0; i < parts.length; i++) {
+        if (f * parts[i][0] > 7500) continue;
+        var osc = O('sine', f * parts[i][0], t, t + 3.5, w), pg = ctx.createGain();
+        pg.gain.setValueAtTime(0.0001, t); pg.gain.linearRampToValueAtTime(parts[i][1] * v, t + 0.002);
+        pg.gain.setTargetAtTime(0.0001, t + 0.002, parts[i][2]); osc.connect(pg); pg.connect(g);
+      }
+      o.rev = Math.max(o.rev || 0, 0.5); o.del = Math.max(o.del || 0, 0.2); out(g, o);
+    },
+    stab: function (t, m, dur, v, o) {
+      var f = mtof(m), flt = F('lowpass', 1200, 1.5), g = ctx.createGain();
+      flt.frequency.setValueAtTime(4200, t); flt.frequency.setTargetAtTime(900, t, 0.12);
+      [-12, 0, 11].forEach(function (dt) { O('sawtooth', f, t, t + dur + 0.2, dt).connect(flt); });
+      adsr(g, t, 0.004, 0.026 * v, 0.1, 0.35, t + dur, 0.05); flt.connect(g); out(g, o);
+    },
+    // a vowel-formant "singer": a buzzy saw through three bandpass filters that glide between vowels (all oscillators and filters, no samples)
+    voice: function (t, m, dur, v, o) {
+      var VOW = [[800, 1150, 2900], [350, 600, 2700], [450, 800, 2830], [300, 2200, 3000]], // aa, oo, oh, ee-ish
+        f = mtof(m), end = t + dur + 0.3, a = voiceN++ % 4, b = (a + 1 + (voiceN % 2)) % 4, mix = ctx.createGain(), g = ctx.createGain(), gains = [1, 0.55, 0.25];
+      var osc = O('sawtooth', f, t, end, wob(t)), osc2 = O('square', f * 1.003, t, end);
+      osc.frequency.setValueAtTime(f * 0.95, t); osc.frequency.exponentialRampToValueAtTime(f, t + 0.06);
+      vibrato(osc, t, Math.min(0.28, dur * 0.7), 5.9, 18, end); vibrato(osc2, t, Math.min(0.28, dur * 0.7), 5.9, 18, end);
+      var sq = G(0.3); osc.connect(mix); osc2.connect(sq); sq.connect(mix);
+      for (var i = 0; i < 3; i++) {
+        var bp = F('bandpass', VOW[a][i], 7 + i * 2), fg = G(gains[i] * 2.2);
+        bp.frequency.setValueAtTime(VOW[a][i], t); bp.frequency.setTargetAtTime(VOW[b][i], t + dur * 0.45, 0.08);
+        mix.connect(bp); bp.connect(fg); fg.connect(g);
+      }
+      adsr(g, t, 0.02, 0.09 * v, 0.3, 0.8, t + dur, 0.07);
+      noise(t, 0.07, 'bandpass', 5200, 1.5, 0.01 * v, musicBus);
+      o.del = Math.max(o.del || 0, 0.3); o.rev = Math.max(o.rev || 0, 0.3); out(g, o);
     },
     arp: function (t, m, dur, v, o) {
       var osc = O('square', mtof(m), t, t + 0.5), flt = F('lowpass', 2400, 3), g = ctx.createGain();
@@ -637,6 +723,12 @@
       if (s % 2 === 0) hat(t, s % 8 === 6 && S.open, 'chip');
       if (fill && s >= 8 && s % 2 === 0) snare(t, 'chip', 0.5 + (s - 8) * 0.07);
     },
+    pop: function (S, s, t, lvl, fill, r) {
+      if (s % 4 === 0 && (lvl > 1 || s === 0)) kick(t, 'punch');
+      if (lvl > 1 && (s === 4 || s === 12)) snare(t, 'clap', 0.8);
+      if (s % 4 === 2) hat(t, true, null, 0.8); else if (lvl > 1 && s % 2 === 0) hat(t, false, null, 0.45);
+      if (fill && s >= 12) snare(t, 'clap', 0.3 + (s - 12) * 0.15);
+    },
     ticks: function (S, s, t, lvl) { // the music box mechanism
       if (s % 4 === 0) noise(t, 0.01, 'highpass', 6000, 2, lvl > 1 ? 0.04 : 0.025);
       if (lvl > 1 && s === 0) kick(t, 'heart', 0.35);
@@ -676,12 +768,32 @@
         g.gain.setValueAtTime(0.02, t); g.gain.exponentialRampToValueAtTime(0.0005, t + 0.06); o.connect(g); out(g, { bus: drumBus, rev: 0.3, pan: rr(r, -0.8, 0.8) });
       }
     },
-    crickets: function (S, s, t, r) {
-      if (r() < 0.05) {
+    crickets: function (S, s, t, r, forced) {
+      if (r() < 0.05 || forced) {
         var f = rr(r, 4200, 4900), n = 2 + Math.floor(r() * 3), g = ctx.createGain(), o = O('sine', f, t, t + n * 0.06 + 0.1);
         g.gain.setValueAtTime(0, t);
         for (var i = 0; i < n; i++) { var c = t + i * 0.055; g.gain.setValueAtTime(0.0001, c); g.gain.linearRampToValueAtTime(0.012, c + 0.012); g.gain.linearRampToValueAtTime(0.0001, c + 0.035); }
         o.connect(g); out(g, { bus: drumBus, pan: rr(r, -0.9, 0.9), rev: 0.2 });
+      }
+    },
+    sparkle: function (S, s, t, r) {
+      if (s % 2 === 0 && r() < (S.st.sparkle || 0.1)) {
+        var m = degToMidi(S, Math.floor(rr(r, 0, 9)), S.baseKey + 24);
+        INST.tinybell(t, m, 0.3, rr(r, 0.4, 0.8), { pan: rr(r, -0.7, 0.7), bus: drumBus });
+      }
+    },
+    dawn: function (S, s, t, r) {
+      var p = S.dawnP || 0;
+      EVENTS.sparkle(S, s, t, r);
+      if (r() < 0.05 * (1 - p)) EVENTS.crickets(S, s, t, r, true);
+      if (r() < 0.012 * p * p * 4) { // a bird
+        var n = 2 + Math.floor(r() * 3), f0 = rr(r, 2400, 4200), g = ctx.createGain(), o = O('sine', f0, t, t + n * 0.14 + 0.1);
+        g.gain.setValueAtTime(0.0001, t);
+        for (var i = 0; i < n; i++) {
+          var c = t + i * 0.12; o.frequency.setValueAtTime(f0 * (1 + i * 0.05), c); o.frequency.exponentialRampToValueAtTime(f0 * (1.35 + i * 0.05), c + 0.07);
+          g.gain.setValueAtTime(0.0001, c); g.gain.linearRampToValueAtTime(0.016 * (0.4 + p), c + 0.01); g.gain.linearRampToValueAtTime(0.0001, c + 0.08);
+        }
+        o.connect(g); out(g, { bus: drumBus, pan: rr(r, -0.9, 0.9), rev: 0.3 });
       }
     },
     clink: function (S, s, t, r) {
@@ -723,7 +835,7 @@
   }
 
   function onSection(S, sec, t) {
-    var bd = S.spb * stepDur() * sec.bars, f = S.st.lp, p = lp.frequency;
+    var bd = S.spb * stepDur() * sec.bars, f = S.lpBase || S.st.lp, p = lp.frequency;
     p.cancelScheduledValues(t);
     if (sec.name === 'intro') { p.setValueAtTime(f * 0.3, t); p.setTargetAtTime(f, t, bd * 0.35); }
     else if (sec.name === 'outro') p.setTargetAtTime(f * 0.3, t, bd * 0.4);
@@ -740,7 +852,7 @@
     var cO = { rev: st.rev * 0.6, del: st.del * 0.3 };
     // drums
     var lvl = ch.last ? 0 : sec.drums;
-    if (lvl) KITS[st.kit](S, s, tt, lvl, sec.fill && lastBar, r);
+    if (lvl) KITS[S.kit || st.kit](S, s, tt, lvl, sec.fill && lastBar, r);
     // chords
     var ci = INST[S.chordInst], cs = S.chordStyle;
     if (sec.chords) {
@@ -877,13 +989,14 @@
     if (S === null || !document.body) return;
     $('song').textContent = S.title;
     var sectionsTxt = S.sections.map(function (x) { return x.name; }).join(' / ');
-    $('meta').textContent = S.artist + '  ·  ' + NOTE[S.baseKey % 12] + ' ' + S.mode + '  ·  ' + S.bpm + ' bpm' + (S.spb === 12 ? '  ·  3/4' : '');
+    $('meta').textContent = S.artist + '  ·  ' + NOTE[S.baseKey % 12] + ' ' + S.mode + '  ·  ' + S.bpm + ' bpm' + (S.spb === 12 ? '  ·  3/4' : '') + (S.clock ? '  ·  ' + S.clock : '');
     $('meta').title = sectionsTxt;
     var ann = announce(mulberry(Date.now() & 0xffffff), S.st, changed ? null : prevSong);
     if (changed && prevSong) ann = 'the dial drifts... you are now on ' + S.st.name.toUpperCase() + ' ' + S.st.freq.toFixed(1) + ', hosted by ' + S.st.dj;
     $('ticker').textContent = ann + '   //   up next: "' + S.title + '" by ' + S.artist;
     var tk = $('ticker'); tk.style.animation = 'none'; void tk.offsetWidth; tk.style.animation = '';
     stationMarks(S.st);
+    if (S.color) $('radio').style.setProperty('--accent', S.color);
     needleTo(S.st);
   }
 
@@ -906,7 +1019,7 @@
   var cv = $('viz'), c2 = cv.getContext('2d'), buf = null;
   function draw() {
     requestAnimationFrame(draw);
-    var w = cv.width, h = cv.height, col = song ? song.st.color : '#ffb454';
+    var w = cv.width, h = cv.height, col = song ? (song.color || song.st.color) : '#ffb454';
     c2.fillStyle = '#05040a'; c2.fillRect(0, 0, w, h);
     c2.strokeStyle = col; c2.fillStyle = col; c2.shadowColor = col; c2.shadowBlur = reduce ? 0 : 8;
     if (!analyser || !playing) {
