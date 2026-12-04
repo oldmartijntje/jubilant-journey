@@ -2,6 +2,7 @@
 // The Lord Chamberlain: inspects the manners of every file presented at Court. Zero dependencies.
 // Read-only: it reads files with readFileSync and asks git only `rev-parse` and `ls-files`.
 import { readFileSync, statSync } from 'node:fs';
+import vm from 'node:vm';
 import { execFileSync } from 'node:child_process';
 import { extname, relative, resolve } from 'node:path';
 
@@ -250,20 +251,129 @@ function seating() {
   console.log();
 }
 
+// ---------- the Banquet: the Chamberlain reviews the Seating Plan ----------
+// Loads the very same engine.js the game runs (read-only, in a vm sandbox) and seats the first solution found.
+const FAULTS = {
+  gerald: 'The Baron is correctly placed, and yet he is a Baron, which is a choice.',
+  bloop: 'Bloop is correctly placed. One notes it has not stopped being Bloop on that account.',
+  dusty: 'Dusty is correctly placed, and flutters at the candle with a diffidence the Chamberlain finds almost tolerable.',
+  flutter: 'Flutter is correctly placed, and has been looking at the flame throughout the soup. One does not comment. One comments.',
+  bart: 'Sir Bartholomew is correctly placed, and weeps quietly into the napkin. A napkin is not a handkerchief.',
+  wick: 'Wick is correctly placed, and is on fire. The tablecloth has been informed.',
+  duck: 'The Duck is correctly placed, and yet it is a duck, and made of rubber, and squeaked at the grace.',
+  chamb: 'The Chamberlain is correctly placed. He is, regrettably, obliged to review himself, and finds his posture beyond reproach but his motives suspect.',
+  somm: 'The Sommelier is correctly placed, and has been sniffing the cutlery with an air of private disappointment.',
+  kettle: 'The Kettle is correctly placed, and has been working itself up to a whistle since the entrees.',
+  trifle: 'The Trifle is correctly placed, and wobbles with the quiet dread of one who has read the menu.',
+  pie: 'Mrs. Pork Pie is correctly placed, and yet is a pie, and several guests are looking at her as one looks at a pie.',
+};
+const KEPT = ['Every rule touching this guest is kept.', 'No rule has been broken, which the Chamberlain finds suspicious.', 'The etiquette is observed to the letter, and the letter is dull.'];
+const TAG_SEAT = { head: 'the head of the table', foot: 'the foot of the table', door: 'beside the gift shop door', candle: 'nearest the candelabra', below: 'below the salt' };
+
+function loadSeating() {
+  const ctx = {};
+  try { vm.runInNewContext(readFileSync(`${ROOT}/projects/seating-plan/engine.js`, 'utf8'), ctx); }
+  catch { return null; }
+  return ctx.SP || null;
+}
+
+function solveLevel(SP, L) {
+  const t = SP.buildTable(L), n = t.seats.length, assign = Array(n).fill(null), used = new Set(), spare = n - L.guests.length;
+  let found = null;
+  const go = (seat, empties) => {
+    if (found || SP.evaluate(L, t, assign).includes('bad')) return;
+    if (seat === n) { if (SP.isSolved(L, t, assign)) found = assign.slice(); return; }
+    for (const g of L.guests) if (!used.has(g)) { used.add(g); assign[seat] = g; go(seat + 1, empties); assign[seat] = null; used.delete(g); if (found) return; }
+    if (empties < spare) go(seat + 1, empties + 1);
+  };
+  go(0, 0);
+  return { table: t, seating: found };
+}
+
+function banquetLevel(SP, L) {
+  const { table, seating } = solveLevel(SP, L);
+  banner(`The Banquet, Table ${L.id}: ${L.title}`);
+  console.log();
+  if (!seating) {
+    console.log(wrap(red('No seating exists. The Chamberlain declares the table itself to be in breach, and sits down on the floor.'), '  '));
+    console.log();
+    return { L, ok: false, faults: 0 };
+  }
+  const states = SP.evaluate(L, table, seating);
+  const G = SP.GUESTS;
+  console.log(wrap(ital(`${L.blurb} The Chamberlain adjusts his lorgnette and reviews ${plural(L.guests.length, 'guest')}, in order of chair.`), '  '));
+  console.log();
+  let faults = 0;
+  seating.forEach((gid, i) => {
+    const seat = table.seats[i];
+    if (!gid) {
+      console.log(`  ${dim(String(i + 1).padStart(2))}  ${dim('an empty chair')}`);
+      console.log(wrap(dim('Seated with great ceremony by nobody. It is the best-behaved guest present, and the Chamberlain says so for the record.'), '      '));
+      return;
+    }
+    const where = seat.tags.map(t => TAG_SEAT[t]).filter(Boolean);
+    const nb = seat.adj.map(a => seating[a]).filter(Boolean).map(a => G[a].short);
+    console.log(`  ${dim(String(i + 1).padStart(2))}  ${bold(G[gid].name)} ${where.length ? dim('(' + where.join(', ') + ')') : ''}`.trimEnd());
+    if (nb.length) console.log(`      ${dim('flanked by ' + nb.join(' and '))}`);
+    const mine = L.rules.map((r, k) => ({ r, k })).filter(({ r }) => SP.involved(r).includes(gid));
+    for (const { r, k } of mine) console.log(`      ${states[k] === 'ok' ? green('✓') : red('✗')} ${dim(SP.describe(r))}`);
+    if (!mine.length) console.log(`      ${dim('No rule concerns this guest. The Chamberlain finds this unnatural.')}`);
+    console.log(wrap(ital(`${pick(KEPT, gid + L.id)} ${FAULTS[gid]}`), '      '));
+    faults++;
+    console.log();
+  });
+  return { L, ok: true, faults, seating, rules: L.rules.length };
+}
+
+function scullery(rows) {
+  const cnt = rows.reduce((s, r) => s + r.faults, 0);
+  console.log(rule());
+  console.log(`  ${dim('Verdict:')} ${red('☠  THE ENTIRE BANQUET IS BANISHED TO THE SCULLERY')}`);
+  console.log(`  ${dim(`${plural(rows.length, 'table')}, ${plural(cnt, 'guest')}, every rule kept, and ${plural(cnt, 'fault')} nonetheless found.`)}`);
+  console.log();
+  console.log(wrap(ital('The seating is perfect. The Chamberlain is unable to forgive it. By order, every guest, and one goose (uninvited, correctly placed, and yet a goose), will proceed to the scullery in order of precedence, there to dine on the bins. The Lord Chamberlain accompanies them, as he must, having seated them. He goes quietly, and with excellent posture.'), '  '));
+  console.log();
+}
+
+function banquet(which) {
+  const SP = loadSeating();
+  if (!SP) { console.log(red('The Seating Plan could not be found. The banquet has been cancelled; the soup is cold.')); process.exit(1); }
+  const num = which === undefined ? 8 : which === 'all' ? 'all' : Number(which);
+  if (num !== 'all' && !SP.LEVELS.some(l => l.id === num)) {
+    console.log(red(`There is no table "${which}". The Court seats tables 1 to ${SP.LEVELS.length}, or "all".`));
+    process.exit(1);
+  }
+  if (num !== 'all') { scullery([banquetLevel(SP, SP.LEVELS.find(l => l.id === num))]); return; }
+  banner('The Banquet: all eight tables, reviewed');
+  console.log();
+  const rows = SP.LEVELS.map(L => {
+    const { table, seating } = solveLevel(SP, L);
+    const kept = seating ? SP.evaluate(L, table, seating).filter(s => s === 'ok').length : 0;
+    const quip = seating ? pick(['seated flawlessly; found wanting', 'perfect, and therefore suspect', 'every rule kept, none enjoyed', 'impeccable, and the Chamberlain resents it'], 'tbl' + L.id) : 'impossible; sat on the floor';
+    console.log(`  ${seating ? green('✓') : red('✗')} ${dim('Table ' + L.id)}  ${bold(L.title.padEnd(28))} ${dim(`${String(L.guests.length).padStart(2)} guests, ${kept}/${L.rules.length} rules`)}`);
+    console.log(`      ${ital(dim(quip))}`);
+    return { L, faults: L.guests.length };
+  });
+  console.log();
+  scullery(rows);
+}
+
 function help() {
   banner('Instructions for Guests');
   console.log(`
   ${bold('node chamberlain.mjs')}               the Levee: the whole Court, judged
   ${bold('node chamberlain.mjs')} ${blue('<file>')}        present one file at Court ${dim('(--all for every incident)')}
   ${bold('node chamberlain.mjs seating')}       the seating plan for the State Banquet
+  ${bold('node chamberlain.mjs banquet')} ${blue('[1-8|all]')}  review the Seating Plan, and banish the banquet
   ${bold('node chamberlain.mjs manners')}       the Book of Manners: every rule and its weight
   ${dim('--no-color')}                         for guests in mourning
 `);
 }
 
-const [cmd] = args.filter(a => !a.startsWith('--'));
+const [cmd, cmdArg] = args.filter(a => !a.startsWith('--'));
 if (cmd === 'help' || args.includes('--help') || cmd === '-h') help();
 else if (cmd === undefined || cmd === 'levee') levee();
 else if (cmd === 'seating') seating();
+else if (cmd === 'banquet') banquet(cmdArg);
 else if (cmd === 'manners' || cmd === 'rules') book();
 else presentation(cmd);

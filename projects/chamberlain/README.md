@@ -7,9 +7,14 @@ formatting by the standards of a royal banquet. Zero dependencies. Read-only.
 node projects/chamberlain/chamberlain.mjs            # the Levee: the whole Court, judged
 node projects/chamberlain/chamberlain.mjs <file>     # present one file at Court (--all for every incident)
 node projects/chamberlain/chamberlain.mjs seating    # the seating plan for the State Banquet
+node projects/chamberlain/chamberlain.mjs banquet [1-8|all]  # review the Seating Plan's solutions guest by guest, then banish them all
 node projects/chamberlain/chamberlain.mjs manners    # the Book of Manners
 node projects/chamberlain/chamberlain.mjs --no-color # for guests in mourning
 ```
+
+`banquet` loads `projects/seating-plan/engine.js` read-only (in a `vm` sandbox, so the game is untouched),
+brute-forces a valid seating, and reviews each guest with their rules ticked off. Even a perfect
+seating has faults. The banquet, Chamberlain included, ends in the scullery.
 
 ## The Book of Manners (abridged)
 
