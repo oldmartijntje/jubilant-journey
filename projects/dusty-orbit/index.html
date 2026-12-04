@@ -1,0 +1,42 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Dusty's Orbit</title>
+<style>
+html,body{margin:0;height:100%;background:#0d0b14;overflow:hidden;font:14px Georgia,serif;color:#e8d9a8}
+canvas{display:block;width:100%;height:100%}
+p{position:fixed;left:0;right:0;bottom:12px;text-align:center;margin:0;opacity:.7}
+</style>
+<canvas id="c"></canvas>
+<p>Move the lamp. Click to turn it off and on. Dusty is sensible about it, mostly.</p>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+let W,H;function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();onresize=rs;
+let lamp={x:W/2,y:H/2,on:true},m={x:W/4,y:H/4,vx:2,vy:0},t=0,trail=[];
+onpointermove=e=>{lamp.x=e.clientX;lamp.y=e.clientY};
+onclick=()=>lamp.on=!lamp.on;
+function f(){
+  t+=.05;
+  const dx=lamp.x-m.x,dy=lamp.y-m.y,d=Math.hypot(dx,dy)||1;
+  if(lamp.on){
+    const want=110+Math.sin(t)*20,pull=(d-want)*.0009;
+    // gravity toward lamp plus sideways push gives a spiral-ish orbit
+    m.vx+=dx/d*pull*d*.05+(-dy/d)*.07;m.vy+=dy/d*pull*d*.05+(dx/d)*.07;
+  }else{m.vx+=(Math.random()-.5)*.3;m.vy+=(Math.random()-.5)*.3}
+  const sp=Math.hypot(m.vx,m.vy),max=lamp.on?4:1.2;
+  if(sp>max){m.vx*=max/sp;m.vy*=max/sp}
+  m.x+=m.vx;m.y+=m.vy;
+  m.x=Math.max(0,Math.min(W,m.x));m.y=Math.max(0,Math.min(H,m.y));
+  trail.push([m.x,m.y]);if(trail.length>60)trail.shift();
+  x.fillStyle='rgba(13,11,20,.35)';x.fillRect(0,0,W,H);
+  if(lamp.on){const g=x.createRadialGradient(lamp.x,lamp.y,0,lamp.x,lamp.y,200);
+    g.addColorStop(0,'rgba(255,224,130,.9)');g.addColorStop(1,'rgba(255,224,130,0)');
+    x.fillStyle=g;x.fillRect(lamp.x-200,lamp.y-200,400,400)}
+  x.strokeStyle='rgba(200,190,230,.25)';x.beginPath();
+  trail.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();
+  const fl=Math.sin(t*9)*5+7,a=Math.atan2(m.vy,m.vx);
+  x.save();x.translate(m.x,m.y);x.rotate(a);x.fillStyle='#d8cfe8';
+  x.beginPath();x.ellipse(0,-2,5,fl,0,0,7);x.ellipse(0,2,5,fl,0,0,7);x.fill();
+  x.fillStyle='#6b5a7a';x.fillRect(-5,-1.5,10,3);x.restore();
+  requestAnimationFrame(f)}
+f();
+</script>
