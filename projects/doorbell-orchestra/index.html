@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Doorbell Orchestra</title>
+<style>
+  :root { --night:#151a2e; --wood:#5a3a26; --wood2:#3c2618; --brass:#d9b25a; --brass2:#8a6a24; --ink:#f3e9d2; --dim:#a99f8a; --card:rgba(255,255,255,.05); --line:rgba(255,255,255,.12);
+    --serif: Georgia, "Iowan Old Style", serif; --mono: ui-monospace, "SFMono-Regular", Menlo, monospace; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); font: 15px/1.5 var(--serif);
+    background: radial-gradient(ellipse at 80% -10%, #2c3560 0, transparent 55%), linear-gradient(var(--night), #0b0e1a); min-height: 100vh; }
+  main { max-width: 980px; margin: 0 auto; padding: 26px 18px 60px; }
+  h1 { margin: 0; font-size: 2.1rem; letter-spacing: .02em; }
+  h1 small { display: block; font-size: .95rem; color: var(--dim); font-style: italic; font-weight: normal; }
+  .moon { position: fixed; top: 22px; right: 40px; width: 54px; height: 54px; border-radius: 50%; background: #efe6c4; box-shadow: 0 0 40px #efe6c455; z-index: -1; }
+
+  /* the porch row */
+  .porch { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin: 22px 0 10px; padding: 18px 14px 0;
+    background: repeating-linear-gradient(0deg, #2a2236 0 26px, #241d2f 26px 28px); border-radius: 10px 10px 0 0; border-bottom: 14px solid var(--wood2); }
+  .house { text-align: center; }
+  .frame { position: relative; margin: 0 auto; width: 100%; max-width: 128px; aspect-ratio: 5/8; background: #0d0b10; border: 7px solid #e8dcc0; border-bottom: 0;
+    border-radius: 4px 4px 0 0; perspective: 500px; overflow: visible; }
+  .inside { position: absolute; inset: 0; background: radial-gradient(circle at 50% 35%, #ffd99a33, transparent 70%), #2a1d14; overflow: hidden; }
+  .who { position: absolute; left: 50%; bottom: 18%; transform: translate(-30%, 25%) scale(.8); font-size: 2.6rem; line-height: 1; transition: transform .3s ease-out; }
+  .house.open .who { transform: translate(-50%, 0) scale(1); }
+  .bloop { display: inline-block; width: 46px; height: 40px; border-radius: 50% 50% 44% 44%; background: #3d7ee6; position: relative; box-shadow: inset -6px -6px 0 #2a5cb0; }
+  .bloop::before, .bloop::after { content:""; position:absolute; top: 12px; width: 9px; height: 11px; border-radius: 50%; background: #fff; box-shadow: inset 2px 3px 0 #111; }
+  .bloop::before { left: 10px } .bloop::after { right: 10px }
+  .door { position: absolute; inset: 0; transform-origin: left center; transition: transform .35s cubic-bezier(.3,1.5,.6,1); border-radius: 2px;
+    background: linear-gradient(90deg, rgba(0,0,0,.18), transparent 20%), var(--c); box-shadow: inset 0 0 0 2px rgba(0,0,0,.25); }
+  .door::before, .door::after { content:""; position:absolute; left: 14%; right: 14%; border: 2px solid rgba(0,0,0,.22); border-radius: 3px; }
+  .door::before { top: 9%; height: 36% } .door::after { bottom: 9%; height: 36% }
+  .door i { position: absolute; right: 10%; top: 50%; width: 9px; height: 9px; border-radius: 50%; background: var(--brass); box-shadow: 0 1px 0 var(--brass2); }
+  .house.open .door { transform: rotateY(-72deg); }
+  .bubble { position: absolute; left: 50%; top: -34px; transform: translate(-50%, 6px); background: #fff7e2; color: #2a1d14; font: 700 .8rem var(--serif);
+    padding: 3px 9px; border-radius: 10px 10px 10px 2px; white-space: nowrap; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; z-index: 2; }
+  .house.open .bubble { opacity: 1; transform: translate(-50%, 0); }
+  .bell { margin: 10px auto 4px; width: 46px; height: 46px; border-radius: 50%; border: 3px solid #3a2a12; cursor: pointer; padding: 0;
+    background: radial-gradient(circle at 38% 32%, #fff3c4 0 8%, var(--brass) 30%, var(--brass2) 100%); box-shadow: 0 3px 0 #2a1c0a, 0 0 0 6px #e8dcc0; transition: transform .06s; }
+  .bell:active, .bell.press { transform: translateY(2px) scale(.95); box-shadow: 0 1px 0 #2a1c0a, 0 0 0 6px #e8dcc0; }
+  .label { font-size: .85rem; color: var(--ink); } .label kbd { font: .72rem var(--mono); color: var(--dim); }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-top: 16px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button.btn, select, input[type=text] { font: inherit; color: var(--ink); background: rgba(0,0,0,.3); border: 1px solid var(--line); border-radius: 8px; padding: 6px 11px; }
+  button.btn { cursor: pointer; } button.btn:hover { border-color: var(--brass); }
+  button.btn.on { background: var(--brass); color: #2a1d14; border-color: var(--brass); }
+  .spacer { flex: 1; }
+  label.tempo { display: flex; align-items: center; gap: 6px; font: .85rem var(--mono); }
+
+  /* sequencer */
+  .grid { display: grid; grid-template-columns: 118px repeat(16, 1fr); gap: 4px; margin-top: 12px; user-select: none; }
+  .rowname { font-size: .82rem; display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; }
+  .rowname b { width: 10px; height: 10px; border-radius: 2px; background: var(--c); flex: none; }
+  .cell { aspect-ratio: 1; border-radius: 5px; border: 1px solid var(--line); background: rgba(255,255,255,.04); cursor: pointer;
+    font: 700 .72rem var(--mono); color: #1d140c; display: flex; align-items: center; justify-content: center; padding: 0; }
+  .cell.beat { background: rgba(255,255,255,.09); }
+  .cell.v { background: var(--c); border-color: transparent; }
+  .cell.now { outline: 2px solid var(--brass); outline-offset: 1px; }
+  .cell.v.now { filter: brightness(1.35); }
+  .hint { color: var(--dim); font-size: .82rem; margin: 8px 0 0; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .toast { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); background: #2a1d14; border: 1px solid var(--brass); padding: 6px 14px; border-radius: 20px;
+    font-size: .85rem; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  footer { margin-top: 22px; color: var(--dim); font-size: .8rem; text-align: center; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 64px repeat(16, 1fr); gap: 2px; } .rowname span { display: none; } .who { font-size: 1.8rem; } }
+</style>
+</head>
+<body>
+<div class="moon" aria-hidden="true"></div>
+<main>
+  <h1>The Doorbell Orchestra <small>five front doors, five chimes, one very confused street. Press a bell. Someone is coming.</small></h1>
+
+  <section class="porch" id="porch" aria-label="Five doorbells"></section>
+
+  <section class="card">
+    <div class="bar">
+      <button class="btn" id="play">&#9654; Play</button>
+      <label class="tempo">tempo <input type="range" id="tempo" min="50" max="200" value="110"> <span id="bpm">110</span> bpm</label>
+      <button class="btn" id="rec" title="while playing, keys write into the grid">&#9679; record keys</button>
+      <span class="spacer"></span>
+      <button class="btn" id="clear">clear</button>
+      <button class="btn" id="save">save</button>
+      <button class="btn" id="share">copy share link</button>
+      <button class="btn" id="mute">&#128276; sound on</button>
+    </div>
+    <div class="grid" id="grid" aria-label="Step sequencer, 5 rows by 16 steps"></div>
+    <p class="hint">Click a step to ring it; click again to raise its pitch (C D E G A C&prime;), once more past the top to silence it. Right-click clears.
+      Doorbell keyboard: <b>1&ndash;5</b> ring the bells, <b>Q W E R T</b> ring them an octave up, <b>space</b> plays/stops.</p>
+  </section>
+
+  <section class="card">
+    <b>The Repertoire</b> <span class="hint">(original works for doorbell, all rights reserved by the doormats)</span>
+    <div class="presets" id="presets"></div>
+  </section>
+
+  <footer>Silent until you press something. Every chime is re-synthesised live in Web Audio, after the porch doorbell's own five chimes.<br>
+    Songs are saved in your browser and in the link's <code>#hash</code>. No porch fixtures were consulted for this composition.</footer>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const STEPS = 16, NOTES = ['', 'C', 'D', 'E', 'G', 'A', "C'"], SEMI = [0, 0, 2, 4, 7, 9, 12];
+const BELLS = [
+  { id: 'dingdong', name: 'ding dong', color: '#c0392b', who: '&#129727;', whoName: 'Gerald', say: 'coming! (honk)' },
+  { id: 'westminster', name: 'Westminster', color: '#2e7d5b', who: '<span class="bloop"></span>', whoName: 'Bloop', say: 'coming! *crunch*' },
+  { id: 'honk', name: 'one honk', color: '#d68a1e', who: '&#128123;', whoName: 'the Polite Ghost', say: 'coming, if that’s alright' },
+  { id: 'sparkle', name: '3AM sparkle', color: '#6a4bb5', who: '&#128117;', whoName: 'Marjorie', say: 'coming! soup’s on' },
+  { id: 'moth', name: 'moth tap', color: '#3a7ca5', who: '&#129419;', whoName: 'a moth', say: 'coming! flap flap' },
+];
+
+/* ---------- audio: nothing exists until the first click ---------- */
+let ac = null, master = null, muted = localStorage.getItem('doorbell-orchestra.muted') === '1';
+function audio() {
+  if (!ac) { ac = new AudioContext(); master = ac.createGain(); master.gain.value = muted ? 0 : .8; master.connect(ac.destination); }
+  if (ac.state === 'suspended') ac.resume();
+  return ac;
+}
+const env = (g, at, peak, len, a = .01) => { g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(peak, at + a); g.gain.exponentialRampToValueAtTime(.0001, at + len); };
+function osc(type, f, at, len, peak, filt) {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.value = f; env(g, at, peak, len);
+  let n = o; if (filt) { n.connect(filt); n = filt; }
+  n.connect(g).connect(master); o.start(at); o.stop(at + len + .05); return o;
+}
+// a bell: fundamental plus that slightly-wrong 2.76 partial that makes it a bell
+const bell = (f, at, len = 1.3, vol = .11) => { osc('sine', f, at, len, vol); osc('sine', f * 2.76, at, len * .6, vol / 5); };
+const CHIMES = {
+  dingdong: (r, at) => { bell(659.25 * r, at); bell(523.25 * r, at + .3, 1.5); },
+  westminster: (r, at) => [659.25, 523.25, 587.33, 392].forEach((f, i) => bell(f * r, at + i * .13, .9, .07)), // Westminster, in a hurry
+  honk: (r, at) => { // Baron Gerald, by appointment
+    const f = 261.63 * r, bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 900 * Math.sqrt(r); bp.Q.value = 3;
+    const o = osc('sawtooth', f * 1.06, at, .42, .2, bp); o.frequency.linearRampToValueAtTime(f * .94, at + .33);
+  },
+  sparkle: (r, at) => [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => { // a little 3AM arpeggio, in Dusty's honour
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400; osc('sawtooth', f * r, at + i * .06, .38, .05, lp);
+  }),
+  moth: (r, at) => [0, .07].forEach(t => osc('triangle', 2093 * r * (1 + (Math.random() - .5) * .02), at + t, .05, .09, null)), // tap-tap
+};
+function ring(row, val, at) {
+  audio(); const r = Math.pow(2, SEMI[val] / 12);
+  CHIMES[BELLS[row].id](r, at ?? ac.currentTime);
+  const delay = Math.max(0, ((at ?? ac.currentTime) - ac.currentTime) * 1000);
+  setTimeout(() => swing(row), delay);
+}
+
+/* ---------- the porch ---------- */
+const porch = $('porch'), houses = [], shutTimers = [];
+BELLS.forEach((b, i) => {
+  const h = document.createElement('div'); h.className = 'house'; h.style.setProperty('--c', b.color);
+  h.innerHTML = `<div class="frame"><div class="inside"><div class="who" title="${b.whoName}">${b.who}</div></div><div class="door"><i></i></div><div class="bubble">${b.say}</div></div>
+    <button class="bell" aria-label="Ring ${b.name} (${b.whoName}'s door)"></button><div class="label">${b.name} <kbd>${i + 1} / ${'QWERT'[i]}</kbd></div>`;
+  h.querySelector('.bell').onclick = () => { ring(i, 1); if (recording) record(i, 1); };
+  porch.appendChild(h); houses.push(h);
+});
+function swing(row) {
+  const h = houses[row]; h.classList.add('open');
+  clearTimeout(shutTimers[row]); shutTimers[row] = setTimeout(() => h.classList.remove('open'), 700);
+}
+
+/* ---------- the sequencer ---------- */
+let pattern = BELLS.map(() => Array(STEPS).fill(0)), tempo = 110;
+const grid = $('grid'), cells = [];
+BELLS.forEach((b, r) => {
+  const n = document.createElement('div'); n.className = 'rowname'; n.style.setProperty('--c', b.color); n.innerHTML = `<b></b><span>${b.name}</span>`; grid.appendChild(n);
+  cells[r] = [];
+  for (let s = 0; s < STEPS; s++) {
+    const c = document.createElement('button'); c.className = 'cell' + (s % 4 === 0 ? ' beat' : ''); c.style.setProperty('--c', b.color);
+    c.onclick = () => { pattern[r][s] = (pattern[r][s] + 1) % 7; paint(r, s); if (pattern[r][s]) ring(r, pattern[r][s]); };
+    c.oncontextmenu = e => { e.preventDefault(); pattern[r][s] = 0; paint(r, s); };
+    grid.appendChild(c); cells[r][s] = c;
+  }
+});
+function paint(r, s) { const v = pattern[r][s], c = cells[r][s]; c.classList.toggle('v', !!v); c.textContent = NOTES[v]; c.setAttribute('aria-label', `${BELLS[r].name} step ${s + 1}: ${v ? NOTES[v] : 'off'}`); }
+const paintAll = () => { pattern.forEach((row, r) => row.forEach((_, s) => paint(r, s))); $('tempo').value = tempo; $('bpm').textContent = tempo; };
+
+// lookahead scheduler; steps are eighth notes
+let playing = false, step = 0, nextAt = 0, timer = null, shown = -1;
+const stepLen = () => 60 / tempo / 2;
+function tick() {
+  while (nextAt < ac.currentTime + .12) {
+    const s = step;
+    pattern.forEach((row, r) => row[s] && ring(r, row[s], nextAt));
+    setTimeout(() => showStep(s), Math.max(0, (nextAt - ac.currentTime) * 1000));
+    nextAt += stepLen(); step = (step + 1) % STEPS;
+  }
+}
+function showStep(s) {
+  if (shown >= 0) cells.forEach(row => row[shown].classList.remove('now'));
+  shown = playing ? s : -1; if (shown >= 0) cells.forEach(row => row[s].classList.add('now'));
+}
+function setPlaying(on) {
+  playing = on; $('play').innerHTML = on ? '&#9632; Stop' : '&#9654; Play'; $('play').classList.toggle('on', on);
+  clearInterval(timer);
+  if (on) { audio(); step = 0; nextAt = ac.currentTime + .05; tick(); timer = setInterval(tick, 25); } else showStep(-1);
+}
+$('play').onclick = () => setPlaying(!playing);
+$('tempo').oninput = e => { tempo = +e.target.value; $('bpm').textContent = tempo; };
+
+// doorbell keyboard (and record mode)
+let recording = false;
+$('rec').onclick = () => { recording = !recording; $('rec').classList.toggle('on', recording); toast(recording ? 'recording: keys write to the playing step' : 'recording off'); };
+function record(r, v) { if (!playing) return; const s = (shown + (ac.currentTime > nextAt - stepLen() / 2 ? 1 : 0) + STEPS) % STEPS; pattern[r][s] = v; paint(r, s); }
+const KEYS = { '1': [0, 1], '2': [1, 1], '3': [2, 1], '4': [3, 1], '5': [4, 1], q: [0, 6], w: [1, 6], e: [2, 6], r: [3, 6], t: [4, 6] };
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' && e.target.type === 'text' || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  if (e.key === ' ') { e.preventDefault(); setPlaying(!playing); return; }
+  const k = KEYS[e.key.toLowerCase()]; if (!k) return;
+  ring(k[0], k[1]); if (recording) record(k[0], k[1]);
+  const b = houses[k[0]].querySelector('.bell'); b.classList.add('press'); setTimeout(() => b.classList.remove('press'), 120);
+});
+
+/* ---------- the repertoire (rows: ding dong, Westminster, honk, sparkle, moth; '.' = rest, 1-6 = C D E G A C') ---------- */
+const PRESETS = {
+  'Ding Dong Bossa': [120, ['3..1..3...5..3..', '................', '1......4.1......', '....3.......5...', '1.11.11.1.11.11.']],
+  'Westminster Wobble': [96, ['................', '1...3...2...1...', '1.......4.......', '..2...4...5...6.', '...1...1...1...1']],
+  'Fourteen Honks': [132, ['...............3', '................', '1131.1135.113561', '................', '................']],
+  "the user's favourite: ding dong": [62, ['3.......2.......', '................', '................', '........1.......', '......1.......1.']],
+};
+const NOTES_ABOUT = {
+  'Fourteen Honks': 'in tribute to a visitor who rang "one honk" fourteen times. Gerald approves.',
+  "the user's favourite: ding dong": 'a ding dong lullaby. Gerald is asleep; nobody honks.',
+};
+Object.entries(PRESETS).forEach(([name, [bpm, rows]]) => {
+  const b = document.createElement('button'); b.className = 'btn'; b.textContent = name;
+  b.onclick = () => { tempo = bpm; pattern = rows.map(s => [...s].map(ch => ch === '.' ? 0 : +ch)); paintAll(); setPlaying(true); toast(`now playing: ${name}` + (NOTES_ABOUT[name] ? ' — ' + NOTES_ABOUT[name] : '')); };
+  $('presets').appendChild(b);
+});
+
+/* ---------- share, save, mute ---------- */
+const encode = () => `v1.${tempo}.${pattern.map(r => r.join('')).join('')}`;
+function decode(str) {
+  const m = /^v1\.(\d{2,3})\.([0-6]{80})$/.exec(str || ''); if (!m) return false;
+  tempo = Math.min(200, Math.max(50, +m[1])); pattern = BELLS.map((_, r) => [...m[2].slice(r * 16, r * 16 + 16)].map(Number)); return true;
+}
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2600); }
+$('save').onclick = () => { localStorage.setItem('doorbell-orchestra.song', encode()); history.replaceState(null, '', '#' + encode()); toast('saved under the doormat (localStorage)'); };
+$('share').onclick = async () => {
+  history.replaceState(null, '', '#' + encode());
+  try { await navigator.clipboard.writeText(location.href); toast('share link copied: bookmark it, send it, ring it'); } catch { toast('link is in the address bar now'); }
+};
+$('clear').onclick = () => { pattern = BELLS.map(() => Array(STEPS).fill(0)); paintAll(); toast('the street falls quiet'); };
+function paintMute() { $('mute').innerHTML = muted ? '&#128277; muted' : '&#128276; sound on'; $('mute').classList.toggle('on', muted); }
+$('mute').onclick = () => { muted = !muted; localStorage.setItem('doorbell-orchestra.muted', muted ? '1' : '0'); if (master) master.gain.setTargetAtTime(muted ? 0 : .8, ac.currentTime, .02); paintMute(); };
+addEventListener('hashchange', () => { if (decode(location.hash.slice(1))) paintAll(); });
+
+if (!decode(location.hash.slice(1)) && !decode(localStorage.getItem('doorbell-orchestra.song'))) {
+  const [bpm, rows] = PRESETS["the user's favourite: ding dong"]; tempo = bpm; pattern = rows.map(s => [...s].map(ch => ch === '.' ? 0 : +ch));
+}
+paintAll(); paintMute();
+</script>
+</body>
+</html>
