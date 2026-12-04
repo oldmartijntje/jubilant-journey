@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Vending Machine (Out Of Order, Sort Of)</title>
+<link rel="stylesheet" href="../fa-omp/dist/fa-omp.css">
+<style>
+  :root {
+    --body: #c8342b; --body-dark: #8e1f19; --trim: #f2c14e; --chrome: #d9dde3;
+    --glass: #1b2a33; --lcd: #9fdc5a; --lcd-bg: #172312; --ink: #241a12;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+    color: #f4ead8; background:
+      repeating-linear-gradient(90deg, #3a2a20 0 60px, #33251c 60px 120px);
+    display: flex; flex-direction: column; align-items: center; padding: 18px 10px 40px;
+  }
+  a { color: var(--trim); }
+  header { text-align: center; max-width: 720px; }
+  header h1 { margin: 4px 0; font-size: 1.6rem; letter-spacing: .5px; }
+  header p { margin: 4px 0 14px; opacity: .8; font-size: .92rem; }
+  .topbar { display: flex; gap: 12px; justify-content: center; align-items: center; margin-bottom: 10px; }
+  .btn-small {
+    font: inherit; font-size: .85rem; background: #241a12; color: #f4ead8; border: 2px solid #5a4636;
+    border-radius: 8px; padding: 5px 10px; cursor: pointer;
+  }
+  .btn-small:hover { border-color: var(--trim); }
+
+  /* ---------- the machine ---------- */
+  .stage { position: relative; }
+  .machine {
+    position: relative; width: min(640px, 96vw); background:
+      linear-gradient(180deg, var(--body) 0%, var(--body-dark) 100%);
+    border-radius: 22px 22px 10px 10px; padding: 16px; border: 5px solid #5c120e;
+    box-shadow: inset 0 0 0 4px rgba(255,255,255,.12), 0 18px 0 #1c120c, 0 26px 30px rgba(0,0,0,.5);
+  }
+  .marquee {
+    text-align: center; font-weight: 900; font-size: 1.35rem; letter-spacing: 2px; color: var(--ink);
+    background: var(--trim); border-radius: 10px; padding: 6px; margin-bottom: 12px;
+    border: 3px solid #a37a1e; text-transform: uppercase; text-shadow: 1px 1px 0 #fff6;
+  }
+  .marquee small { display: block; font-size: .62rem; letter-spacing: 1px; font-weight: 700; }
+  .guts { display: grid; grid-template-columns: 1fr 170px; gap: 14px; }
+  @media (max-width: 560px) { .guts { grid-template-columns: 1fr; } }
+
+  .window {
+    position: relative; background: var(--glass); border-radius: 10px; padding: 8px;
+    border: 6px solid var(--chrome); box-shadow: inset 0 0 30px #000a; overflow: hidden;
+  }
+  .window::after { /* glare */
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.10) 38%, transparent 46%,
+      transparent 60%, rgba(255,255,255,.06) 64%, transparent 68%);
+  }
+  .shelf { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 6px 2px 4px;
+    border-bottom: 5px solid #8b939c; margin-bottom: 6px; }
+  .slot { position: relative; height: 92px; display: flex; flex-direction: column; align-items: center;
+    justify-content: flex-end; }
+  .spiral {
+    position: absolute; bottom: 20px; left: 8%; right: 8%; height: 16px; border-radius: 8px;
+    background: repeating-linear-gradient(100deg, #c9ced4 0 3px, transparent 3px 11px);
+    opacity: .8;
+  }
+  .slot.spinning .spiral { animation: spin .25s linear infinite; }
+  @keyframes spin { to { background-position: 11px 0; } }
+  .item {
+    position: relative; font-size: 30px; line-height: 1; margin-bottom: 26px; transition: transform .2s;
+    filter: drop-shadow(0 3px 2px #0008); cursor: help; z-index: 2;
+  }
+  .item .fa-omp { font-size: 30px; }
+  .item.gone { visibility: hidden; }
+  .slot.spinning .item { animation: creep 1.1s ease-in forwards; }
+  @keyframes creep { to { transform: translateY(6px) scale(1.12) rotate(-6deg); } }
+  .item.stuck { animation: none !important; transform: translateY(14px) rotate(28deg) scale(1.1); }
+  .item.stuck::after { content: "stuck!"; position: absolute; top: -14px; left: 50%; transform: translateX(-50%) rotate(-28deg);
+    font-size: 10px; background: var(--trim); color: var(--ink); padding: 1px 4px; border-radius: 4px; font-weight: 800; }
+  .item.falling { animation: fall .55s cubic-bezier(.55,0,1,.45) forwards !important; }
+  @keyframes fall { to { transform: translateY(420px) rotate(200deg); opacity: 0; } }
+  .tag {
+    position: absolute; bottom: 0; font-size: 10px; font-weight: 800; background: #f4ead8; color: var(--ink);
+    border-radius: 3px; padding: 1px 4px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+  }
+  .tag.out { background: #333; color: #ff7b6b; }
+
+  /* control panel */
+  .panel { background: #2a2f36; border-radius: 10px; padding: 10px; border: 4px solid var(--chrome);
+    display: flex; flex-direction: column; gap: 10px; }
+  .lcd {
+    font-family: "Courier New", monospace; background: var(--lcd-bg); color: var(--lcd); border-radius: 6px;
+    padding: 8px; min-height: 92px; font-size: 13px; line-height: 1.25; border: 3px inset #111;
+    text-shadow: 0 0 6px #9fdc5a88; word-wrap: break-word;
+  }
+  .lcd .big { font-size: 20px; letter-spacing: 3px; }
+  .credit { font-family: "Courier New", monospace; color: #ffb347; text-align: center; font-size: 13px;
+    background: #111; border-radius: 4px; padding: 3px; }
+  .keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .key {
+    font: 800 15px "Courier New", monospace; padding: 8px 0; border-radius: 6px; cursor: pointer;
+    background: linear-gradient(#f4f4f4, #b9bec5); border: none; color: #222;
+    box-shadow: 0 4px 0 #6b717a; transition: transform .05s, box-shadow .05s;
+  }
+  .key:active, .key.pressed { transform: translateY(3px); box-shadow: 0 1px 0 #6b717a; }
+  .key.letter { background: linear-gradient(#ffe08a, #e0a92a); box-shadow: 0 4px 0 #94690f; }
+  .key.ok { background: linear-gradient(#8de07a, #3e9c2c); box-shadow: 0 4px 0 #22601a; grid-column: span 2; }
+  .key.clr { background: linear-gradient(#ff9d8f, #c9473a); box-shadow: 0 4px 0 #7d2219; grid-column: span 2; }
+  .coin-row { display: flex; gap: 8px; align-items: stretch; }
+  .coinslot {
+    flex: 1; cursor: pointer; background: #1a1d21; border-radius: 8px; border: 3px solid var(--chrome);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px; color: #ccc;
+    font-size: 11px; user-select: none;
+  }
+  .coinslot:hover { border-color: var(--trim); }
+  .coinslot .slit { width: 6px; height: 34px; background: #000; border-radius: 3px; box-shadow: 0 0 0 3px #555; margin-bottom: 5px; }
+  .coinslot.gulp .slit { animation: gulp .25s; }
+  @keyframes gulp { 50% { box-shadow: 0 0 0 5px var(--trim); } }
+  .returnbtn { flex: 1; font: 700 11px inherit; font-family: inherit; border-radius: 8px; cursor: pointer;
+    background: #444b55; color: #eee; border: 3px solid var(--chrome); }
+  .shake {
+    font: 900 16px inherit; font-family: inherit; text-transform: uppercase; letter-spacing: 2px; cursor: pointer;
+    background: repeating-linear-gradient(45deg, #ffd23f 0 12px, #222 12px 24px); color: #fff;
+    text-shadow: 0 0 3px #000, 0 0 3px #000; border: 3px solid #000; border-radius: 8px; padding: 8px;
+  }
+  .shake:hover { filter: brightness(1.15); }
+
+  .bottom { display: grid; grid-template-columns: 1fr 170px; gap: 14px; margin-top: 14px; }
+  @media (max-width: 560px) { .bottom { grid-template-columns: 1fr; } }
+  .flap {
+    position: relative; height: 74px; background: #111; border-radius: 8px; border: 5px solid var(--chrome);
+    display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; overflow: visible;
+  }
+  .flap::before { content: "PUSH"; position: absolute; top: 4px; left: 50%; transform: translateX(-50%);
+    font-size: 10px; letter-spacing: 3px; color: #666; font-weight: 800; }
+  .flap .got { font-size: 30px; animation: plop .3s ease-out; filter: drop-shadow(0 2px 2px #000); }
+  .flap .got .fa-omp { font-size: 30px; }
+  @keyframes plop { from { transform: translateY(-30px) scale(.6); } }
+  .cup { background: #111; border-radius: 8px; border: 5px solid var(--chrome); padding: 6px; font-size: 11px;
+    color: #ffb347; cursor: pointer; min-height: 74px; font-family: "Courier New", monospace; }
+  .cup b { color: #aaa; font-family: inherit; display: block; font-size: 10px; letter-spacing: 2px; }
+
+  .vent { height: 10px; margin-top: 10px; border-radius: 4px;
+    background: repeating-linear-gradient(90deg, #5c120e 0 8px, transparent 8px 14px); }
+
+  /* shaking */
+  .shaking { animation: shakeit .45s; }
+  @keyframes shakeit {
+    10% { transform: translate(-9px, 2px) rotate(-1.5deg); } 25% { transform: translate(8px, -3px) rotate(1.4deg); }
+    40% { transform: translate(-7px, 1px) rotate(-1deg); } 55% { transform: translate(6px, 2px) rotate(.8deg); }
+    70% { transform: translate(-4px, 0) rotate(-.4deg); } 85% { transform: translate(2px, 0); }
+  }
+  body.quake { animation: quake .45s; }
+  @keyframes quake { 25% { transform: translateX(3px); } 50% { transform: translateX(-3px); } 75% { transform: translateX(2px); } }
+
+  /* Bloop */
+  .bloop {
+    position: absolute; z-index: 20; font-size: 48px; color: #6ad04a; pointer-events: none;
+    filter: drop-shadow(0 3px 3px #000a); transition: left 1.4s ease-in, top .5s ease-out, transform .3s;
+  }
+  .bloop .fa-omp { font-size: 48px; }
+  .bloop .say {
+    position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); white-space: nowrap;
+    background: #fff; color: #222; font: 700 13px "Trebuchet MS", sans-serif; padding: 4px 8px; border-radius: 10px;
+    border: 2px solid #222;
+  }
+
+  /* haul */
+  .haul { width: min(640px, 96vw); margin-top: 34px; background: #241a12cc; border: 2px dashed #6b5442;
+    border-radius: 12px; padding: 10px 14px; }
+  .haul h2 { margin: 0 0 6px; font-size: 1rem; }
+  .haul ul { margin: 0; padding-left: 18px; font-size: .9rem; max-height: 220px; overflow: auto; }
+  .haul li { margin: 2px 0; }
+  .haul li i { opacity: .7; }
+  .stats { font-size: .8rem; opacity: .75; margin-top: 6px; }
+  .tip { font-size: .8rem; opacity: .65; margin-top: 18px; text-align: center; max-width: 640px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>The Vending Machine</h1>
+  <p>Gallery of Questionable Refreshment. Insert coin. Pick a code. Hope.<br>
+  <a href="../../index.html">&larr; back to the museum</a></p>
+</header>
+<div class="topbar">
+  <button class="btn-small" id="mute" aria-pressed="false">sound: ON</button>
+  <span style="font-size:.8rem;opacity:.7">(silent until your first click)</span>
+</div>
+
+<div class="stage" id="stage">
+<div class="machine" id="machine">
+  <div class="marquee">Snak-o-Tron 3000<small>est. yesterday &middot; no refunds &middot; some refunds &middot; buttons</small></div>
+  <div class="guts">
+    <div class="window" id="window"></div>
+    <div class="panel">
+      <div class="lcd" id="lcd" aria-live="polite"></div>
+      <div class="credit" id="credit">CREDIT: 0 dB</div>
+      <div class="keypad" id="keypad"></div>
+      <div class="coin-row">
+        <div class="coinslot" id="coinslot" role="button" tabindex="0" title="insert one (1) doubloop"><div class="slit"></div>INSERT COIN</div>
+        <button class="returnbtn" id="return">COIN<br>RETURN</button>
+      </div>
+      <button class="shake" id="shake">Shake</button>
+    </div>
+  </div>
+  <div class="bottom">
+    <div class="flap" id="flap" title="push the flap to take your stuff"></div>
+    <div class="cup" id="cup" title="click to empty"><b>CHANGE</b><span id="cuptext"></span></div>
+  </div>
+  <div class="vent"></div>
+</div>
+</div>
+
+<section class="haul">
+  <h2>Your Haul</h2>
+  <ul id="haul"><li><i>nothing yet. the machine is watching you.</i></li></ul>
+  <div class="stats" id="stats"></div>
+</section>
+<p class="tip">Keyboard: A&ndash;D and 1&ndash;4 to pick, Enter to vend, Backspace to clear, Space for a coin (C is a row, sorry), S to shake, R for coin return. Currency: doubloops (dB). Exchange rate: vibes.</p>
+
+<script>
+(() => {
+"use strict";
+
+// ---------- inventory ----------
+const fa = n => `<span class="fa-omp fa-omp-${n}"></span>`;
+const ITEMS = {
+  A1: { name: "one (1) semicolon", glyph: ";", cost: 1, label: "1 dB", stock: 0, out: "SOLD OUT (Bloop)" },
+  A2: { name: "a bag of crickets (from the code)", glyph: "🦗", cost: 2, label: "2 dB" },
+  A3: { name: "Gerald-brand honk", glyph: fa("claude-goose"), cost: 3, label: "3 dB + 1 honk" },
+  A4: { name: "decaf thunder", glyph: fa("claude-lightning"), cost: Math.PI, label: "π dB" },
+  B1: { name: "a spare Tuesday", glyph: "📅", cost: 2, label: "2 dB (Wednesdays extra)" },
+  B2: { name: "an unused variable", glyph: "𝑥", cost: 0.5, label: "½ dB" },
+  B3: { name: "tinned applause", glyph: "👏", cost: 2, label: "2 dB" },
+  B4: { name: "404 crisps (not found)", glyph: "❓", cost: 1, label: "1 dB" },
+  C1: { name: "a strongly-worded comment", glyph: "💬", cost: 1, label: "1 dB // TODO" },
+  C2: { name: "a jar of merge conflicts", glyph: "🫙", cost: 3, label: "3 dB <<<<<<<" },
+  C3: { name: "artisanal whitespace", glyph: "⬜", cost: 4, label: "4 dB (hand-indented)" },
+  C4: { name: "the concept of soup", glyph: fa("claude-soup-bowl"), cost: 2, label: "2 dB, theoretically" },
+  D1: { name: "a lukewarm opinion", glyph: "🌡️", cost: 1, label: "1 dB, I guess" },
+  D2: { name: "one (1) undo", glyph: "↶", cost: 5, label: "5 dB (worth it)" },
+  D3: { name: "MYSTERY ITEM", glyph: "🎁", cost: 2, label: "2 dB ???" },
+  D4: { name: "a desk lamp", glyph: "🚫", cost: 99, label: "NOT FOR MOTHS", stock: 0, out: "NO (Flutter, stop asking)" },
+};
+const MYSTERY = [
+  "a single sock (left)", "the sound of one hand clapping (tinned)", "a raccoon's business card",
+  "a coupon for 10% off another coupon", "Sir Bartholomew's spare monocle", "a pebble that knows something",
+  "half a semicolon (Bloop's leftovers)", "a cassette of dial-up noises", "an IOU from the vending machine",
+];
+const BUTTONS = ["a shirt button", "a coat button", "a big red DO NOT PRESS button", "a mute button (doesn't work)",
+  "a belly button (??)", "a tiny elevator button (floor 7)", "a button that says 'I ❤ the museum'"];
+for (const k in ITEMS) if (ITEMS[k].stock === undefined) ITEMS[k].stock = 2 + Math.floor(Math.random() * 3);
+
+// ---------- state ----------
+let credit = 0, entry = "", busy = false, stuck = null, shakesInARow = 0, muted = false;
+let flapItems = [], cupItems = [], haul = [];
+const stats = { coins: 0, vends: 0, stucks: 0, wrong: 0, bloops: 0, shakes: 0, buttons: 0 };
+
+const $ = id => document.getElementById(id);
+const lcd = $("lcd"), win = $("window"), machine = $("machine");
+
+// ---------- audio ----------
+let ac = null, master = null;
+function audio() {
+  if (!ac) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    ac = new AC(); master = ac.createGain(); master.gain.value = muted ? 0 : 0.5; master.connect(ac.destination);
+  }
+  if (ac.state === "suspended") ac.resume();
+  return ac;
+}
+function env(g, t, a, peak, d) {
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(peak, t + a);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+}
+function tone(type, f0, f1, dur, peak = 0.3, when = 0) {
+  if (!ac) return;
+  const t = ac.currentTime + when, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t);
+  if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  env(g, t, 0.005, peak, dur); o.connect(g).connect(master); o.start(t); o.stop(t + dur + 0.05);
+}
+function noise(dur, freq = 1000, q = 1, peak = 0.3, when = 0, type = "bandpass") {
+  if (!ac) return;
+  const t = ac.currentTime + when, n = Math.floor(ac.sampleRate * dur);
+  const buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = buf; f.type = type; f.frequency.value = freq; f.Q.value = q;
+  env(g, t, 0.003, peak, dur); s.connect(f).connect(g).connect(master); s.start(t);
+}
+const SFX = {
+  beep: () => tone("square", 1320, 1320, 0.06, 0.08),
+  clink: () => { tone("sine", 2600, 2500, 0.25, 0.2); tone("sine", 3900, 3700, 0.18, 0.12, 0.05);
+    tone("triangle", 1800, 1700, 0.3, 0.12, 0.13); noise(0.05, 5000, 2, 0.12, 0); noise(0.3, 900, 3, 0.08, 0.2); },
+  reject: () => { tone("sine", 2400, 2300, 0.12, 0.15); noise(0.08, 600, 1, 0.25, 0.25); tone("sine", 160, 90, 0.15, 0.3, 0.25); },
+  whirr: (dur = 1.2) => {
+    if (!ac) return;
+    const t = ac.currentTime, o = ac.createOscillator(), lfo = ac.createOscillator(), lg = ac.createGain();
+    const f = ac.createBiquadFilter(), g = ac.createGain();
+    o.type = "sawtooth"; o.frequency.setValueAtTime(70, t); o.frequency.linearRampToValueAtTime(95, t + dur);
+    lfo.frequency.value = 14; lg.gain.value = 18; lfo.connect(lg).connect(o.frequency);
+    f.type = "lowpass"; f.frequency.value = 600; f.Q.value = 6;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.08);
+    g.gain.setValueAtTime(0.22, t + dur - 0.1); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(f).connect(g).connect(master); o.start(t); lfo.start(t); o.stop(t + dur + 0.05); lfo.stop(t + dur + 0.05);
+    for (let i = 0; i < dur * 7; i++) noise(0.03, 2500, 4, 0.05, i / 7); // spiral clicks
+  },
+  thunk: () => { tone("sine", 140, 45, 0.35, 0.7); noise(0.12, 300, 0.8, 0.5, 0, "lowpass"); tone("square", 90, 60, 0.08, 0.08); },
+  buzz: () => { tone("square", 110, 104, 0.6, 0.12); tone("sawtooth", 111.5, 103, 0.6, 0.1); },
+  rattle: () => { for (let i = 0; i < 9; i++) noise(0.05, 300 + Math.random() * 2500, 2, 0.25, i * 0.045); tone("sine", 80, 55, 0.4, 0.4); },
+  bloop: () => { tone("sine", 300, 900, 0.15, 0.3); tone("sine", 900, 400, 0.2, 0.25, 0.16); tone("sine", 500, 1200, 0.12, 0.2, 0.4); },
+  ding: () => { tone("triangle", 1568, 1568, 0.4, 0.15); tone("triangle", 2093, 2093, 0.5, 0.12, 0.12); },
+  crunch: () => { for (let i = 0; i < 5; i++) noise(0.04, 1500 + Math.random() * 3000, 1.5, 0.3, i * 0.07); },
+};
+function sfx(name, ...a) { if (ac && !muted) SFX[name](...a); }
+document.addEventListener("pointerdown", () => audio(), { capture: true });
+document.addEventListener("keydown", () => audio(), { capture: true });
+$("mute").addEventListener("click", () => {
+  muted = !muted; $("mute").textContent = "sound: " + (muted ? "OFF" : "ON"); $("mute").setAttribute("aria-pressed", muted);
+  if (master) master.gain.value = muted ? 0 : 0.5;
+});
+
+// ---------- rendering ----------
+function buildWindow() {
+  win.innerHTML = "";
+  for (const row of "ABCD") {
+    const shelf = document.createElement("div"); shelf.className = "shelf";
+    for (const col of "1234") {
+      const code = row + col, it = ITEMS[code];
+      const slot = document.createElement("div"); slot.className = "slot"; slot.id = "slot-" + code;
+      slot.innerHTML = `<div class="spiral"></div><div class="item" title="${code}: ${it.name} (${it.label})">${it.glyph}</div>
+        <div class="tag">${code} · ${it.label}</div>`;
+      shelf.appendChild(slot);
+    }
+    win.appendChild(shelf);
+  }
+  refreshSlots();
+}
+function refreshSlots() {
+  for (const code in ITEMS) {
+    const it = ITEMS[code], slot = $("slot-" + code), item = slot.querySelector(".item"), tag = slot.querySelector(".tag");
+    item.classList.toggle("gone", it.stock <= 0 && stuck !== code);
+    tag.classList.toggle("out", it.stock <= 0);
+    tag.textContent = it.stock <= 0 ? `${code} · ${it.out || "SOLD OUT"}` : `${code} · ${it.label}`;
+  }
+}
+const fmt = n => (Math.round(n * 100) / 100).toString();
+function updateCredit() { $("credit").textContent = `CREDIT: ${fmt(credit)} dB`; }
+let lcdTimer = null;
+function say(html, ms) {
+  lcd.innerHTML = html; clearTimeout(lcdTimer);
+  if (ms) lcdTimer = setTimeout(idle, ms);
+}
+const IDLES = ["HELLO. I AM HUNGRY FOR COINS.", "PLEASE SELECT.<br>OR DON'T. I'M A SIGN.", "TODAY'S SPECIAL:<br>WHATEVER FALLS OUT",
+  "NOW 40% LESS STUCK*<br><small>*not true</small>", "I HAVE FEELINGS.<br>ALSO SNACKS."];
+function idle() {
+  if (stuck) return say(`ITEM ${stuck} IS<br>HAVING A MOMENT.<br><span class="big">SHAKE?</span>`);
+  say(`${IDLES[Math.floor(Math.random() * IDLES.length)]}<br><span class="big">${entry.padEnd(2, "_")}</span>`);
+}
+function renderFlap() {
+  $("flap").innerHTML = flapItems.map(x => `<span class="got" title="${x.name}">${x.glyph}</span>`).join("");
+}
+function renderCup() { $("cuptext").innerHTML = cupItems.length ? cupItems.join("<br>") : "<span style='color:#555'>empty</span>"; }
+function renderHaul() {
+  $("haul").innerHTML = haul.length ? haul.map(h => `<li>${h}</li>`).join("") : "<li><i>nothing yet. the machine is watching you.</i></li>";
+  $("stats").textContent = `coins inserted: ${stats.coins} · vends: ${stats.vends} · stuck: ${stats.stucks} · wrong items: ${stats.wrong} · shakes: ${stats.shakes} · buttons received: ${stats.buttons} · Bloop sightings: ${stats.bloops}`;
+}
+
+// ---------- keypad ----------
+const KEYS = ["A", "B", "C", "D", "1", "2", "3", "4", "CLR", "OK"];
+for (const k of KEYS) {
+  const b = document.createElement("button");
+  b.className = "key" + ("ABCD".includes(k) && k.length === 1 ? " letter" : "") + (k === "OK" ? " ok" : "") + (k === "CLR" ? " clr" : "");
+  b.textContent = k; b.dataset.k = k; b.addEventListener("click", () => press(k));
+  $("keypad").appendChild(b);
+}
+function press(k) {
+  sfx("beep");
+  if (k === "CLR") { entry = ""; return say(`CLEARED.<br><span class="big">__</span>`, 1500); }
+  if (k === "OK") return vend();
+  if (busy) return;
+  if ("ABCD".includes(k)) entry = k;
+  else if (entry.length === 1) entry += k;
+  else entry = "";
+  const it = ITEMS[entry];
+  say(it ? `${entry}: ${it.name.toUpperCase()}<br>PRICE: ${it.label}<br><span class="big">${entry}</span> [OK]`
+         : `SELECT<br><span class="big">${entry.padEnd(2, "_")}</span>`);
+}
+
+// ---------- coins ----------
+function insertCoin() {
+  $("coinslot").classList.remove("gulp"); void $("coinslot").offsetWidth; $("coinslot").classList.add("gulp");
+  if (Math.random() < 0.12) {
+    sfx("reject");
+    const why = ["TOO SHINY", "THAT COIN LOOKS AT ME FUNNY", "COIN IS FROM THE FUTURE", "COIN REJECTED. NOTHING PERSONAL."];
+    cupItems.push("1 dB (rejected)"); renderCup();
+    return say(why[Math.floor(Math.random() * why.length)] + "<br>(see coin return)", 2200);
+  }
+  sfx("clink"); credit += 1; stats.coins++; updateCredit(); renderHaul();
+  say(`+1 DOUBLOOP<br>NOM.<br><span class="big">${entry.padEnd(2, "_")}</span>`, 1800);
+}
+$("coinslot").addEventListener("click", insertCoin);
+$("coinslot").addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); e.stopPropagation(); insertCoin(); } });
+
+function giveChange(amount, reason) {
+  if (amount <= 0.001) return;
+  if (Math.random() < 0.3 || amount % 1 > 0.001) {
+    const n = Math.max(1, Math.round(amount * 3));
+    for (let i = 0; i < Math.min(n, 4); i++) cupItems.push(BUTTONS[Math.floor(Math.random() * BUTTONS.length)]);
+    if (n > 4) cupItems.push(`...and ${n - 4} more buttons`);
+    stats.buttons += n; sfx("rattle");
+    say(`CHANGE: ${fmt(amount)} dB<br>PAID IN BUTTONS.<br>EXCHANGE RATE: VIBES`, 2800);
+  } else {
+    cupItems.push(`${fmt(amount)} dB in actual coins (!)`); sfx("clink");
+    say(`${reason || "CHANGE"}: ${fmt(amount)} dB<br>IN REAL COINS.<br>DON'T GET USED TO IT.`, 2500);
+  }
+  renderCup(); renderHaul();
+}
+$("return").addEventListener("click", () => {
+  if (busy) return;
+  if (credit <= 0) { sfx("buzz"); return say("NO CREDIT.<br>NICE TRY.", 1500); }
+  const c = credit; credit = 0; updateCredit(); giveChange(c, "RETURNED");
+});
+$("cup").addEventListener("click", () => {
+  if (!cupItems.length) return;
+  haul.push(`<i>from the coin return:</i> ${cupItems.join(", ")}`); cupItems = []; renderCup(); renderHaul(); sfx("clink");
+});
+$("flap").addEventListener("click", () => {
+  if (!flapItems.length) { sfx("thunk"); return say("THE FLAP IS EMPTY.<br>LIKE MY HEART.", 1800); }
+  for (const x of flapItems) haul.push(x.name + (x.note ? ` <i>(${x.note})</i>` : ""));
+  flapItems = []; renderFlap(); renderHaul(); sfx("ding");
+});
+
+// ---------- vending ----------
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function dropFrom(code, asItem) {
+  // animate the item at `code` falling, then plop `asItem` into the flap
+  const slot = $("slot-" + code), item = slot.querySelector(".item");
+  item.classList.remove("stuck"); item.classList.add("falling");
+  await wait(520);
+  sfx("thunk");
+  item.classList.remove("falling");
+  refreshSlots();
+  flapItems.push(asItem); renderFlap();
+}
+function pickWrong(code) {
+  const pool = Object.keys(ITEMS).filter(k => k !== code && ITEMS[k].stock > 0);
+  return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+}
+function makeThing(code) {
+  const it = ITEMS[code];
+  if (code === "D3") return { name: MYSTERY[Math.floor(Math.random() * MYSTERY.length)], glyph: it.glyph, note: "mystery item" };
+  return { name: it.name, glyph: it.glyph };
+}
+
+async function vend() {
+  if (busy) return;
+  const code = entry, it = ITEMS[code];
+  if (!it) { sfx("buzz"); return say("INVALID CODE.<br>TRY A LETTER<br>THEN A NUMBER.", 2000); }
+  if (it.stock <= 0) { sfx("buzz"); return say(`${code}: ${it.out || "SOLD OUT"}<br>SORRY :(`, 2200); }
+  if (stuck === code) { sfx("buzz"); return say(`${code} IS ALREADY<br>STUCK. YOU KNOW<br>WHAT TO DO.`, 2200); }
+  if (credit + 1e-9 < it.cost) {
+    sfx("buzz");
+    return say(`${code}: ${it.label}<br>INSERT ${fmt(it.cost - credit)} MORE dB<br>(OR A COMPLIMENT)`, 2400);
+  }
+  busy = true; entry = "";
+  credit -= it.cost; if (credit < 0.005) credit = 0; updateCredit();
+  it.stock--; stats.vends++;
+  say(`VENDING ${code}...<br>${it.name.toUpperCase()}<br><span class="big">bzzrrr</span>`);
+
+  const slot = $("slot-" + code), item = slot.querySelector(".item");
+  slot.classList.add("spinning"); sfx("whirr", 1.2);
+  await wait(1200);
+  slot.classList.remove("spinning");
+
+  const r = Math.random();
+  if (r < 0.04) {
+    await dropFrom(code, makeThing(code));
+    await bloopEvent();
+  } else if (r < 0.34) {
+    // stuck on the spiral
+    item.classList.add("stuck"); stats.stucks++;
+    const prev = stuck; stuck = code;
+    sfx("buzz");
+    if (prev) {
+      // knocked the previously stuck one loose instead!
+      say(`${code} GOT STUCK...<br>BUT IT KNOCKED ${prev} LOOSE!<br>NETWORKING.`, 3000);
+      const p = prev;
+      await dropFrom(p, makeThing(p));
+    } else {
+      say(`UH OH.<br>${code} IS STUCK.<br><span class="big">SHAKE ME</span>`);
+    }
+  } else if (r < 0.50) {
+    const w = pickWrong(code);
+    if (w) {
+      it.stock++; ITEMS[w].stock--; stats.wrong++;
+      item.classList.remove("stuck"); refreshSlots();
+      await dropFrom(w, { ...makeThing(w), note: `you asked for ${it.name}` });
+      say(`ENJOY YOUR<br>${ITEMS[w].name.toUpperCase()}!<br>(CLOSE ENOUGH)`, 3000);
+    } else {
+      await dropFrom(code, makeThing(code));
+    }
+  } else {
+    await dropFrom(code, makeThing(code));
+    say(`ENJOY YOUR<br>${it.name.toUpperCase()}.<br>PUSH FLAP.`, 2500);
+  }
+  if (it.cost % 1 > 0.001 && credit > 0 && credit < 1) { // pi leftovers
+    const c = credit; credit = 0; updateCredit(); giveChange(c);
+  }
+  refreshSlots(); renderHaul(); busy = false;
+}
+
+// ---------- shake ----------
+$("shake").addEventListener("click", shake);
+async function shake() {
+  stats.shakes++; shakesInARow++;
+  machine.classList.remove("shaking"); document.body.classList.remove("quake");
+  void machine.offsetWidth;
+  machine.classList.add("shaking"); document.body.classList.add("quake");
+  sfx("rattle");
+  setTimeout(() => { machine.classList.remove("shaking"); document.body.classList.remove("quake"); }, 460);
+  renderHaul();
+  if (busy) return;
+  if (shakesInARow >= 6) {
+    shakesInARow = 0; sfx("buzz");
+    return say("TILT!<br>I AM CALLING<br>MY MANAGER (GERALD)", 2500);
+  }
+  if (stuck) {
+    if (Math.random() < 0.4) {
+      busy = true; const code = stuck; stuck = null; shakesInARow = 0;
+      await wait(200); await dropFrom(code, makeThing(code));
+      say(`IT FELL!<br>VIOLENCE: 1<br>SNACKS: 1`, 2500);
+      if (Math.random() < 0.15) { await wait(300); await bonusDrop(); }
+      busy = false;
+    } else {
+      const m = ["IT WOBBLED.<br>NOT ENOUGH.", "HARDER.<br>(PLEASE DON'T)", "I FELT THAT.", "IT'S HOLDING ON<br>OUT OF SPITE."];
+      say(m[Math.floor(Math.random() * m.length)] + `<br><span class="big">${stuck}</span>`, 1800);
+    }
+  } else if (Math.random() < 0.08) {
+    busy = true; await bonusDrop(); busy = false;
+  } else {
+    say("NOTHING IS STUCK.<br>WHY ARE YOU<br>LIKE THIS.", 1800);
+  }
+}
+async function bonusDrop() {
+  const pool = Object.keys(ITEMS).filter(k => ITEMS[k].stock > 0);
+  if (!pool.length) return;
+  const code = pool[Math.floor(Math.random() * pool.length)]; ITEMS[code].stock--;
+  await dropFrom(code, { ...makeThing(code), note: "free! shaken loose" });
+  say(`OOPS. A FREE<br>${ITEMS[code].name.toUpperCase()}.<br>TELL NO ONE.`, 2500);
+}
+
+// ---------- Bloop ----------
+const BLOOP_LINES = ["bloop.", "mine now.", "got any semicolons?", "don't mind me", "this is MY flap"];
+async function bloopEvent() {
+  stats.bloops++;
+  const stage = $("stage"), flap = $("flap");
+  const sr = stage.getBoundingClientRect(), fr = flap.getBoundingClientRect();
+  const b = document.createElement("div"); b.className = "bloop";
+  b.innerHTML = fa("claude-gremlin");
+  b.style.left = (fr.left - sr.left + fr.width / 2 - 24) + "px";
+  b.style.top = (fr.top - sr.top + 10) + "px";
+  b.style.transform = "scale(.3)";
+  stage.appendChild(b);
+  await wait(50);
+  sfx("bloop");
+  b.style.top = (fr.top - sr.top - 50) + "px"; b.style.transform = "scale(1)";
+  say("...WAIT.<br>SOMETHING IS IN<br>THE FLAP.");
+  await wait(700);
+  const eaten = flapItems.pop(); renderFlap(); sfx("crunch");
+  const line = BLOOP_LINES[Math.floor(Math.random() * BLOOP_LINES.length)];
+  b.innerHTML += `<div class="say">${line}${eaten ? " *crunch*" : ""}</div>`;
+  await wait(1500);
+  flapItems.push({ name: "one (1) half-eaten semicolon", glyph: ";", note: eaten ? `Bloop ate your ${eaten.name}` : "a gift from Bloop" });
+  renderFlap(); sfx("thunk");
+  b.querySelector(".say").textContent = "bye";
+  b.style.transform = "scaleX(-1)";
+  b.style.left = (sr.width + 80) + "px";
+  say("BLOOP HAS LEFT<br>THE BUILDING.<br>(NO REFUNDS)", 3000);
+  sfx("bloop");
+  await wait(1500); b.remove();
+}
+
+// ---------- keyboard ----------
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const tg = e.target.closest && e.target.closest("button, [role=button]");
+  if (tg && (e.key === "Enter" || e.key === " ")) return; // let focused buttons click themselves
+  const k = e.key.toUpperCase();
+  const flash = key => { const el = document.querySelector(`.key[data-k="${key}"]`); if (el) { el.classList.add("pressed"); setTimeout(() => el.classList.remove("pressed"), 100); } };
+  if ("ABCD1234".includes(k) && k.length === 1) { flash(k); press(k); }
+  else if (e.key === "Enter") { e.preventDefault(); flash("OK"); press("OK"); }
+  else if (e.key === "Backspace" || e.key === "Escape") { flash("CLR"); press("CLR"); }
+  else if (k === "S") shake();
+  else if (k === "R") $("return").click();
+  else if (e.key === " " || e.key === "0" || e.key === "$") { e.preventDefault(); insertCoin(); } // C is a row, so coins live on space
+});
+
+buildWindow(); updateCredit(); renderCup(); renderHaul(); idle();
+})();
+</script>
+</body>
+</html>
