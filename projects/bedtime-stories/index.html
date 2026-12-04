@@ -383,7 +383,7 @@ function leftHTML(i){
   if (i<0) return `<div class="vign">${ICON.moon}</div><div class="vcap">The Bedtime Story Machine</div>`;
   if (i>=story.pages.length) return `<div class="vign snore" style="--op:.45">${ICON.gremlin}</div><div class="vcap zz">Bloop is snoring</div><div class="folio">fin</div>`;
   const p = story.pages[i], k = softness(i);
-  return `<div class="vign" style="--op:${(1-k*.5).toFixed(2)}">${p.icon}</div><div class="vcap" style="opacity:${(.7-k*.3).toFixed(2)}">${p.cap}</div><div class="folio">${i+1}</div>`;
+  return `<div class="vign" style="--op:${(1-k*.5).toFixed(2)}">${p.icon}</div><div class="vcap" style="opacity:${(.7-k*.3).toFixed(2)}">${p.cap}</div><div class="folio">❦</div>`;
 }
 function rightHTML(i){
   if (i<0) return `<div class="text welcome"><p><em>Shh.</em> The museum is closed and the snow is falling. Choose a hero, a place and a small problem above, or press <em>Surprise me</em>, then open the book.</p></div>`;
