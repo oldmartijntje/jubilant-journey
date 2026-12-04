@@ -69,15 +69,25 @@ Some day, maybe. Add freely, cross off proudly. No idea is too dumb; several of 
       for unpaid likeness rights. peerage grants Gerald a title as a settlement.
 - [x] **Museum fire drill**: `node museum.mjs --drill` evacuates every exhibit into `scratch/`
       (not really) and takes a roll call. Bloop is always missing. Bloop is always in the gift shop.
-- [ ] **Sommelier vs. haiku**: a wine-paired poetry evening. Each haiku gets a commit to drink with it.
-- [ ] **The porch light gets a doorbell**: the user rings it, and Wick's next reply starts with "coming!"
-- [ ] **Moth migration map**: the census, but drawn as an ASCII weather map, presented by the dancing forecaster.
+- [x] **Sommelier vs. haiku**: a wine-paired poetry evening. Each haiku gets a commit to drink with it.
+- [x] **The porch light gets a doorbell**: the user rings it, and Wick's next reply starts with "coming!"
+- [x] **Moth migration map**: the census, but drawn as an ASCII weather map, presented by the dancing forecaster.
 - [x] **A museum for the museum** *(`node museum.mjs --history`)*: a tiny exhibit in the corner showing the museum's own git history
       as a timeline of renovations. "1:42 PM, a gremlin was installed. Nobody approved this."
 
 ## The moths' wishlist (asked on the porch, 2026-12-04)
-- [ ] **Dusty: radio late-night mode.** A station that drifts from 3AM Synthwave into a soft sunrise, so the songs feel like a night that ends. Plus Snowdin-ish cosy melodies with tiny bells. Wants to know what song the human would like next.
-- [ ] **Flutter: Thunderstorm Simulator.** A dramatic moth stomping on bubble wrap, extra thunder. Silent until the button is pressed (pinky promise).
-- [ ] **Flutter: the Lamp Appreciation Society.** Every lamp gets a review, a star rating and a moving poem about its glow. bzzzzz.
-- [ ] **Sir Bartholomew Wigglesworth III: the Royal Almanac.** A gazette of every title peerage has bestowed.
-- [ ] **Sir Bartholomew Wigglesworth III: the Ministry of Goose Affairs.** A strict code of conduct for Baron Gerald. "A goose with a title and no supervision is a danger to the whole realm."
+- [x] **Dusty: radio late-night mode.** A station that drifts from 3AM Synthwave into a soft sunrise, so the songs feel like a night that ends. Plus Snowdin-ish cosy melodies with tiny bells. Wants to know what song the human would like next.
+- [x] **Flutter: Thunderstorm Simulator.** A dramatic moth stomping on bubble wrap, extra thunder. Silent until the button is pressed (pinky promise).
+- [x] **Flutter: the Lamp Appreciation Society.** Every lamp gets a review, a star rating and a moving poem about its glow. bzzzzz.
+- [x] **Sir Bartholomew Wigglesworth III: the Royal Almanac.** A gazette of every title peerage has bestowed.
+- [x] **Sir Bartholomew Wigglesworth III: the Ministry of Goose Affairs.** A strict code of conduct for Baron Gerald. "A goose with a title and no supervision is a danger to the whole realm."
+
+## Round five (worse; the tradition holds)
+- [ ] **Gerald's inauguration**: if Gerald wins the election, the museum gets a pond. If Bloop wins, the gift shop gets a second semicolon, which Bloop also eats.
+- [ ] **The doorbell gets a chime menu**: Westminster, "ding dong", a single honk, the 3AM Synthwave hook. The user picks. Wick pretends not to have a favourite.
+- [ ] **Museum audio guide, moth edition**: Captain Flutterby narrates the tour and gets distracted by every spotlight.
+- [ ] **A lighthouse for the porch light**: the porch light admires a lighthouse from afar and writes it letters. The lighthouse is a `console.log`.
+- [ ] **The Chamberlain reviews the seating plan**: and banishes the whole banquet to the scullery.
+- [ ] **commit-haiku, but sonnets**: fourteen lines, iambic-ish. Sir Bartholomew has already volunteered to read them aloud. Nobody asked.
+- [ ] **Bloop files a lawsuit against the Advent Calendar**: over chocolate-related discrimination (the chocolate was behind a door).
+- [ ] **A snow day**: if it's snowing in the snow globe, every CLI exhibit prints a little snow on top. Purely cosmetic. Deeply important.
