@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Cloakroom — Sandbox Museum of Questionable Software</title>
+<link rel="stylesheet" href="../fa-omp/dist/fa-omp.css">
+<style>
+  :root {
+    --wood: #3b2416; --wood2: #4e301d; --wood3: #2a180e;
+    --brass: #c9a24a; --brass-hi: #f1d98a; --brass-lo: #7d5f1f;
+    --paper: #f3e7c9; --ink: #2b1d12; --velvet: #6e1423; --velvet2: #8e1e30;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--paper);
+    background:
+      repeating-linear-gradient(90deg, rgba(0,0,0,.18) 0 2px, transparent 2px 120px),
+      linear-gradient(180deg, var(--wood2), var(--wood) 60%, var(--wood3));
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding: .8rem 1.4rem; border-bottom: 3px double var(--brass-lo);
+  }
+  header h1 { margin: 0; font-size: 1.5rem; letter-spacing: .12em; font-variant: small-caps; color: var(--brass-hi); }
+  header h1 small { display: block; font-size: .7rem; letter-spacing: .05em; color: var(--brass); font-variant: normal; font-style: italic; }
+  header a { color: var(--brass); }
+  .hbtns { display: flex; gap: .5rem; align-items: center; }
+  button {
+    font-family: inherit; cursor: pointer; border-radius: 6px;
+    border: 1px solid var(--brass-lo); color: var(--ink);
+    background: linear-gradient(180deg, var(--brass-hi), var(--brass) 55%, var(--brass-lo));
+    padding: .45rem .8rem; font-size: .95rem; box-shadow: 0 2px 0 #0007;
+  }
+  button:active { transform: translateY(1px); box-shadow: 0 1px 0 #0007; }
+  button:disabled { filter: grayscale(.8) brightness(.7); cursor: not-allowed; }
+  button.ghost { background: transparent; color: var(--brass-hi); }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 1rem; display: grid; grid-template-columns: 1fr 320px; gap: 1.2rem; }
+  @media (max-width: 880px) { main { grid-template-columns: 1fr; } }
+
+  /* ---------- the wall of hooks ---------- */
+  .wall {
+    position: relative; border: 6px solid var(--wood3); border-radius: 8px 8px 0 0;
+    background:
+      radial-gradient(ellipse at 50% 0%, #ffffff10, transparent 60%),
+      repeating-linear-gradient(0deg, #00000022 0 1px, transparent 1px 7px),
+      linear-gradient(180deg, var(--velvet2), var(--velvet));
+    padding: 1.2rem 1rem .4rem;
+  }
+  .rail { height: 12px; border-radius: 6px; background: linear-gradient(180deg, var(--brass-hi), var(--brass-lo)); box-shadow: 0 3px 4px #0008; }
+  .hooks { display: grid; grid-template-columns: repeat(6, 1fr); gap: .3rem; min-height: 170px; margin-bottom: .9rem; }
+  .hook { position: relative; display: flex; flex-direction: column; align-items: center; min-height: 160px; cursor: default; }
+  .hook .peg {
+    width: 14px; height: 26px; margin-top: -2px;
+    border: 4px solid var(--brass); border-top: none; border-radius: 0 0 10px 10px;
+    filter: drop-shadow(0 2px 1px #0009);
+  }
+  .hook .num { font-size: .65rem; color: var(--brass-hi); opacity: .75; margin-top: 2px; }
+  .hung {
+    margin-top: -6px; display: flex; flex-direction: column; align-items: center;
+    transform-origin: 50% 0; animation: hangIn .7s cubic-bezier(.2,1.6,.4,1);
+  }
+  .hung.sway { animation: sway 2.5s ease-in-out infinite; }
+  .hung .glyph { font-size: 2.6rem; line-height: 1; filter: drop-shadow(0 4px 3px #0009); }
+  .hung .tag {
+    margin-top: 4px; max-width: 100%; font-size: .68rem; line-height: 1.1; text-align: center;
+    background: var(--paper); color: var(--ink); padding: 2px 5px; border-radius: 2px;
+    box-shadow: 0 2px 3px #0008; transform: rotate(-3deg); word-break: break-word;
+  }
+  .hung.leaving { animation: leave .6s ease-in forwards; }
+  @keyframes hangIn { from { transform: translateY(-60px) rotate(-25deg); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes sway { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+  @keyframes leave { to { transform: translateY(80px) scale(.6); opacity: 0; } }
+  .hook.highlight .peg { border-color: var(--brass-hi); filter: drop-shadow(0 0 6px var(--brass-hi)); }
+
+  /* ---------- attendant + counter ---------- */
+  .attendant { display: flex; align-items: flex-end; gap: .8rem; padding: 0 1rem; margin-top: -.2rem; }
+  .monocle {
+    flex: none; width: 74px; height: 74px; border-radius: 50%; position: relative;
+    background: radial-gradient(circle at 35% 35%, #fff3, transparent 50%), #1b120b;
+    border: 3px solid var(--brass); box-shadow: 0 0 0 3px #0006;
+  }
+  .monocle::before { content: "🎩"; position: absolute; top: -34px; left: 12px; font-size: 2.6rem; }
+  .monocle::after { content: ""; position: absolute; right: -14px; top: 40px; width: 2px; height: 60px; background: var(--brass); transform: rotate(-20deg); }
+  .monocle .eye { position: absolute; width: 22px; height: 22px; top: 24px; left: 24px; border-radius: 50%; border: 3px solid var(--brass-hi); }
+  .monocle .eye::after { content: ""; position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--paper); top: 5px; left: 5px; animation: blink 6s infinite; }
+  @keyframes blink { 0%,94%,100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+  .speech {
+    position: relative; flex: 1; background: var(--paper); color: var(--ink); border-radius: 10px;
+    padding: .65rem .9rem; font-size: .98rem; min-height: 3.2rem; box-shadow: 0 3px 6px #0008;
+  }
+  .speech::before { content: ""; position: absolute; left: -10px; bottom: 14px; border: 10px solid transparent; border-right-color: var(--paper); border-left: none; }
+  .speech .who { display: block; font-size: .7rem; letter-spacing: .08em; font-variant: small-caps; color: var(--velvet); }
+  .speech.flash { animation: flash .4s; }
+  @keyframes flash { from { background: #fff8de; } }
+
+  .counter {
+    position: relative; margin-top: .6rem; padding: 1rem 1.1rem 1.2rem;
+    background:
+      linear-gradient(180deg, #ffffff18, transparent 18%),
+      repeating-linear-gradient(90deg, #00000020 0 3px, transparent 3px 50px),
+      linear-gradient(180deg, #6a3f22, #452814);
+    border-top: 8px solid #7c4c2a; border-radius: 0 0 8px 8px;
+    box-shadow: inset 0 -6px 0 #0004, 0 8px 18px #000a;
+  }
+  .counter h2 { margin: 0 0 .5rem; font-size: 1rem; font-variant: small-caps; letter-spacing: .1em; color: var(--brass-hi); }
+  .checkin { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .checkin input {
+    flex: 1; min-width: 180px; font: inherit; padding: .45rem .6rem; border-radius: 6px;
+    border: 1px solid var(--brass-lo); background: var(--paper); color: var(--ink);
+  }
+  .suggest { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .55rem; }
+  .suggest button { font-size: .8rem; padding: .25rem .55rem; background: #0003; color: var(--paper); border-color: #fff3; box-shadow: none; }
+  .suggest button:hover { background: #fff2; }
+  .bell {
+    position: absolute; right: 18px; top: -46px; width: 64px; height: 46px; cursor: pointer;
+    border: none; background: none; padding: 0; box-shadow: none;
+  }
+  .bell .dome { position: absolute; bottom: 8px; left: 6px; width: 52px; height: 30px; border-radius: 52px 52px 4px 4px;
+    background: radial-gradient(circle at 35% 30%, var(--brass-hi), var(--brass) 45%, var(--brass-lo)); box-shadow: 0 2px 2px #0007; }
+  .bell .knob { position: absolute; bottom: 36px; left: 28px; width: 8px; height: 8px; border-radius: 50%; background: var(--brass-hi); }
+  .bell .base { position: absolute; bottom: 0; left: 0; width: 64px; height: 10px; border-radius: 3px; background: #1b120b; }
+  .bell.ring .dome, .bell.ring .knob { animation: ring .5s; }
+  @keyframes ring { 20% { transform: rotate(-8deg); } 40% { transform: rotate(7deg); } 60% { transform: rotate(-4deg); } 80% { transform: rotate(2deg); } }
+
+  /* ---------- side column ---------- */
+  aside { display: flex; flex-direction: column; gap: 1rem; }
+  .panel { background: #0003; border: 1px solid #fff2; border-radius: 8px; padding: .8rem; }
+  .panel h2 { margin: 0 0 .5rem; font-size: 1rem; font-variant: small-caps; letter-spacing: .1em; color: var(--brass-hi); }
+  .pocket { display: flex; flex-direction: column; gap: .5rem; max-height: 340px; overflow: auto; }
+  .pocket .empty { font-style: italic; opacity: .7; font-size: .9rem; }
+  .stub { display: flex; align-items: center; gap: .5rem; }
+  .stub .mini { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-weight: bold; color: var(--ink);
+    background: radial-gradient(circle at 35% 30%, var(--brass-hi), var(--brass) 50%, var(--brass-lo)); border: 2px solid var(--brass-lo); font-size: .95rem; }
+  .stub .what { flex: 1; font-size: .82rem; line-height: 1.2; }
+  .stub .what small { display: block; opacity: .65; font-size: .68rem; }
+  .stub button { font-size: .78rem; padding: .3rem .55rem; }
+
+  /* ---------- the ticket ---------- */
+  .ticket-stage { position: fixed; inset: 0; display: none; place-items: center; background: #000a; z-index: 10; }
+  .ticket-stage.show { display: grid; }
+  .ticket {
+    position: relative; width: 300px; padding: 1.3rem 1.2rem 1rem; text-align: center; color: var(--ink);
+    border-radius: 18px; border: 3px solid var(--brass-lo);
+    background:
+      radial-gradient(circle at 30% 20%, #fff8, transparent 40%),
+      repeating-linear-gradient(115deg, #ffffff12 0 2px, transparent 2px 9px),
+      linear-gradient(160deg, var(--brass-hi), var(--brass) 45%, var(--brass-lo));
+    box-shadow: 0 20px 40px #000c, inset 0 0 0 6px #ffffff30;
+    animation: stamp .55s cubic-bezier(.2,1.4,.4,1);
+  }
+  .ticket .hole { width: 22px; height: 22px; border-radius: 50%; margin: 0 auto .4rem; background: #1b120b; box-shadow: inset 0 2px 3px #000; }
+  .ticket .label { font-size: .7rem; letter-spacing: .25em; font-variant: small-caps; }
+  .ticket .no { font-size: 4rem; font-weight: bold; line-height: 1; text-shadow: 0 1px 0 #fff8, 0 -1px 0 #0005; }
+  .ticket .item { font-style: italic; margin: .3rem 0; }
+  .ticket .serial { font-family: "Courier New", monospace; font-size: .72rem; letter-spacing: .05em; }
+  .ticket .clause { font-size: .52rem; line-height: 1.25; margin-top: .55rem; opacity: .85; text-align: justify; }
+  .ticket .inked {
+    position: absolute; right: 14px; top: 46px; transform: rotate(14deg); border: 2px solid var(--velvet); color: var(--velvet);
+    padding: 2px 6px; font-size: .7rem; letter-spacing: .1em; border-radius: 4px; opacity: 0; animation: ink .3s .45s forwards;
+  }
+  .ticket .ok { margin-top: .7rem; }
+  @keyframes stamp { 0% { transform: scale(2.4) rotate(-12deg); opacity: 0; } 60% { transform: scale(.95) rotate(2deg); opacity: 1; } 100% { transform: none; } }
+  @keyframes ink { from { opacity: 0; transform: rotate(14deg) scale(1.8); } to { opacity: .85; transform: rotate(14deg) scale(1); } }
+
+  /* ---------- the scroll ---------- */
+  .scroll { color: var(--ink); }
+  .scroll .roller { height: 16px; border-radius: 8px; background: linear-gradient(180deg, #8a5a2f, #4a2b14); box-shadow: 0 2px 3px #0008; }
+  .scroll .parchment {
+    margin: 0 8px; padding: .9rem 1rem; background: linear-gradient(90deg, #e2d1a6, var(--paper) 12%, var(--paper) 88%, #e2d1a6);
+    font-size: .82rem; line-height: 1.4; max-height: 0; overflow: hidden; transition: max-height .8s ease, padding .8s;
+    padding-top: 0; padding-bottom: 0;
+  }
+  .scroll.open .parchment { max-height: 1400px; padding-top: .9rem; padding-bottom: .9rem; }
+  .scroll h3 { margin: 0 0 .4rem; text-align: center; font-variant: small-caps; letter-spacing: .08em; }
+  .scroll ol { padding-left: 1.3rem; margin: .3rem 0; }
+  .scroll li { margin-bottom: .35rem; }
+  .scroll sup { color: var(--velvet); font-size: .65em; }
+  .scroll .fn { border-top: 1px solid #0004; margin-top: .5rem; padding-top: .4rem; font-size: .7rem; }
+  .scroll .fn p { margin: .15rem 0; }
+  .scroll .sig { text-align: right; font-style: italic; margin-top: .4rem; }
+  .scroll-toggle { width: 100%; display: flex; align-items: center; justify-content: center; gap: .4rem; }
+
+  footer { text-align: center; font-size: .75rem; opacity: .6; padding: 1rem; font-style: italic; }
+</style>
+</head>
+<body>
+<header>
+  <h1>The Cloakroom<small>Sandbox Museum of Questionable Software · attended by Sir Bartholomew Wigglesworth III</small></h1>
+  <div class="hbtns">
+    <button class="ghost" id="mute" title="Mute / unmute">🔊 Sound</button>
+    <a href="../../index.html">back to the foyer</a>
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="wall">
+      <div class="rail"></div>
+      <div class="hooks" id="hooksA"></div>
+      <div class="rail"></div>
+      <div class="hooks" id="hooksB"></div>
+    </div>
+
+    <div class="counter">
+      <div class="attendant">
+        <div class="monocle" aria-hidden="true"><div class="eye"></div></div>
+        <div class="speech" id="speech"><span class="who">Sir Bartholomew Wigglesworth III</span><span id="say">Good day. One welcomes you to the Cloakroom. Kindly ring the bell, or simply hand over your belongings.</span></div>
+      </div>
+      <button class="bell" id="bell" title="Ring for service" aria-label="Ring the bell"><span class="base"></span><span class="dome"></span><span class="knob"></span></button>
+      <h2 style="margin-top:1rem">Check in an item</h2>
+      <form class="checkin" id="form" autocomplete="off">
+        <input id="item" maxlength="40" placeholder="e.g. one (1) slightly damp scarf">
+        <button type="submit" id="checkBtn">Check in</button>
+      </form>
+      <div class="suggest" id="suggest"></div>
+    </div>
+  </section>
+
+  <aside>
+    <div class="panel">
+      <h2>Your tickets</h2>
+      <div class="pocket" id="pocket"></div>
+    </div>
+
+    <div class="panel scroll" id="scroll">
+      <button class="scroll-toggle ghost" id="scrollBtn"><i class="fa-omp fa-omp-claude-haiku-scroll"></i> Rules of the Cloakroom</button>
+      <div class="roller" style="margin-top:.5rem"></div>
+      <div class="parchment">
+        <h3>Rules of the Cloakroom</h3>
+        <p style="text-align:center;margin:.1rem 0 .5rem;font-style:italic">as set down, and occasionally followed, by the Attendant</p>
+        <ol>
+          <li><b>Article I.</b> Every item deposited shall receive one (1) brass ticket. The ticket is the item's legal representative and should be treated with respect.<sup>1</sup></li>
+          <li><b>Article II.</b> The Cloakroom has twelve (12) hooks. A thirteenth item shall be politely declined, and its owner invited to wear it.</li>
+          <li><b>Article III.</b> Items will be returned upon presentation of the ticket. The Attendant reserves the right to return an item of comparable spirit.<sup>2</sup></li>
+          <li><b>Article IV.</b> Feelings may be checked in, but the Cloakroom accepts no liability for their condition on collection.</li>
+          <li><b>Article V.</b> Hats belonging to Gerald are to be hung on the top row, out of reach of the pond.<sup>3</sup></li>
+          <li><b>Article VI.</b> Bloop may check himself in. Bloop may not check himself out. Bloop does both anyway.<sup>4</sup></li>
+          <li><b>Article VII.</b> Ringing the bell more than nine (9) times in a row is permitted, but the Attendant will sigh.</li>
+          <li><b>Article VIII.</b> Lost tickets may be replaced by a sincere description of the item, delivered in iambic pentameter.</li>
+        </ol>
+        <div class="fn">
+          <p><sup>1</sup> Do not fold the ticket. It is brass. You will hurt yourself.</p>
+          <p><sup>2</sup> "Comparable spirit" is defined at the Attendant's discretion, and the Attendant has a great deal of discretion.</p>
+          <p><sup>3</sup> Since the Inauguration, the Cloakroom overlooks a pond. Gerald insists this is a perk.</p>
+          <p><sup>4</sup> See the incident log, volumes I through XIV, and an unbound appendix that Bloop has eaten.</p>
+        </div>
+        <p class="sig">Signed, with a flourish,<br>Sir Bartholomew Wigglesworth III, Attendant</p>
+      </div>
+      <div class="roller"></div>
+    </div>
+    <button class="ghost" id="reset" style="font-size:.78rem">Close for the evening (clear all hooks)</button>
+  </aside>
+</main>
+
+<div class="ticket-stage" id="stage"></div>
+
+<footer>The Cloakroom regrets nothing, except occasionally the umbrellas.</footer>
+
+<script>
+(() => {
+  const KEY = 'sandbox-cloakroom-v1';
+  const HOOKS = 12;
+  const $ = (id) => document.getElementById(id);
+
+  // ---------- known items ----------
+  const KNOWN = {
+    'a scarf':        { glyph: '🧣', cousins: ["your scarf's cousin, a cravat", 'a scarf of similar temperament', 'a very long sock (it was dark)'] },
+    'an umbrella':    { glyph: '☂️', cousins: ["your umbrella's cousin", 'a cocktail umbrella, scaled down for economy', 'a small, portable cloud, folded'] },
+    "Gerald's hat":   { glyph: '🎩', cousins: ["Gerald's other hat (the Sunday one)", 'a hat that Gerald has merely looked at', 'a lily pad, worn hatwise'] },
+    'a feeling':      { glyph: '💭', cousins: ['a slightly different feeling', 'the feeling you had last Thursday', 'a mood, which is a feeling that has stayed too long'] },
+    'Bloop':          { glyph: '🫧', cousins: [] },
+    'a coat':         { glyph: '🧥', cousins: ['a coat with someone else\'s keys in it', "your coat's understudy"] },
+    'a briefcase':    { glyph: '💼', cousins: ['a briefcase containing only a sandwich', 'a lengthcase'] },
+    'a rubber duck':  { glyph: '🦆', cousins: ['a rubber goose (Gerald denies all knowledge)', 'a duck that is only rubber on weekdays'] },
+    'a semicolon':    { glyph: ';',  cousins: ['a colon, wearing a disguise', 'half a semicolon (Bloop)'] },
+  };
+  const SUGGEST = ['a scarf', 'an umbrella', "Gerald's hat", 'a feeling', 'Bloop', 'a coat', 'a briefcase', 'a rubber duck', 'a semicolon'];
+  const GENERIC_GLYPHS = ['🧳', '👜', '🎒', '📦', '🧤', '👢', '🪆', '🎁'];
+  const GENERIC_COUSINS = [
+    (n) => `${n}'s cousin`,
+    (n) => `${n}, but slightly to the left`,
+    (n) => `a drawing of ${n} (quite good, actually)`,
+    (n) => `${n} from the previous Tuesday`,
+    (n) => `something ${n} would describe as "a close friend"`,
+    (n) => `${n}, reassembled from memory`,
+  ];
+  const BLOOP_NOTES = [
+    'A note pinned to the hook reads: "BORROWD IT. BAK SOON. — BLOOP". One regrets.',
+    'The hook holds only a damp semicolon and a strong smell of pond. Bloop has been at it.',
+    'One finds Bloop wearing your item. He declines to remove it, citing "vibes".',
+    'Bloop has replaced your item with a convincing replica made of bubbles. It has popped.',
+  ];
+  const CLAUSES = [
+    'The bearer agrees that the Cloakroom shall not be held liable for wrinkles, existential or textile, nor for items that return with opinions they did not have upon deposit.',
+    'This ticket is non-transferable, non-refundable, and non-edible (this means you, Bloop). Items unclaimed after one (1) eternity become property of the pond.',
+    'By accepting this ticket the bearer acknowledges that "your item" is a philosophical position and the Attendant shall return the nearest available interpretation thereof.',
+    'Wherein the Attendant pledges to guard the item with dignity, vigilance, and a monocle; and wherein the bearer pledges not to ask what happened to the last umbrella.',
+    'Any resemblance between the returned item and the deposited item is purely intentional, except where it is not, in which case see Article III, footnote 2.',
+  ];
+  const GREEK = 'αβγδεζηθικλμνξοπρστυφχψω';
+  const SUFFIX = ['GERALD', 'POND', 'BRASS', 'HOOK', 'TUE', 'NOBLOOP', 'MONOCLE', 'ESQ', 'Ⅲ'];
+
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const normal = (s) => s.trim().replace(/\s+/g, ' ');
+  const findKnown = (name) => Object.keys(KNOWN).find((k) => k.toLowerCase() === name.toLowerCase());
+
+  // ---------- state ----------
+  let state = load();
+  function load() {
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY));
+      if (s && Array.isArray(s.items)) return s;
+    } catch (e) {}
+    return { next: 1, items: [] };
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  // ---------- audio ----------
+  let ctx = null, muted = false;
+  try { muted = localStorage.getItem(KEY + '-muted') === '1'; } catch (e) {}
+  function audio() {
+    if (muted) return null;
+    if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function tone(freq, start, dur, vol, type = 'sine') {
+    const a = audio(); if (!a) return;
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.value = freq;
+    const t = a.currentTime + start;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function bellSound() {
+    // a polite counter bell: inharmonic partials, a gentle decay
+    const f = 1318;
+    tone(f, 0, 1.6, 0.18);
+    tone(f * 2.76, 0, 0.7, 0.05);
+    tone(f * 5.4, 0, 0.25, 0.02);
+    tone(f * 0.5, 0, 0.9, 0.03, 'triangle');
+  }
+  function stampSound() {
+    const a = audio(); if (!a) return;
+    // the thunk
+    const o = a.createOscillator(), g = a.createGain(), t = a.currentTime;
+    o.type = 'sine'; o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(55, t + 0.15);
+    g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + 0.25);
+    // the papery slap
+    const len = Math.floor(a.sampleRate * 0.08), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+    const n = a.createBufferSource(), f = a.createBiquadFilter(), ng = a.createGain();
+    n.buffer = buf; f.type = 'bandpass'; f.frequency.value = 1800; ng.gain.value = 0.35;
+    n.connect(f).connect(ng).connect(a.destination); n.start(t);
+    // a little brass tink
+    tone(2400, 0.06, 0.25, 0.04);
+  }
+  function sadSound() { tone(392, 0, 0.25, 0.08, 'triangle'); tone(330, 0.2, 0.4, 0.08, 'triangle'); }
+  function bloopSound() {
+    const a = audio(); if (!a) return;
+    const o = a.createOscillator(), g = a.createGain(), t = a.currentTime;
+    o.frequency.setValueAtTime(300, t); o.frequency.exponentialRampToValueAtTime(900, t + 0.12);
+    g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + 0.2);
+  }
+  function renderMute() { $('mute').textContent = muted ? '🔇 Muted' : '🔊 Sound'; }
+  $('mute').onclick = () => {
+    muted = !muted; try { localStorage.setItem(KEY + '-muted', muted ? '1' : '0'); } catch (e) {}
+    renderMute(); if (!muted) bellSound();
+  };
+  renderMute();
+
+  // ---------- speech ----------
+  function say(text) {
+    $('say').textContent = text;
+    const s = $('speech'); s.classList.remove('flash'); void s.offsetWidth; s.classList.add('flash');
+  }
+
+  // ---------- rendering ----------
+  function render() {
+    const a = $('hooksA'), b = $('hooksB');
+    a.innerHTML = ''; b.innerHTML = '';
+    for (let h = 0; h < HOOKS; h++) {
+      const el = document.createElement('div');
+      el.className = 'hook'; el.dataset.hook = h;
+      el.innerHTML = '<div class="peg"></div><div class="num">' + (h + 1) + '</div>';
+      const it = state.items.find((i) => i.hook === h);
+      if (it) {
+        const hung = document.createElement('div');
+        hung.className = 'hung' + (it.name === 'Bloop' ? ' sway' : '');
+        hung.innerHTML = '<div class="glyph"></div><div class="tag"></div>';
+        hung.querySelector('.glyph').textContent = it.glyph;
+        hung.querySelector('.tag').textContent = '№ ' + it.no + ' · ' + it.name;
+        hung.title = 'Ticket № ' + it.no;
+        el.appendChild(hung);
+      }
+      (h < HOOKS / 2 ? a : b).appendChild(el);
+    }
+    const p = $('pocket'); p.innerHTML = '';
+    if (!state.items.length) {
+      p.innerHTML = '<div class="empty">Your pockets contain no tickets. Only lint, and a sense of possibility.</div>';
+    }
+    [...state.items].sort((x, y) => x.no - y.no).forEach((it) => {
+      const row = document.createElement('div'); row.className = 'stub';
+      row.innerHTML = '<div class="mini"></div><div class="what"><span></span><small></small></div><button>Present ticket</button>';
+      row.querySelector('.mini').textContent = it.no;
+      row.querySelector('.what span').textContent = it.name;
+      row.querySelector('.what small').textContent = it.serial;
+      row.querySelector('button').onclick = () => reclaim(it.no);
+      row.onmouseenter = () => hookEl(it.hook)?.classList.add('highlight');
+      row.onmouseleave = () => hookEl(it.hook)?.classList.remove('highlight');
+      p.appendChild(row);
+    });
+    $('checkBtn').disabled = state.items.length >= HOOKS;
+  }
+  const hookEl = (h) => document.querySelector('.hook[data-hook="' + h + '"]');
+
+  const sg = $('suggest');
+  SUGGEST.forEach((s) => {
+    const b = document.createElement('button'); b.type = 'button';
+    b.textContent = (KNOWN[s] ? KNOWN[s].glyph + ' ' : '') + s;
+    b.onclick = () => checkIn(s);
+    sg.appendChild(b);
+  });
+
+  // ---------- check in ----------
+  function serialFor(no) {
+    return 'CLK-' + String(no).padStart(4, '0') + '-' + pick(GREEK) + '/' + pick(SUFFIX) + '-' + Math.floor(Math.random() * 90 + 10);
+  }
+  function freeHook(name) {
+    const used = new Set(state.items.map((i) => i.hook));
+    // Article V: Gerald's hat goes on the top row
+    const order = [...Array(HOOKS).keys()];
+    if (name !== "Gerald's hat") order.sort(() => Math.random() - 0.5);
+    return order.find((h) => !used.has(h));
+  }
+  function checkIn(raw) {
+    audio();
+    let name = normal(raw || '');
+    if (!name) { say('One cannot check in nothing. One has tried. The paperwork is dreadful.'); sadSound(); return; }
+    const k = findKnown(name); if (k) name = k;
+    if (state.items.length >= HOOKS) {
+      say('One regrets: all twelve hooks are occupied. Per Article II, you are invited to wear it.'); sadSound(); return;
+    }
+    if (name === 'Bloop' && state.items.some((i) => i.name === 'Bloop')) {
+      say('Bloop is already checked in. He is on hook ' + (state.items.find((i) => i.name === 'Bloop').hook + 1) + ', swinging. There is only one Bloop. Thankfully.');
+      bloopSound(); return;
+    }
+    const no = state.next++;
+    const glyph = KNOWN[name] ? KNOWN[name].glyph : pick(GENERIC_GLYPHS);
+    const item = { no, name, glyph, hook: freeHook(name), serial: serialFor(no) };
+    state.items.push(item); save(); render();
+    showTicket(item);
+    if (name === 'Bloop') {
+      say('Bloop has checked himself in. He has also taken the ticket. One is not sure who is the bearer and who is the item.');
+      bloopSound();
+    } else if (name === "Gerald's hat") {
+      say("Gerald's hat. Top row, naturally, well clear of the pond. Ticket № " + no + '.');
+    } else if (name === 'a feeling') {
+      say('A feeling. Very good. One shall hang it gently; it seems delicate. Ticket № ' + no + '.');
+    } else {
+      say(pick(['Splendid. ', 'Very good. ', 'Most kind. ', 'Received with dignity. ']) + 'Your ' + name.replace(/^(a|an|the|one) /i, '') + ' is on hook ' + (item.hook + 1) + '. Ticket № ' + no + '.');
+    }
+    $('item').value = '';
+  }
+
+  function showTicket(item) {
+    const st = $('stage');
+    st.innerHTML = '';
+    const t = document.createElement('div'); t.className = 'ticket';
+    t.innerHTML = '<div class="hole"></div><div class="label">The Cloakroom · Ticket</div><div class="no"></div>' +
+      '<div class="item"></div><div class="serial"></div><div class="clause"></div><div class="inked">RECEIVED</div>' +
+      '<button class="ok">Pocket the ticket</button>';
+    t.querySelector('.no').textContent = '№ ' + item.no;
+    t.querySelector('.item').textContent = item.name;
+    t.querySelector('.serial').textContent = item.serial;
+    t.querySelector('.clause').textContent = (item.name === 'Bloop'
+      ? 'Bearer: Bloop. Item: Bloop. The Cloakroom notes that these are the same party and declines to adjudicate any dispute arising between them. '
+      : '') + pick(CLAUSES);
+    st.appendChild(t);
+    st.classList.add('show');
+    setTimeout(stampSound, 280);
+    const close = () => st.classList.remove('show');
+    t.querySelector('.ok').onclick = close;
+    st.onclick = (e) => { if (e.target === st) close(); };
+    t.querySelector('.ok').focus();
+  }
+
+  // ---------- reclaim ----------
+  function reclaim(no) {
+    audio();
+    const it = state.items.find((i) => i.no === no); if (!it) return;
+    const el = hookEl(it.hook)?.querySelector('.hung');
+    const finish = () => { state.items = state.items.filter((i) => i.no !== no); save(); render(); };
+    if (el) { el.classList.add('leaving'); setTimeout(finish, 550); } else finish();
+    stampSound();
+
+    const r = Math.random();
+    const bare = it.name.replace(/^(a|an|the|one) /i, '');
+    const yourItem = /^(a|an|one) /i.test(it.name) ? 'your ' + bare : it.name;
+
+    if (it.name === 'Bloop') {
+      if (r < 0.5) say('One presents... Bloop. He was not on the hook; he was behind you. He has been behind you all along.');
+      else say('Ticket № ' + no + ' accepted. Bloop, however, checked himself out twenty minutes ago and left a damp thank-you note.');
+      bloopSound(); return;
+    }
+    if (r < 0.66) {
+      say(pick(['One returns ' + yourItem + ', in excellent condition. ', 'Here is ' + yourItem + '. It behaved impeccably. ', yourItem.charAt(0).toUpperCase() + yourItem.slice(1) + ', as deposited. One is almost surprised. '])
+        + 'Do come again.');
+      setTimeout(bellSound, 120);
+    } else if (r < 0.88) {
+      const k = KNOWN[it.name];
+      const alt = k && k.cousins.length && Math.random() < 0.7 ? pick(k.cousins) : pick(GENERIC_COUSINS)(yourItem);
+      say('One regrets: we have ' + alt + '. It is very nearly what you came in with. One apologises with full ceremony.');
+      sadSound();
+    } else {
+      say(pick(BLOOP_NOTES)); bloopSound();
+    }
+  }
+
+  // ---------- wiring ----------
+  $('form').onsubmit = (e) => { e.preventDefault(); checkIn($('item').value); };
+  let rings = 0, ringTimer;
+  $('bell').onclick = () => {
+    bellSound();
+    const b = $('bell'); b.classList.remove('ring'); void b.offsetWidth; b.classList.add('ring');
+    rings++; clearTimeout(ringTimer); ringTimer = setTimeout(() => rings = 0, 2500);
+    if (rings === 1) say(pick(['You rang? One is at your service.', 'Ding acknowledged. How may one assist?', 'Good day. One has been standing here the whole time, but thank you.']));
+    else if (rings === 5) say('Yes. One heard. Several times.');
+    else if (rings === 10) say('*a long, dignified sigh* (Article VII)');
+  };
+  $('scrollBtn').onclick = () => {
+    const s = $('scroll'); s.classList.toggle('open');
+    if (s.classList.contains('open')) say('The Rules. One drafted them personally, by candlelight, with a quill of some importance.');
+  };
+  $('reset').onclick = () => {
+    if (!state.items.length) { say('The hooks are already bare. One shall polish them instead.'); return; }
+    if (!confirm('Return everything to the void and close the Cloakroom for the evening?')) return;
+    state = { next: 1, items: [] }; save(); render();
+    say('The Cloakroom is closed. Unclaimed items have been donated to the pond, per the fine print.');
+  };
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('stage').classList.remove('show'); });
+
+  render();
+  if (state.items.length) say('Welcome back. One has kept ' + state.items.length + ' item' + (state.items.length === 1 ? '' : 's') + ' safe in your absence. Mostly safe.');
+})();
+</script>
+</body>
+</html>
