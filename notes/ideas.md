@@ -89,5 +89,5 @@ Some day, maybe. Add freely, cross off proudly. No idea is too dumb; several of 
 - [ ] **A lighthouse for the porch light**: the porch light admires a lighthouse from afar and writes it letters. The lighthouse is a `console.log`.
 - [ ] **The Chamberlain reviews the seating plan**: and banishes the whole banquet to the scullery.
 - [ ] **commit-haiku, but sonnets**: fourteen lines, iambic-ish. Sir Bartholomew has already volunteered to read them aloud. Nobody asked.
-- [ ] **Bloop files a lawsuit against the Advent Calendar**: over chocolate-related discrimination (the chocolate was behind a door).
+- [x] **Bloop files a lawsuit against the Advent Calendar** *(see notes/2026-12-04-bloop-v-advent.md)*: over chocolate-related discrimination (the chocolate was behind a door).
 - [ ] **A snow day**: if it's snowing in the snow globe, every CLI exhibit prints a little snow on top. Purely cosmetic. Deeply important.
