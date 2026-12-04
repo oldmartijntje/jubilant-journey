@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Museum College of Arms</title>
+<style>
+  :root { --ink:#2b1d0e; --parch:#f3e6c4; --parch2:#e8d5a3; --gilt:#b8862b; --red:#8e1b1b; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#3b2a1a radial-gradient(circle at 50% 0, #5a4126, #2a1c10 70%); color:var(--ink);
+         font-family: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; min-height:100vh; }
+  header { text-align:center; color:var(--parch); padding:18px 10px 6px; }
+  header h1 { margin:0; font-variant:small-caps; letter-spacing:.08em; font-size:2rem; color:#f0d48a; text-shadow:0 2px 0 #000; }
+  header p { margin:4px 0 0; font-style:italic; opacity:.85; }
+  main { display:grid; grid-template-columns: 290px minmax(320px, 1fr) 330px; gap:14px; padding:14px; max-width:1300px; margin:0 auto; }
+  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } }
+  .panel { background:var(--parch) linear-gradient(160deg, #f7ecd0, #e9d6a6); border:3px double var(--gilt); border-radius:6px; padding:12px 14px; box-shadow:0 6px 18px #0008; }
+  h2 { margin:0 0 6px; font-variant:small-caps; color:var(--red); font-size:1.15rem; border-bottom:1px solid var(--gilt); }
+  h3 { margin:10px 0 4px; font-size:.9rem; font-variant:small-caps; letter-spacing:.05em; }
+  label { font-size:.85rem; display:block; margin:4px 0 2px; }
+  select, input[type=text] { width:100%; font:inherit; font-size:.9rem; padding:3px 5px; background:#fffaf0; border:1px solid #a88b55; border-radius:3px; color:var(--ink); }
+  .row { display:flex; gap:6px; } .row > * { flex:1; }
+  .sw { display:flex; gap:4px; flex-wrap:wrap; }
+  .sw button { width:28px; height:28px; border-radius:50%; border:2px solid #5a4126; cursor:pointer; padding:0; }
+  .sw button.on { outline:3px solid var(--red); outline-offset:1px; }
+  button.big, button.small { font:inherit; cursor:pointer; background:linear-gradient(#a3262a,#6d1416); color:#fbe9b7; border:1px solid #3d0a0b; border-radius:4px; padding:6px 10px; font-variant:small-caps; letter-spacing:.04em; }
+  button.small { padding:3px 7px; font-size:.8rem; background:linear-gradient(#c9a24f,#8d6a25); color:#2b1d0e; border-color:#5a4126; }
+  #stage { display:flex; flex-direction:column; align-items:center; }
+  #achv { width:100%; max-width:520px; filter:drop-shadow(0 6px 10px #0007); }
+  #blazon { font-size:1.15rem; font-style:italic; line-height:1.45; margin:4px 0 8px; }
+  #blazon sup { color:var(--red); font-style:normal; font-size:.65em; }
+  #notes { font-size:.82rem; padding-left:20px; margin:0; } #notes li { margin-bottom:3px; }
+  #scold { font-size:.88rem; } #scold p { margin:4px 0; padding:5px 7px; border-left:4px solid var(--red); background:#fff3; }
+  #scold p.ok { border-color:#3c7a3a; }
+  #roll { display:grid; grid-template-columns:repeat(auto-fill, minmax(92px,1fr)); gap:8px; }
+  .entry { background:#fffaf0aa; border:1px solid #a88b55; border-radius:4px; padding:3px; text-align:center; font-size:.72rem; cursor:pointer; position:relative; }
+  .entry svg { width:100%; height:auto; display:block; }
+  .entry .x { position:absolute; top:0; right:2px; color:var(--red); font-weight:bold; cursor:pointer; }
+  #proclaim { min-height:1.4em; font-style:italic; color:var(--red); text-align:center; margin:6px 0; max-width:520px; }
+  .btns { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:6px; }
+  #mute { position:fixed; top:10px; right:10px; }
+  footer { text-align:center; color:#d9c38f; font-size:.8rem; padding:10px; font-style:italic; }
+</style>
+</head>
+<body>
+<button id="mute" class="small" title="Silence the trumpeter">trumpet: on</button>
+<header>
+  <h1>The Museum College of Arms</h1>
+  <p>Arms devised, blazoned and grudgingly granted by Sir Bartholomew Wigglesworth III, Herald Extraordinary</p>
+</header>
+<main>
+  <section class="panel" id="controls">
+    <h2>The Field</h2>
+    <label>Tincture</label><div class="sw" data-key="field"></div>
+    <label for="div">Division</label>
+    <select id="div" data-k="div"></select>
+    <div id="f2wrap"><label>Second tincture</label><div class="sw" data-key="field2"></div></div>
+
+    <h2 style="margin-top:12px">The Ordinary</h2>
+    <select id="ord" data-k="ord"></select>
+    <div id="ordTwrap"><label>Its tincture</label><div class="sw" data-key="ordT"></div></div>
+
+    <h2 style="margin-top:12px">Charges</h2>
+    <h3>Upon the field</h3>
+    <div class="row"><select data-k="c1.type" class="ctype"></select><select data-k="c1.n" class="cnum"></select></div>
+    <div class="row"><select data-k="c1.att" class="catt"></select><select data-k="c1.arr" id="arr1"></select></div>
+    <div class="sw" data-key="c1.t" style="margin-top:4px"></div>
+    <h3 id="c2title">In chief</h3>
+    <div class="row"><select data-k="c2.type" class="ctype"></select><select data-k="c2.n" class="cnum"></select></div>
+    <div class="row"><select data-k="c2.att" class="catt"></select></div>
+    <div class="sw" data-key="c2.t" style="margin-top:4px"></div>
+
+    <h2 style="margin-top:12px">Achievement</h2>
+    <label for="sup">Supporters</label><select id="sup" data-k="sup"></select>
+    <label for="crest">Crest</label><select id="crest" data-k="crest"></select>
+    <label for="motto">Motto</label>
+    <div class="row"><input type="text" id="motto" maxlength="40"><button class="small" id="suggest" style="flex:0 0 auto">suggest</button></div>
+    <label for="name">Armiger (whose arms are these?)</label>
+    <input type="text" id="name" maxlength="40" placeholder="e.g. The Polite Ghost">
+  </section>
+
+  <section id="stage">
+    <svg id="achv" viewBox="0 0 400 410" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div id="proclaim"></div>
+    <div class="btns">
+      <button class="big" id="grant">Grant these Arms</button>
+      <button class="small" id="random">Surprise me, Herald</button>
+      <button class="small" id="export">Export shield (SVG)</button>
+    </div>
+  </section>
+
+  <section>
+    <div class="panel">
+      <h2>The Blazon</h2>
+      <div id="blazon"></div>
+      <h3>Notes of the Herald</h3>
+      <ol id="notes"></ol>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <h2>Rulings on Tincture</h2>
+      <div id="scold"></div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <h2>The Roll of Arms</h2>
+      <div id="roll"></div>
+    </div>
+  </section>
+</main>
+<footer>The College is open at all hours. Gerald is an honorary Pursuivant and may not be argued with.</footer>
+
+<script>
+"use strict";
+const T = { or:'#e2b22c', argent:'#f5f3ec', gules:'#c0182b', azure:'#1f4fa0', vert:'#1f7a3a', purpure:'#6b2c7a', sable:'#1b1b1b' };
+const METAL = new Set(['or','argent']);
+const TMEAN = {
+  or:'Or (gold) signifies generosity, and the reflection of the café till.',
+  argent:'Argent (silver) signifies peace, sincerity, and a freshly mopped floor.',
+  gules:'Gules (red) signifies boldness, martial fortitude and ketchup.',
+  azure:'Azure (blue) signifies loyalty, and the colour of the tram ticket nobody has ever been asked for.',
+  vert:'Vert (green) signifies hope, and pea soup.',
+  purpure:'Purpure signifies royal majesty, and the Herald’s dressing-gown.',
+  sable:'Sable (black) signifies constancy, and the dot of a semicolon.'
+};
+const DIVS = { none:'(undivided)', pale:'per pale', fess:'per fess', bend:'per bend', quarterly:'quarterly', chevron:'per chevron' };
+const DMEAN = {
+  pale:'Per pale: divided down the middle, like a disputed sandwich.',
+  fess:'Per fess: divided across, as the museum is divided between upstairs and the bit Gerald guards.',
+  bend:'Per bend: divided on the diagonal, in the manner of a hastily cut toast.',
+  quarterly:'Quarterly: four quarters, like the museum’s four wings, one of which is a cupboard.',
+  chevron:'Per chevron: divided by a roofline, recalling the museum, which leaks in exactly one place.'
+};
+const ORDS = { none:'(none)', bend:'a bend', fess:'a fess', chief:'a chief', cross:'a cross', saltire:'a saltire', chevron:'a chevron' };
+const OMEAN = {
+  bend:'The bend is a sash of honour, worn diagonally, like a goose crossing the car park.',
+  fess:'The fess is a belt about the middle, signifying a good lunch.',
+  chief:'The chief signifies dominion, and keeping important things at the top, out of Bloop’s reach.',
+  cross:'The cross denotes a crossroads, at which the tram did not stop.',
+  saltire:'The saltire, being an X, marks the spot. The College has not yet dug.',
+  chevron:'The chevron represents the rafters of a house, specifically the one with the good biscuits.'
+};
+const CH = {
+  goose:{ s:'goose', p:'geese', m:'The goose signifies vigilance, and Gerald. Mostly Gerald. He has been informed and is honking.' },
+  gremlin:{ s:'gremlin', p:'gremlins', m:'The gremlin (Bloop) denotes mischief in the server room and a commendable appetite for cables.' },
+  semicolon:{ s:'semicolon', p:'semicolons', m:'The semicolon signifies a pause, and an appetite.' },
+  soup:{ s:'bowl of soup', p:'bowls of soup', m:'The bowl of soup betokens hospitality, warmth, and an unresolved dispute with Marjorie about croutons.' },
+  tram:{ s:'tram', p:'trams', m:'The tram signifies punctuality, which Tram No. 0 has never once achieved.' },
+  spoon:{ s:'spoon', p:'spoons', m:'The spoon denotes readiness for soup at any hour.' },
+  key:{ s:'key', p:'keys', m:'The key signifies trust, custody of the stationery cupboard, and knowing where the spare is.' },
+  crown:{ s:'crown', p:'crowns', m:'The crown denotes sovereignty, though the College notes it is the paper one from a cracker.' }
+};
+const ATTS = { none:'(no attitude)', rampant:'rampant', passant:'passant', sejant:'sejant', reguardant:'reguardant', inverted:'inverted', bendwise:'bendwise' };
+const AMEAN = {
+  rampant:'Rampant: reared up, in the posture of one who has just learned the soup is late.',
+  passant:'Passant: walking past, pointedly, without saying hello.',
+  sejant:'Sejant: seated, as for a very long committee meeting.',
+  reguardant:'Reguardant: looking back over its shoulder, for Bloop.',
+  inverted:'Inverted: upside down. The College does not ask why.',
+  bendwise:'Bendwise: tilted at a jaunty angle, forbidden in 1347 and reinstated in 1348.'
+};
+const SUPS = { none:'(none)', geese:'two geese', goosegrem:'a goose and a gremlin', gremlins:'two gremlins' };
+const CRESTS = { none:'(none)', crown:'a crown', goose:'a goose', gremlin:'a gremlin', soup:'a bowl of soup', semicolon:'a semicolon' };
+const MOTTOS = ['HONK ERGO SUM','NON EST SOUPA','SEMICOLON SEMPER','PAUSA ET APPETITUS','BLOOPUS VINCIT OMNIA','TRAMUS NON EXSPECTAT',
+  'CAVE ANSEREM','IN SOUPA VERITAS','CLAVIS SUB TAPETE','NIHIL SINE COCHLEARI','QUIS CUSTODIET IPSOS ANSERES','CORONA SED NON SERIO',
+  'CARPE CROUTONEM','VENI VIDI HONKI','FESTINA LENTE ET TRAMUS LENTIOR'];
+const HON = ['madam','sir','your grace','dear visitor','esteemed armiger'];
+const NUMW = ['','a','two','three'];
+
+let S = { field:'azure', div:'none', field2:'or', ord:'chief', ordT:'gules',
+  c1:{ type:'goose', n:1, arr:'auto', t:'argent', att:'rampant' },
+  c2:{ type:'semicolon', n:3, t:'or', att:'none' },
+  sup:'goosegrem', crest:'crown', motto:'HONK ERGO SUM', name:'' };
+
+/* ---------- the bestiary (each drawn in a 100x100 box) ---------- */
+const O = 'stroke="#111" stroke-width="2.5" stroke-linejoin="round"';
+const DRAW = {
+  goose:(F,D,A=F)=>`<path d="M78,60 L96,50 L90,66 Z" fill="${F}" ${O}/><ellipse cx="58" cy="64" rx="30" ry="17" fill="${F}" ${O}/>
+    <path d="M30,64 C20,44 22,26 32,18 L42,22 C33,32 34,46 44,58 Z" fill="${F}" ${O}/><circle cx="35" cy="19" r="9" fill="${F}" ${O}/>
+    <path d="M27,16 L10,21 L27,24 Z" fill="${A}" ${O}/><circle cx="33" cy="17" r="2.2" fill="${D}"/>
+    <path d="M50,58 Q66,50 80,60 Q66,70 52,68" fill="none" stroke="${D}" stroke-width="2"/>
+    <path d="M52,80 L50,95 M64,80 L66,95 M44,95 h10 M60,95 h10" stroke="${A===F?D:A}" stroke-width="3" stroke-linecap="round"/>`,
+  gremlin:(F,D)=>`<path d="M26,36 L14,10 L40,28 Z M74,36 L86,10 L60,28 Z" fill="${F}" ${O}/><circle cx="50" cy="56" r="32" fill="${F}" ${O}/>
+    <circle cx="38" cy="48" r="9" fill="#fff" ${O}/><circle cx="62" cy="48" r="9" fill="#fff" ${O}/>
+    <circle cx="40" cy="49" r="4" fill="${D}"/><circle cx="60" cy="49" r="4" fill="${D}"/>
+    <path d="M34,68 L40,74 L46,68 L52,74 L58,68 L64,74 L68,68" fill="none" stroke="${D}" stroke-width="2.5"/>
+    <path d="M34,86 l-6,10 h12 Z M66,86 l6,10 h-12 Z" fill="${F}" ${O}/>`,
+  semicolon:(F)=>`<circle cx="50" cy="26" r="13" fill="${F}" ${O}/><path d="M50,54 a13,13 0 1 1 10,22 Q58,90 38,97 Q50,84 47,79 a13,13 0 0 1 3,-25 Z" fill="${F}" ${O}/>`,
+  soup:(F,D)=>`<path d="M36,30 q-6,-8 0,-14 q6,-6 0,-12 M52,30 q-6,-8 0,-14 q6,-6 0,-12 M68,30 q-6,-8 0,-14 q6,-6 0,-12" fill="none" stroke="${F==='#f5f3ec'?D:F}" stroke-width="3" opacity=".8"/>
+    <path d="M12,44 H88 Q88,86 50,90 Q12,86 12,44 Z" fill="${F}" ${O}/><ellipse cx="50" cy="44" rx="38" ry="7" fill="${F}" ${O}/>
+    <ellipse cx="50" cy="44" rx="31" ry="4" fill="${D}" opacity=".35"/><path d="M70,42 L92,20" stroke="#111" stroke-width="6" stroke-linecap="round"/><path d="M70,42 L92,20" stroke="${F}" stroke-width="3" stroke-linecap="round"/>`,
+  tram:(F,D)=>`<path d="M50,26 L62,8 M54,8 H76" stroke="${D}" stroke-width="2.5"/><rect x="12" y="26" width="76" height="52" rx="9" fill="${F}" ${O}/>
+    <rect x="20" y="34" width="16" height="16" rx="2" fill="${D}" opacity=".55"/><rect x="42" y="34" width="16" height="16" rx="2" fill="${D}" opacity=".55"/><rect x="64" y="34" width="16" height="16" rx="2" fill="${D}" opacity=".55"/>
+    <text x="50" y="70" font-size="13" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" fill="${D}">0</text>
+    <circle cx="28" cy="84" r="7" fill="${D}"/><circle cx="72" cy="84" r="7" fill="${D}"/><path d="M4,93 H96" stroke="${D}" stroke-width="2"/>`,
+  spoon:(F)=>`<rect x="45" y="40" width="10" height="56" rx="5" fill="${F}" ${O}/><ellipse cx="50" cy="24" rx="15" ry="21" fill="${F}" ${O}/>`,
+  key:(F)=>`<path fill-rule="evenodd" d="M14,50 a18,18 0 1 0 36,0 a18,18 0 1 0 -36,0 Z M24,50 a8,8 0 1 0 16,0 a8,8 0 1 0 -16,0 Z" fill="${F}" ${O}/>
+    <path d="M49,45 H92 V55 H88 V70 H80 V55 H74 V66 H66 V55 H49 Z" fill="${F}" ${O}/>`,
+  crown:(F,D)=>`<path d="M14,74 L18,30 L34,52 L50,20 L66,52 L82,30 L86,74 Z" fill="${F}" ${O}/><rect x="12" y="72" width="76" height="14" rx="2" fill="${F}" ${O}/>
+    <circle cx="18" cy="28" r="4" fill="${F}" ${O}/><circle cx="50" cy="18" r="4" fill="${F}" ${O}/><circle cx="82" cy="28" r="4" fill="${F}" ${O}/>
+    <circle cx="32" cy="79" r="3.5" fill="${D}"/><circle cx="50" cy="79" r="3.5" fill="${D}"/><circle cx="68" cy="79" r="3.5" fill="${D}"/>`
+};
+function charge(type, tinct, x, y, s, att){
+  const F = T[tinct], D = tinct==='sable' ? T.argent : T.sable;
+  const tr = { rampant:'rotate(-28 50 50)', sejant:'translate(0 8) scale(1 .85)', reguardant:'translate(100 0) scale(-1 1)',
+               inverted:'rotate(180 50 50)', bendwise:'rotate(45 50 50)' }[att] || '';
+  return `<g transform="translate(${x-s/2} ${y-s/2}) scale(${s/100})"><g transform="${tr}">${DRAW[type](F,D)}</g></g>`;
+}
+
+/* ---------- geometry ---------- */
+const SHIELD = 'M10,10 H190 V112 Q190,200 100,234 Q10,200 10,112 Z';
+const hasChief = st => st.ord==='chief' || st.c2.type!=='none';
+function arrangements(n){ return n==1 ? {auto:'(centred)'} : n==2 ? {fess:'in fess', pale:'in pale', bend:'in bend'}
+  : {auto:'two and one', one2:'one and two', fess:'in fess', pale:'in pale', bend:'in bend'}; }
+function positions(n, arr, chief){
+  let P, s;
+  if (n==1) { P=[[100,125]]; s=96; }
+  else if (n==2) { s=50; P = arr==='pale' ? [[100,90],[100,165]] : arr==='bend' ? [[62,80],[138,160]] : [[62,122],[138,122]]; }
+  else { s=44; P = { pale:[[100,74],[100,126],[100,180]], fess:[[48,120],[100,120],[152,120]], bend:[[52,72],[100,122],[148,172]],
+                     one2:[[100,80],[64,150],[136,150]] }[arr] || [[62,92],[138,92],[100,165]]; if (arr==='pale'||arr==='bend') s=38; }
+  if (chief) { P = P.map(([x,y])=>[x, 62 + (y-40)*0.8]); s*=0.82; }
+  return {P, s};
+}
+function ordinaryShape(o, f){
+  const r = (x,y,w,h,t='') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" stroke="#111" stroke-width="1.5" ${t}/>`;
+  return { bend: r(-100,98,400,44,'transform="rotate(51 100 120)"'), fess: r(-5,94,210,46), chief: r(-5,-5,210,67),
+    cross: r(78,-5,44,250)+r(-5,96,210,44), saltire: r(-100,100,400,38,'transform="rotate(51 100 120)"')+r(-100,100,400,38,'transform="rotate(-51 100 120)"'),
+    chevron:`<path d="M-5,196 L100,92 L205,196 L205,240 L100,136 L-5,240 Z" fill="${f}" stroke="#111" stroke-width="1.5"/>` }[o] || '';
+}
+function divisionShape(d, f){
+  const p = pts => `<polygon points="${pts}" fill="${f}" stroke="#111" stroke-width="1.2"/>`;
+  return { pale:p('100,0 200,0 200,240 100,240'), fess:p('0,118 200,118 200,240 0,240'), bend:p('0,0 200,246 0,246'),
+    quarterly:p('100,0 200,0 200,118 100,118')+p('0,118 100,118 100,240 0,240'), chevron:p('0,206 100,104 200,206 200,240 0,240') }[d] || '';
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function shieldSVG(st, id){
+  let g = `<defs><clipPath id="clip${id}"><path d="${SHIELD}"/></clipPath></defs><g clip-path="url(#clip${id})">`;
+  g += `<rect width="200" height="240" fill="${T[st.field]}"/>`;
+  if (st.div!=='none') g += divisionShape(st.div, T[st.field2]);
+  if (st.ord!=='none') g += ordinaryShape(st.ord, T[st.ordT]);
+  if (st.c1.type!=='none') { const {P,s} = positions(+st.c1.n, st.c1.arr, hasChief(st)); P.forEach(([x,y])=> g += charge(st.c1.type, st.c1.t, x, y, s, st.c1.att)); }
+  if (st.c2.type!=='none') { const n=+st.c2.n, xs = n==1?[100]:n==2?[66,134]:[50,100,150], s = n==3?40:46;
+    xs.forEach(x => g += charge(st.c2.type, st.c2.t, x, 32, s, st.c2.att)); }
+  g += `</g><path d="${SHIELD}" fill="url(#sheen${id})" stroke="#111" stroke-width="3.5"/>`;
+  g += `<defs><linearGradient id="sheen${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient></defs>`;
+  return g;
+}
+function achievementSVG(st, id='m'){
+  const GOOSE = (flip) => `<g transform="${flip?'translate(100 0) scale(-1 1)':''} rotate(-18 50 60)">${DRAW.goose('#f5f3ec','#1b1b1b','#e8891c')}</g>`;
+  const GREM = (flip) => `<g transform="${flip?'translate(100 0) scale(-1 1)':''}">${DRAW.gremlin('#6fae4a','#1b1b1b')}</g>`;
+  const pair = { geese:[GOOSE(1),GOOSE(0)], goosegrem:[GOOSE(1),GREM(0)], gremlins:[GREM(1),GREM(0)] }[st.sup];
+  let g = '';
+  if (pair) g += `<path d="M8,330 Q60,300 120,318 L280,318 Q340,300 392,330 L392,345 L8,345 Z" fill="#3f7a2e" stroke="#1d3d14" stroke-width="2"/>`
+    + `<g transform="translate(-4 150) scale(1.15)">${pair[0]}</g><g transform="translate(289 150) scale(1.15)">${pair[1]}</g>`;
+  if (st.crest!=='none') {
+    const a = T[st.field], b = T[st.c1.type!=='none' ? st.c1.t : st.ordT];
+    for (let i=0;i<6;i++) g += `<ellipse cx="${150+i*20}" cy="80" rx="11" ry="7" fill="${i%2?b:a}" stroke="#111" stroke-width="1.5"/>`;
+    const ct = st.c1.type!=='none' ? st.c1.t : 'or';
+    g += st.crest==='goose' || st.crest==='gremlin'
+      ? `<g transform="translate(166 8) scale(.68)">${(st.crest==='goose'?GOOSE:GREM)(0)}</g>`
+      : charge(st.crest, ct, 200, 46, 62, 'none');
+  }
+  g += `<g transform="translate(100 86)">${shieldSVG(st, id)}</g>`;
+  const m = esc((st.motto||'').toUpperCase()), long = m.length > 20;
+  g += `<path d="M58,358 L28,366 L42,378 L28,394 L62,388 Z M342,358 L372,366 L358,378 L372,394 L338,388 Z" fill="#d9c08a" stroke="#5a4126" stroke-width="2"/>
+    <path d="M56,352 Q200,336 344,352 L344,384 Q200,368 56,384 Z" fill="#f3e6c4" stroke="#5a4126" stroke-width="2"/>
+    <text x="200" y="370" text-anchor="middle" font-family="Palatino Linotype,Palatino,Georgia,serif" font-size="16" font-weight="bold" letter-spacing="2" fill="#8e1b1b" ${long?'textLength="270" lengthAdjust="spacingAndGlyphs"':''}>${m}</text>`;
+  return g;
+}
+
+/* ---------- blazon ---------- */
+function blazon(st){
+  const parts = [], notes = [];
+  const note = txt => { let i = notes.indexOf(txt); if (i<0) { notes.push(txt); i = notes.length-1; } return `<sup>${i+1}</sup>`; };
+  const field = st.div==='none' ? cap(st.field)+note(TMEAN[st.field])
+    : cap(DIVS[st.div])+note(DMEAN[st.div])+` ${st.field} and ${st.field2}`;
+  parts.push(field);
+  const chargeTxt = (c, isMain) => {
+    const n=+c.n, k=CH[c.type]; let t = `${NUMW[n]} ${n==1?k.s:k.p}` + note(k.m);
+    if (c.att!=='none') t += ` ${c.att}`+note(AMEAN[c.att]);
+    if (isMain && n>1 && !(n==3 && c.arr==='auto')) t += ' ' + (arrangements(n)[c.arr] || '');
+    return t + ' ' + c.t;
+  };
+  const otherOrd = st.ord!=='none' && st.ord!=='chief';
+  if (otherOrd) parts.push(`${ORDS[st.ord]}${note(OMEAN[st.ord])} ${st.ordT}`);
+  if (st.c1.type!=='none') parts.push((otherOrd?'surmounted by ':'') + chargeTxt(st.c1, true));
+  if (st.ord==='chief') parts.push(st.c2.type!=='none' ? `on a chief${note(OMEAN.chief)} ${st.ordT} ${chargeTxt(st.c2)}` : `a chief${note(OMEAN.chief)} ${st.ordT}`);
+  else if (st.c2.type!=='none') parts.push('in chief ' + chargeTxt(st.c2));
+  if (st.sup!=='none') notes.push(`Supported by ${SUPS[st.sup]} proper, who have been told to stand still and are not doing so.`);
+  if (st.motto) notes.push(`The motto, “${st.motto.toUpperCase()}”, is Latin. The College will not be taking questions.`);
+  const html = parts[0] + ', ' + parts.slice(1).join(', ') ;
+  return { html: html.replace(/, $/,'') + '.', text: (html.replace(/<sup>\d+<\/sup>/g,'').replace(/, $/,'')) + '.', notes };
+}
+const cap = s => s[0].toUpperCase()+s.slice(1);
+
+/* ---------- the rule of tincture ---------- */
+function rulings(st){
+  const out = [], hon = () => HON[Math.floor(Math.random()*HON.length)];
+  const clash = (a, b, what) => {
+    if (a===b) out.push(`${cap(what)} ${a} upon ${b}? It has vanished entirely, ${hon()}. The College cannot blazon what it cannot see.`);
+    else if (METAL.has(a)===METAL.has(b)) out.push(`One does not place ${a} upon ${b}, ${hon()}. ${METAL.has(a)?'Metal upon metal':'Colour upon colour'} is the gravest breach of decorum since the Soup Incident.`);
+  };
+  if (st.div!=='none' && st.field===st.field2) out.push(`A field ${DIVS[st.div]} ${st.field} and ${st.field} is merely ${st.field} with ambitions.`);
+  if (st.div==='none') {
+    if (st.ord!=='none') clash(st.ordT, st.field, 'the '+st.ord);
+    if (st.c1.type!=='none') clash(st.c1.t, st.field, 'the '+CH[st.c1.type].s);
+    if (st.c2.type!=='none' && st.ord!=='chief') clash(st.c2.t, st.field, 'the '+CH[st.c2.type].s);
+  }
+  if (st.c2.type!=='none' && st.ord==='chief') clash(st.c2.t, st.ordT, 'the '+CH[st.c2.type].s);
+  if (st.c1.type==='gremlin' && +st.c1.n===3) out.push('Three gremlins upon one shield. The College will be invoicing for the cables.');
+  return out;
+}
+
+/* ---------- UI wiring ---------- */
+const $ = s => document.querySelector(s);
+const get = k => k.split('.').reduce((o,p)=>o[p], S);
+const set = (k,v) => { const p=k.split('.'), last=p.pop(); p.reduce((o,q)=>o[q], S)[last] = v; };
+const fill = (sel, obj) => { sel.innerHTML = Object.entries(obj).map(([k,v])=>`<option value="${k}">${v}</option>`).join(''); };
+document.querySelectorAll('.sw').forEach(div => {
+  div.innerHTML = Object.keys(T).map(t=>`<button data-t="${t}" title="${t}" style="background:${T[t]}"></button>`).join('');
+  div.addEventListener('click', e => { const t=e.target.dataset.t; if (t) { set(div.dataset.key, t); update(); } });
+});
+fill($('#div'), DIVS); fill($('#ord'), ORDS); fill($('#sup'), SUPS); fill($('#crest'), CRESTS);
+document.querySelectorAll('.ctype').forEach((s,i)=>fill(s, Object.assign({none:i?'(nothing in chief)':'(no charge)'}, Object.fromEntries(Object.entries(CH).map(([k,v])=>[k,v.s])))));
+document.querySelectorAll('.cnum').forEach(s=>fill(s,{1:'one',2:'two',3:'three'}));
+document.querySelectorAll('.catt').forEach(s=>fill(s, ATTS));
+document.querySelectorAll('select[data-k]').forEach(sel => sel.addEventListener('change', () => {
+  const k = sel.dataset.k; set(k, k.endsWith('.n') ? +sel.value : sel.value);
+  if (k==='c1.n') S.c1.arr = Object.keys(arrangements(S.c1.n))[0];
+  update();
+}));
+$('#motto').addEventListener('input', e => { S.motto = e.target.value; update(); });
+$('#name').addEventListener('input', e => { S.name = e.target.value; });
+$('#suggest').onclick = () => { S.motto = MOTTOS[Math.floor(Math.random()*MOTTOS.length)]; update(); };
+
+function update(){
+  fill($('#arr1'), arrangements(+S.c1.n));
+  document.querySelectorAll('select[data-k]').forEach(sel => sel.value = String(get(sel.dataset.k)));
+  document.querySelectorAll('.sw').forEach(div => div.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t===get(div.dataset.key))));
+  $('#f2wrap').style.display = S.div==='none' ? 'none' : '';
+  $('#ordTwrap').style.display = S.ord==='none' ? 'none' : '';
+  $('#c2title').textContent = S.ord==='chief' ? 'On the chief' : 'In chief';
+  if (document.activeElement !== $('#motto')) $('#motto').value = S.motto;
+  $('#name').value = S.name;
+  $('#achv').innerHTML = achievementSVG(S);
+  const b = blazon(S);
+  $('#blazon').innerHTML = b.html;
+  $('#notes').innerHTML = b.notes.map(n=>`<li>${esc(n)}</li>`).join('');
+  const r = rulings(S);
+  $('#scold').innerHTML = r.length ? r.map(x=>`<p>${esc(x)}</p>`).join('')
+    : '<p class="ok">The Herald has examined these arms and finds nothing to object to. This is most irregular.</p>';
+}
+
+/* ---------- Roll of Arms ---------- */
+const ROLL_KEY = 'heraldry-roll';
+const loadRoll = () => { try { return JSON.parse(localStorage.getItem(ROLL_KEY)) || []; } catch { return []; } };
+function drawRoll(){
+  const roll = loadRoll();
+  $('#roll').innerHTML = roll.length ? roll.map((e,i)=>`<div class="entry" data-i="${i}" title="${esc(e.blazon)}"><span class="x" data-del="${i}">×</span>
+    <svg viewBox="0 0 400 410">${achievementSVG(e.state, 'r'+i)}</svg>${esc(e.name)}</div>`).join('')
+    : '<p style="grid-column:1/-1;font-size:.85rem;font-style:italic">The Roll is empty. The Herald is bored.</p>';
+}
+$('#roll').addEventListener('click', e => {
+  const roll = loadRoll();
+  if (e.target.dataset.del) { roll.splice(+e.target.dataset.del, 1); localStorage.setItem(ROLL_KEY, JSON.stringify(roll)); drawRoll(); return; }
+  const ent = e.target.closest('.entry'); if (!ent) return;
+  S = JSON.parse(JSON.stringify(roll[+ent.dataset.i].state)); update();
+  $('#proclaim').textContent = `The arms of ${roll[+ent.dataset.i].name} are retrieved from the Roll, slightly dusty.`;
+});
+$('#grant').onclick = () => {
+  const r = rulings(S), name = S.name.trim() || 'An Anonymous Armiger';
+  const roll = loadRoll(); roll.unshift({ name, state: JSON.parse(JSON.stringify(S)), blazon: blazon(S).text, date: new Date().toISOString() });
+  localStorage.setItem(ROLL_KEY, JSON.stringify(roll.slice(0, 40))); drawRoll();
+  $('#proclaim').textContent = r.length
+    ? `Arms granted to ${name}, under protest. The Herald has noted ${r.length} irregularit${r.length>1?'ies':'y'} in red ink.`
+    : `Be it known that ${name} is granted these arms, by authority of Gerald, Pursuivant, who honked once.`;
+  fanfare();
+};
+$('#random').onclick = () => {
+  const pick = o => { const k = Object.keys(o); return k[Math.floor(Math.random()*k.length)]; };
+  const metal = () => pick({or:1,argent:1}), colour = () => pick({gules:1,azure:1,vert:1,purpure:1,sable:1});
+  const fm = Math.random()<.4, f = fm?metal():colour(), on = () => fm?colour():metal();
+  S.field=f; S.div = Math.random()<.35 ? pick(DIVS) : 'none'; S.field2 = fm?colour():metal();
+  S.ord = Math.random()<.6 ? pick(ORDS) : 'none'; S.ordT = on();
+  S.c1 = { type: pick(CH), n: 1+Math.floor(Math.random()*3), t:on(), att: Math.random()<.5?'none':pick(ATTS) };
+  S.c1.arr = Object.keys(arrangements(S.c1.n))[0];
+  S.c2 = { type: Math.random()<.4 ? pick(CH) : 'none', n: 1+Math.floor(Math.random()*3), t: S.ord==='chief' ? (METAL.has(S.ordT)?colour():metal()) : on(), att:'none' };
+  S.sup = pick(SUPS); S.crest = pick(CRESTS); S.motto = MOTTOS[Math.floor(Math.random()*MOTTOS.length)];
+  $('#proclaim').textContent = 'The Herald has devised something. He seems pleased with himself.';
+  update();
+};
+$('#export').onclick = () => {
+  const svg = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 410" width="800" height="820">\n<title>${esc(blazon(S).text)}</title>\n${achievementSVG(S,'x')}\n</svg>`;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([svg], {type:'image/svg+xml'}));
+  a.download = ((S.name.trim()||'arms').replace(/[^\w-]+/g,'-').toLowerCase()) + '.svg'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+};
+
+/* ---------- the Herald's trumpet (original flourish) ---------- */
+let ac = null, muted = localStorage.getItem('heraldry-mute')==='1';
+const muteBtn = $('#mute');
+const showMute = () => muteBtn.textContent = muted ? 'trumpet: muted' : 'trumpet: on';
+muteBtn.onclick = () => { muted = !muted; localStorage.setItem('heraldry-mute', muted?'1':'0'); showMute(); };
+showMute();
+function brass(out, t, midi, d, g){
+  const f = 440*Math.pow(2,(midi-69)/12), o = ac.createOscillator(), o2 = ac.createOscillator(), lp = ac.createBiquadFilter(), v = ac.createGain();
+  const lfo = ac.createOscillator(), lg = ac.createGain();
+  o.type='sawtooth'; o2.type='square'; o.frequency.value=f; o2.frequency.value=f*1.004;
+  lfo.frequency.value=5.5; lg.gain.setValueAtTime(0,t); lg.gain.linearRampToValueAtTime(f*.007,t+d); lfo.connect(lg); lg.connect(o.frequency); lg.connect(o2.frequency);
+  lp.type='lowpass'; lp.Q.value=3; lp.frequency.setValueAtTime(f*1.2,t); lp.frequency.linearRampToValueAtTime(f*7,t+.04); lp.frequency.exponentialRampToValueAtTime(f*3,t+d);
+  v.gain.setValueAtTime(0,t); v.gain.linearRampToValueAtTime(g,t+.025); v.gain.setValueAtTime(g*.8,t+Math.max(.03,d-.06)); v.gain.linearRampToValueAtTime(0,t+d);
+  o.connect(lp); o2.connect(lp); lp.connect(v); v.connect(out);
+  [o,o2,lfo].forEach(x=>{ x.start(t); x.stop(t+d+.05); });
+}
+function fanfare(){
+  if (muted) return;
+  ac = ac || new (window.AudioContext||window.webkitAudioContext)(); if (ac.state==='suspended') ac.resume();
+  const out = ac.createGain(); out.gain.value = .35; out.connect(ac.destination);
+  let t = ac.currentTime + .05;
+  const tune = [[65,.11],[65,.11],[70,.22],[65,.11],[70,.11],[74,.33],[72,.11],[74,.11],[77,.8]];
+  tune.forEach(([m,d],i) => { brass(out, t, m, d*.95, .16); if (i===tune.length-1) { brass(out, t, 74, d, .1); brass(out, t, 70, d, .08); } t += d; });
+}
+
+update(); drawRoll();
+</script>
+</body>
+</html>
