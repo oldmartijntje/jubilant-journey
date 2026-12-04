@@ -296,6 +296,16 @@ const gossip = async s => {
   if (acks.length) scoops.push(`OVERHEARD ON THE PORCH: "${pick(acks).note}". ${s.name.toUpperCase()} HAS QUESTIONS.`);
   const seen = ev.filter(e => e.kind === 'seen').length;
   if (seen) scoops.push(`CURATOR "SAW THE LIGHT" ${seen} TIME${seen > 1 ? 'S' : ''}. SPIRITUALLY? NO. VIA A HOOK.`);
+  // the doorbell (rings and answers)
+  const rings = ev.filter(e => e.kind === 'ring'), answers = ev.filter(e => e.kind === 'answer');
+  if (rings.length) {
+    const r = rings[rings.length - 1], a = answers.find(x => x.t >= r.t);
+    const secs = a ? Math.max(1, Math.round((a.t - r.t) / 1000)) : null;
+    scoops.push(rings.length > 2
+      ? `DOORBELL RUNG ${rings.length} TIMES. NEIGHBOURS ALARMED. ${s.name.toUpperCase()} DENIES EVERYTHING (${s.name.toUpperCase()} RANG ONE OF THEM).`
+      : `DING DONG! ${r.by.toUpperCase()} AT THE DOOR${r.note ? `, WHISPERING "${r.note.toUpperCase()}" THROUGH THE LETTERBOX` : ''}. ` +
+        (secs ? `CURATOR ANSWERED IN ${secs} SECONDS WITH "${(a.note || 'coming!').toUpperCase()}". SUSPICIOUSLY EAGER.` : 'NOBODY HAS ANSWERED. A CANDLE FLICKERS. THE PLOT THICKENS.'));
+  }
   const names = [...new Set(ev.map(e => e.by))].filter(n => !/claude|test/i.test(n));
   if (names.length) scoops.push(`SPOTTED AT THE SWITCH: ${names.slice(0, 3).map(n => n.toUpperCase()).join(', ')}. FASHION VERDICT: BOLD.`);
   if (!scoops.length) scoops.push('A QUIET WEEK ON THE PORCH. TOO QUIET. BLOOP SUSPECTS THE DOORMAT.');
