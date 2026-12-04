@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Claw That Has Had A Long Day</title>
+<link rel="stylesheet" href="../fa-omp/dist/fa-omp.css">
+<style>
+  :root { --bg:#14091f; --panel:#221338; --ink:#fbefd9; --dim:#b09cc9; --pink:#ff4fa3; --cyan:#3ff0e0; --gold:#ffd23f; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; color:var(--ink); background:radial-gradient(ellipse at top,#341a52 0%,var(--bg) 65%);
+    font:15px/1.4 "Trebuchet MS","Segoe UI",system-ui,sans-serif; }
+  a.back { position:absolute; left:14px; top:12px; color:var(--dim); text-decoration:none; }
+  a.back:hover { color:var(--cyan); }
+  header { text-align:center; padding:16px 10px 2px; }
+  h1 { margin:0; font:italic 900 40px/1 "Arial Black",Impact,sans-serif; color:var(--gold);
+    text-shadow:0 0 6px var(--gold),0 0 22px #ffd23f77,3px 3px 0 #4a2a00; }
+  .tag { margin:4px 0 0; color:var(--dim); font-style:italic; }
+  main { max-width:900px; margin:0 auto; padding:10px 14px 30px; display:grid; grid-template-columns:auto 1fr; gap:16px; }
+  @media (max-width:760px){ main { grid-template-columns:1fr; } }
+  canvas#cab { display:block; width:min(480px,100%); height:auto; border-radius:14px; touch-action:none;
+    box-shadow:0 0 0 4px #5a2f86,0 0 40px #ff4fa344; }
+  #ticker { margin-top:8px; min-height:2.8em; background:#0c0614; border:2px solid #3b2260; border-radius:8px; padding:6px 10px;
+    font:bold 14px/1.35 "Courier New",monospace; color:var(--cyan); max-width:480px; }
+  .controls { display:flex; gap:8px; margin-top:10px; align-items:center; flex-wrap:wrap; max-width:480px; }
+  button { font:bold 15px "Trebuchet MS",sans-serif; color:var(--ink); background:var(--panel); border:2px solid #5a2f86;
+    border-radius:10px; padding:10px 14px; cursor:pointer; user-select:none; touch-action:none; }
+  button:hover { border-color:var(--cyan); }
+  button:active, button.held { transform:translateY(2px); background:#3a1f5c; }
+  #drop { background:#c2185b; border-color:#ff4fa3; border-radius:50%; width:74px; height:74px; font-size:16px; box-shadow:0 4px 0 #6d0c33; }
+  #coin { background:#6b4d00; border-color:var(--gold); }
+  .stick { font-size:20px; width:52px; }
+  aside { background:#1a0e2b; border:2px solid #3b2260; border-radius:12px; padding:12px; align-self:start; }
+  aside h2 { margin:0 0 6px; font-size:18px; color:var(--pink); display:flex; align-items:center; gap:6px; }
+  .stat { display:flex; justify-content:space-between; font:bold 16px "Courier New",monospace; margin:3px 0; }
+  .stat b { color:var(--gold); }
+  #shelf { display:flex; flex-wrap:wrap; gap:6px; min-height:60px; margin:8px 0; padding:6px; background:#0c0614;
+    border-radius:8px; border-bottom:6px solid #6b3f1d; }
+  #shelf canvas { width:48px; height:48px; background:#ffffff0d; border-radius:6px; }
+  #shelf .empty { color:var(--dim); font-style:italic; font-size:13px; }
+  .small { font-size:12px; color:var(--dim); }
+  .small button { padding:4px 8px; font-size:12px; }
+  kbd { background:#2d1a45; border-radius:4px; padding:0 4px; font-size:12px; }
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">&larr; museum</a>
+<header>
+  <h1>THE CLAW</h1>
+  <p class="tag">it has had a long day. please be gentle. it will not be gentle back.</p>
+</header>
+<main>
+  <section>
+    <canvas id="cab" width="480" height="620" aria-label="Claw machine cabinet"></canvas>
+    <div id="ticker">INSERT COIN. The claw is resting its eyes.</div>
+    <div class="controls">
+      <button id="left" class="stick" aria-label="Move left">&#9664;</button>
+      <button id="right" class="stick" aria-label="Move right">&#9654;</button>
+      <button id="drop">DROP</button>
+      <button id="coin">INSERT COIN</button>
+      <button id="mute" aria-label="Mute">&#128266;</button>
+    </div>
+    <p class="small"><kbd>&larr;</kbd><kbd>&rarr;</kbd> move &middot; <kbd>&darr;</kbd>/<kbd>space</kbd> drop &middot; <kbd>C</kbd> coin &middot; <kbd>M</kbd> mute</p>
+  </section>
+  <aside>
+    <h2><span class="fa-omp fa-omp-claude-slot-lever"></span> Cabinet</h2>
+    <div class="stat">CREDITS <b id="credits">0</b></div>
+    <div class="stat">TIME <b id="time">--</b></div>
+    <div class="stat">GRIP <b id="grip">??</b></div>
+    <div class="stat">GOES <b id="goes">0</b></div>
+    <h2 style="margin-top:12px"><span class="fa-omp fa-omp-claude-crown"></span> Prize shelf</h2>
+    <div id="shelf"></div>
+    <div class="small">Prizes persist in localStorage, like a grudge. <button id="clear">clear shelf</button></div>
+    <p class="small">Odds of grip: <i>"vibes-based"</i>. The plush Bloop is rare and does not consent to being won.</p>
+  </aside>
+</main>
+<script>
+"use strict";
+const cv = document.getElementById('cab'), cx = cv.getContext('2d');
+const W = 480, H = 620, RAIL = 92, FLOOR = 556, CHUTE_X = 66, CHUTE_R = 106, MIN_X = CHUTE_X, MAX_X = 432;
+const $ = id => document.getElementById(id);
+const rnd = (a, b) => a + Math.random() * (b - a);
+const TYPES = {
+  gerald:   { name: 'Plush Gerald', r: 30, w: 3 },
+  semi:     { name: 'Plush Semicolon', r: 24, w: 3 },
+  tram:     { name: 'Tiny Tram', r: 25, w: 3 },
+  soup:     { name: 'Soup Can', r: 22, w: 3 },
+  duck:     { name: 'Rubber Duck', r: 22, w: 3 },
+  esc:      { name: 'Esc Keycap', r: 20, w: 3 },
+  bloop:    { name: 'Plush Bloop (RARE)', r: 22, w: 0 },
+};
+
+/* ---------------- prize drawing ---------------- */
+function blob(c, x, y, rx, ry, fill, rot = 0) { c.beginPath(); c.ellipse(x, y, rx, ry, rot, 0, 7); c.fillStyle = fill; c.fill(); }
+function drawPrize(c, type, x, y, r, t = 0, opt = {}) {
+  c.save(); c.translate(x, y); const s = r / 24; c.scale(s, s); c.lineWidth = 2; c.strokeStyle = '#0006';
+  if (type === 'gerald') {
+    blob(c, 2, 6, 22, 15, '#f4f1ea'); c.stroke();
+    c.beginPath(); c.moveTo(-10, 0); c.quadraticCurveTo(-20, -20, -10, -24); c.lineWidth = 9; c.strokeStyle = '#f4f1ea'; c.stroke();
+    blob(c, -9, -24, 8, 7, '#f4f1ea'); c.fillStyle = '#ff9a1f'; c.beginPath(); c.moveTo(-15, -25); c.lineTo(-26, -22); c.lineTo(-15, -20); c.fill();
+    blob(c, -9, -26, 1.8, 1.8, '#222'); blob(c, 8, 4, 10, 6, '#ddd8cc', -.3);
+  } else if (type === 'semi') {
+    const gap = opt.split ? 10 : 0;
+    blob(c, 0, -11 - gap, 9, 9, '#a46bff'); c.stroke(); blob(c, -3, -13 - gap, 2.5, 2.5, '#fff8');
+    c.beginPath(); c.arc(0, 10, 9, 0, 7); c.moveTo(8, 12); c.quadraticCurveTo(6, 24, -6, 26); c.lineTo(-2, 16); c.closePath();
+    c.fillStyle = '#a46bff'; c.fill(); c.stroke(); blob(c, -3, 7, 2.5, 2.5, '#fff8');
+  } else if (type === 'tram') {
+    c.fillStyle = '#ffcc33'; c.fillRect(-24, -14, 48, 26); c.strokeRect(-24, -14, 48, 26);
+    c.fillStyle = '#7fd0ff'; for (let i = -20; i < 20; i += 13) c.fillRect(i, -10, 9, 9);
+    c.fillStyle = '#c0392b'; c.fillRect(-24, 4, 48, 4);
+    blob(c, -13, 14, 5, 5, '#333'); blob(c, 13, 14, 5, 5, '#333');
+    c.beginPath(); c.moveTo(0, -14); c.lineTo(-6, -24); c.lineTo(6, -24); c.strokeStyle = '#333'; c.stroke();
+  } else if (type === 'soup') {
+    c.fillStyle = '#d9dde0'; c.fillRect(-15, -20, 30, 40); blob(c, 0, -20, 15, 4, '#eef'); blob(c, 0, 20, 15, 4, '#bbc');
+    c.fillStyle = '#d32f2f'; c.fillRect(-15, -12, 30, 12); c.fillStyle = '#fff'; c.fillRect(-15, 0, 30, 12);
+    c.fillStyle = '#d32f2f'; c.font = 'bold 9px sans-serif'; c.textAlign = 'center'; c.fillText('SOUP', 0, 10);
+    c.fillStyle = '#fff'; c.fillText('~~~', 0, -3);
+  } else if (type === 'duck') {
+    blob(c, 2, 8, 20, 14, '#ffd93b'); c.stroke(); blob(c, -6, -10, 11, 11, '#ffd93b'); c.stroke();
+    c.fillStyle = '#ff8a1f'; c.beginPath(); c.ellipse(-17, -8, 7, 3.5, 0, 0, 7); c.fill();
+    blob(c, -9, -13, 2, 2, '#222'); blob(c, 9, 6, 8, 5, '#f5c400', .4);
+  } else if (type === 'esc') {
+    c.fillStyle = '#5b5b66'; c.beginPath(); c.roundRect(-20, -16, 40, 36, 6); c.fill();
+    c.fillStyle = '#e9e9ef'; c.beginPath(); c.roundRect(-15, -18, 30, 28, 5); c.fill(); c.stroke();
+    c.fillStyle = '#333'; c.font = 'bold 12px sans-serif'; c.textAlign = 'center'; c.fillText('Esc', 0, 0);
+  } else if (type === 'bloop') {
+    const wob = Math.sin(t * 9) * 2;
+    c.beginPath(); c.moveTo(-20, 18);
+    for (let i = 0; i <= 8; i++) { const a = Math.PI + i * Math.PI / 8; c.lineTo(Math.cos(a) * (20 + (i % 2 ? wob : -wob)), Math.sin(a) * 22 + 6); }
+    c.lineTo(20, 18); for (let i = 0; i < 4; i++) c.quadraticCurveTo(15 - i * 10, 26 + wob, 10 - i * 10, 18);
+    c.fillStyle = '#7ee36a'; c.fill(); c.stroke();
+    blob(c, -7, -2, 5, 6, '#fff'); blob(c, 7, -2, 5, 6, '#fff');
+    blob(c, -6 + wob * .5, -1, 2.4, 2.8, '#111'); blob(c, 8 + wob * .5, -1, 2.4, 2.8, '#111');
+    c.fillStyle = '#ffd23f'; c.font = 'bold 10px sans-serif'; c.fillText('★', 14, -16);
+  }
+  c.restore();
+}
+
+/* ---------------- state ---------------- */
+let prizes = [], chute = [], held = null, popups = [];
+const claw = { x: CHUTE_X, y: RAIL + 30, vx: 0, open: 1, swing: 0, swingV: 0, state: 'idle', timer: 0, grip: 0, targetY: 0, lastVx: 0 };
+let credits = +localStorage.getItem('claw-credits') || 0, goes = +localStorage.getItem('claw-goes') || 0;
+let shelf = JSON.parse(localStorage.getItem('claw-shelf') || '[]');
+let goTime = 0, keys = { left: false, right: false }, tNow = 0, msgTimer = 0;
+
+function spawnPile() {
+  const bag = []; for (const k in TYPES) for (let i = 0; i < TYPES[k].w; i++) bag.push(k);
+  bag.sort(() => Math.random() - .5);
+  bag.length = 15; bag.push('bloop');
+  for (const k of prizes) if (k.type === 'bloop') bag.pop();
+  for (const type of bag) prizes.push({ type, r: TYPES[type].r, x: rnd(CHUTE_R + 26, MAX_X + 10), y: rnd(150, 300), vy: 0, ty: FLOOR, hide: false });
+  relayout();
+}
+function relayout() {
+  const order = [...prizes].sort((a, b) => (b.hide - a.hide) || (b.y - a.y));
+  const placed = [];
+  for (const p of order) {
+    p.x = Math.max(CHUTE_R + p.r, Math.min(W - 26 - p.r, p.x));
+    let ty = FLOOR - p.r;
+    for (const o of placed) { const dx = Math.abs(p.x - o.x), rr = (p.r + o.r) * .85; if (dx < rr) ty = Math.min(ty, o.ty - Math.sqrt(rr * rr - dx * dx)); }
+    p.ty = ty; placed.push(p);
+  }
+}
+function save() {
+  localStorage.setItem('claw-credits', credits); localStorage.setItem('claw-goes', goes);
+  localStorage.setItem('claw-shelf', JSON.stringify(shelf.slice(-60)));
+}
+function say(t) { $('ticker').textContent = t; msgTimer = 4; }
+function pop(text, x, y, col = '#fff') { popups.push({ text, x, y, col, life: 1.6 }); }
+
+/* ---------------- audio ---------------- */
+let ac = null, master, music, whirr, whirrG, muted = localStorage.getItem('claw-muted') === '1';
+const mf = m => 440 * 2 ** ((m - 69) / 12);
+function initAudio() {
+  if (ac) return; ac = new (window.AudioContext || window.webkitAudioContext)();
+  master = ac.createGain(); master.gain.value = muted ? 0 : .55; master.connect(ac.destination);
+  music = ac.createGain(); music.gain.value = .16; music.connect(master);
+  whirr = ac.createOscillator(); whirr.type = 'sawtooth'; whirr.frequency.value = 70;
+  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520;
+  whirrG = ac.createGain(); whirrG.gain.value = 0; whirr.connect(lp).connect(whirrG).connect(master); whirr.start();
+  startMusic();
+}
+function tone(f, t, d, type = 'square', v = .2, dest = master, slide) {
+  const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g).connect(dest); o.start(t); o.stop(t + d + .05); return o;
+}
+function noise(t, d, v = .3, freq = 400, dest = master) {
+  const b = ac.createBuffer(1, ac.sampleRate * d, ac.sampleRate), a = b.getChannelData(0);
+  for (let i = 0; i < a.length; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / a.length);
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = b; f.type = 'lowpass'; f.frequency.value = freq; g.gain.value = v; s.connect(f).connect(g).connect(dest); s.start(t);
+}
+const SFX = {
+  coin()  { const t = ac.currentTime; tone(988, t, .08, 'square', .15); tone(1319, t + .08, .25, 'square', .15); },
+  clunk() { const t = ac.currentTime; noise(t, .18, .5, 300); tone(90, t, .2, 'sine', .4, master, 40); },
+  honk()  { const t = ac.currentTime; tone(420, t, .16, 'square', .18, master, 310); tone(400, t + .2, .22, 'square', .18, master, 280); },
+  squeak(){ const t = ac.currentTime; tone(900, t, .12, 'sine', .2, master, 1700); tone(1500, t + .13, .1, 'sine', .15, master, 2200); },
+  slip()  { const t = ac.currentTime; tone(700, t, .3, 'triangle', .18, master, 160); },
+  win() {
+    const t = ac.currentTime; [72, 76, 79, 84, 88, 91, 96].forEach((m, i) => tone(mf(m), t + i * .07, .16, 'square', .14));
+    [84, 88, 91].forEach(m => tone(mf(m), t + .55, .6, 'triangle', .12));
+  },
+  lose() {
+    const t = ac.currentTime; [67, 66, 65].forEach((m, i) => tone(mf(m), t + i * .38, .34, 'sawtooth', .12));
+    const o = tone(mf(64), t + 1.14, 1.2, 'sawtooth', .12), l = ac.createOscillator(), lg = ac.createGain();
+    l.frequency.value = 6; lg.gain.value = 9; l.connect(lg).connect(o.frequency); l.start(t + 1.3); l.stop(t + 2.4);
+  },
+};
+function sfx(n) { if (ac) SFX[n](); }
+// jaunty original chiptune: 8 bars, 16 steps each, at 144 bpm
+const CHORDS = [[48, 0], [45, 1], [41, 0], [43, 0], [48, 0], [45, 1], [41, 0], [43, 0]];
+const RHYTHM = [0, 2, 1, 2, -1, 3, 2, 1, 0, -1, 2, 3, 4, -1, 3, -1];
+const RHYTHM_B = [4, -1, 3, 2, 1, -1, 2, -1, 3, 2, 1, 0, 1, -1, -1, -1];
+let step = 0, nextT = 0;
+function startMusic() {
+  nextT = ac.currentTime + .1;
+  setInterval(() => {
+    const sp = 60 / 144 / 4;
+    while (nextT < ac.currentTime + .15) {
+      const bar = Math.floor(step / 16) % 8, s = step % 16, [root, minor] = CHORDS[bar];
+      const tones = [0, minor ? 3 : 4, 7, 12, minor ? 15 : 16].map(i => root + 24 + i);
+      const idx = (bar % 4 === 3 ? RHYTHM_B : RHYTHM)[s];
+      if (idx >= 0) tone(mf(tones[idx]), nextT, sp * 1.6, 'square', .12, music);
+      if (s % 2 === 0) tone(mf(root - 12 + [0, 12, 7, 12][(s / 2) % 4]), nextT, sp * 1.8, 'triangle', .3, music);
+      if (s % 4 === 2) noise(nextT, .04, .25, 7000, music);
+      nextT += sp; step++;
+    }
+  }, 40);
+}
+function setMute(m) {
+  muted = m; localStorage.setItem('claw-muted', m ? '1' : '0'); $('mute').innerHTML = m ? '&#128263;' : '&#128266;';
+  if (ac) master.gain.setTargetAtTime(m ? 0 : .55, ac.currentTime, .05);
+}
+
+/* ---------------- game flow ---------------- */
+function insertCoin() {
+  credits++; sfx('coin'); save(); say(credits === 1 ? 'Coin accepted. The claw stirs, groans, and cracks its knuckles.' : `Credits: ${credits}. The claw notes your optimism.`);
+}
+function startGo() {
+  if (claw.state !== 'idle') return false;
+  if (credits <= 0) { say('No credits. The claw will not work for exposure.'); return false; }
+  credits--; goes++; save(); claw.state = 'aim'; goTime = 30; claw.grip = 0;
+  say('30 seconds! Steer with the arrows, then DROP.'); return true;
+}
+function drop() {
+  if (claw.state === 'idle') { if (!startGo()) return; }
+  if (claw.state !== 'aim') return;
+  claw.state = 'drop'; let ty = FLOOR - 8;
+  for (const p of prizes) if (Math.abs(p.x - claw.x) < p.r * .9) ty = Math.min(ty, p.y - p.r + 14);
+  claw.targetY = Math.max(ty, RAIL + 60);
+  const b = prizes.find(p => p.type === 'bloop');
+  if (b && Math.abs(b.x - claw.x) < 90 && Math.random() < .8) {
+    b.hide = true; b.x = claw.x < 270 ? rnd(330, MAX_X) : rnd(CHUTE_R + 30, 200); relayout(); sfx('squeak');
+    pop('*scurry*', b.x, b.y - 30, '#7ee36a'); say('The plush Bloop saw you coming and burrowed under the pile.');
+  }
+}
+function closeClaw() {
+  claw.state = 'close'; claw.timer = .5;
+}
+function grab() {
+  let best = null, bd = 1e9;
+  for (const p of prizes) {
+    const dx = Math.abs(p.x - claw.x), dy = Math.abs(p.y - (claw.y + 18));
+    if (dx < p.r + 8 && dy < p.r + 22 && dy + dx < bd) { bd = dy + dx; best = p; }
+  }
+  claw.grip = rnd(.08, .8);
+  $('grip').textContent = Math.round(claw.grip * 100) + '%';
+  if (!best) { say(`The claw closes majestically on nothing. Grip ${Math.round(claw.grip * 100)}% of nothing.`); return; }
+  if (Math.abs(best.x - claw.x) > best.r * .6) claw.grip *= .5;
+  if (best.hide && Math.random() < .7) { say('A pair of green eyes blinks from the pile. Nope.'); return; }
+  held = best; prizes.splice(prizes.indexOf(best), 1); best.hide = false; relayout(); best.held = 0;
+  if (best.type === 'gerald') { sfx('honk'); pop('HONK!', claw.x, claw.y - 10, '#fff'); say('Gerald HONKS at the indignity.'); }
+  else if (best.type === 'bloop') { sfx('squeak'); say('You grabbed the plush Bloop!! It is wriggling furiously.'); }
+  else say(`Got the ${TYPES[best.type].name}... loosely. Grip ${Math.round(claw.grip * 100)}%. The claw sighs.`);
+}
+function letGo(reason) {
+  const p = held; held = null; if (!p) return;
+  p.x = claw.x + Math.sin(claw.swing) * 30; p.y = claw.y + 20 + p.r; p.vy = 0;
+  if (p.type === 'semi') p.split = 1;
+  if (p.x < CHUTE_R) { p.x = Math.max(p.x, 30 + p.r); chute.push(p); }
+  else { if (p.type === 'bloop') { p.hide = true; p.x = rnd(CHUTE_R + 30, MAX_X); } prizes.push(p); relayout(); }
+  if (reason) { sfx(p.type === 'bloop' ? 'squeak' : 'slip'); say(reason); pop('whoops', p.x, p.y - 20, '#ff4fa3'); }
+}
+function win(p) {
+  shelf.push(p.type); save(); renderShelf(); sfx('win');
+  pop(p.type === 'bloop' ? 'LEGENDARY!!!' : 'WINNER!', 240, 300, '#ffd23f');
+  say(p.type === 'bloop' ? 'YOU WON THE PLUSH BLOOP. The claw is as surprised as you are.' :
+      p.type === 'semi' ? 'Both halves of the semicolon! A complete thought; truly.' : `You won the ${TYPES[p.type].name}! The claw takes no credit.`);
+  if (p.type === 'gerald') setTimeout(() => sfx('honk'), 900);
+  claw.won = true;
+}
+function slipChance(dt) {
+  const p = held; if (!p) return;
+  p.held += dt;
+  if (p.type === 'semi' && p.held > .4 && !p.tried) {
+    p.tried = true; if (Math.random() < .88) return letGo('The semicolon slipped right through the prongs. It is two pieces; what did you expect.');
+  }
+  if (p.type === 'bloop' && p.held > rnd(.3, 2) && Math.random() < .03) return letGo('The Bloop wriggled free and dove back under the pile, giggling.');
+  const rate = (1 - claw.grip) ** 2 * .9 * (.6 + Math.abs(claw.swing) * 2.5);
+  if (Math.random() < rate * dt) letGo(['The claw got tired.', 'The claw remembered an email it forgot to send.', 'Grip has left the building.', 'The claw yawned. The prize fell.'][Math.floor(Math.random() * 4)]);
+}
+
+/* ---------------- update ---------------- */
+function update(dt) {
+  tNow += dt;
+  const c = claw, oldX = c.x;
+  if (c.state === 'aim') {
+    goTime -= dt; const dir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+    c.x = Math.max(MIN_X, Math.min(MAX_X, c.x + dir * 160 * dt));
+    if (goTime <= 0) { goTime = 0; say("Time's up! The claw drops itself, resentfully."); drop(); }
+  } else if (c.state === 'drop') {
+    c.y += 170 * dt; if (c.y >= c.targetY) { c.y = c.targetY; sfx('clunk'); closeClaw(); }
+  } else if (c.state === 'close') {
+    c.timer -= dt; c.open = Math.max(.15, c.timer / .5);
+    if (c.timer <= 0) { grab(); c.state = 'lift'; }
+  } else if (c.state === 'lift') {
+    c.y -= 120 * dt; slipChance(dt);
+    if (c.y <= RAIL + 30) {
+      c.y = RAIL + 30; c.state = 'return';
+      if (held && claw.grip < .25 && Math.random() < .6) letGo('The claw went limp at the top. Classic. Absolutely classic.');
+    }
+  } else if (c.state === 'return') {
+    c.x -= 110 * dt; slipChance(dt);
+    if (c.x <= CHUTE_X) { c.x = CHUTE_X; c.state = 'release'; c.timer = .5; }
+  } else if (c.state === 'release') {
+    c.timer -= dt; c.open = Math.min(1, c.open + dt * 3);
+    if (held && c.open > .6) letGo();
+    if (c.timer <= 0) { c.state = 'settle'; c.timer = 1.6; }
+  } else if (c.state === 'settle') {
+    c.timer -= dt;
+    if (c.timer <= 0) {
+      if (!c.won) { sfx('lose'); if (msgTimer <= 0) say('No prize. The claw shrugs. INSERT COIN to try again.'); }
+      c.won = false; c.state = 'idle'; $('grip').textContent = '??';
+      if (prizes.length < 8) spawnPile();
+    }
+  }
+  if (c.state !== 'close' && c.state !== 'release' && c.state !== 'settle') c.open = Math.min(1, c.open + dt * 2);
+  // pendulum wobble driven by carriage acceleration
+  const vx = (c.x - oldX) / Math.max(dt, 1e-4), ax = (vx - c.lastVx) / Math.max(dt, 1e-4); c.lastVx = vx;
+  c.swingV += (-c.swing * 40 - c.swingV * 2.2 - ax * .0016 + (c.state === 'lift' ? Math.sin(tNow * 13) * .3 : 0)) * dt;
+  c.swing = Math.max(-.6, Math.min(.6, c.swing + c.swingV * dt));
+  if (ac) {
+    const moving = Math.abs(vx) > 1 || c.state === 'drop' || c.state === 'lift';
+    whirrG.gain.setTargetAtTime(moving ? .07 : 0, ac.currentTime, .04);
+    whirr.frequency.setTargetAtTime(c.state === 'drop' ? 55 : c.state === 'lift' ? 95 : 72, ac.currentTime, .05);
+  }
+  // physics-ish settling
+  for (const p of prizes) {
+    if (p.y < p.ty) { p.vy += 1100 * dt; p.y = Math.min(p.ty, p.y + p.vy * dt); if (p.y === p.ty) { if (p.vy > 300) p.vy *= -.25; else p.vy = 0; } }
+    else { p.y += (p.ty - p.y) * Math.min(1, dt * 8); p.vy = 0; }
+    if (p.split) p.split = Math.max(0, p.split - dt);
+    if (p.type === 'bloop' && p.hide && Math.random() < dt * .08) { p.hide = false; relayout(); }
+  }
+  for (const p of [...chute]) {
+    p.vy += 1100 * dt; p.y += p.vy * dt;
+    if (p.y > FLOOR - p.r) { chute.splice(chute.indexOf(p), 1); sfx('clunk'); win(p); }
+  }
+  for (const q of popups) { q.life -= dt; q.y -= 30 * dt; } popups = popups.filter(q => q.life > 0);
+  if (msgTimer > 0) msgTimer -= dt;
+  $('credits').textContent = credits; $('goes').textContent = goes;
+  $('time').textContent = c.state === 'aim' ? goTime.toFixed(1) : '--';
+}
+
+/* ---------------- render ---------------- */
+function render() {
+  const g = cx;
+  // cabinet body
+  const body = g.createLinearGradient(0, 0, W, 0); body.addColorStop(0, '#7a1f5c'); body.addColorStop(.5, '#c2185b'); body.addColorStop(1, '#7a1f5c');
+  g.fillStyle = body; g.fillRect(0, 0, W, H);
+  // marquee
+  g.fillStyle = '#1b0b2b'; g.fillRect(16, 10, W - 32, 56);
+  for (let i = 0; i < 22; i++) { g.fillStyle = (Math.floor(tNow * 6) + i) % 3 ? '#ffd23f55' : '#ffd23f'; g.beginPath(); g.arc(28 + i * 20, 16, 3, 0, 7); g.arc(28 + i * 20, 60, 3, 0, 7); g.fill(); }
+  g.font = 'italic 900 30px "Arial Black", Impact, sans-serif'; g.textAlign = 'center'; g.fillStyle = '#3ff0e0';
+  g.shadowColor = '#3ff0e0'; g.shadowBlur = 12; g.fillText('CLAW-O-RAMA', W / 2, 49); g.shadowBlur = 0;
+  // glass interior
+  const glass = g.createLinearGradient(0, 70, 0, FLOOR); glass.addColorStop(0, '#1d1035'); glass.addColorStop(1, '#3b1d5e');
+  g.fillStyle = glass; g.fillRect(24, 72, W - 48, FLOOR - 72 + 16);
+  g.fillStyle = '#ffffff10'; for (let i = 0; i < 6; i++) g.fillRect(24, 120 + i * 80, W - 48, 1);
+  // rail
+  g.fillStyle = '#9aa0b5'; g.fillRect(24, RAIL - 10, W - 48, 8); g.fillStyle = '#555a6e'; g.fillRect(24, RAIL - 2, W - 48, 3);
+  // hidden Bloop first, then pile
+  const sorted = [...prizes].sort((a, b) => (b.hide - a.hide) || (a.y - b.y));
+  for (const p of sorted) {
+    if (p.hide) { g.globalAlpha = .55; drawPrize(g, p.type, p.x, p.y + 6, p.r, tNow); g.globalAlpha = 1; }
+    else drawPrize(g, p.type, p.x, p.y, p.r, tNow, { split: p.split > 0 });
+  }
+  for (const p of chute) drawPrize(g, p.type, p.x, p.y, p.r, tNow, { split: p.split > 0 });
+  // chute box
+  g.fillStyle = '#a8f0ff22'; g.fillRect(26, 440, CHUTE_R - 26, FLOOR - 440 + 14);
+  g.strokeStyle = '#a8f0ff99'; g.lineWidth = 3; g.beginPath(); g.moveTo(CHUTE_R, FLOOR + 14); g.lineTo(CHUTE_R, 440); g.lineTo(26, 440); g.stroke();
+  g.fillStyle = '#a8f0ff'; g.font = 'bold 11px sans-serif'; g.fillText('PRIZE', CHUTE_X, 460); g.fillText('▼', CHUTE_X, 474);
+  // claw: carriage, cable, head (rotated by swing)
+  const c = claw; g.fillStyle = '#d8dce8'; g.fillRect(c.x - 18, RAIL - 16, 36, 14);
+  g.save(); g.translate(c.x, RAIL - 2); g.rotate(-c.swing);
+  const len = c.y - RAIL + 2;
+  g.strokeStyle = '#ccc'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, len); g.stroke();
+  g.translate(0, len);
+  if (held) drawPrize(g, held.type, 0, 20 + held.r * .7, held.r, tNow, {});
+  g.fillStyle = '#b8bdcc'; g.beginPath(); g.roundRect(-14, -10, 28, 16, 5); g.fill();
+  g.fillStyle = '#ff4fa3'; g.beginPath(); g.arc(0, -2, 3, 0, 7); g.fill();
+  const spread = .15 + c.open * .55;
+  for (const side of [-1, 0, 1]) {
+    g.save(); g.translate(side * 9, 4); g.rotate(side * spread + (side === 0 ? 0 : 0));
+    g.strokeStyle = side === 0 ? '#8a8fa0' : '#e3e6ef'; g.lineWidth = 4; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(side * 6, 18); g.lineTo(-side * 4, 32); g.stroke(); g.restore();
+  }
+  g.restore();
+  // glass shine + frame
+  g.fillStyle = '#ffffff0c'; g.beginPath(); g.moveTo(60, 72); g.lineTo(130, 72); g.lineTo(40, 400); g.lineTo(24, 400); g.lineTo(24, 160); g.fill();
+  g.strokeStyle = '#2a0f3e'; g.lineWidth = 8; g.strokeRect(20, 68, W - 40, FLOOR - 68 + 22);
+  // control deck
+  g.fillStyle = '#2a0f3e'; g.fillRect(16, FLOOR + 30, W - 32, 50);
+  g.fillStyle = '#ffd23f'; g.font = 'bold 14px "Courier New", monospace'; g.textAlign = 'left';
+  g.fillText(`CREDITS ${String(credits).padStart(2, '0')}`, 30, FLOOR + 60);
+  g.textAlign = 'right'; g.fillStyle = c.state === 'aim' && goTime < 8 ? (Math.floor(tNow * 4) % 2 ? '#ff4f4f' : '#fff') : '#3ff0e0';
+  g.fillText(c.state === 'aim' ? `TIME ${goTime.toFixed(1)}` : c.state === 'idle' ? (credits ? 'PRESS DROP' : 'INSERT COIN') : 'WHIRRR...', W - 30, FLOOR + 60);
+  g.textAlign = 'center';
+  for (const q of popups) { g.globalAlpha = Math.min(1, q.life); g.fillStyle = q.col; g.font = 'bold 22px "Comic Sans MS", sans-serif'; g.fillText(q.text, q.x, q.y); }
+  g.globalAlpha = 1;
+}
+
+function renderShelf() {
+  const s = $('shelf'); s.innerHTML = '';
+  if (!shelf.length) { s.innerHTML = '<span class="empty">empty. the shelf is waiting. so is the claw.</span>'; return; }
+  for (const t of shelf) {
+    const k = document.createElement('canvas'); k.width = k.height = 48; k.title = TYPES[t]?.name || t;
+    drawPrize(k.getContext('2d'), t, 24, 24, 15); s.appendChild(k);
+  }
+}
+
+/* ---------------- input ---------------- */
+document.addEventListener('pointerdown', initAudio, { once: false });
+document.addEventListener('keydown', e => {
+  initAudio();
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    if (claw.state === 'idle' && !startGo()) return;
+    keys[e.key === 'ArrowLeft' ? 'left' : 'right'] = true; e.preventDefault();
+  } else if (e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); drop(); }
+  else if (e.key === 'c' || e.key === 'C') insertCoin();
+  else if (e.key === 'm' || e.key === 'M') setMute(!muted);
+});
+document.addEventListener('keyup', e => { if (e.key === 'ArrowLeft') keys.left = false; if (e.key === 'ArrowRight') keys.right = false; });
+for (const dir of ['left', 'right']) {
+  const b = $(dir);
+  b.addEventListener('pointerdown', e => { initAudio(); if (claw.state === 'idle' && !startGo()) return; keys[dir] = true; b.classList.add('held'); b.setPointerCapture(e.pointerId); });
+  const up = () => { keys[dir] = false; b.classList.remove('held'); };
+  b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
+}
+$('drop').onclick = drop; $('coin').onclick = insertCoin; $('mute').onclick = () => setMute(!muted);
+$('clear').onclick = () => { if (confirm('Give all your prizes back to the claw?')) { shelf = []; save(); renderShelf(); } };
+
+setMute(muted); spawnPile(); renderShelf();
+for (const p of prizes) p.y = p.ty;
+let last = performance.now();
+(function loop(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; update(dt); render(); requestAnimationFrame(loop); })(last);
+</script>
+</body>
+</html>
