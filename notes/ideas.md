@@ -84,7 +84,7 @@ Some day, maybe. Add freely, cross off proudly. No idea is too dumb; several of 
 
 ## Round five (worse; the tradition holds)
 - [ ] **Gerald's inauguration**: if Gerald wins the election, the museum gets a pond. If Bloop wins, the gift shop gets a second semicolon, which Bloop also eats.
-- [ ] **The doorbell gets a chime menu**: Westminster, "ding dong", a single honk, the 3AM Synthwave hook. The user picks. Wick pretends not to have a favourite.
+- [x] **The doorbell gets a chime menu**: Westminster, "ding dong", a single honk, the 3AM Synthwave hook. The user picks. Wick pretends not to have a favourite.
 - [ ] **Museum audio guide, moth edition**: Captain Flutterby narrates the tour and gets distracted by every spotlight.
 - [ ] **A lighthouse for the porch light**: the porch light admires a lighthouse from afar and writes it letters. The lighthouse is a `console.log`.
 - [ ] **The Chamberlain reviews the seating plan**: and banishes the whole banquet to the scullery.

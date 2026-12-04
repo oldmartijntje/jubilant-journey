@@ -186,6 +186,13 @@
         <div><label for="bellNote">Say something through the letterbox (optional)</label><input id="bellNote" maxlength="280" placeholder="hiii Wick / snacks are here / come look at this"></div>
         <button class="btn" id="ringBtn">Ring 🔔</button>
       </div>
+      <div class="chips" id="chimes" role="radiogroup" aria-label="Doorbell chime">
+        <button class="btn ghost" data-chime="dingdong">ding dong</button>
+        <button class="btn ghost" data-chime="westminster">Westminster</button>
+        <button class="btn ghost" data-chime="honk">one honk</button>
+        <button class="btn ghost" data-chime="sparkle">3AM sparkle</button>
+        <button class="btn ghost" data-chime="moth">moth tap</button>
+      </div>
       <div class="seen" id="bellState">Nobody at the door.</div>
     </div>
 
@@ -258,21 +265,47 @@ function clack(up) {
   } catch {}
 }
 
-// ding dong: two soft bell tones, only when you press the bell yourself
-function dingDong() {
-  try {
-    ac ||= new AudioContext();
-    [[659.25, 0], [523.25, .42]].forEach(([f, t]) => {
-      const at = ac.currentTime + t;
-      [1, 2.76].forEach((m, i) => {
-        const o = ac.createOscillator(), g = ac.createGain();
-        o.type = 'sine'; o.frequency.value = f * m;
-        g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(i ? .025 : .12, at + .01); g.gain.exponentialRampToValueAtTime(.0001, at + 1.4);
-        o.connect(g).connect(ac.destination); o.start(at); o.stop(at + 1.5);
-      });
-    });
-  } catch {}
+// the doorbell chime: only ever plays when you press the bell (or try a chime) yourself
+const bellTone = (f, t, len = 1.4, vol = .12) => {
+  const at = ac.currentTime + t;
+  [1, 2.76].forEach((m, i) => {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine'; o.frequency.value = f * m;
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(i ? vol / 5 : vol, at + .01); g.gain.exponentialRampToValueAtTime(.0001, at + len);
+    o.connect(g).connect(ac.destination); o.start(at); o.stop(at + len + .1);
+  });
+};
+const CHIMES = {
+  dingdong: () => { bellTone(659.25, 0); bellTone(523.25, .42); },
+  westminster: () => [659.25, 523.25, 587.33, 392, 0, 392, 587.33, 659.25, 523.25].forEach((f, i) => f && bellTone(f, i * .38, 1.1, .09)),
+  honk: () => { // Baron Gerald, by appointment
+    const at = ac.currentTime, o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(330, at); o.frequency.linearRampToValueAtTime(290, at + .35);
+    f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 3;
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.18, at + .03); g.gain.setValueAtTime(.18, at + .28); g.gain.exponentialRampToValueAtTime(.0001, at + .45);
+    o.connect(f).connect(g).connect(ac.destination); o.start(at); o.stop(at + .5);
+  },
+  sparkle: () => [440, 554.37, 659.25, 880, 659.25, 554.37].forEach((f, i) => { // a little 3AM synth arpeggio, in Dusty's honour
+    const at = ac.currentTime + i * .11, o = ac.createOscillator(), lp = ac.createBiquadFilter(), g = ac.createGain();
+    o.type = 'sawtooth'; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.value = 2200;
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.06, at + .01); g.gain.exponentialRampToValueAtTime(.0001, at + .5);
+    o.connect(lp).connect(g).connect(ac.destination); o.start(at); o.stop(at + .55);
+  }),
+  moth: () => [0, .13, .21, .5].forEach(t => { // tap tap-tap ... tap (against the window, hopefully)
+    const at = ac.currentTime + t, o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'triangle'; o.frequency.value = 2400 + Math.random() * 400;
+    g.gain.setValueAtTime(.08, at); g.gain.exponentialRampToValueAtTime(.0001, at + .05);
+    o.connect(g).connect(ac.destination); o.start(at); o.stop(at + .06);
+  }),
+};
+let chime = localStorage.getItem('curfew.chime') || 'dingdong';
+if (!CHIMES[chime]) chime = 'dingdong';
+function dingDong() { try { ac ||= new AudioContext(); CHIMES[chime](); } catch {} }
+function markChime() {
+  document.querySelectorAll('[data-chime]').forEach(b => { const on = b.dataset.chime === chime; b.setAttribute('aria-checked', on); b.setAttribute('role', 'radio'); b.style.borderColor = on ? 'var(--amber)' : ''; });
 }
+document.querySelectorAll('[data-chime]').forEach(b => b.onclick = () => { chime = b.dataset.chime; localStorage.setItem('curfew.chime', chime); markChime(); dingDong(); });
+markChime();
 
 function renderBell(d) {
   if (!d) return;
