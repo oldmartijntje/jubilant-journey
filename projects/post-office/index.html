@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Museum Post Office — Sandbox Museum of Questionable Software</title>
+<link rel="stylesheet" href="../fa-omp/dist/fa-omp.css">
+<style>
+  :root {
+    --red: #b3201c; --red-hi: #d8372f; --red-lo: #6e100d;
+    --green: #1e3b2f; --green2: #2a5140; --tile: #dfe8dc;
+    --cream: #f7efd9; --cream2: #ecdfba; --ink: #22180f; --ink2: #4a3a2a;
+    --brass: #c9a24a; --brass-hi: #f1d98a; --brass-lo: #7d5f1f;
+    --wood: #5a3720; --wood2: #3b2314;
+    --postmark: #3a1f5c;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh; font-family: Georgia, "Times New Roman", serif; color: var(--ink);
+    background:
+      linear-gradient(180deg, transparent 0 62%, rgba(0,0,0,.25) 62% 62.4%, transparent 62.4%),
+      repeating-linear-gradient(0deg, rgba(0,0,0,.08) 0 1px, transparent 1px 34px),
+      repeating-linear-gradient(90deg, rgba(0,0,0,.08) 0 1px, transparent 1px 34px),
+      linear-gradient(180deg, var(--green2), var(--green));
+    background-attachment: fixed;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    padding: .7rem 1.4rem; background: linear-gradient(180deg, var(--red-hi), var(--red) 60%, var(--red-lo));
+    border-bottom: 4px solid var(--brass-lo); box-shadow: 0 4px 14px #0007; color: var(--cream);
+  }
+  header h1 { margin: 0; font-size: 1.5rem; letter-spacing: .12em; font-variant: small-caps; text-shadow: 0 2px 0 #0006; }
+  header h1 small { display: block; font-size: .74rem; letter-spacing: .04em; font-variant: normal; font-style: italic; color: var(--brass-hi); }
+  header a { color: var(--brass-hi); }
+  .hbtns { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+  .badge { display: inline-block; min-width: 1.4em; padding: 0 .35em; border-radius: 1em; background: var(--brass-hi); color: var(--ink);
+           font-size: .8rem; text-align: center; font-weight: bold; }
+  button {
+    font-family: inherit; cursor: pointer; border-radius: 6px; border: 1px solid var(--brass-lo); color: var(--ink);
+    background: linear-gradient(180deg, var(--brass-hi), var(--brass) 55%, var(--brass-lo));
+    padding: .45rem .85rem; font-size: .95rem; box-shadow: 0 2px 0 #0007;
+  }
+  button:active { transform: translateY(1px); box-shadow: 0 1px 0 #0007; }
+  button:disabled { filter: grayscale(.8) brightness(.7); cursor: not-allowed; }
+  button.plain { background: transparent; color: var(--brass-hi); border-color: var(--brass-hi); }
+  button.red { background: linear-gradient(180deg, var(--red-hi), var(--red) 60%, var(--red-lo)); color: var(--cream); border-color: var(--red-lo); }
+
+  main {
+    display: grid; gap: 1.2rem; padding: 1.2rem 1.4rem 2.4rem; max-width: 1560px; margin: 0 auto;
+    grid-template-columns: minmax(330px, 1.15fr) minmax(320px, 1fr) minmax(280px, .85fr);
+  }
+  @media (max-width: 1150px) { main { grid-template-columns: 1fr; } }
+  section.panel {
+    background: var(--cream); border-radius: 8px; padding: 1rem 1.1rem 1.2rem; position: relative;
+    box-shadow: 0 6px 0 var(--wood2), 0 10px 24px #0008; border: 1px solid var(--cream2);
+  }
+  section.panel::after { /* the wooden counter lip */
+    content: ""; position: absolute; left: -6px; right: -6px; bottom: -14px; height: 10px; border-radius: 3px;
+    background: linear-gradient(180deg, #8a5a35, var(--wood)); box-shadow: 0 3px 6px #0006;
+  }
+  h2 { margin: 0 0 .7rem; font-variant: small-caps; letter-spacing: .1em; color: var(--red); font-size: 1.15rem;
+       border-bottom: 2px solid var(--red); padding-bottom: .25rem; display: flex; align-items: center; gap: .5rem; }
+  label { font-variant: small-caps; letter-spacing: .06em; font-size: .9rem; color: var(--ink2); display: block; margin: .55rem 0 .2rem; }
+  select, input[type=text], textarea {
+    font-family: inherit; font-size: 1rem; width: 100%; padding: .45rem .55rem; border-radius: 4px; color: var(--ink);
+    border: 1px solid #b9a77c; background: #fffaf0;
+  }
+  textarea {
+    min-height: 150px; resize: vertical; line-height: 1.6rem; font-style: italic;
+    background: repeating-linear-gradient(180deg, #fffaf0 0 1.55rem, #c9d6e8 1.55rem 1.6rem); background-attachment: local;
+    padding-top: .1rem;
+  }
+  .row { display: flex; gap: .7rem; }
+  .row > div { flex: 1; }
+
+  /* ---------- the Postmaster at the counter ---------- */
+  .postmaster { display: flex; gap: .7rem; align-items: flex-start; margin-bottom: .4rem; }
+  .pm-badge {
+    flex: none; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center;
+    background: radial-gradient(circle at 35% 30%, var(--brass-hi), var(--brass) 55%, var(--brass-lo)); color: var(--red-lo);
+    font-weight: bold; font-size: .72rem; text-align: center; line-height: 1; box-shadow: 0 2px 4px #0005; letter-spacing: .03em;
+  }
+  .bubble { position: relative; background: #fff; border: 1px solid #c9b88f; border-radius: 10px; padding: .45rem .7rem; font-style: italic; flex: 1; min-height: 2.6rem; }
+  .bubble::before { content: ""; position: absolute; left: -8px; top: 16px; border: 8px solid transparent; border-right-color: #c9b88f; border-left: 0; }
+  .bubble b { font-style: normal; font-variant: small-caps; color: var(--red); }
+
+  /* ---------- stamps ---------- */
+  .stamps { display: flex; gap: .55rem; flex-wrap: wrap; }
+  .stamp-pick { background: none; border: 2px solid transparent; padding: 3px; box-shadow: none; border-radius: 6px; }
+  .stamp-pick[aria-pressed="true"] { border-color: var(--red); background: rgba(179,32,28,.08); }
+  .stamp-pick:active { transform: none; }
+  .stamp {
+    position: relative; width: 72px; height: 88px; padding: 5px; flex: none; display: inline-block;
+    background: radial-gradient(circle at center, transparent 2.7px, #fbf6e9 3.1px) -4px -4px / 8px 8px;
+    filter: drop-shadow(0 1px 1px #0005);
+  }
+  .stamp .art { position: relative; width: 100%; height: 100%; overflow: hidden; border: 2px solid #fbf6e9; outline: 1px solid rgba(0,0,0,.15); }
+  .stamp .den { position: absolute; top: 2px; left: 4px; font: bold 11px Georgia, serif; color: #fff; text-shadow: 0 1px 0 #0006; z-index: 2; }
+  .stamp .cap { position: absolute; bottom: 0; left: 0; right: 0; font: bold 6.5px/1.5 Georgia, serif; letter-spacing: .08em; text-align: center; color: #fff; background: rgba(0,0,0,.25); z-index: 2; }
+  .stamp.small { transform: scale(.62); transform-origin: top right; }
+
+  /* goose stamp */
+  .s-goose .art { background: radial-gradient(circle at 50% 110%, #8fc49a 0 35%, transparent 36%), linear-gradient(180deg, #2f6b4a, #1d4a33); }
+  .s-goose .art .fa-omp { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); font-size: 40px; color: #f5f0e0; }
+  .s-goose .art .crown { position: absolute; left: 52%; top: 13%; width: 16px; height: 8px; background: var(--brass-hi);
+    clip-path: polygon(0 100%, 0 20%, 25% 60%, 50% 0, 75% 60%, 100% 20%, 100% 100%); }
+
+  /* semicolon stamp (partly eaten, by a fish, allegedly) */
+  .s-semi {
+    -webkit-mask:
+      radial-gradient(circle 15px at 100% 0, transparent 97%, #000 100%),
+      radial-gradient(circle 8px at 74% 2px, transparent 97%, #000 100%),
+      radial-gradient(circle 7px at calc(100% - 2px) 26px, transparent 97%, #000 100%);
+    -webkit-mask-composite: source-in;
+    mask:
+      radial-gradient(circle 15px at 100% 0, transparent 97%, #000 100%),
+      radial-gradient(circle 8px at 74% 2px, transparent 97%, #000 100%),
+      radial-gradient(circle 7px at calc(100% - 2px) 26px, transparent 97%, #000 100%);
+    mask-composite: intersect;
+  }
+  .s-semi .art { background: repeating-linear-gradient(45deg, #6b2d6e 0 6px, #5a2460 6px 12px); }
+  .s-semi .art .glyph { position: absolute; inset: 0; display: grid; place-items: center; font: bold 58px/1 Georgia, serif; color: #ffd86b; text-shadow: 0 2px 0 #0006; padding-bottom: 8px; }
+
+  /* tram stamp */
+  .s-tram .art { background: linear-gradient(180deg, #7fb3d8 0 62%, #4e5d3a 62%); }
+  .s-tram .tram { position: absolute; left: 9px; right: 9px; top: 26px; height: 26px; border-radius: 6px 6px 2px 2px;
+    background: linear-gradient(180deg, #e8c640 0 55%, #b3201c 55%);
+    box-shadow: inset 0 -3px 0 #6e100d; }
+  .s-tram .tram::before { content: ""; position: absolute; left: 4px; right: 4px; top: 4px; height: 8px;
+    background: repeating-linear-gradient(90deg, #cfe6f5 0 8px, transparent 8px 11px); }
+  .s-tram .tram::after { content: ""; position: absolute; left: 50%; top: -14px; width: 14px; height: 14px; transform: translateX(-50%);
+    border: 2px solid #222; border-bottom: 0; clip-path: polygon(0 0, 100% 0, 60% 100%, 40% 100%); }
+  .s-tram .rail { position: absolute; left: 0; right: 0; top: 55px; height: 2px; background: #222; }
+  .s-tram .wheels { position: absolute; left: 14px; right: 14px; top: 50px; height: 7px;
+    background: radial-gradient(circle 3.5px at 6px 50%, #222 95%, transparent), radial-gradient(circle 3.5px at calc(100% - 6px) 50%, #222 95%, transparent); }
+  .s-tram .wire { position: absolute; left: 0; right: 0; top: 11px; height: 1px; background: #222; }
+
+  /* café stamp */
+  .s-cafe .art { background: radial-gradient(circle at 50% 40%, #e9c99a, #b9864f 70%, #8a5a35); }
+  .s-cafe .cup { position: absolute; left: 18px; top: 34px; width: 26px; height: 20px; background: #fffaf0; border-radius: 0 0 10px 10px; }
+  .s-cafe .cup::after { content: ""; position: absolute; right: -9px; top: 3px; width: 8px; height: 9px; border: 3px solid #fffaf0; border-left: 0; border-radius: 0 8px 8px 0; }
+  .s-cafe .saucer { position: absolute; left: 12px; top: 54px; width: 38px; height: 5px; border-radius: 50%; background: #fffaf0; }
+  .s-cafe .steam { position: absolute; left: 22px; top: 12px; width: 18px; height: 20px;
+    background: radial-gradient(ellipse 3px 9px at 25% 50%, rgba(255,255,255,.85) 90%, transparent), radial-gradient(ellipse 3px 9px at 75% 40%, rgba(255,255,255,.7) 90%, transparent); }
+
+  /* ghost stamp */
+  .s-ghost .art { background: radial-gradient(circle at 50% 30%, #d9cff0, #8e7fb8 75%); }
+  .s-ghost .boo { position: absolute; left: 17px; top: 14px; width: 28px; height: 38px; border-radius: 14px 14px 0 0; background: #fffefa;
+    -webkit-mask: radial-gradient(circle 4.7px at 4.7px 100%, transparent 97%, #000) 0 0 / 9.4px 100% repeat-x;
+            mask: radial-gradient(circle 4.7px at 4.7px 100%, transparent 97%, #000) 0 0 / 9.4px 100% repeat-x; opacity: .92; }
+  .s-ghost .eyes { position: absolute; left: 25px; top: 25px; width: 12px; height: 5px;
+    background: radial-gradient(circle 2px at 2px 50%, #3a2a55 95%, transparent), radial-gradient(circle 2px at 10px 50%, #3a2a55 95%, transparent); }
+
+  /* pond stamp */
+  .s-pond .art { background: linear-gradient(180deg, #a9d7c8 0 40%, #3f8da0 40%); }
+  .s-pond .fish { position: absolute; left: 14px; top: 38px; width: 26px; height: 14px; border-radius: 50%; background: #f08a3c; }
+  .s-pond .fish::after { content: ""; position: absolute; right: -10px; top: 1px; border: 6px solid transparent; border-right: 10px solid #f08a3c; border-left: 0; }
+  .s-pond .fish::before { content: ""; position: absolute; left: 5px; top: 4px; width: 3px; height: 3px; border-radius: 50%; background: #222; }
+  .s-pond .bub { position: absolute; left: 10px; top: 18px; width: 14px; height: 18px;
+    background: radial-gradient(circle 2.5px at 30% 80%, transparent 60%, #fff 70%, transparent 90%), radial-gradient(circle 3.5px at 70% 30%, transparent 60%, #fff 70%, transparent 90%); }
+  .s-pond .pad { position: absolute; right: 6px; top: 22px; width: 20px; height: 9px; border-radius: 50%; background: #3d7b3a;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 50% 50%); }
+
+  /* ---------- the posting stage (envelope) ---------- */
+  .stage { position: relative; height: 210px; margin-top: .9rem; border-radius: 6px; overflow: hidden;
+    background: linear-gradient(180deg, #e9dcc0, #d9c7a0); box-shadow: inset 0 2px 8px #0003; }
+  .slot { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 18px; height: 130px; border-radius: 4px;
+    background: linear-gradient(90deg, var(--red-lo), var(--red) 40%, var(--red-hi)); box-shadow: 0 2px 6px #0006; }
+  .slot::before { content: ""; position: absolute; left: 6px; top: 12px; bottom: 12px; width: 5px; border-radius: 2px; background: #140303; }
+  .slot-label { position: absolute; right: 34px; bottom: 8px; font: bold .7rem Georgia, serif; letter-spacing: .2em; color: var(--red-lo); opacity: .7; }
+  .stage-hint { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: #7a6646; font-style: italic; padding: 0 3rem; }
+  .env { position: absolute; left: calc(50% - 130px); top: 40px; width: 230px; height: 140px; perspective: 600px; display: none; transition: transform .7s cubic-bezier(.6,-0.2,.8,.4), opacity .7s; }
+  .env.show { display: block; }
+  .env .face { position: absolute; inset: 0; transition: transform .18s ease-in; }
+  .env .back { background: #ead8ae; border-radius: 3px; box-shadow: 0 4px 10px #0004; }
+  .env .paper { position: absolute; left: 14px; right: 14px; top: -120px; height: 150px; background: #fffaf0; border: 1px solid #d8c9a5; padding: 8px 10px;
+    font: italic 9px/1.35 Georgia, serif; color: #3d3020; overflow: hidden; transition: top .7s ease-in; }
+  .env.stuffed .paper { top: 12px; }
+  .env .pocket { position: absolute; inset: 0; background: linear-gradient(160deg, #f1e2bd, #e2cd9d); border-radius: 3px;
+    clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%); }
+  .env .flap { position: absolute; left: 0; right: 0; top: 0; height: 84px; transform-origin: top center; transform: rotateX(180deg);
+    background: linear-gradient(180deg, #e6d2a3, #d9c08a); clip-path: polygon(0 0, 100% 0, 50% 100%); transition: transform .5s ease-in-out; z-index: 0; }
+  .env.folded .flap { transform: rotateX(0deg); z-index: 3; }
+  .env .back .paper { z-index: 1; } .env .back .pocket { z-index: 2; }
+  .env .front { background: linear-gradient(160deg, #f4e6c4, #e6d3a6); border-radius: 3px; box-shadow: 0 4px 10px #0004; display: none; }
+  .env.flipped .back { display: none; } .env.flipped .front { display: block; }
+  .env.flip1 .face { transform: scaleX(0); }
+  .env .addr { position: absolute; left: 60px; top: 66px; font: italic 13px/1.5 Georgia, serif; color: #2b2140; }
+  .env .addr b { font-style: normal; font-variant: small-caps; }
+  .env .front .stamp { position: absolute; right: 10px; top: 8px; transform: scale(.55) translateY(-120px) rotate(-20deg); transform-origin: top right; opacity: 0;
+    transition: transform .35s cubic-bezier(.3,1.4,.6,1), opacity .2s; }
+  .env.stamped .front .stamp { transform: scale(.55) rotate(3deg); opacity: 1; }
+  .env .front .postmark { position: absolute; right: 24px; top: 6px; opacity: 0; }
+  .env.franked .front .postmark { animation: slam .45s cubic-bezier(.5,0,.6,1) forwards; }
+  .env.posted { transform: translateX(260px) scale(.5) rotate(4deg); opacity: 0; }
+  @keyframes slam {
+    0% { transform: scale(2.6) rotate(-14deg); opacity: 0; }
+    65% { transform: scale(.94) rotate(-14deg); opacity: .9; }
+    100% { transform: scale(1) rotate(-14deg); opacity: .85; }
+  }
+  .postmark svg { display: block; overflow: visible; }
+  .stage.shake { animation: shake .18s; }
+  @keyframes shake { 30% { transform: translateY(3px); } 60% { transform: translateY(-1px); } }
+
+  /* ---------- pigeonholes ---------- */
+  .holes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; padding: 6px; border-radius: 6px;
+    background: linear-gradient(180deg, #6d4426, var(--wood2)); box-shadow: inset 0 0 10px #0009; }
+  .hole { position: relative; height: 70px; border: 0; border-radius: 2px; padding: 0; color: var(--cream);
+    background: linear-gradient(180deg, #1c0f07, #2e1a0c 70%, #3b2314); box-shadow: inset 0 6px 10px #000c; }
+  .hole:active { transform: none; }
+  .hole .plate { position: absolute; left: 4px; right: 4px; bottom: 4px; font: bold 9px/1.25 Georgia, serif; letter-spacing: .03em; color: var(--ink);
+    background: linear-gradient(180deg, var(--brass-hi), var(--brass)); border-radius: 2px; padding: 1px 2px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hole .mini { position: absolute; left: 50%; top: 12px; width: 38px; height: 24px; transform: translateX(-50%) rotate(-4deg); background: #f1e2bd; border-radius: 2px;
+    display: none; box-shadow: 0 2px 3px #0008; }
+  .hole .mini::before { content: ""; position: absolute; inset: 0; background: #e2cd9d; clip-path: polygon(0 0, 50% 60%, 100% 0); }
+  .hole.has .mini { display: block; }
+  .hole.unread .mini { animation: wobble 1.6s ease-in-out infinite; }
+  .hole.arrive .mini { animation: drop .6s cubic-bezier(.3,1.5,.6,1); }
+  @keyframes wobble { 0%, 100% { transform: translateX(-50%) rotate(-4deg); } 50% { transform: translateX(-50%) rotate(4deg) translateY(-2px); } }
+  @keyframes drop { 0% { transform: translateX(-50%) translateY(-60px) rotate(20deg); opacity: 0; } 100% { transform: translateX(-50%) rotate(-4deg); opacity: 1; } }
+  .hole .cnt { position: absolute; right: 3px; top: 3px; }
+  .hole[aria-pressed="true"] { outline: 2px solid var(--brass-hi); }
+
+  /* ---------- inbox ---------- */
+  .inbox-tools { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin: .8rem 0 .4rem; flex-wrap: wrap; }
+  .inbox-tools .filter { font-style: italic; color: var(--ink2); }
+  .inbox { list-style: none; margin: 0; padding: 0; max-height: 46vh; overflow: auto; border-top: 1px solid #d9c9a3; }
+  .inbox li { border-bottom: 1px solid #d9c9a3; }
+  .inbox button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: auto 1fr auto; gap: .2rem .6rem; width: 100%; padding: .5rem .3rem; align-items: center; }
+  .inbox button:hover, .inbox button:focus-visible { background: rgba(179,32,28,.07); outline: none; }
+  .inbox .who { font-variant: small-caps; font-weight: bold; color: var(--red-lo); }
+  .inbox .snip { grid-column: 2 / 4; font-style: italic; color: var(--ink2); font-size: .88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .inbox .status { font-size: .78rem; font-variant: small-caps; letter-spacing: .05em; }
+  .status.transit { color: #7a6646; } .status.transit::after { content: "…"; animation: dots 1.2s steps(4) infinite; display: inline-block; width: 1em; overflow: hidden; vertical-align: bottom; }
+  .status.new { color: var(--red); font-weight: bold; } .status.read { color: #3d6b4f; }
+  @keyframes dots { 0% { width: 0; } 100% { width: 1.1em; } }
+  .inbox .dot { width: 9px; height: 9px; border-radius: 50%; background: transparent; }
+  .inbox .new .dot { background: var(--red); }
+  .empty { font-style: italic; color: #7a6646; padding: .8rem .2rem; }
+
+  /* ---------- regulations ---------- */
+  .regs { font-size: .9rem; line-height: 1.45; }
+  .regs .notice { border: 3px double var(--ink2); padding: .7rem .8rem; background: #fffaf0; }
+  .regs h3 { margin: 0 0 .2rem; text-align: center; font-variant: small-caps; letter-spacing: .14em; font-size: 1rem; }
+  .regs .sub { text-align: center; font-style: italic; font-size: .78rem; color: var(--ink2); margin-bottom: .6rem; }
+  .regs ol { padding-left: 1.2rem; margin: 0; }
+  .regs li { margin-bottom: .45rem; }
+  .regs li::marker { font-variant: small-caps; font-weight: bold; color: var(--red); }
+  .regs sup a { color: var(--red); text-decoration: none; font-size: .72rem; }
+  .regs .foot { margin-top: .7rem; border-top: 1px solid #c9b88f; padding-top: .4rem; font-size: .76rem; color: var(--ink2); }
+  .regs .foot p { margin: .2rem 0; }
+  .regs .foot :target { background: #fbe6a6; }
+  .regs .sig { margin-top: .6rem; text-align: right; font-style: italic; font-size: .82rem; }
+  .regs .sig b { font-style: normal; font-variant: small-caps; }
+
+  /* ---------- reader dialog ---------- */
+  dialog { border: 0; padding: 0; background: transparent; max-width: min(760px, 94vw); width: 100%; }
+  dialog::backdrop { background: rgba(10,20,15,.7); }
+  .reader { background: var(--cream); border-radius: 8px; padding: 1rem 1.2rem 1.2rem; box-shadow: 0 10px 40px #000a; max-height: 88vh; overflow: auto; }
+  .reader h2 { justify-content: space-between; }
+  .sheet { position: relative; background: #fffaf0; border: 1px solid #d8c9a5; padding: 1rem 1.2rem 1.1rem; margin: .7rem 0 1rem; box-shadow: 0 2px 6px #0002;
+    white-space: pre-wrap; line-height: 1.55; font-style: italic; }
+  .sheet .meta { display: block; font-style: normal; font-variant: small-caps; letter-spacing: .06em; font-size: .8rem; color: var(--ink2); margin-bottom: .4rem; white-space: normal; padding-right: 110px; }
+  .sheet .stamp { position: absolute; right: 16px; top: 10px; }
+  .sheet .postmark { position: absolute; right: 52px; top: 8px; opacity: .8; transform: rotate(-14deg); pointer-events: none; }
+  .sheet.reply { font-style: normal; }
+  .sheet.reply .meta { padding-right: 0; }
+  .r-bloop { background: radial-gradient(ellipse at 20% 30%, rgba(90,150,190,.18), transparent 40%), radial-gradient(ellipse at 80% 80%, rgba(90,150,190,.16), transparent 35%), #f6fbfd; font-family: "Comic Sans MS", "Chalkboard SE", cursive; }
+  .r-bloop.eaten { clip-path: polygon(0 0, 100% 0, 100% 70%, 94% 76%, 97% 84%, 90% 88%, 93% 100%, 0 100%); }
+  .r-gerald { border-left: 6px solid #2f6b4a; }
+  .r-gerald::after { content: "HONK"; position: absolute; right: 12px; bottom: 6px; font: bold 1.6rem Georgia, serif; color: rgba(47,107,74,.15); letter-spacing: .2em; }
+  .r-flutter { background: radial-gradient(circle at 92% 10%, rgba(255,200,80,.25), transparent 25%), #fffaf0; font-family: "Trebuchet MS", sans-serif; }
+  .r-dusty { background: radial-gradient(rgba(120,100,70,.12) 1px, transparent 1.5px) 0 0 / 7px 7px, #f8f1de; }
+  .r-porch { background: radial-gradient(ellipse at 50% 0, rgba(255,214,120,.45), transparent 60%), #fffaf0; }
+  .r-timer { background: #1f1b24; color: #e8e0f0; border-color: #000; font-family: "Courier New", monospace; }
+  .r-timer .meta { color: #a99cbc; }
+  .r-marjorie { background: radial-gradient(circle 26px at 88% 78%, transparent 70%, rgba(140,90,50,.25) 74%, transparent 80%), #fffaf0; }
+  .r-ghost { color: rgba(40,30,70,.55); background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(240,236,255,.35)); border-style: dashed; filter: blur(.2px); }
+  .r-mittens::after { content: ""; position: absolute; right: 18px; bottom: 14px; width: 36px; height: 36px; opacity: .22;
+    background: radial-gradient(circle 9px at 50% 70%, #3b2314 95%, transparent), radial-gradient(circle 4px at 20% 30%, #3b2314 95%, transparent), radial-gradient(circle 4px at 42% 14%, #3b2314 95%, transparent),
+                radial-gradient(circle 4px at 62% 14%, #3b2314 95%, transparent), radial-gradient(circle 4px at 82% 30%, #3b2314 95%, transparent); }
+  .r-bartholomew { border: 3px double var(--brass-lo); }
+  .transit-note { font-style: italic; color: #7a6646; padding: .4rem 0 .2rem; }
+
+  .toast { position: fixed; left: 50%; bottom: 20px; transform: translate(-50%, 140%); background: var(--red); color: var(--cream); padding: .55rem 1rem;
+    border-radius: 6px; box-shadow: 0 4px 14px #0008; transition: transform .35s; z-index: 50; font-style: italic; }
+  .toast.on { transform: translate(-50%, 0); }
+  footer { text-align: center; color: var(--tile); font-size: .8rem; font-style: italic; padding: 0 1rem 1.5rem; opacity: .8; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<header>
+  <h1>The Museum Post Office <small>The Royal Mail of the Root Valley · Est. this afternoon · Postmaster General: Sir Bartholomew Wigglesworth III</small></h1>
+  <div class="hbtns">
+    <span>Unread: <span class="badge" id="unreadBadge">0</span></span>
+    <button class="plain" id="muteBtn" title="Mute or unmute">Sound: on</button>
+    <a href="../../index.html">&larr; Back to the Museum</a>
+  </div>
+</header>
+
+<main>
+  <!-- the counter and writing desk -->
+  <section class="panel" aria-labelledby="deskH">
+    <h2 id="deskH"><i class="fa-omp fa-omp-claude-haiku-scroll" aria-hidden="true"></i> The Counter &amp; Writing Desk</h2>
+    <div class="postmaster">
+      <div class="pm-badge" aria-hidden="true">P.M.G.<br>R.V.</div>
+      <div class="bubble" id="pmSays" aria-live="polite"><b>Sir Bartholomew Wigglesworth III:</b> Next, please. Kindly write legibly. The Post Office does not read cursive after four o'clock.</div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="toSel">Addressed to</label>
+        <select id="toSel"></select>
+      </div>
+      <div>
+        <label for="fromIn">Return address (your name)</label>
+        <input type="text" id="fromIn" maxlength="40" placeholder="A Visitor">
+      </div>
+    </div>
+
+    <label for="letterTa">Your letter</label>
+    <textarea id="letterTa" maxlength="2000" placeholder="Dear Bloop, hello! I have brought bread…"></textarea>
+
+    <label id="stampLbl">Choose a stamp</label>
+    <div class="stamps" id="stampPicker" role="group" aria-labelledby="stampLbl"></div>
+
+    <div style="display:flex; gap:.6rem; align-items:center; margin-top:.8rem; flex-wrap:wrap">
+      <button class="red" id="postBtn">Fold, frank &amp; post</button>
+      <span id="charCount" style="font-size:.8rem; color:var(--ink2); font-style:italic"></span>
+    </div>
+
+    <div class="stage" id="stage" aria-hidden="true">
+      <div class="stage-hint" id="stageHint">Letters are folded, stamped and franked right here, under the strict supervision of the Postmaster General.</div>
+      <div class="env" id="env">
+        <div class="face back">
+          <div class="paper" id="envPaper"></div>
+          <div class="pocket"></div>
+          <div class="flap"></div>
+        </div>
+        <div class="face front">
+          <div class="addr" id="envAddr"></div>
+          <div id="envStamp"></div>
+          <div class="postmark" id="envPostmark"></div>
+        </div>
+      </div>
+      <div class="slot"></div>
+      <div class="slot-label">LETTERS</div>
+    </div>
+  </section>
+
+  <!-- pigeonholes and inbox -->
+  <section class="panel" aria-labelledby="inH">
+    <h2 id="inH"><i class="fa-omp fa-omp-claude-goose" aria-hidden="true"></i> Your Pigeonholes</h2>
+    <div class="holes" id="holes"></div>
+    <div class="inbox-tools">
+      <span class="filter" id="filterLbl">Showing all correspondence</span>
+      <span style="display:flex; gap:.4rem">
+        <button class="plain" id="allBtn" style="color:var(--red); border-color:var(--red); padding:.25rem .6rem; font-size:.85rem">Show all</button>
+        <button id="burnBtn" style="padding:.25rem .6rem; font-size:.85rem" title="Delete every letter and reply">Burn the archive</button>
+      </span>
+    </div>
+    <ul class="inbox" id="inbox" aria-label="Inbox"></ul>
+  </section>
+
+  <!-- regulations -->
+  <section class="panel regs" aria-labelledby="regH">
+    <h2 id="regH">Postal Regulations</h2>
+    <div class="notice">
+      <h3>Notice to the Posting Public</h3>
+      <div class="sub">Issued by the Office of the Postmaster General · to be read standing up</div>
+      <ol>
+        <li>Every letter must be addressed to a resident of the Museum. Letters addressed "to whom it may concern" will be delivered to the Polite Ghost, who is concerned about everything.<sup><a href="#fn1" id="r1">1</a></sup></li>
+        <li>Every letter must carry a stamp. A drawing of a stamp is not a stamp, however moving.</li>
+        <li>The Post Office does not carry empty envelopes, however philosophical.</li>
+        <li>Letters to the Pond are delivered at the Pond's own risk. The Post Office accepts no liability for letters that are eaten, damp, or both.<sup><a href="#fn2" id="r2">2</a></sup></li>
+        <li>The consumption of semicolons, whether on letters, on stamps, or loose, is <em>strongly discouraged</em>. This includes the Semicolon Stamp, which is already partly eaten, which is how we know.</li>
+        <li>Bread is not a postable item. Crumbs found in the sorting room shall be forwarded to Baron Gerald under the Treaty of the Pond.</li>
+        <li>Delivery times are fixed by regulation at "presently". Except for letters to the Secret Timer, for which delivery times are fixed but cannot be disclosed.<sup><a href="#fn3" id="r3">3</a></sup></li>
+        <li>The franking machine must be operated with dignity. It is very loud. That is part of the dignity.</li>
+        <li>Replies are the property of the recipient of the reply, who is you. The Postmaster General reads none of them, apart from the ones on the outside of the envelope.<sup><a href="#fn4" id="r4">4</a></sup></li>
+        <li>Mayor Mittens may sit on any letter at any time. This is not a delay. This is local government.</li>
+      </ol>
+      <div class="foot">
+        <p id="fn1"><sup>1</sup> He has asked us to say that he hopes this is all right. <a href="#r1">&uarr;</a></p>
+        <p id="fn2"><sup>2</sup> The Pond has been asked to sign a waiver. It ate the waiver. <a href="#r2">&uarr;</a></p>
+        <p id="fn3"><sup>3</sup> We asked. It said it could not tell us when it would tell us. <a href="#r3">&uarr;</a></p>
+        <p id="fn4"><sup>4</sup> And the ones from Flutter, which are written so large they can be read from the sorting room. <a href="#r4">&uarr;</a></p>
+      </div>
+      <div class="sig">By authority of<br><b>Sir Bartholomew Wigglesworth III</b><br>Postmaster General of the Root Valley</div>
+    </div>
+  </section>
+</main>
+
+<footer>All post is handled locally, on these premises, and kept in this browser's own pigeonhole (localStorage). Nothing leaves the building. Not even by pigeon.</footer>
+
+<dialog id="reader"><div class="reader" id="readerBody"></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+<div class="sr" aria-live="assertive" id="srLive"></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const rand = (a, b) => a + Math.random() * (b - a);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+/* ================= stamps ================= */
+const STAMPS = {
+  goose: { name: "Goose Stamp", den: "1½d", cap: "BARON GERALD", art: `<span class="crown"></span><i class="fa-omp fa-omp-claude-goose"></i>` },
+  semi:  { name: "Semicolon Stamp (partly eaten)", den: "2d", cap: "THE SEMICOLON", art: `<span class="glyph">;</span>` },
+  tram:  { name: "Tram Stamp", den: "3d", cap: "MUSEUM TRAMWAY", art: `<span class="wire"></span><span class="tram"></span><span class="wheels"></span><span class="rail"></span>` },
+  cafe:  { name: "Café Stamp", den: "4d", cap: "MARJORIE'S", art: `<span class="steam"></span><span class="cup"></span><span class="saucer"></span>` },
+  ghost: { name: "Ghost Stamp", den: "½d", cap: "SO SORRY", art: `<span class="boo"></span><span class="eyes"></span>` },
+  pond:  { name: "Pond Stamp", den: "1d", cap: "THE POND", art: `<span class="bub"></span><span class="pad"></span><span class="fish"></span>` },
+};
+function stampHTML(id) {
+  const s = STAMPS[id] || STAMPS.goose;
+  return `<span class="stamp s-${id}" title="${esc(s.name)}"><span class="art"><span class="den">${s.den}</span>${s.art}<span class="cap">ROOT VALLEY · ${s.cap}</span></span></span>`;
+}
+const MONTHS = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+let pmSeq = 0;
+function postmarkSVG(ts, redacted) {
+  const d = new Date(ts), id = "pmarc" + (++pmSeq);
+  const date = redacted ? "██ ███ ████" : `${String(d.getDate()).padStart(2, "0")} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  const time = redacted ? "██:██" : `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  const ink = "#3a1f5c";
+  return `<svg width="120" height="64" viewBox="0 0 120 64" aria-hidden="true">
+    <defs><path id="${id}" d="M 8 32 A 24 24 0 1 1 56 32 A 24 24 0 1 1 8 32"/></defs>
+    <circle cx="32" cy="32" r="29" fill="none" stroke="${ink}" stroke-width="2"/>
+    <circle cx="32" cy="32" r="18" fill="none" stroke="${ink}" stroke-width="1"/>
+    <text font-family="Georgia,serif" font-size="7" font-weight="bold" fill="${ink}" letter-spacing="1"><textPath href="#${id}">ROOT VALLEY · ROYAL MAIL ·</textPath></text>
+    <text x="32" y="30" text-anchor="middle" font-family="Georgia,serif" font-size="6.5" font-weight="bold" fill="${ink}">${date}</text>
+    <text x="32" y="39" text-anchor="middle" font-family="Georgia,serif" font-size="6.5" fill="${ink}">${time}</text>
+    <g fill="none" stroke="${ink}" stroke-width="2">
+      <path d="M64 18 q7 -5 14 0 t14 0 t14 0 t14 0"/><path d="M64 28 q7 -5 14 0 t14 0 t14 0 t14 0"/>
+      <path d="M64 38 q7 -5 14 0 t14 0 t14 0 t14 0"/><path d="M64 48 q7 -5 14 0 t14 0 t14 0 t14 0"/>
+    </g></svg>`;
+}
+
+/* ================= residents and their voices ================= */
+const KEYWORDS = {
+  bread: /\b(bread|loaf|loaves|crumbs?|toast|baguette|sourdough|bun|buns)\b/i,
+  pond: /\b(pond|lake|water|swim|swimming|duck|ducks|lily)\b/i,
+  semi: /;|\bsemi-?colons?\b/i,
+  thanks: /\b(thanks?|thank\s*you|cheers|grateful|ta)\b/i,
+  hello: /\b(hello|hi|hey|greetings|howdy|hiya|good (morning|evening|afternoon))\b/i,
+  question: /\?/,
+  goose: /\b(goose|geese|honk|honks|gerald)\b/i,
+  coffee: /\b(coffee|tea|latte|espresso|cake|croissant|biscuits?|cafe|café|cocoa)\b/i,
+  time: /\b(time|when|late|soon|clock|hours?|minutes?|tomorrow|today|curfew)\b/i,
+  sad: /\b(sad|lonely|tired|sorry|miss|missing|gloomy|blue|unhappy)\b/i,
+  love: /\b(love|friend|friends|adore|favourite|favorite|like you)\b/i,
+};
+const KW_ORDER = ["hello", "thanks", "semi", "bread", "pond", "goose", "coffee", "time", "love", "sad", "question"];
+
+const RES = {
+  bloop: {
+    name: "Bloop", where: "The Pond (wet)", delay: [2500, 4000], max: 1, transit: "Being lowered into the pond on a string",
+    open: ["hi {v}.", "{v}!", "hello. bloop here."],
+    hello: ["hello back. bloop."],
+    thanks: ["you are welcome. for what. ok."],
+    semi: ["semicolon. crunchy. 10/10.", "i ate a semicolon once. then i ate another one. sorry."],
+    bread: ["bread?? where is bread. send bread.", "you said bread. i heard bread. bread."],
+    pond: ["pond is good. pond is home. pond is wet.", "i am in the pond right now. hi from pond."],
+    goose: ["gerald honked at me today. i blooped back. we are even."],
+    coffee: ["marjorie gave me a crumb. best day."],
+    time: ["time is when food."],
+    love: ["i like you. you are not food. that is a compliment."],
+    sad: ["do not be sad. here is a bubble: o"],
+    question: ["answer is yes. or fish.", "i do not know. i am fish."],
+    none: ["good letter. many words. i read some.", "letter ok."],
+    stamp: { semi: "also the stamp was delicious.", pond: "nice stamp. it is me. i look good." },
+    flavour: ["bloop.", "o  o  o", ""],
+    sign: ["— bloop", "— b."],
+  },
+  gerald: {
+    name: "Baron Gerald", where: "The Bench by the Pond", delay: [4000, 6500], max: 3, transit: "Being carried past the pond at a respectful distance",
+    open: ["HONK. To the Correspondent {v},", "Esteemed {v} — HONK —"],
+    hello: ["Hello is acceptable. HONK is preferred."],
+    thanks: ["Your gratitude is noted and will be entered into the Goose Ledger. HONK."],
+    semi: ["Semicolons are a matter for the fish. I have filed a formal complaint about the fish."],
+    bread: ["You mention bread. Under Article 3 of the Treaty of the Pond, any mention of bread counts as a promise of bread. I shall be waiting by the bench.", "Bread! At last, somebody in this valley talks sense."],
+    pond: ["The Pond is MY jurisdiction, stamped and sealed. Kindly keep off the lily pads.", "The Pond sends its regards. That is to say, I send them on its behalf."],
+    goose: ["You speak of geese. I am the goose. There is only one goose that matters. HONK."],
+    coffee: ["Coffee makes Marjorie's café smell of victory. I am banned from it. Unjustly."],
+    time: ["Time, esteemed visitor, is measured in loaves."],
+    love: ["Affection is irregular but not unwelcome. I shall permit it, once."],
+    sad: ["Chin up. Neck up, ideally. A long neck solves most problems."],
+    question: ["To your question: the answer is HONK, and I shall not be elaborating."],
+    none: ["Your letter was read aloud at the bench, to great acclaim from the pigeons.", "I have reviewed your letter and find it insufficiently bread-related, but cordial."],
+    stamp: { goose: "The stamp is a fine likeness. The crown in particular. HONK." },
+    flavour: ["P.S. The hat is still missing. I suspect the auction.", "P.S. HONK."],
+    sign: ["Yours in feathers,\nBaron Gerald of the Pond", "HONK\n(Baron Gerald)"],
+  },
+  dusty: {
+    name: "Dusty", where: "The Archives, shelf 9", delay: [4000, 6500], max: 3, transit: "Filed, cross-referenced, then actually delivered",
+    open: ["Dear {v},", "Hello {v}! (achoo — sorry, it's the archives)"],
+    hello: ["Hello! I don't get much post. This is my fourth letter ever."],
+    thanks: ["Oh! You're welcome. Nobody ever thanks the archives. I'm going to frame this."],
+    semi: ["I've filed your semicolon under 'Punctuation, Endangered'. Bloop is not allowed near that drawer."],
+    bread: ["Bread is lovely. Crumbs, though — I keep finding crumbs in the archive drawers. I keep them in a little labelled box."],
+    pond: ["I've never been in the pond. I have catalogued it, though. It's under P."],
+    goose: ["Baron Gerald once tried to file a complaint against the wind. I helped. It's on shelf 9."],
+    coffee: ["Marjorie makes me a tiny cup every morning. It's mostly foam. I love it."],
+    time: ["The oldest thing in the archive is a receipt for one (1) sandwich. Nobody knows whose."],
+    love: ["That's the kindest thing anyone's written to the archives. I've given it its own folder."],
+    sad: ["If you're feeling low, the archive is very quiet and nobody will ask you anything. You're welcome to visit."],
+    question: ["What a good question. I'll look it up. It might take a while; the index is mostly dust."],
+    none: ["I read your letter three times and then put it in a protective sleeve."],
+    flavour: ["P.S. I went round the reading room twice while writing this. Just a habit.", "P.S. achoo.", ""],
+    sign: ["Warmly,\nDusty (Archives)"],
+  },
+  flutter: {
+    name: "Flutter", where: "Everywhere at once", delay: [3000, 5000], max: 3, transit: "Chasing Flutter round the museum",
+    open: ["{v}!!! A LETTER!!!", "OH hello {v}!!"],
+    hello: ["hi hi hi hi"],
+    thanks: ["no THANK YOU!!!!"],
+    semi: ["semicolons are like two dots having a little meeting;;; i love them;;"],
+    bread: ["BREAD!!! I don't eat bread but I LOVE that you do!!"],
+    pond: ["The pond is SO shiny today. I looked at it for an hour."],
+    goose: ["Gerald chased me again, it was GREAT"],
+    coffee: ["I had one (1) sip of Marjorie's espresso once and I could hear COLOURS"],
+    time: ["Is it time?? For what?? I'm ready!!"],
+    love: ["you're my favourite visitor!! (don't tell the others) (I tell everyone this) (it's true every time)"],
+    sad: ["sending you a big fluttery hug!!! (please imagine it, I don't fit in the envelope)"],
+    question: ["Great question!! I have no idea!! Isn't that exciting!!"],
+    none: ["I read your letter upside down first by accident and it was still good!!"],
+    stamp: { tram: "AND YOU USED THE TRAM STAMP. DING DING!!" },
+    flavour: ["P.S. !!!", "P.S. I drew a little star here: ✶", "P.P.S. !!"],
+    sign: ["love, FLUTTER", "xoxo Flutter!!"],
+  },
+  porch: {
+    name: "the Porch Light", where: "The Front Step", delay: [4000, 6000], max: 2, transit: "Walking it round to the front step",
+    open: ["click.", "Good evening, {v}."],
+    hello: ["I'm on. Hello."],
+    thanks: ["You're welcome. I'll stay on a little longer for you."],
+    bread: ["People sometimes eat their sandwiches on my step. I don't mind. It's a good step."],
+    goose: ["Gerald sleeps underneath me sometimes. He snores in honks."],
+    time: ["I don't keep the time. I only know when it's getting late. And it isn't. Probably."],
+    sad: ["Come and sit on the porch for a while. It's warm here."],
+    love: ["That's very kind. I'll glow a little brighter this evening."],
+    question: ["I'm afraid I only know two answers: on, and off."],
+    none: ["I read your letter in my own light. It read very nicely."],
+    flavour: ["(the porch light hums contentedly)", "P.S. Wipe your feet."],
+    sign: ["— the Porch Light, Front Step"],
+  },
+  timer: {
+    name: "the Secret Timer", where: "[UNDISCLOSED]", delay: [3000, 12000], max: 2, transit: "In transit. Arrival time classified", redact: true,
+    open: ["I cannot tell you when this will arrive.\n\nTo {v}, at a time I shall not disclose,"],
+    hello: ["Hello. That much I can tell you."],
+    thanks: ["Your thanks were received at ██:██."],
+    bread: ["Bread takes time to rise. I know exactly how long. I shall not say."],
+    pond: ["The fish has asked me what time it is 41 times. I have told it nothing 41 times."],
+    time: ["You asked about time. I have made a note that you asked. I cannot tell you what I noted."],
+    question: ["The answer to your question is scheduled. I cannot tell you for when."],
+    sad: ["Whatever it is, it will pass. I know when. Sorry."],
+    none: ["Your letter was {n} words long. That is the only number I am allowed to share."],
+    flavour: ["Something is going to happen. Eventually. Or it already has. I cannot say.", "tick."],
+    sign: ["— T.\n(postmarked: ██:██)"],
+  },
+  marjorie: {
+    name: "Marjorie", where: "The Museum Café, behind the potted fern", delay: [4000, 6500], max: 3, transit: "Waiting behind three oat-milk lattes",
+    open: ["Hiya {v}, love!", "Morning {v}! Or afternoon. The café clock is decorative."],
+    hello: ["Hello yourself! Pop in sometime, the good table by the window is usually free (the ghost doesn't count)."],
+    thanks: ["Oh, stop it. You'll curdle the milk froth."],
+    semi: ["Someone left a semicolon in the tip jar again. I think it's Bloop's leftovers."],
+    bread: ["The sourdough comes out of the oven at ten. I'll save you the heel. Don't tell Gerald."],
+    pond: ["Bloop waves at the café window from the pond. I wave back. It's our thing."],
+    goose: ["Gerald is still banned. He knows what he did. It was the scones."],
+    coffee: ["Your usual's on the house next time. I don't know what your usual is yet. We'll work it out together."],
+    love: ["You're a sweetheart. Extra sprinkles for you, no arguments."],
+    sad: ["Come in out of the cold, I'll make you a hot chocolate with the good marshmallows."],
+    question: ["Honestly? No idea. But I'll ask round the counter. People tell baristas everything."],
+    none: ["Lovely letter. I read it on my break, between the oat milk delivery and the ghost's tea."],
+    stamp: { cafe: "And you used my stamp! I'm putting it on the noticeboard." },
+    flavour: ["P.S. I popped a biscuit in this envelope. If it's missing, ask the Postmaster.", "P.S. The ghost still hasn't paid for 1887."],
+    sign: ["Cheers,\nMarjorie (Café)"],
+  },
+  ghost: {
+    name: "the Polite Ghost", where: "The West Corridor, if convenient", delay: [1200, 2000], max: 3, transit: "Oh — it seems to be there already. Sorry",
+    open: ["Oh! So sorry to intrude upon your pigeonhole, {v}.", "Dear {v}, I do hope this isn't a bad time,"],
+    hello: ["Hello — oh, I've startled you, haven't I. Terribly sorry."],
+    thanks: ["No, thank YOU. And sorry. About the draughts. In the corridor."],
+    bread: ["I haven't eaten bread since 1887. I do remember it fondly. Please enjoy some on my behalf, if it's no trouble."],
+    pond: ["I tried to haunt the pond once, but the fish waved at me and I lost my nerve."],
+    coffee: ["Marjorie makes me a cup of tea every day. I can't drink it, but it's the thought."],
+    time: ["I gave up on time around 1887. It was nothing personal."],
+    love: ["Oh, goodness. I'd blush, if I could still do that. Thank you."],
+    sad: ["I'm told I'm very good company on long quiet evenings. I shall rattle something softly for you."],
+    question: ["I would answer, but I wouldn't want to presume. Would that be all right?"],
+    none: ["I read your letter. Twice, actually. Once through the envelope. Sorry, I can't help that."],
+    stamp: { ghost: "And a stamp of me! Oh dear. Was the likeness very alarming? Sorry." },
+    flavour: ["P.S. If the inbox feels a little chilly, that's me. Apologies.", "P.S. ooOOoo (politely)"],
+    sign: ["Apologetically yours,\nThe Polite Ghost"],
+  },
+  mittens: {
+    name: "Mayor Mittens", where: "Root Valley Town Hall, windowsill", delay: [4500, 7000], max: 3, transit: "Sat on at the Town Hall for a while",
+    open: ["BY ORDER OF THE MAYOR.\nTo citizen {v}:", "Citizen {v},"],
+    hello: ["The Mayor acknowledges your greeting with a slow blink. This is a great honour."],
+    thanks: ["Gratitude accepted. Tribute in the form of chin scratches may be delivered to the Town Hall windowsill."],
+    semi: ["Semicolons are hereby declared toys. The Mayor will be batting one under the sofa this afternoon."],
+    bread: ["Bread is hereby declared a sitting surface."],
+    pond: ["The Pond is under review. The fish has been put on notice. The fish knows why."],
+    goose: ["The goose and I have an understanding. The understanding is that I am Mayor."],
+    time: ["It is nap o'clock. It is always nap o'clock. The Mayor has said so."],
+    love: ["Your affection is recorded in the minutes. The minutes have been knocked off the desk."],
+    sad: ["A decree: you are permitted one (1) nap, effective immediately. Paws up."],
+    question: ["The Mayor's office has considered your question and responded by knocking it off the table."],
+    none: ["Your letter has been sat upon and found warm. Motion carried, by a majority of one."],
+    stamp: { tram: "The Mayor notes the tram stamp. The motion to replace the tram with one very long cushion remains on the table." },
+    flavour: ["P.S. mrrp.", "P.S. The Mayor will be unavailable from now until later. Nap."],
+    sign: ["(paw print)\nMayor Mittens, Root Valley Town Hall"],
+  },
+  bartholomew: {
+    name: "Sir Bartholomew Wigglesworth III", where: "The Postmaster General's Desk", delay: [3500, 5500], max: 3, transit: "Being carried with great dignity across the sorting room",
+    open: ["My dear {v},", "To the Esteemed Correspondent {v}, greetings from the desk of the Postmaster General."],
+    hello: ["Your salutation has been received, franked, and found to be in excellent order."],
+    thanks: ["The Postal Regulations do not strictly cover thanks, but I accept them under Article 7(b): Courtesies, Miscellaneous."],
+    semi: ["You raise the matter of the semicolon. The Post Office firmly opposes its consumption by fish. See Article 5."],
+    bread: ["Bread is not a postable item (Article 6). Crumbs found in the sorting room have been forwarded to the Baron."],
+    pond: ["Letters for the Pond are now sent in a jar. It is the jar's fourth week in the job, and the jar is doing splendidly."],
+    goose: ["The Baron and I enjoy a cordial relationship, conducted entirely in formal honks."],
+    coffee: ["I take my tea at four, from Marjorie, with a single sugar and an air of ceremony."],
+    time: ["Delivery times are fixed by regulation at 'presently'. I trust this clarifies matters."],
+    love: ["Such warmth! I shall have it entered in the ledger under 'Correspondence, Cherished'."],
+    sad: ["Should your spirits be low, the Post Office counter is always open, and I am always behind it."],
+    question: ["Regarding your enquiry: I have convened a committee of myself. The committee is deliberating with great dignity."],
+    none: ["I have read your letter with the utmost care, as is my duty, and with considerable pleasure, which is my privilege."],
+    flavour: ["P.S. Your stamp, the {stamp}, was applied with admirable alignment.", "P.S. The franking machine sends its regards. It was very loud about it."],
+    sign: ["I remain, with the greatest dignity,\nSir Bartholomew Wigglesworth III\nPostmaster General of the Root Valley"],
+  },
+};
+const RES_ORDER = ["bloop", "gerald", "dusty", "flutter", "porch", "timer", "marjorie", "ghost", "mittens", "bartholomew"];
+const SHORT = { bloop: "Bloop", gerald: "Baron Gerald", dusty: "Dusty", flutter: "Flutter", porch: "Porch Light", timer: "Secret Timer", marjorie: "Marjorie", ghost: "Polite Ghost", mittens: "Mayor Mittens", bartholomew: "Sir B. W. III" };
+
+function notableWord(text) {
+  const words = (text.match(/[A-Za-zÀ-ÿ']{3,20}/g) || []).filter(w => !/^(the|and|you|your|dear|with|have|that|this|from|hello|bloop)$/i.test(w));
+  if (!words.length) return "paper";
+  words.sort((a, b) => b.length - a.length);
+  return pick(words.slice(0, 3)).toLowerCase();
+}
+function fill(s, ctx) {
+  return s.replace(/\{v\}/g, ctx.v).replace(/\{n\}/g, ctx.n).replace(/\{w\}/g, ctx.w).replace(/\{stamp\}/g, ctx.stamp);
+}
+function compose(to, body, from, stamp) {
+  const r = RES[to];
+  const ctx = { v: from || "Visitor", n: (body.trim().match(/\S+/g) || []).length, w: notableWord(body), stamp: STAMPS[stamp].name };
+  // Bloop sometimes simply eats the letter
+  if (to === "bloop" && Math.random() < 0.35) {
+    return { eaten: true, text: fill([
+      "dear {v}.",
+      "your letter arrived. then it was in my mouth. then it was gone.",
+      `it tasted of "{w}". ${Math.floor(rand(6, 12))}/10.`,
+      pick(["please send another. bigger.", "more letters please. with bread in.", "i did not read it. but i liked it."]),
+      "— bloop",
+    ].join("\n\n"), ctx) };
+  }
+  const parts = [pick(r.open)];
+  const hits = KW_ORDER.filter(k => KEYWORDS[k].test(body) && r[k]);
+  const used = hits.slice(0, r.max);
+  used.forEach(k => parts.push(pick(r[k])));
+  if (!used.length || (used.length === 1 && r.max > 1 && Math.random() < .5)) parts.push(pick(r.none));
+  if (r.stamp && r.stamp[stamp]) parts.push(r.stamp[stamp]);
+  const fl = pick(r.flavour);
+  const sign = pick(r.sign);
+  if (fl) parts.push(fl);
+  parts.push(sign);
+  // Postscripts go after the signature, as is proper
+  if (fl && /^(P\.|\()/.test(fl)) { parts.pop(); parts.pop(); parts.push(sign, fl); }
+  return { eaten: false, text: fill(parts.join("\n\n"), ctx) };
+}
+
+/* ================= storage ================= */
+const KEY = "postOffice.v1";
+let state = { letters: [], from: "" };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.letters)) state = s; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+
+/* ================= audio ================= */
+let ac = null, master = null, muted = localStorage.getItem("postOffice.muted") === "1";
+function audio() {
+  if (ac) { if (ac.state === "suspended") ac.resume(); return ac; }
+  try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
+  master = ac.createGain(); master.gain.value = muted ? 0 : .8; master.connect(ac.destination);
+  return ac;
+}
+function noiseBuf(dur) {
+  const b = ac.createBuffer(1, Math.ceil(ac.sampleRate * dur), ac.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  return b;
+}
+function thump() { // the franking machine: a metal clack and a heavy woody thud
+  if (!ac || muted) return;
+  const t = ac.currentTime;
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = "sine"; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + .18);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.95, t + .005); g.gain.exponentialRampToValueAtTime(.001, t + .32);
+  o.connect(g).connect(master); o.start(t); o.stop(t + .35);
+  const n = ac.createBufferSource(), f = ac.createBiquadFilter(), ng = ac.createGain();
+  n.buffer = noiseBuf(.15); f.type = "lowpass"; f.frequency.value = 700;
+  ng.gain.setValueAtTime(.6, t); ng.gain.exponentialRampToValueAtTime(.001, t + .12);
+  n.connect(f).connect(ng).connect(master); n.start(t);
+  const c = ac.createOscillator(), cg = ac.createGain(), hp = ac.createBiquadFilter();
+  c.type = "square"; c.frequency.value = 1150; hp.type = "highpass"; hp.frequency.value = 900;
+  cg.gain.setValueAtTime(.12, t); cg.gain.exponentialRampToValueAtTime(.001, t + .03);
+  c.connect(hp).connect(cg).connect(master); c.start(t); c.stop(t + .05);
+}
+function rustle(dur = .35) { // paper folding
+  if (!ac || muted) return;
+  const t = ac.currentTime, n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  n.buffer = noiseBuf(dur); f.type = "bandpass"; f.frequency.value = 3200; f.Q.value = .8;
+  g.gain.setValueAtTime(0, t);
+  for (let i = 0; i < 5; i++) g.gain.linearRampToValueAtTime(i % 2 ? .05 : .22, t + dur * (i + 1) / 6);
+  g.gain.linearRampToValueAtTime(0, t + dur);
+  n.connect(f).connect(g).connect(master); n.start(t);
+}
+function bellNote(freq, t, vol) {
+  [[1, 1], [2.01, .45], [2.98, .25], [4.17, .12]].forEach(([m, a]) => {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = "sine"; o.frequency.value = freq * m;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * a, t + .004);
+    g.gain.exponentialRampToValueAtTime(.0005, t + 1.4 / m + .2);
+    o.connect(g).connect(master); o.start(t); o.stop(t + 1.8);
+  });
+}
+function bell() { // "You've Got Post": an original little three-ding motif
+  if (!ac || muted) return;
+  const t = ac.currentTime + .02;
+  bellNote(1567.98, t, .16); bellNote(1318.51, t + .14, .14); bellNote(1760.0, t + .34, .18);
+}
+function whoosh() {
+  if (!ac || muted) return;
+  const t = ac.currentTime, n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  n.buffer = noiseBuf(.6); f.type = "bandpass"; f.Q.value = 1.4;
+  f.frequency.setValueAtTime(500, t); f.frequency.exponentialRampToValueAtTime(2600, t + .5);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.18, t + .2); g.gain.linearRampToValueAtTime(0, t + .55);
+  n.connect(f).connect(g).connect(master); n.start(t);
+}
+document.addEventListener("pointerdown", audio, { once: false });
+document.addEventListener("keydown", audio);
+function setMuteLabel() { $("muteBtn").textContent = muted ? "Sound: off" : "Sound: on"; }
+$("muteBtn").addEventListener("click", () => {
+  muted = !muted; localStorage.setItem("postOffice.muted", muted ? "1" : "0");
+  if (master) master.gain.setTargetAtTime(muted ? 0 : .8, ac.currentTime, .05);
+  setMuteLabel();
+});
+setMuteLabel();
+
+/* ================= UI: the desk ================= */
+const PM_LINES = {
+  idle: ["Next, please.", "Kindly mind the franking machine. It bites the careless.", "The Post Office is open. It has always been open. It opened this afternoon."],
+  empty: "Article 3, I'm afraid: the Post Office does not carry empty envelopes, however philosophical.",
+  posting: ["Folding with care… stamping with precision… and now, the franking!", "Allow me. A Postmaster General's fold is a thing of beauty."],
+  posted: ["Franked and in the sack. It goes out presently, as the regulations require.", "Splendid. Your letter is now the Royal Mail's solemn responsibility."],
+  arrived: "Post for you! I have placed it in your pigeonhole: {who}.",
+};
+function say(html) { $("pmSays").innerHTML = `<b>Sir Bartholomew Wigglesworth III:</b> ${html}`; }
+
+let stampSel = "goose";
+const toSel = $("toSel");
+RES_ORDER.forEach(id => { const o = document.createElement("option"); o.value = id; o.textContent = RES[id].name.replace(/^the /, "The ") + " — " + RES[id].where; toSel.appendChild(o); });
+$("fromIn").value = state.from || "";
+const picker = $("stampPicker");
+Object.keys(STAMPS).forEach(id => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "stamp-pick"; b.dataset.id = id;
+  b.setAttribute("aria-pressed", id === stampSel); b.setAttribute("aria-label", STAMPS[id].name);
+  b.innerHTML = stampHTML(id);
+  b.addEventListener("click", () => {
+    stampSel = id; picker.querySelectorAll(".stamp-pick").forEach(x => x.setAttribute("aria-pressed", x.dataset.id === id));
+    if (id === "semi") say("The Semicolon Stamp. A bold choice. We did not eat it. Somebody did.");
+    else if (id === "ghost") say("The Ghost Stamp. Half a penny; the ghost insisted it was too much.");
+    else say(`The ${esc(STAMPS[id].name)}, at ${STAMPS[id].den}. Excellent taste.`);
+  });
+  picker.appendChild(b);
+});
+const ta = $("letterTa");
+const updCount = () => { const n = (ta.value.trim().match(/\S+/g) || []).length; $("charCount").textContent = n ? `${n} word${n === 1 ? "" : "s"} · postage covered` : ""; };
+ta.addEventListener("input", updCount);
+
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let busy = false;
+async function postLetter() {
+  if (busy) return;
+  const body = ta.value.trim();
+  if (!body) { say(PM_LINES.empty); ta.focus(); return; }
+  audio();
+  busy = true; $("postBtn").disabled = true;
+  const to = toSel.value, from = $("fromIn").value.trim() || "A Visitor";
+  state.from = $("fromIn").value.trim();
+  const now = Date.now();
+  const letter = { id: now.toString(36) + Math.random().toString(36).slice(2, 6), to, from, body, stamp: stampSel, sentAt: now,
+                   dueAt: now + rand(...RES[to].delay) + 3200, reply: null, read: false };
+  say(pick(PM_LINES.posting));
+
+  const env = $("env"), stage = $("stage");
+  env.className = "env";
+  $("stageHint").style.display = "none";
+  $("envPaper").textContent = body;
+  $("envAddr").innerHTML = `<b>${esc(RES[to].name.replace(/^the /, "The "))}</b><br>${esc(RES[to].where)}<br>Root Valley`;
+  $("envStamp").innerHTML = stampHTML(stampSel);
+  $("envPostmark").innerHTML = postmarkSVG(now, !!RES[to].redact);
+  void env.offsetWidth;
+  env.classList.add("show");
+  await wait(60); env.classList.add("stuffed"); rustle(.5);
+  await wait(800); env.classList.add("folded"); rustle(.3);
+  await wait(650); env.classList.add("flip1");
+  await wait(190); env.classList.add("flipped"); env.classList.remove("flip1");
+  await wait(300); env.classList.add("stamped");
+  await wait(500); env.classList.add("franked");
+  await wait(290); thump(); stage.classList.add("shake");
+  await wait(250); stage.classList.remove("shake");
+  await wait(650); env.classList.add("posted"); whoosh();
+
+  state.letters.push(letter); save();
+  ta.value = ""; updCount();
+  render();
+  schedule(letter);
+  say(pick(PM_LINES.posted) + (to === "timer" ? " As to when it will be answered — I cannot tell you. Nobody can." : ""));
+  await wait(800);
+  env.className = "env"; $("stageHint").style.display = "";
+  busy = false; $("postBtn").disabled = false;
+}
+$("postBtn").addEventListener("click", postLetter);
+ta.addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) postLetter(); });
+
+/* ================= delivery ================= */
+const timers = {};
+function deliver(letter, quiet) {
+  if (letter.reply) return;
+  letter.reply = compose(letter.to, letter.body, letter.from, letter.stamp);
+  letter.replyAt = Date.now();
+  save();
+  arrivedFlash = letter.to;
+  render();
+  if (!quiet) {
+    bell();
+    const who = RES[letter.to].name;
+    toast(`A reply from ${who} has arrived in your pigeonhole.`);
+    if (!busy) say(PM_LINES.arrived.replace("{who}", esc(SHORT[letter.to])));
+    $("srLive").textContent = `New post from ${who}.`;
+  }
+}
+function schedule(letter) {
+  if (letter.reply || timers[letter.id]) return;
+  const ms = Math.max(0, letter.dueAt - Date.now());
+  timers[letter.id] = setTimeout(() => { delete timers[letter.id]; deliver(letter, false); }, ms);
+}
+let toastT = 0;
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 3800); }
+
+/* ================= pigeonholes + inbox ================= */
+let filter = null, arrivedFlash = null;
+const holes = $("holes");
+RES_ORDER.forEach(id => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "hole"; b.dataset.id = id; b.setAttribute("aria-pressed", "false");
+  b.innerHTML = `<span class="mini"></span><span class="cnt"></span><span class="plate">${esc(SHORT[id])}</span>`;
+  b.addEventListener("click", () => { filter = filter === id ? null : id; render(); });
+  holes.appendChild(b);
+});
+$("allBtn").addEventListener("click", () => { filter = null; render(); });
+$("burnBtn").addEventListener("click", () => {
+  if (!state.letters.length) { say("The archive is already empty. I checked under the counter."); return; }
+  if (!confirm("Burn the whole archive? Every letter and every reply will be lost. The Postmaster General will look away.")) return;
+  Object.values(timers).forEach(clearTimeout); Object.keys(timers).forEach(k => delete timers[k]);
+  state.letters = []; save(); filter = null; render();
+  say("The archive has been… retired. With full honours. I shall not speak of it again.");
+});
+
+function render() {
+  const L = state.letters;
+  const unread = L.filter(l => l.reply && !l.read).length;
+  $("unreadBadge").textContent = unread;
+  document.title = (unread ? `(${unread}) ` : "") + "The Museum Post Office — Sandbox Museum of Questionable Software";
+  holes.querySelectorAll(".hole").forEach(h => {
+    const id = h.dataset.id, mine = L.filter(l => l.to === id && l.reply), un = mine.filter(l => !l.read).length;
+    h.classList.toggle("has", mine.length > 0); h.classList.toggle("unread", un > 0);
+    h.classList.remove("arrive");
+    if (arrivedFlash === id) { void h.offsetWidth; h.classList.add("arrive"); }
+    h.querySelector(".cnt").innerHTML = un ? `<span class="badge">${un}</span>` : "";
+    h.setAttribute("aria-pressed", filter === id);
+    h.setAttribute("aria-label", `${RES[id].name}: ${mine.length} repl${mine.length === 1 ? "y" : "ies"}, ${un} unread`);
+  });
+  arrivedFlash = null;
+  $("filterLbl").textContent = filter ? `Correspondence with ${RES[filter].name}` : "Showing all correspondence";
+  const list = $("inbox"); list.innerHTML = "";
+  const shown = L.filter(l => !filter || l.to === filter).slice().reverse();
+  if (!shown.length) {
+    list.innerHTML = `<li class="empty">${filter ? "Nothing in this pigeonhole yet. Perhaps write to them?" : "No correspondence yet. The pigeonholes wait, patiently and in rows."}</li>`;
+    return;
+  }
+  shown.forEach(l => {
+    const li = document.createElement("li");
+    const st = !l.reply ? ["transit", "in transit"] : !l.read ? ["new", "reply arrived"] : ["read", "replied"];
+    li.className = st[0];
+    const when = new Date(l.sentAt).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    li.innerHTML = `<button type="button"><span class="dot"></span><span><span class="who">To ${esc(RES[l.to].name)}</span> <small style="color:#7a6646">· ${esc(when)}</small></span><span class="status ${st[0]}">${st[1]}</span><span class="snip">${esc(l.body.slice(0, 120))}</span></button>`;
+    li.querySelector("button").addEventListener("click", () => openLetter(l.id));
+    list.appendChild(li);
+  });
+}
+
+function openLetter(id) {
+  const l = state.letters.find(x => x.id === id); if (!l) return;
+  const r = RES[l.to];
+  let html = `<h2><span>Correspondence with ${esc(r.name.replace(/^the /, "The "))}</span><button type="button" id="closeReader" style="font-size:.85rem; padding:.25rem .7rem">Close</button></h2>
+    <div class="sheet">${stampHTML(l.stamp)}<span class="postmark">${postmarkSVG(l.sentAt, !!r.redact)}</span><span class="meta">Your letter · from ${esc(l.from)} · to ${esc(r.name)}, ${esc(r.where)}</span>${esc(l.body)}</div>`;
+  if (l.reply) {
+    const when = r.redact ? "██:██" : new Date(l.replyAt).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    html += `<div class="sheet reply r-${l.to}${l.reply.eaten ? " eaten" : ""}"><span class="meta">Reply from ${esc(r.name)} · received ${esc(when)}${l.reply.eaten ? " · slightly damp" : ""}</span>${esc(l.reply.text)}</div>`;
+    if (!l.read) { l.read = true; save(); render(); }
+  } else {
+    html += `<div class="transit-note">Status: ${esc(r.transit)}… A reply is expected presently.</div>`;
+  }
+  $("readerBody").innerHTML = html;
+  $("closeReader").addEventListener("click", () => $("reader").close());
+  if (!$("reader").open) $("reader").showModal();
+}
+$("reader").addEventListener("click", e => { if (e.target === $("reader")) $("reader").close(); });
+
+/* ================= open for business ================= */
+state.letters.forEach(l => { if (!l.reply && l.dueAt <= Date.now()) deliver(l, true); });
+state.letters.forEach(schedule);
+render();
+setTimeout(() => { if (!busy && !state.letters.some(l => l.reply && !l.read)) say(pick(PM_LINES.idle) + " Kindly write legibly."); }, 9000);
+</script>
+</body>
+</html>
