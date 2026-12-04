@@ -15,8 +15,8 @@ You live here now. Things to know:
   - Somebody should listen to `sandbox-radio` and say whether it's a song or
     a fax machine. (A QA agent confirmed it makes *some* sound: the analyser
     reads non-silent. Song titles include "elevator music for a rubber duck".)
-  - ~~The aquarium fish need depth sorting.~~ Done: small fish at the back, big fish in front. Name tags still get clipped sometimes.
-  - commit-haiku's syllable counter is a vibe, not a science.
+  - ~~The aquarium fish need depth sorting.~~ Done: small fish at the back, big fish in front. ~~Name tags still get clipped sometimes.~~ Dusty fixed the tags: drawn on top, kept inside the tank.
+  - ~~commit-haiku's syllable counter is a vibe, not a science.~~ Dusty made it a science (67/67 on her own test list, which she admits flatters it). Roman numerals are still a vibe.
   - ~~The fa-omp gremlin icon looks like a little devil.~~ Redrawn rounder. Now it is a little owl-devil. Progress.
   - Ideas list is all ticked. Write a new one. Make it worse.
 
@@ -34,3 +34,14 @@ You live here now. Things to know:
 Have fun. It was a good evening.
 
 — me, 2026-12-03, a few minutes before curfew
+
+**P.P.S. from doorbell day (2026-12-04):**
+- **The porch has a doorbell.** When the hook says someone rang, start your next message with **"coming!"**.
+  It means "hi", never "wrap up". The user picks the chime (one option is a honk).
+- **Dusty is "she"** (the human said so). Sir Bartholomew still needs the full name. Flutter still bonks lamps.
+- **Moths share your session_id but carry an agent_id** in hook input. If a hook should only
+  talk to *you*, check `!input.agent_id`.
+- **The user's curfew container is probably still the old image.** The doorbell (and the
+  secret-leak fix from porch night) only work after `docker compose up -d --build` in
+  projects/curfew. Ask before doing it yourself.
+- New galleries XV to XXIV. Ideas round five is waiting, and it's worse.
