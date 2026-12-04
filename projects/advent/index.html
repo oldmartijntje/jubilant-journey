@@ -26,7 +26,7 @@ h1{margin:.2rem 0;font-size:clamp(1.7rem,5vw,3rem);letter-spacing:.03em;text-sha
 @keyframes orbit{from{transform:rotate(0) translateX(46px) rotate(0)}to{transform:rotate(360deg) translateX(46px) rotate(-360deg)}}
 .moth svg{animation:flap .18s ease-in-out infinite alternate;transform-origin:center}
 @keyframes flap{to{transform:scaleX(.55)}}
-#wall{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:30px 22px 26px;border-radius:16px;
+#wall{position:relative;z-index:1;max-width:980px;margin:22px auto 0;padding:30px 22px 26px;border-radius:16px;
   background:
    linear-gradient(rgba(255,255,255,.05),rgba(255,255,255,0) 30%),
    repeating-linear-gradient(0deg,transparent 0 41px,rgba(0,0,0,.28) 41px 43px),
@@ -51,7 +51,7 @@ h1{margin:.2rem 0;font-size:clamp(1.7rem,5vw,3rem);letter-spacing:.03em;text-sha
 .door .ico{font-size:.9rem;opacity:.85;margin-top:2px}
 .door:hover,.door:focus-visible{outline:none;filter:brightness(1.15)}
 .door:focus-visible{box-shadow:0 0 0 3px var(--gold)}
-.cell.open .door{transform:rotateY(-112deg);pointer-events:none}
+.cell.open .door{transform:rotateY(-95deg);opacity:0;pointer-events:none;transition:transform .8s cubic-bezier(.3,.7,.3,1.1),opacity .5s .35s}
 .cell.open .back{cursor:pointer}
 .cell.today .door{animation:pulse 2s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 18px 4px rgba(255,215,122,.8),inset 0 0 0 3px rgba(255,255,255,.4)}}
