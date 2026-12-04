@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Lamp Appreciation Society</title>
+<style>
+:root{--bg:#14101f;--card:#211a33;--ink:#f6ecd2;--dim:#a99fc0;--glow:#ffd36b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#2a2145,var(--bg) 70%) fixed;color:var(--ink);font:17px/1.5 Georgia,serif;min-height:100vh}
+header{text-align:center;padding:2.2rem 1rem 1rem}
+h1{font-size:clamp(1.8rem,5vw,3rem);margin:0;text-shadow:0 0 18px var(--glow)}
+header p{color:var(--dim);margin:.4rem 0 0;font-style:italic}
+main{max-width:1000px;margin:0 auto;padding:1rem}
+h2{border-bottom:1px solid #3b3158;padding-bottom:.3rem;margin-top:2.2rem}
+.otd{display:flex;gap:1.5rem;align-items:center;background:var(--card);border:2px solid var(--glow);border-radius:14px;padding:1rem 1.5rem;box-shadow:0 0 30px #ffd36b44}
+.otd .lamp{flex:0 0 110px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:1rem}
+.card{background:var(--card);border-radius:14px;padding:1rem;border:1px solid #3b3158;transition:box-shadow .3s,border-color .3s}
+.card:hover{border-color:var(--glow);box-shadow:0 0 28px #ffd36b66}
+.card h3{margin:.3rem 0 0}
+.lamp{width:100%;height:auto;display:block}
+.lamp .shade{fill:#6a5a8a;transition:fill .3s,filter .3s}
+.lamp .halo{fill:var(--glow);opacity:0;transition:opacity .35s}
+.card:hover .halo,.otd:hover .halo,.lamp.on .halo{opacity:.55}
+.card:hover .shade,.otd:hover .shade,.lamp.on .shade{fill:var(--glow);filter:drop-shadow(0 0 10px var(--glow))}
+.stars{color:var(--glow);letter-spacing:2px}
+.stars i{color:#4a4066;font-style:normal}
+.type{color:var(--dim);font-size:.85rem}
+.review{font-size:.95rem}
+.poem{white-space:pre-line;font-style:italic;color:#ffe9b0;border-left:3px solid var(--glow);padding-left:.8rem;font-size:.95rem}
+.moth{color:var(--dim);font-size:.85rem}
+form{background:var(--card);border-radius:14px;padding:1rem 1.2rem;display:grid;gap:.6rem}
+label{display:grid;gap:.2rem;color:var(--dim);font-size:.9rem}
+input,select{padding:.5rem;border-radius:8px;border:1px solid #4a4066;background:#14101f;color:var(--ink);font:inherit}
+button{padding:.6rem 1rem;border:0;border-radius:10px;background:var(--glow);color:#2a1d00;font:bold 1rem Georgia,serif;cursor:pointer}
+button:hover{filter:brightness(1.1)}
+#out{margin-top:1rem}
+footer{text-align:center;color:var(--dim);padding:2rem;font-size:.85rem}
+#mothfly{position:fixed;font-size:1.6rem;pointer-events:none;z-index:9;left:0;top:0;transition:transform .12s linear}
+@media(max-width:600px){.otd{flex-direction:column}}
+</style>
+</head>
+<body>
+<div id="mothfly" aria-hidden="true">🦋</div>
+<header>
+<h1>🪔 The Lamp Appreciation Society</h1>
+<p>Est. last night. Reviews by Flutter, a moth with strong opinions and a short attention span.</p>
+</header>
+<main>
+<h2>Lamp of the Day</h2>
+<section id="otd" class="otd"></section>
+
+<h2>Recent Reviews</h2>
+<section id="grid" class="grid"></section>
+
+<h2>Submit Your Lamp</h2>
+<form id="form">
+<label>Lamp name<input id="name" required maxlength="40" placeholder="e.g. Gerald"></label>
+<label>Type<select id="type"></select></label>
+<label>Glow colour<select id="colour"><option>warm amber</option><option>buttery yellow</option><option>cool white</option><option>pink-ish</option><option>sodium orange</option><option>moonbeam blue</option></select></label>
+<label>Where it lives<input id="where" maxlength="40" placeholder="e.g. the porch"></label>
+<button>Ask Flutter for a review</button>
+</form>
+<div id="out"></div>
+</main>
+<footer>Hover any lamp to turn it on. No lamps were harmed. Several moths were distracted.</footer>
+<script>
+const $=s=>document.querySelector(s);
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const stars=n=>{n=Math.max(0,Math.min(5,n));return '<span class="stars" title="'+n+' out of 5">'+'★'.repeat(n)+'<i>'+'★'.repeat(5-n)+'</i></span>'};
+const lampSVG=(c)=>`<svg class="lamp" viewBox="0 0 100 130"><circle class="halo" cx="50" cy="45" r="46"/><path class="shade" d="M28 18 L72 18 L84 66 L16 66 Z" stroke="#2a2145" stroke-width="2"/><rect x="47" y="66" width="6" height="40" fill="#8a7aa8"/><ellipse cx="50" cy="110" rx="20" ry="7" fill="#8a7aa8"/><circle cx="50" cy="58" r="5" fill="#fff6c8"/></svg>`;
+
+const TYPES=['Desk lamp','Lava lamp','Streetlamp','Fairy lights','Lantern','Porch light','Chandelier','Bedside lamp','Torch','Candle'];
+TYPES.forEach(t=>{const o=document.createElement('option');o.textContent=t;$('#type').appendChild(o)});
+
+const LAMPS=[
+{name:'Gerald',type:'Porch light',where:'the porch',stars:5,colour:'warm amber',text:'Gerald hums at precisely the frequency of belonging. I circled him for four hours. Not because I had to. Oh, is that a different lamp? No. Focus. Five stars, Gerald.'},
+{name:'The Lava One',type:'Lava lamp',where:'a student flat',stars:4,colour:'slow pink',text:'It glows AND it moves, which is greedy, honestly. Loses a star because the blobs will not commit to anything. Wait, is the fridge light on? ...Where was I.'},
+{name:'Lamppost 14',type:'Streetlamp',where:'Elm Road',stars:5,colour:'sodium orange',text:'Tall, reliable, buzzes lullabies. A lamp that has seen things. Mostly other moths. I would marry it but it is a municipal asset.'},
+{name:'Fairy Lights (Tangled)',type:'Fairy lights',where:'a bookshelf',stars:3,colour:'multicolour',text:'So many little lamps! I could not choose, so I chose all of them and ended up in the curtains. Three stars for chaos. Four for the curtains.'},
+{name:'Sir Lumen',type:'Desk lamp',where:'a cluttered desk',stars:4,colour:'buttery yellow',text:'Adjustable neck, which is quite forward. Warm, focused, a little judgemental about the human working at 3AM. Ooh, a moth. Hello, moth. Four stars.'},
+{name:'The Sun',type:'Lantern',where:'the sky',stars:2,colour:'overwhelming',text:'Technically a lamp. Too bright, too far, and everyone is awake when it is on. Cannot even get close. Two stars, would not flutter again.'}
+];
+const POEMS=[
+(c,n)=>`${n}, you ${c} little moon,\nyou hum a quiet tune.\nI orbit you like a tiny fool\nand call it afternoon.`,
+(c,n)=>`Oh ${c} glow of ${n},\nwarm as a borrowed sock.\nI have forgotten all my plans\nand also what a clock.`,
+(c,n)=>`In the dark there was a ${c} thing.\nIt was ${n}. It was enough.\nMy wings have written a thank-you note\nin dust and fluff and fluff.`,
+(c,n)=>`${n}, ${n}, burning ${c},\nI will not leave this spot.\nTell the others I am fine,\nthey will not believe me. Not.`
+];
+const DISTRACT=['Ooh, is that the fridge light?','Hold on, a different lamp just blinked at me.','Sorry, a candle just got lit across the room.','Wait, was that a moon? It was a moon.','Hang on, someone opened the oven.','A phone screen! Be right back.'];
+const OPEN=['I approached with respect and several wing flaps.','First impressions: radiant.','I arrived at dusk, as is traditional.','Let me begin by saying I am extremely biased.'];
+const PRAISE=['The glow is {c} and frankly emotional.','It has the exact warmth of a good argument you are winning.','Casts shadows I would describe as flattering.','I felt seen. By a bulb. It was nice.'];
+const CLOSE=['Would circle again.','I have never been so loyal to a piece of furniture.','Please keep it on all night.','My cousin Dusty says hi.'];
+const MOTHS=['Flutter','Flutter (distracted)','Flutter, on a tangent'];
+
+function makeReview(l){
+  const bump=({'Streetlamp':1,'Porch light':1,'Candle':0,'Torch':-1}[l.type])||0;
+  const n=Math.max(1,Math.min(5,3+bump+Math.floor(Math.random()*3)-(Math.random()<.2?1:0)));
+  const text=[rnd(OPEN),rnd(PRAISE).replace('{c}',l.colour),rnd(DISTRACT)+' ...Anyway, where was I.',rnd(CLOSE)].join(' ');
+  return{name:l.name,type:l.type,where:l.where,colour:l.colour,stars:n,text,poem:rnd(POEMS)(l.colour,l.name)};
+}
+function card(l,id){
+  const poem=l.poem||rnd(POEMS)(l.colour,l.name);
+  return `<article class="card" ${id||''}>${lampSVG()}<h3>${l.name}</h3><div class="type">${l.type}${l.where?' · '+l.where:''}</div>${stars(l.stars)}<p class="review">${l.text}</p><div class="poem">${poem}</div><div class="moth">— ${rnd(MOTHS)}</div></article>`;
+}
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+$('#grid').innerHTML=LAMPS.map(l=>card(l)).join('');
+
+// lamp of the day: stable per date
+const d=new Date();const seed=d.getFullYear()*372+d.getMonth()*31+d.getDate();
+const star=LAMPS[seed%LAMPS.length];
+$('#otd').innerHTML=`<div class="lamp">${lampSVG()}</div><div><div class="type">Today's honoured lamp</div><h3 style="margin:0;font-size:1.5rem">${star.name}</h3>${stars(star.stars)}<p class="review">${star.text}</p><div class="poem">${rnd(POEMS)(star.colour,star.name)}</div></div>`;
+
+$('#form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const l=makeReview({name:esc($('#name').value.trim()),type:$('#type').value,colour:$('#colour').value,where:esc($('#where').value.trim())});
+  $('#out').innerHTML=card(l);
+  $('#out').scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+
+// distracted moth follows the cursor-ish, drawn to the nearest lit lamp
+const m=$('#mothfly');let mx=innerWidth/2,my=100,tx=mx,ty=my,t=0;
+addEventListener('mousemove',e=>{tx=e.clientX+20;ty=e.clientY+10});
+(function loop(){t+=.1;mx+=(tx-mx)*.04;my+=(ty-my)*.04;
+ m.style.transform=`translate(${mx+Math.sin(t*3)*10}px,${my+Math.cos(t*2.3)*10}px)`;requestAnimationFrame(loop)})();
+</script>
+</body>
+</html>
