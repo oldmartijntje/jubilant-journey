@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Inauguration of the Lord Protector of the Repository</title>
+<link rel="stylesheet" href="../fa-omp/dist/fa-omp.css">
+<style>
+:root{--ink:#24180e;--paper:#f5ecd6;--gold:#b8892b;--gold2:#e2bd62;--red:#8e2a22;--velvet:#6d1420;--g:#2f6fb5;--b:#4f8f3a;--grass:#5f9b3f;--water:#3d86c6}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#4a1c22,#1d0c0f 70%);color:var(--ink);font-family:Georgia,"Times New Roman",serif;line-height:1.55;min-height:100vh}
+#mute{position:fixed;top:10px;right:10px;z-index:20;background:var(--paper);border:2px solid var(--gold);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
+header{text-align:center;padding:34px 12px 8px;color:var(--paper)}
+header .crest{font-size:64px;color:var(--gold2);filter:drop-shadow(0 0 10px #e2bd6288)}
+header h1{margin:4px 0 0;font-size:clamp(1.5rem,4.6vw,2.7rem);letter-spacing:.05em;font-variant:small-caps}
+header p{margin:6px auto;max-width:680px;font-style:italic;opacity:.88}
+main{max-width:960px;margin:0 auto;padding:0 12px 60px}
+section{background:var(--paper);border:3px double var(--gold);border-radius:6px;margin:18px 0;padding:16px 20px;box-shadow:0 5px 0 #0006}
+h2{margin:0 0 10px;font-variant:small-caps;letter-spacing:.06em;border-bottom:1px solid var(--gold);color:var(--velvet)}
+.ro{font-style:italic;color:#5a4630;border-left:4px solid var(--gold);padding-left:10px;margin:8px 0}
+button.act{background:var(--velvet);color:var(--paper);border:2px solid var(--gold);border-radius:6px;padding:9px 16px;font:inherit;cursor:pointer;margin:6px 6px 6px 0}
+button.act:hover:not(:disabled){background:#8a1d2c}
+button.act:disabled{opacity:.45;cursor:default}
+button.act.quiet{background:transparent;color:var(--velvet)}
+.digits{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0;font-size:1.4rem}
+.digits span.d{display:inline-block;min-width:1.6em;text-align:center;background:#fffbe8;border:2px solid var(--ink);border-radius:4px;padding:2px 4px;opacity:0;transform:translateY(-10px);transition:all .35s}
+.digits span.d.on{opacity:1;transform:none}
+.digits .op{opacity:.6}
+#verdict{font-size:1.25rem;font-weight:bold;text-align:center;margin:12px 0 4px;min-height:1.6em}
+#verdict .fa-omp{font-size:1.5em;vertical-align:-.3em}
+.decide{display:none;border-top:1px dashed var(--gold);margin-top:10px;padding-top:8px}
+/* programme */
+.prog{background:#fffbe8;border:1px solid var(--gold);padding:14px 22px;border-radius:4px}
+.prog h3{text-align:center;margin:0;font-variant:small-caps;letter-spacing:.12em}
+.prog .sub{text-align:center;font-style:italic;margin:0 0 10px;font-size:.92rem}
+.prog ol{list-style:upper-roman;padding-left:2.2em;margin:0}
+.prog li{margin:6px 0}
+.prog .branch{display:block;margin-left:1em}
+.prog .moot{text-decoration:line-through;opacity:.45}
+.prog .branch[style*="inline"].moot{display:none!important}
+.prog .moot::after{content:"  (not tonight)";font-style:italic;text-decoration:none;display:inline}
+.fns{font-size:.85rem;border-top:1px solid var(--gold);margin-top:12px;padding-top:6px}
+.fns p{margin:4px 0}
+sup a{color:var(--velvet);text-decoration:none;font-weight:bold}
+/* stage */
+#stage{position:relative;height:330px;border-radius:6px;overflow:hidden;border:4px solid var(--gold);background:linear-gradient(#9fc9ec,#d8ecf7 55%,var(--grass) 55%,#4c8434)}
+#stage.bloop{background:linear-gradient(#3a1018,#5a1a24 70%,#2a0c10 70%)}
+.actor{position:absolute;transition:left 1.4s ease,bottom 1s ease,transform .4s,opacity .6s}
+.actor .fa-omp{display:block}
+#gerald{font-size:84px;color:#fff;left:8%;bottom:42%;filter:drop-shadow(2px 3px 0 #0005)}
+#gerald .fa-omp{color:#f8f8f2}
+#gerald.honk{animation:honk .35s 2}
+@keyframes honk{50%{transform:scale(1.1) rotate(-6deg)}}
+#duck{font-size:46px;color:#f2c81b;left:110%;bottom:38%}
+#duck .stamp{position:absolute;left:-30px;top:-34px;white-space:nowrap;background:#fff;color:var(--red);border:3px solid var(--red);font:bold 13px/1 Georgia,serif;padding:4px 6px;transform:rotate(-8deg);opacity:0;transition:opacity .3s}
+#duck.refused .stamp{opacity:1}
+#heron{position:absolute;right:4%;bottom:44%;font-size:13px;color:#24180e;background:#fffbe8;border:1px solid #24180e;padding:2px 6px;border-radius:3px;opacity:0;transition:opacity .5s}
+#pondwrap{position:absolute;left:38%;width:44%;bottom:8%;height:30%}
+#hole{position:absolute;inset:0;border-radius:50%;background:radial-gradient(#3a2412,#5d3a1c);transform:scale(0);transition:transform .5s ease;overflow:hidden;box-shadow:inset 0 8px 14px #0008}
+#water{position:absolute;left:0;right:0;bottom:0;height:0%;background:linear-gradient(#6fb3e6,var(--water));transition:height 3.4s ease-in-out}
+#water::before,#water::after{content:"";position:absolute;left:20%;top:30%;width:22%;height:10%;border:2px solid #ffffff99;border-radius:50%;animation:ripple 2.4s infinite;opacity:0}
+#water::after{left:58%;top:55%;animation-delay:1.2s}
+#water.full::before,#water.full::after{opacity:1}
+@keyframes ripple{0%{transform:scale(.3);opacity:.9}100%{transform:scale(1.8);opacity:0}}
+.lily{position:absolute;width:16%;height:16%;border-radius:50%;background:#3f8a2c;clip-path:polygon(50% 50%,100% 30%,100% 0,0 0,0 100%,100% 100%,100% 70%);opacity:0;transition:opacity 1s}
+.dirt{position:absolute;bottom:12%;width:12%;height:0;background:#6b4423;border-radius:50% 50% 0 0;transition:height .5s}
+#dirtL{left:26%}#dirtR{left:83%}
+#spade{position:absolute;left:55%;bottom:40%;font-size:40px;opacity:0;transform-origin:bottom center}
+#spade.dig{opacity:1;animation:dig .5s infinite}
+@keyframes dig{0%,100%{transform:rotate(-20deg) translateY(0)}50%{transform:rotate(15deg) translateY(10px)}}
+#plaque{position:absolute;left:39%;bottom:1%;width:42%;text-align:center;font:italic 12px Georgia,serif;color:var(--paper);background:#24180ecc;border:1px solid var(--gold2);border-radius:3px;padding:2px 4px;opacity:0;transition:opacity 1s}
+/* bloop scene */
+#bloop{font-size:78px;color:#7ac65a;left:6%;bottom:30%;filter:drop-shadow(2px 3px 0 #0007)}
+#bloop.talk{animation:talk .3s infinite}
+@keyframes talk{50%{transform:translateY(-4px) scaleY(1.04)}}
+#bloop.lunge{animation:lunge .9s}
+@keyframes lunge{40%{transform:scale(1.25) rotate(8deg)}70%{transform:scale(.95)}}
+#plinth{position:absolute;left:52%;bottom:12%;width:26%;height:24%;background:linear-gradient(#e8dcc0,#b9a985);border:2px solid #7d6a45}
+#case{position:absolute;left:54%;bottom:36%;width:22%;height:36%;border:3px solid #d8eef8cc;background:linear-gradient(135deg,#ffffff40,#ffffff08 40%,#ffffff30 60%,#ffffff05);border-radius:3px 3px 0 0;transition:transform .6s}
+#case.open{transform:translateY(-34%)}
+#cushion{position:absolute;left:57%;bottom:36%;width:16%;height:6%;background:var(--velvet);border-radius:40%;box-shadow:0 2px 0 #0006}
+#semi{position:absolute;left:61.5%;bottom:40%;font:bold 74px/1 Georgia,serif;color:var(--gold2);text-shadow:0 0 14px #ffd76a;transition:transform .5s,opacity .5s}
+#semi.eaten{transform:translate(-160%,-10%) scale(.1) rotate(-90deg);opacity:0}
+.curtain{position:absolute;top:0;width:51%;height:100%;background:repeating-linear-gradient(90deg,#7a1222 0 18px,#5e0d19 18px 36px);transition:transform 2.2s ease-in-out;z-index:5;box-shadow:0 0 18px #000a}
+#curL{left:0}#curR{right:0}
+#stage.reveal #curL{transform:translateX(-96%)}
+#stage.reveal #curR{transform:translateX(96%)}
+#crumbs{position:absolute;left:40%;bottom:30%;color:var(--gold2);font:bold 22px Georgia,serif;opacity:0;transition:opacity .4s}
+.bubble{position:absolute;left:3%;right:3%;top:4%;background:#fffbe8ee;border:2px solid var(--ink);border-radius:10px;padding:8px 12px;font-size:1rem;z-index:6;opacity:0;transition:opacity .3s;min-height:2.6em}
+.bubble.on{opacity:1}
+.bubble .honks{font:bold 1.15rem/1.2 "Courier New",monospace;color:var(--g);display:block}
+.bubble .tr{font-style:italic;color:#4a3a28}
+#transcript{margin-top:12px;background:#1d140c;color:#efe3c6;border-radius:6px;padding:10px 14px;min-height:60px;font-size:.95rem;max-height:340px;overflow:auto}
+#transcript p{margin:5px 0;animation:in .4s}
+#transcript .who{color:var(--gold2);font-variant:small-caps;margin-right:6px}
+#transcript .h{font-family:"Courier New",monospace;color:#9cc8f2}
+#transcript .tn{color:#bba985;font-size:.88em}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#ledger{display:none;background:#fffbe8;border:1px dashed var(--ink);padding:8px 14px;margin-top:10px;font-family:"Courier New",monospace;font-size:.92rem;white-space:pre-wrap}
+footer{text-align:center;color:#d9c9a5;font-size:.85rem;padding-bottom:24px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<button id="mute" aria-pressed="false" title="Sound stays silent until you click something">Sound: on</button>
+<header>
+<i class="fa-omp fa-omp-claude-crown crest" aria-hidden="true"></i>
+<h1>The Inauguration of the Lord Protector of the Repository</h1>
+<p>Arranged, compered, and fretted over by Sir Bartholomew Wigglesworth III, Master of Ceremonies, Returning Officer (Emeritus), and Holder of the Small Ribbon.</p>
+</header>
+<main>
+
+<section id="recount">
+<h2>I. The Matter of the Result</h2>
+<p class="ro">"Distinguished guests. It is my painful duty to report that the result of the Election was announced with great ceremony, and then written down nowhere. The ballot box, being a hat, has since been worn to a wedding. We must therefore hold a Recount. By the Constitution (clause 7, the napkin, now with a gravy stain) the Recount shall be conducted by the Calendar, which is the only impartial party left in the building."</p>
+<p>The rule, as recorded on the napkin: add up the digits of today's date. <b>An odd total goes to Baron Gerald</b>, a goose being an inherently odd creature. <b>An even total goes to Bloop</b>, as semicolons are best kept in pairs (until lunch).</p>
+<div class="digits" id="digits" aria-live="polite"></div>
+<div id="verdict" aria-live="polite"></div>
+<button class="act" id="countBtn">Conduct the Recount</button>
+<div class="decide" id="decide">
+<p class="ro">"Should a visitor dispute the Calendar, the napkin allows them to cast one Deciding Vote, which overrides everything, including arithmetic. I am told this is how most constitutions work."</p>
+<button class="act quiet" id="voteG"><i class="fa-omp fa-omp-claude-goose"></i> Cast the deciding vote for Baron Gerald</button>
+<button class="act quiet" id="voteB"><i class="fa-omp fa-omp-claude-gremlin"></i> Cast the deciding vote for Bloop</button>
+<button class="act quiet" id="voteClear" style="display:none">Withdraw my vote and trust the Calendar</button>
+</div>
+</section>
+
+<section>
+<h2>II. The Order of Ceremony</h2>
+<div class="prog">
+<h3>Order of Ceremony</h3>
+<p class="sub">for the Inauguration of <span id="progName">the Lord Protector (to be confirmed)</span><br>The Great Hall of the Sandbox Museum of Questionable Software, this evening, dress formal, wings optional</p>
+<ol>
+<li><b>The Processional.</b> The Master of Ceremonies enters, with dignity, slightly late, by the wrong door.<sup><a href="#fn1" id="r1">1</a></sup></li>
+<li><b>The Fanfare,</b> in four and a half bars, performed by a brass section consisting of one AudioContext.<sup><a href="#fn2" id="r2">2</a></sup></li>
+<li><b>The Declaration of the Recount,</b> by the Calendar, read aloud by the Master of Ceremonies, who will not cry this time.<sup><a href="#fn3" id="r3">3</a></sup></li>
+<li><span class="branch" data-w="G"><b>The Digging and Filling of the Pond,</b> in accordance with the late campaign promise.</span>
+    <span class="branch" data-w="B"><b>The Unveiling of the Second Semicolon,</b> in a glass case, for the Gift Shop.<sup><a href="#fn4" id="r4">4</a></sup></span></li>
+<li><span class="branch" data-w="G"><b>The Oath of Office,</b> sworn in Honk, with simultaneous translation by the Master of Ceremonies.<sup><a href="#fn5" id="r5">5</a></sup></span>
+    <span class="branch" data-w="B"><b>The Inaugural Address,</b> by the Lord Protector, to be delivered in full.<sup><a href="#fn6" id="r6">6</a></sup></span></li>
+<li><span class="branch" data-w="G"><b>The Non-Admission of Ducks.</b><sup><a href="#fn7" id="r7">7</a></sup></span>
+    <span class="branch" data-w="B"><b>A Short Interval,</b> unscheduled, for reasons that will become apparent.</span></li>
+<li><b>The Recessional.</b> Light refreshments: <span class="branch" data-w="G" style="display:inline;margin:0">bread</span><span class="branch" data-w="B" style="display:inline;margin:0">punctuation</span>. Kale will not be served.<sup><a href="#fn8" id="r8">8</a></sup></li>
+</ol>
+<div class="fns">
+<p id="fn1"><sup>1</sup> There is only one door. The Master of Ceremonies has nonetheless found a wrong one, and wishes it entered into the record that it was very convincing. <a href="#r1">&uarr;</a></p>
+<p id="fn2"><sup>2</sup> The brass section is silent until a guest clicks something, as is proper. Guests who prefer the silence of the grave may use the Mute button, top right, without offence being taken, much. <a href="#r2">&uarr;</a></p>
+<p id="fn3"><sup>3</sup> The Calendar has been sworn in on a stack of leap years. It has asked that its impartiality not be confused with indifference. <a href="#r3">&uarr;</a></p>
+<p id="fn4"><sup>4</sup> The First Semicolon remains in the Gift Shop, nationalised, under glass, visited nightly by the Lord Protector, and not eaten, mostly. The Second is a gift of the Museum. The Museum would like to say, in advance, that it is not angry. <a href="#r4">&uarr;</a></p>
+<p id="fn5"><sup>5</sup> The Master of Ceremonies holds a Grade III certificate in Honk, awarded by the Ministry of Goose Affairs after only four bites. Translation is faithful in spirit and in at least some of the honks. <a href="#r5">&uarr;</a></p>
+<p id="fn6"><sup>6</sup> "In full" is used here in its optimistic sense. <a href="#r6">&uarr;</a></p>
+<p id="fn7"><sup>7</sup> This item is not a slight upon ducks, who are valued members of the wider waterfowl community. It is a slight upon one duck in particular, who knows what it did. The door will be kept by a heron. <a href="#r7">&uarr;</a></p>
+<p id="fn8"><sup>8</sup> By order of whichever Lord Protector wins, since on this matter alone both manifestos agreed. The kale has been informed and is taking it well. <a href="#r8">&uarr;</a></p>
+</div>
+</div>
+</section>
+
+<section>
+<h2>III. The Ceremony</h2>
+<p class="ro" id="stageIntro">"Guests are asked to take their seats. The ceremony will begin when the Lord Protector is known, and when someone presses the button, whichever is later."</p>
+<div id="stage" aria-label="The ceremonial stage">
+  <div class="curtain" id="curL"></div><div class="curtain" id="curR"></div>
+  <div class="bubble" id="bubble" aria-live="polite"></div>
+</div>
+<button class="act" id="beginBtn" disabled>Begin the Ceremony</button>
+<button class="act quiet" id="againBtn" style="display:none">Hold it again (for the cameras)</button>
+<div id="transcript" aria-live="polite"><p class="tn">The official transcript will appear here. Minutes are being taken. One minute has already been taken, without asking.</p></div>
+<div id="ledger"></div>
+</section>
+
+<footer>Part of the Sandbox Museum of Questionable Software. See also: the Election, the Ministry of Goose Affairs, and the Peerage. No ducks were harmed. One duck was mildly inconvenienced.</footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var VOTE_KEY="museum-inauguration-deciding-vote";
+var store={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},
+           set:function(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+
+/* ---------------- sound ---------------- */
+var ac=null,master=null,muted=store.get("museum-inauguration-muted")==="1";
+function syncMute(){$("mute").textContent=muted?"Sound: off":"Sound: on";$("mute").setAttribute("aria-pressed",muted?"true":"false");if(master)master.gain.value=muted?0:0.5;}
+syncMute();
+function audio(){
+  if(!ac){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C();master=ac.createGain();master.connect(ac.destination);syncMute();}
+  if(ac.state==="suspended")ac.resume();
+  return ac;
+}
+$("mute").addEventListener("click",function(){muted=!muted;store.set("museum-inauguration-muted",muted?"1":null);syncMute();});
+function brass(f,t,d,vol){
+  var g=ac.createGain(),lp=ac.createBiquadFilter();lp.type="lowpass";lp.Q.value=4;
+  lp.frequency.setValueAtTime(f*1.2,t);lp.frequency.linearRampToValueAtTime(f*6,t+0.06);lp.frequency.exponentialRampToValueAtTime(f*2.5,t+d);
+  g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(vol||0.22,t+0.04);g.gain.setValueAtTime((vol||0.22)*0.8,t+d*0.7);g.gain.exponentialRampToValueAtTime(0.0001,t+d+0.08);
+  [-6,5].forEach(function(dt){var o=ac.createOscillator();o.type="sawtooth";o.frequency.value=f;o.detune.value=dt;o.connect(lp);o.start(t);o.stop(t+d+0.1);});
+  lp.connect(g);g.connect(master);
+}
+function thump(t){var o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(48,t+0.3);g.gain.setValueAtTime(0.5,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.4);o.connect(g);g.connect(master);o.start(t);o.stop(t+0.45);}
+function noise(t,d,freq,type,vol){
+  var len=Math.floor(ac.sampleRate*d),b=ac.createBuffer(1,len,ac.sampleRate),ch=b.getChannelData(0);
+  for(var i=0;i<len;i++)ch[i]=Math.random()*2-1;
+  var s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type=type||"bandpass";f.frequency.value=freq;
+  g.gain.setValueAtTime(vol||0.3,t);g.gain.exponentialRampToValueAtTime(0.001,t+d);s.connect(f);f.connect(g);g.connect(master);s.start(t);
+}
+// An original fanfare: up a fourth, a little stumble, then home with pomp. (Bb major, mostly.)
+function fanfare(){
+  if(!audio())return;var t=ac.currentTime+0.05;
+  var F4=349.2,Bb4=466.2,C5=523.3,D5=587.3,Eb5=622.3,F5=698.5,Bb3=233.1;
+  var notes=[[F4,.14],[F4,.14],[Bb4,.3],[F4,.14],[Bb4,.14],[D5,.3],[C5,.14],[D5,.14],[Eb5,.22],[D5,.22],[C5,.22],[F5,.85]];
+  thump(t);
+  notes.forEach(function(n){brass(n[0],t,n[1]*0.92);if(n[1]>0.8){brass(Bb4,t,n[1]*0.92,0.12);brass(D5,t,n[1]*0.92,0.1);thump(t);}t+=n[1];});
+  brass(Bb3,t-0.85,0.85,0.14);
+}
+function honk(n){if(!audio())return;var t=ac.currentTime+0.02;for(var i=0;i<(n||1);i++){var o=ac.createOscillator(),bp=ac.createBiquadFilter(),g=ac.createGain();o.type="sawtooth";o.frequency.setValueAtTime(330,t);o.frequency.exponentialRampToValueAtTime(240,t+0.22);bp.type="bandpass";bp.frequency.value=900;bp.Q.value=3;g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(0.35,t+0.02);g.gain.exponentialRampToValueAtTime(0.001,t+0.24);o.connect(bp);bp.connect(g);g.connect(master);o.start(t);o.stop(t+0.26);t+=0.3;}}
+function dig(){if(audio())noise(ac.currentTime,0.12,1800,"bandpass",0.4);}
+function splash(){if(!audio())return;var t=ac.currentTime;for(var i=0;i<6;i++)noise(t+i*0.25,0.5,500+i*120,"lowpass",0.18);}
+function chomp(){if(!audio())return;var t=ac.currentTime;[0,0.18,0.36].forEach(function(d){noise(t+d,0.09,2500,"highpass",0.5);});}
+function quack(){if(!audio())return;var t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain(),bp=ac.createBiquadFilter();o.type="square";o.frequency.setValueAtTime(600,t);o.frequency.linearRampToValueAtTime(420,t+0.12);bp.type="bandpass";bp.frequency.value=1200;g.gain.setValueAtTime(0.15,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.15);o.connect(bp);bp.connect(g);g.connect(master);o.start(t);o.stop(t+0.16);}
+function gong(){if(!audio())return;var t=ac.currentTime;[196,293.7,392].forEach(function(f,i){var o=ac.createOscillator(),g=ac.createGain();o.type="triangle";o.frequency.value=f*(1+i*0.003);g.gain.setValueAtTime(0.18,t);g.gain.exponentialRampToValueAtTime(0.001,t+1.8);o.connect(g);g.connect(master);o.start(t);o.stop(t+1.9);});}
+
+/* ---------------- the recount ---------------- */
+var today=new Date();
+var ymd=String(today.getFullYear())+String(today.getMonth()+1).padStart(2,"0")+String(today.getDate()).padStart(2,"0");
+var digitSum=ymd.split("").reduce(function(a,c){return a+(+c)},0);
+var calendarWinner=digitSum%2?"G":"B";
+var qs=new URLSearchParams(location.search).get("winner");
+var override=qs&&/^(g|gerald)$/i.test(qs)?"G":qs&&/^(b|bloop)$/i.test(qs)?"B":null;
+var winner=null,counted=false;
+var NAME={G:"Baron Gerald",B:"Bloop"};
+function currentWinner(){return override||store.get(VOTE_KEY)||calendarWinner;}
+
+function announce(){
+  winner=currentWinner();
+  var vote=store.get(VOTE_KEY),how=override?"by order of the address bar":vote?"by the Deciding Vote of a visitor":"by the Calendar";
+  $("verdict").innerHTML="";
+  var ic=document.createElement("i");ic.className="fa-omp "+(winner==="G"?"fa-omp-claude-goose":"fa-omp-claude-gremlin");
+  $("verdict").appendChild(ic);
+  $("verdict").appendChild(document.createTextNode(" "+NAME[winner]+" is Lord Protector of the Repository, "+how+"."));
+  $("progName").textContent=(winner==="G"?"His Honkness Baron Gerald":"Bloop, First of That Name")+", Lord Protector of the Repository";
+  document.querySelectorAll(".branch").forEach(function(el){el.classList.toggle("moot",el.getAttribute("data-w")!==winner);});
+  $("voteClear").style.display=vote?"inline-block":"none";
+  $("stageIntro").textContent=winner==="G"
+    ?"\"The stage has been laid with turf. A spade stands ready. The heron is on the door. Guests are reminded that they are not ducks, and should be prepared to prove it.\""
+    :"\"The stage is curtained in velvet. Behind it: a plinth, a cushion, a glass case, and the Gift Shop's newest acquisition. Guests are asked not to tap on the glass. The Lord Protector is asked the same, more firmly.\"";
+  buildStage();
+  $("beginBtn").disabled=false;
+}
+
+$("countBtn").addEventListener("click",function(e){
+  if(e&&e.isTrusted)audio();
+  var btn=this;btn.disabled=true;
+  var box=$("digits");box.innerHTML="";
+  ymd.split("").forEach(function(c,i){
+    if(i){var op=document.createElement("span");op.className="op";op.textContent="+";box.appendChild(op);}
+    var s=document.createElement("span");s.className="d";s.textContent=c;box.appendChild(s);
+    setTimeout(function(){s.classList.add("on");if(ac&&!muted)thump(ac.currentTime);},220*i+50);
+  });
+  setTimeout(function(){
+    var eq=document.createElement("span");eq.className="op";eq.textContent="=";box.appendChild(eq);
+    var tot=document.createElement("span");tot.className="d on";tot.style.background="#ffe9a8";tot.textContent=digitSum;box.appendChild(tot);
+    var note=document.createElement("span");note.style.fontSize="1rem";note.style.fontStyle="italic";
+    note.textContent=" which is "+(digitSum%2?"odd. Very odd. Goose-odd.":"even, as even as two semicolons.");
+    box.appendChild(note);
+    counted=true;announce();
+    $("decide").style.display="block";btn.textContent="The Recount is concluded";
+  },220*ymd.length+400);
+});
+function castVote(w){store.set(VOTE_KEY,w);if(counted){announce();resetStage();}if(audio())brass(w==="G"?349.2:466.2,ac.currentTime,0.3);}
+$("voteG").addEventListener("click",function(){castVote("G")});
+$("voteB").addEventListener("click",function(){castVote("B")});
+$("voteClear").addEventListener("click",function(){store.set(VOTE_KEY,null);announce();resetStage();});
+
+/* ---------------- the stage ---------------- */
+var stage=$("stage"),timers=[],running=false,unveiledAt=0;
+function el(html){var d=document.createElement("div");d.innerHTML=html;return d.firstElementChild;}
+function buildStage(){
+  timers.forEach(clearTimeout);timers=[];running=false;
+  stage.querySelectorAll(".scene").forEach(function(n){n.remove()});
+  var bub=$("bubble");bub.className="bubble";bub.innerHTML="";
+  stage.className="";
+  var s=document.createElement("div");s.className="scene";s.style.cssText="position:absolute;inset:0";
+  if(winner==="G"){
+    s.innerHTML='<div class="dirt" id="dirtL"></div><div class="dirt" id="dirtR"></div>'+
+      '<div id="pondwrap"><div id="hole"><div id="water"></div><div class="lily" style="left:24%;top:40%"></div><div class="lily" style="left:62%;top:56%"></div></div></div>'+
+      '<div id="spade" aria-hidden="true"><svg width="34" height="60" viewBox="0 0 34 60"><rect x="15" y="0" width="4" height="34" fill="#8b5a2b"/><rect x="9" y="0" width="16" height="5" rx="2" fill="#8b5a2b"/><path d="M5 32H29V48Q17 62 5 48Z" fill="#9aa4ad" stroke="#555"/></svg></div>'+
+      '<div class="actor" id="gerald"><i class="fa-omp fa-omp-claude-goose"></i></div>'+
+      '<div class="actor" id="duck"><span class="stamp">NOT ON THE LIST</span><i class="fa-omp fa-omp-claude-rubber-duck"></i></div>'+
+      '<div id="heron">Heron (door)</div>'+
+      '<div id="plaque">The Gerald Memorial Pond. (Gerald is not dead. He insisted.)</div>';
+    stage.classList.add("reveal");
+  }else{
+    stage.classList.add("bloop");
+    s.innerHTML='<div id="plinth"></div><div id="cushion"></div><div id="semi">;</div><div id="case"></div><div id="crumbs">, . ,</div>'+
+      '<div class="actor" id="bloop"><i class="fa-omp fa-omp-claude-gremlin"></i></div>';
+  }
+  stage.insertBefore(s,$("curL"));
+}
+function resetStage(){buildStage();$("beginBtn").disabled=false;$("againBtn").style.display="none";$("ledger").style.display="none";
+  $("transcript").innerHTML='<p class="tn">The official transcript will appear here.</p>';}
+
+function say(who,text,cls){
+  var p=document.createElement("p");
+  if(who){var w=document.createElement("span");w.className="who";w.textContent=who+":";p.appendChild(w);}
+  var t=document.createElement("span");if(cls)t.className=cls;t.textContent=text;p.appendChild(t);
+  var tr=$("transcript");tr.appendChild(p);tr.scrollTop=tr.scrollHeight;
+}
+function bubble(main,sub){var b=$("bubble");b.innerHTML="";if(main==null){b.classList.remove("on");return;}
+  var m=document.createElement("span");m.className=sub!=null?"honks":"";m.textContent=main;b.appendChild(m);
+  if(sub!=null){var s=document.createElement("span");s.className="tr";s.textContent=sub;b.appendChild(s);}
+  b.classList.add("on");}
+function run(steps){var t=0;steps.forEach(function(st){t+=st[0];timers.push(setTimeout(st[1],t));});}
+var MC="Sir Bartholomew Wigglesworth III";
+
+function geraldCeremony(){
+  var hole=$("hole"),water=$("water"),sp=$("spade"),g=$("gerald"),duck=$("duck");
+  var oath=[
+    ["HONK.","I, Baron Gerald, Lord Protector of the Repository,",1],
+    ["HONK HONK.","do solemnly swear to defend this pond,",2],
+    ["HOOOOONK.","and the bread therein, and the bread thereabouts, and bread generally,",1],
+    ["honk?","against all ducks, foreign and domestic,",1],
+    ["HONK HONK HONK.","to make every commit message honk, and every merge conflict flee,",3],
+    ["HÖNK.","and to bite, impartially, anyone who approaches the pond, including the Archivist, and including myself, if I can reach.",1],
+    ["HONK.","So help me bread.",1]
+  ];
+  var steps=[
+    [200,function(){say(MC,"Pray silence for the Fanfare.");fanfare();}],
+    [3000,function(){say(MC,"In fulfilment of the campaign promise, the Museum shall now acquire a pond. Breaking ground: the Lord Protector, supervising; a spade, doing the actual work.");sp.classList.add("dig");}]
+  ];
+  for(var i=1;i<=6;i++)(function(i){steps.push([520,function(){dig();hole.style.transform="scale("+(i/6)+")";$("dirtL").style.height=(i*3)+"%";$("dirtR").style.height=(i*3)+"%";}]);})(i);
+  steps.push(
+    [500,function(){sp.classList.remove("dig");sp.style.opacity=0;say(MC,"The hole is declared a hole. It is now to be filled with water, which the Facilities Department assures me is wet.");}],
+    [1400,function(){splash();water.style.height="100%";}],
+    [3600,function(){water.classList.add("full");stage.querySelectorAll(".lily").forEach(function(l){l.style.opacity=1});$("plaque").style.opacity=1;say(MC,"The pond is full. A lily pad has appeared. Nobody ordered a lily pad. It is assumed to be a well-wisher.");}],
+    [2600,function(){g.style.left="30%";g.style.bottom="36%";say(MC,"The Lord Protector approaches the water's edge to swear the Oath. I shall translate, from my Grade III certificate.");}],
+    [2000,function(){}]
+  );
+  oath.forEach(function(o){steps.push([2900,function(){g.classList.remove("honk");void g.offsetWidth;g.classList.add("honk");honk(o[2]);bubble(o[0],"“"+o[1]+"”");
+    var p=document.createElement("p");var w=document.createElement("span");w.className="who";w.textContent="Baron Gerald:";p.appendChild(w);
+    var h=document.createElement("span");h.className="h";h.textContent=o[0]+"  ";p.appendChild(h);
+    var tr=document.createElement("span");tr.className="tn";tr.textContent="[tr. "+o[1]+"]";p.appendChild(tr);
+    $("transcript").appendChild(p);$("transcript").scrollTop=1e9;}]);});
+  steps.push(
+    [3200,function(){bubble(null);say(MC,"Translator's note: at this point the Lord Protector bit the Holy Book. It was a loaf. The oath is considered binding and slightly crusty.",'tn');}],
+    [2600,function(){duck.style.left="80%";quack();say("A Duck","Quack. (I'm here for the pond thing.)");$("heron").style.opacity=1;}],
+    [1800,function(){duck.classList.add("refused");say("The Heron","You're not on the list.");}],
+    [1600,function(){g.classList.remove("honk");void g.offsetWidth;g.classList.add("honk");honk(4);say("Baron Gerald","HONK HONK HONK HONK.","h");say(MC,"[tr. “And stay out.”] Item VI is observed. Ducks are not invited. The Museum regrets nothing.",'tn');}],
+    [1600,function(){duck.style.left="115%";quack();}],
+    [2000,function(){g.style.left="44%";g.style.bottom="20%";gong();say(MC,"Baron Gerald is sworn, the pond is open, and the Lord Protector has entered it, which I believe was always the plan. Refreshments (bread) are served by the reed bed. Thank you, and mind the heron.");}],
+    [800,finish]
+  );
+  run(steps);
+}
+
+function bloopCeremony(){
+  var bl=$("bloop"),semi=$("semi"),cs=$("case");
+  var speech=[
+    "Friends. Gremlins. People who left the fridge open.",
+    "I stand before you a humble Lord Protector, with one semicolon already in my care. Un-eaten. Mostly.",
+    "And today, the Gift Shop receives a SECOND semicolon. A symbol; of unity; of two clauses, holding hands; of restraint, which I have, in abundance, which I shall now demonstrate by simply standing near it and not",
+  ];
+  var steps=[
+    [200,function(){say(MC,"Pray silence for the Fanfare.");fanfare();}],
+    [3000,function(){stage.classList.add("reveal");say(MC,"Behold: the Second Semicolon of the Gift Shop. Hand-cut. Twenty-four carat. One dot, one comma, perfectly stacked, the way nature intended.");}],
+    [2600,function(){unveiledAt=Date.now();gong();say(MC,"It rests upon velvet, behind glass, under guard. The guard is me. I have been given a whistle.");}],
+    [2600,function(){say(MC,"I now call upon the Lord Protector to deliver the Inaugural Address. In full.");}]
+  ];
+  speech.forEach(function(line,i){steps.push([i?3800:2400,function(){bl.classList.add("talk");bubble(line);say("Bloop",line);}]);});
+  steps.push(
+    [4600,function(){bl.classList.remove("talk");bubble("…");say(MC,"The Lord Protector has paused, and is looking at the case. Steadily. The way one looks at a sandwich.",'tn');}],
+    [2400,function(){cs.classList.add("open");bl.style.left="36%";bl.classList.add("lunge");chomp();semi.classList.add("eaten");$("crumbs").style.opacity=1;say("Bloop","*CHOMP*");}],
+    [1400,function(){bl.style.left="6%";bl.classList.remove("lunge");}],
+    [1600,function(){var secs=((Date.now()-unveiledAt)/1000).toFixed(1);say(MC,"I am obliged to record that the Second Semicolon has been eaten in office, mid-sentence, after "+secs+" seconds on display. It is the shortest-lived exhibit in the history of the Museum. I blew the whistle. It did not help.");}],
+    [3600,function(){bl.classList.add("talk");var l="...As I was saying. The Gift Shop now has a second semicolon. It is inside me. Which is, constitutionally, inside the Museum. Nothing has been lost; it has merely been relocated to a more secure facility.";bubble(l);say("Bloop",l);}],
+    [5200,function(){var l="Also, the sentence I was saying no longer has a semicolon, so it is now two sentences. You are welcome. That is the Address.";bubble(l);say("Bloop",l);}],
+    [4200,function(){bl.classList.remove("talk");bubble(null);gong();say(MC,"Item VI, the Short Interval, is now concluded. Light refreshments (punctuation) are served in the foyer; guests are asked to eat their own. Bloop is sworn in on a dictionary, which is missing a page.");}],
+    [800,finish]
+  );
+  run(steps);
+}
+
+function finish(){
+  running=false;$("againBtn").style.display="inline-block";
+  var L=$("ledger");L.style.display="block";
+  L.textContent=winner==="G"
+    ?"MUSEUM ESTATES LEDGER, amended this evening\n  Ponds ........................ 1 (new; contains Gerald)\n  Lily pads .................... 2 (unsolicited)\n  Ducks admitted ............... 0\n  Ducks refused ................ 1 (knows what it did)\n  Spades ....................... 1 (exhausted)\n  Bread ........................ declining rapidly"
+    :"GIFT SHOP INVENTORY, amended this evening\n  Semicolons, First ............ 1 (under glass; nightly visits; mostly intact)\n  Semicolons, Second ........... 0 (was 1 for a short while; see Lord Protector)\n  Glass cases .................. 1 (empty, open, faintly breathed upon)\n  Commas, loose ................ 1 (crumb)\n  Full stops, loose ............ 2 (crumbs)\n  Dictionaries ................. 1 (page 'S' missing)";
+}
+
+$("beginBtn").addEventListener("click",function(){
+  if(running||!winner)return;audio();running=true;this.disabled=true;
+  $("transcript").innerHTML="";$("ledger").style.display="none";
+  say(MC,"My lords, ladies, gremlins, and geese: the Inauguration of "+NAME[winner]+" as Lord Protector of the Repository will now begin. Item I: I enter. (By the wrong door. It was very convincing.)");
+  if(winner==="G")geraldCeremony();else bloopCeremony();
+});
+$("againBtn").addEventListener("click",function(){resetStage();$("beginBtn").click();});
+
+// If the visitor has already cast a deciding vote (or the address bar insists), the recount is a formality.
+if(override||store.get(VOTE_KEY)){$("countBtn").click();}
+})();
+</script>
+</body>
+</html>

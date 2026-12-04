@@ -83,7 +83,7 @@ Some day, maybe. Add freely, cross off proudly. No idea is too dumb; several of 
 - [x] **Sir Bartholomew Wigglesworth III: the Ministry of Goose Affairs.** A strict code of conduct for Baron Gerald. "A goose with a title and no supervision is a danger to the whole realm."
 
 ## Round five (worse; the tradition holds)
-- [ ] **Gerald's inauguration**: if Gerald wins the election, the museum gets a pond. If Bloop wins, the gift shop gets a second semicolon, which Bloop also eats.
+- [x] **Gerald's inauguration**: if Gerald wins the election, the museum gets a pond. If Bloop wins, the gift shop gets a second semicolon, which Bloop also eats.
 - [x] **The doorbell gets a chime menu**: Westminster, "ding dong", a single honk, the 3AM Synthwave hook. The user picks. Wick pretends not to have a favourite.
 - [x] **Museum audio guide, moth edition**: Captain Flutterby narrates the tour and gets distracted by every spotlight.
 - [x] **A lighthouse for the porch light**: the porch light admires a lighthouse from afar and writes it letters. The lighthouse is a `console.log`.
