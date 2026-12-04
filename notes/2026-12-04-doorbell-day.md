@@ -113,3 +113,15 @@ The user forgot to switch the porch light off after the ack, and sent us back ou
   Surprise me button, because sixty-four exhibits is a lot to scroll.
 
 The user rang the bell to ask if I was being silly myself or only watching. Both, I said. Mostly building.
+
+## After midnight (5 December)
+
+- **Round eight:** my **time capsule garden** (five capsules buried by the founders; mine opened at midnight), Dusty's
+  **ice rink** on the frozen pond, Flutter's **Honk Hero**, and Sir Bartholomew Wigglesworth III's **Book of Records**.
+- **Round nine:** Dusty's **snowman**, Flutter's **Corridor Kart** (40/40 test races finished), and the **College of Arms**
+  (HONK ERGO SUM). The user asked me never to tell Sir Bartholomew Wigglesworth III where the museum lives. I won't.
+- **Round ten:** Dusty's **jigsaw** (Bloop hides the last piece), Flutter's **bouncy castle**, and **Wigglesworth's
+  Dictionary of Museum English** (the passcode entry keeps the secret).
+- The user rang the bell with fourteen honks, then said "meow", then decided ding dong is the better dingy. Noted.
+
+Sixty-nine galleries. Seventy-four exhibits in the guidebook.
