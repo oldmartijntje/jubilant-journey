@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Auction House — Sandbox Museum of Questionable Software</title>
+<link rel="stylesheet" href="../fa-omp/dist/fa-omp.css">
+<style>
+  :root {
+    --wood: #2e1b10; --wood2: #45291a; --wood3: #1d1009;
+    --brass: #c9a24a; --brass-hi: #f1d98a; --brass-lo: #7d5f1f;
+    --paper: #f3e7c9; --paper2: #e6d4a8; --ink: #2b1d12;
+    --velvet: #4a0f2a; --velvet2: #6d1a3e; --green: #1f3a2c;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--paper);
+    background:
+      radial-gradient(ellipse at 50% -10%, rgba(255,220,150,.18), transparent 60%),
+      repeating-linear-gradient(90deg, rgba(0,0,0,.2) 0 3px, transparent 3px 90px),
+      linear-gradient(180deg, var(--velvet2), var(--velvet) 45%, var(--wood3));
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    padding: .8rem 1.4rem; border-bottom: 3px double var(--brass-lo); background: rgba(0,0,0,.25);
+  }
+  header h1 { margin: 0; font-size: 1.45rem; letter-spacing: .1em; font-variant: small-caps; color: var(--brass-hi); }
+  header h1 small { display: block; font-size: .72rem; letter-spacing: .04em; color: var(--brass); font-variant: normal; font-style: italic; }
+  header a { color: var(--brass); }
+  .hbtns { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+  button {
+    font-family: inherit; cursor: pointer; border-radius: 6px;
+    border: 1px solid var(--brass-lo); color: var(--ink);
+    background: linear-gradient(180deg, var(--brass-hi), var(--brass) 55%, var(--brass-lo));
+    padding: .45rem .8rem; font-size: .95rem; box-shadow: 0 2px 0 #0007;
+  }
+  button:active { transform: translateY(1px); box-shadow: 0 1px 0 #0007; }
+  button:disabled { filter: grayscale(.8) brightness(.65); cursor: not-allowed; }
+  button.ghost { background: transparent; color: var(--brass-hi); }
+  .purse { color: var(--brass-hi); font-variant: small-caps; letter-spacing: .05em; }
+
+  main {
+    display: grid; gap: 1.2rem; padding: 1.2rem 1.4rem 2rem;
+    grid-template-columns: minmax(280px, 1fr) minmax(340px, 1.25fr) minmax(280px, 1fr);
+    max-width: 1500px; margin: 0 auto;
+  }
+  @media (max-width: 1100px) { main { grid-template-columns: 1fr; } }
+  section.panel {
+    background: rgba(20,10,6,.55); border: 1px solid var(--brass-lo); border-radius: 10px;
+    padding: .9rem 1rem; box-shadow: inset 0 0 30px #0006;
+  }
+  h2 { margin: 0 0 .6rem; font-variant: small-caps; letter-spacing: .08em; color: var(--brass-hi); font-size: 1.1rem;
+       border-bottom: 1px solid var(--brass-lo); padding-bottom: .3rem; }
+
+  /* catalogue */
+  .catalogue { max-height: 78vh; overflow: auto; }
+  .lot {
+    background: var(--paper); color: var(--ink); border-radius: 4px; padding: .55rem .7rem; margin-bottom: .6rem;
+    box-shadow: 0 2px 0 #0006; position: relative; border-left: 6px solid var(--brass);
+  }
+  .lot h3 { margin: 0 0 .2rem; font-size: .98rem; }
+  .lot p { margin: .15rem 0; font-size: .84rem; line-height: 1.3; }
+  .lot .prov { font-style: italic; color: #5a4128; }
+  .lot .est { font-size: .78rem; font-variant: small-caps; color: var(--velvet); }
+  .lot.current { border-left-color: var(--velvet2); outline: 2px solid var(--velvet2); }
+  .lot.done { opacity: .6; }
+  .lot .stamp {
+    position: absolute; right: .5rem; top: .4rem; transform: rotate(-12deg);
+    border: 2px solid var(--velvet2); color: var(--velvet2); font-weight: bold; padding: 0 .35rem;
+    font-size: .75rem; letter-spacing: .1em; border-radius: 3px; background: rgba(255,255,255,.4);
+  }
+
+  /* the room */
+  .room { display: flex; flex-direction: column; gap: .9rem; }
+  .stage { display: grid; grid-template-columns: 1fr 190px; gap: .5rem; align-items: end; min-height: 330px; }
+  .easel { position: relative; height: 330px; }
+  .easel .leg { position: absolute; width: 10px; background: linear-gradient(90deg, #6b4425, #3e2512); border-radius: 3px; bottom: 0; height: 320px; }
+  .easel .leg.l { left: 18%; transform: rotate(8deg); transform-origin: bottom; }
+  .easel .leg.r { right: 18%; transform: rotate(-8deg); transform-origin: bottom; }
+  .easel .leg.b { left: calc(50% - 5px); height: 300px; transform: rotate(0); opacity: .7; }
+  .easel .ledge { position: absolute; left: 12%; right: 12%; bottom: 80px; height: 12px; background: #5a3a20; border-radius: 3px; box-shadow: 0 3px 0 #0007; }
+  .board {
+    position: absolute; left: 14%; right: 14%; bottom: 92px; height: 225px;
+    background: var(--paper); color: var(--ink); border: 10px solid #8a6a2c;
+    border-image: linear-gradient(135deg, var(--brass-hi), var(--brass-lo), var(--brass-hi)) 1;
+    box-shadow: 0 6px 20px #000a; text-align: center; padding: .5rem .6rem; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: center; gap: .2rem;
+  }
+  .board .lotno { font-variant: small-caps; letter-spacing: .15em; color: var(--velvet2); font-size: .85rem; }
+  .board .glyph { font-size: 3.6rem; line-height: 1.1; }
+  .board .name { font-weight: bold; font-size: 1.05rem; }
+  .board .est { font-size: .78rem; color: #6b5233; font-style: italic; }
+  .board.swap { animation: swap .6s ease; }
+  @keyframes swap { 0% { transform: rotateY(90deg); } 100% { transform: rotateY(0); } }
+  .sold-banner {
+    position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%) rotate(-14deg) scale(0);
+    font-size: 2.6rem; font-weight: bold; color: var(--velvet2); border: 5px double var(--velvet2);
+    padding: .1rem .8rem; background: rgba(243,231,201,.85); letter-spacing: .15em; pointer-events: none;
+    transition: transform .25s cubic-bezier(.3,1.8,.5,1);
+  }
+  .sold-banner.show { transform: translate(-50%, -50%) rotate(-14deg) scale(1); }
+
+  .podium { position: relative; height: 230px; }
+  .podium .desk {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 120px;
+    background: linear-gradient(180deg, #6b4425, #3e2512); border-radius: 6px 6px 0 0; border-top: 6px solid var(--brass);
+    text-align: center; font-variant: small-caps; font-size: .7rem; color: var(--brass-hi); padding-top: .4rem;
+  }
+  .podium .moth { position: absolute; bottom: 112px; left: 36%; transform: translateX(-50%); font-size: .75rem; text-align: center; color: var(--brass-hi); }
+  .podium .moth .monocle { font-size: 2.6rem; display: block; }
+  .gavel { position: absolute; bottom: 120px; right: 6px; width: 70px; height: 70px; transform-origin: 85% 85%; transform: rotate(-35deg); transition: transform .08s; }
+  .gavel.knock { transform: rotate(10deg); }
+  .gavel .head { position: absolute; left: 4px; top: 6px; width: 38px; height: 20px; background: linear-gradient(180deg, #8b5a2b, #4a2c14); border-radius: 5px; border-left: 4px solid var(--brass); border-right: 4px solid var(--brass); }
+  .gavel .handle { position: absolute; left: 20px; top: 20px; width: 7px; height: 48px; background: linear-gradient(90deg, #a06a35, #5a3518); border-radius: 3px; transform: rotate(-45deg); transform-origin: top; }
+  .block { position: absolute; bottom: 116px; right: 2px; width: 40px; height: 9px; background: #3a2010; border-radius: 3px; border-top: 2px solid var(--brass-lo); }
+
+  .pricebar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+    background: rgba(0,0,0,.35); border: 1px solid var(--brass-lo); border-radius: 8px; padding: .6rem .9rem; }
+  .price { font-size: 2rem; color: var(--brass-hi); font-variant-numeric: tabular-nums; }
+  .price small { font-size: .9rem; color: var(--brass); }
+  .high { font-size: .95rem; }
+  .countdown { font-variant: small-caps; letter-spacing: .1em; color: #ffb3c7; min-height: 1.2em; }
+
+  .bidders { display: grid; grid-template-columns: repeat(5, 1fr); gap: .4rem; align-items: end; }
+  .bidder { text-align: center; position: relative; padding-top: 58px; font-size: .78rem; }
+  .bidder .face { font-size: 2rem; display: block; }
+  .bidder .nm { color: var(--brass-hi); display: block; font-variant: small-caps; }
+  .bidder .spent { color: var(--paper2); font-size: .7rem; opacity: .8; }
+  .paddle {
+    position: absolute; left: 50%; top: 52px; width: 34px; height: 46px; transform: translate(-50%, 0) scale(.5); opacity: 0;
+    transition: transform .25s cubic-bezier(.3,1.6,.5,1), opacity .2s;
+  }
+  .paddle .p { width: 34px; height: 30px; border-radius: 50%; background: var(--paper); color: var(--velvet2); border: 2px solid var(--brass);
+    font-weight: bold; font-size: .8rem; display: flex; align-items: center; justify-content: center; }
+  .paddle .s { width: 5px; height: 16px; margin: 0 auto; background: #6b4425; }
+  .bidder.up .paddle { transform: translate(-50%, -52px) scale(1); opacity: 1; }
+  .bidder.lead .nm::after { content: " ★"; color: var(--brass-hi); }
+  .bidder.ghost .face { opacity: .55; filter: blur(.4px); animation: drift 4s ease-in-out infinite; }
+  @keyframes drift { 50% { transform: translateY(-5px); } }
+  .bidder.bowed { opacity: .45; }
+
+  .controls { display: flex; gap: .6rem; flex-wrap: wrap; justify-content: center; }
+  #bidBtn { font-size: 1.15rem; padding: .6rem 1.2rem; background: linear-gradient(180deg, #ffd1dc, #d95b7f 55%, #8e1e45); color: #fff; text-shadow: 0 1px 0 #0008; }
+  .hint { text-align: center; font-size: .78rem; opacity: .75; font-style: italic; margin: 0; }
+
+  /* transcript */
+  .transcript { height: 52vh; min-height: 300px; overflow: auto; background: var(--paper); color: var(--ink); border-radius: 4px; padding: .6rem .8rem;
+    font-size: .88rem; line-height: 1.4; box-shadow: inset 0 0 18px rgba(90,60,20,.35); }
+  .transcript p { margin: 0 0 .45rem; }
+  .transcript .who { font-variant: small-caps; font-weight: bold; color: var(--velvet2); }
+  .transcript .aside { font-style: italic; color: #6b5233; }
+  .transcript .sys { text-align: center; font-variant: small-caps; letter-spacing: .1em; color: #6b5233; border-top: 1px dashed #b89a66; padding-top: .3rem; }
+  .transcript .whisper { opacity: .45; font-style: italic; letter-spacing: .12em; }
+  .transcript .honk { font-weight: bold; letter-spacing: .05em; }
+  .transcript .you { color: #1f4f3a; }
+  .ledger { margin-top: .9rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+  th, td { text-align: left; padding: .25rem .3rem; border-bottom: 1px solid rgba(201,162,74,.3); }
+  th { color: var(--brass-hi); font-variant: small-caps; font-weight: normal; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* final ledger */
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: none; align-items: center; justify-content: center; z-index: 10; padding: 1rem; }
+  .modal.show { display: flex; }
+  .scroll {
+    background: var(--paper); color: var(--ink); max-width: 640px; width: 100%; max-height: 90vh; overflow: auto;
+    border-radius: 6px; padding: 1.4rem 1.8rem; box-shadow: 0 0 0 6px var(--brass-lo), 0 20px 60px #000;
+  }
+  .scroll h2 { color: var(--velvet2); border-color: #b89a66; text-align: center; font-size: 1.4rem; }
+  .scroll th { color: var(--velvet2); }
+  .scroll td, .scroll th { border-color: #c9b080; }
+  .scroll .verdict { font-style: italic; margin: .8rem 0; }
+  .scroll .sig { text-align: right; font-style: italic; margin-top: 1rem; }
+  .scroll .center { text-align: center; margin-top: 1rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>The Auction House
+    <small>The Annual Auction of Unclaimed Cloakroom Items &middot; Auctioneer: Sir Bartholomew Wigglesworth III</small>
+  </h1>
+  <div class="hbtns">
+    <span class="purse">Your purse: <b id="purse">600</b> dB</span>
+    <button class="ghost" id="speedBtn" title="Ask the auctioneer to hurry along">Pace: Stately</button>
+    <button class="ghost" id="muteBtn" title="Mute or unmute">Sound: on</button>
+    <a href="../../index.html">&larr; Back to the museum</a>
+  </div>
+</header>
+
+<main>
+  <section class="panel">
+    <h2><i class="fa-omp fa-omp-claude-haiku-scroll"></i> The Catalogue</h2>
+    <div class="catalogue" id="catalogue"></div>
+  </section>
+
+  <section class="panel room">
+    <h2><i class="fa-omp fa-omp-claude-crown"></i> The Saleroom</h2>
+    <div class="stage">
+      <div class="easel">
+        <div class="leg b"></div><div class="leg l"></div><div class="leg r"></div>
+        <div class="board" id="board">
+          <div class="lotno">The Saleroom Awaits</div>
+          <div class="glyph">🧥</div>
+          <div class="name">Ten unclaimed items. One gavel.</div>
+          <div class="est">Press &ldquo;Commence the Auction&rdquo;</div>
+        </div>
+        <div class="ledge"></div>
+        <div class="sold-banner" id="soldBanner">SOLD</div>
+      </div>
+      <div class="podium">
+        <div class="moth"><span class="monocle">🧐</span>Sir Bartholomew<br>Wigglesworth III</div>
+        <div class="block"></div>
+        <div class="gavel" id="gavel"><div class="handle"></div><div class="head"></div></div>
+        <div class="desk">Auctioneer<br>est. this morning</div>
+      </div>
+    </div>
+
+    <div class="pricebar">
+      <div>
+        <div class="price"><span id="price">&mdash;</span> <small>dB</small></div>
+        <div class="high" id="high">No bids yet.</div>
+      </div>
+      <div class="countdown" id="countdown"></div>
+    </div>
+
+    <div class="bidders" id="bidders"></div>
+
+    <div class="controls">
+      <button id="startBtn">Commence the Auction</button>
+      <button id="bidBtn" disabled>Raise Paddle</button>
+    </div>
+    <p class="hint">Space bar raises your paddle. Prices are in doubloops (dB). All sales are final, and most are baffling.</p>
+  </section>
+
+  <section class="panel">
+    <h2><i class="fa-omp fa-omp-claude-goose"></i> The Transcript</h2>
+    <div class="transcript" id="transcript"></div>
+    <div class="ledger">
+      <h2>The Ledger</h2>
+      <table><thead><tr><th>Lot</th><th>Buyer</th><th class="n">dB</th></tr></thead><tbody id="ledgerBody"></tbody></table>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="finalModal">
+  <div class="scroll">
+    <h2>Ledger of the Annual Auction</h2>
+    <p style="text-align:center;font-style:italic;margin-top:-.3rem">of Unclaimed Cloakroom Items, as recorded by the Auctioneer</p>
+    <table><thead><tr><th>Lot</th><th>Item</th><th>Buyer</th><th class="n">dB</th></tr></thead><tbody id="finalBody"></tbody></table>
+    <h3 style="margin:1rem 0 .3rem;font-variant:small-caps">Totals by bidder</h3>
+    <table><thead><tr><th>Bidder</th><th class="n">Lots</th><th class="n">Spent</th></tr></thead><tbody id="totalsBody"></tbody></table>
+    <p class="verdict" id="verdict"></p>
+    <p class="sig">Witnessed, sealed and slightly over-gavelled,<br>Sir Bartholomew Wigglesworth III, Auctioneer</p>
+    <div class="center"><button id="againBtn">Hold another auction</button> <button class="ghost" id="closeBtn" style="color:var(--ink)">Close the ledger</button></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------- data
+const LOTS = [
+  { name: "Gerald's Spare Hat", glyph: "🎩", lo: 40, hi: 70, start: 20,
+    desc: "A bowler of fine felt, bearing one goose-shaped dent and the faint aroma of pond. Brim intact; dignity negotiable.",
+    prov: "Provenance: Gerald, who checked it in during the spring of 2019 and forgot he owned two.",
+    pref: { gerald: 3.2, bloop: .6, ghost: .5, duchess: .7 } },
+  { name: "A Left Glove of Considerable Ambition", glyph: "🧤", lo: 15, hi: 30, start: 10,
+    desc: "A single kid-leather glove, left-handed, which has been seen pointing at things it wants. Its partner left to pursue a career in mime.",
+    prov: "Provenance: hook 4, where it waited, beckoning.",
+    pref: { gerald: .6, bloop: 1.2, ghost: 1.3, duchess: 1.1 } },
+  { name: "An Umbrella's Cousin", glyph: "🦯", lo: 30, hi: 55, start: 15,
+    desc: "A walking stick that once stood beside an umbrella for eleven weeks and picked up its mannerisms. Does not open. Tries.",
+    prov: "Provenance: hook 7; issued in error to a visitor who asked for their umbrella, who politely returned it.",
+    pref: { gerald: .8, bloop: .9, ghost: 1.0, duchess: 1.3 } },
+  { name: "A Ticket for an Item Nobody Remembers", glyph: "🎫", lo: 10, hi: 25, start: 5,
+    desc: "Brass cloakroom ticket CLK-0003-?/UNKNOWN. The item it once represented has gone, but the ticket remains, hopeful.",
+    prov: "Provenance: found in the cloakroom bell. How it got in is a matter for the Inspector.",
+    pref: { gerald: .7, bloop: 1.6, ghost: 1.2, duchess: .8 } },
+  { name: "A Feeling (slightly used)", glyph: "💭", lo: 50, hi: 90, start: 25,
+    desc: "A mild Tuesday wistfulness, one previous owner, with a faint smell of rain and a nostalgia for a song nobody can name.",
+    prov: "Provenance: left on hook 9 by a visitor who said they felt lighter on the way out.",
+    pref: { gerald: .8, bloop: .7, ghost: 2.0, duchess: 1.0 } },
+  { name: "A Scarf, Approximately Infinite", glyph: "🧣", lo: 35, hi: 65, start: 15,
+    desc: "A woollen scarf in museum stripes. The far end has never been located. Knitting appears to be ongoing, out of frame.",
+    prov: "Provenance: hooks 1 through 12, simultaneously.",
+    pref: { gerald: 1.1, bloop: 1.0, ghost: .9, duchess: 1.2 } },
+  { name: "The Half-Eaten Semicolon", glyph: "⁏", lo: 25, hi: 50, start: 10,
+    desc: "A fine example of late-period punctuation; the upper dot is whole, the comma beneath bears tooth marks. Still separates clauses, though reluctantly",
+    prov: "Provenance: Bloop. (Bloop would like it back. Bloop would like to finish it.)",
+    pref: { gerald: .7, bloop: 3.0, ghost: .8, duchess: .9 } },
+  { name: "The Duchess's Own Opera Glasses", glyph: "🔭", lo: 60, hi: 100, start: 30,
+    desc: "Mother-of-pearl opera glasses, engraved 'LANTERN ANNEX - DO NOT TOUCH'. Excellent for glaring at people across a room.",
+    prov: "Provenance: the Duchess of the Lantern Annex, who checked them in, lost her ticket, and must now buy them back. Under protest.",
+    pref: { gerald: .8, bloop: .8, ghost: .9, duchess: 3.0 } },
+  { name: "A Briefcase Containing One Sandwich (vintage)", glyph: "💼", lo: 20, hi: 45, start: 10,
+    desc: "Leather briefcase, combination lock set to 0000. Contents: one cheese sandwich of considerable age and character.",
+    prov: "Provenance: a gentleman 'just popping out for a moment' in 2021.",
+    pref: { gerald: 1.0, bloop: 2.0, ghost: .7, duchess: .6 } },
+  { name: "A Rubber Duck, Formerly in Debugging", glyph: "🦆", lo: 45, hi: 80, start: 20,
+    desc: "A yellow rubber duck who has listened to a great many explanations and knows exactly where all the bugs are. Refuses to say.",
+    prov: "Provenance: the museum's own server cupboard, by way of a very tired programmer.",
+    pref: { gerald: 1.4, bloop: 1.0, ghost: 1.0, duchess: 1.0 } },
+];
+
+const RIVALS = [
+  { id: "gerald",  name: "Gerald",  face: "🪿", paddle: "G", eager: .45 },
+  { id: "bloop",   name: "Bloop",   face: "🐟", paddle: "B", eager: .4 },
+  { id: "ghost",   name: "The Ghost", face: "👻", paddle: "~", eager: .3 },
+  { id: "duchess", name: "The Duchess", face: "👒", paddle: "D", eager: .5 },
+];
+const YOU = { id: "you", name: "You (Paddle 42)", face: "🙋", paddle: "42" };
+const ALL = [...RIVALS, YOU];
+
+const EATEN = ["a button", "two staples", "most of a crossword", "one (1) paperclip, bent", "a bus ticket", "the letter Q",
+  "a coat-hanger hook", "half a biscuit from the café", "a sock's ambition", "a cloakroom ticket stub", "three commas",
+  "the string from a balloon", "a damp napkin", "the corner of a map", "a very small spoon", "an apostrophe (possessive)"];
+
+const NUMWORDS = ["nought","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen",
+  "fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"];
+const TENS = ["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
+function words(n) {
+  if (n < 20) return NUMWORDS[n];
+  if (n < 100) return TENS[Math.floor(n / 10)] + (n % 10 ? "-" + NUMWORDS[n % 10] : "");
+  if (n < 1000) return NUMWORDS[Math.floor(n / 100)] + " hundred" + (n % 100 ? " and " + words(n % 100) : "");
+  return String(n);
+}
+
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const rand = (a, b) => a + Math.random() * (b - a);
+const $ = id => document.getElementById(id);
+
+// ---------------------------------------------------------------- audio
+let ctx = null, master = null, murmurGain = null, muted = localStorage.getItem("auction-muted") === "1";
+function ensureAudio() {
+  if (ctx) { if (ctx.state === "suspended") ctx.resume(); return; }
+  try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+  master = ctx.createGain(); master.gain.value = muted ? 0 : .8; master.connect(ctx.destination);
+  startMurmur();
+}
+function noiseBuffer(sec, brown) {
+  const b = ctx.createBuffer(1, ctx.sampleRate * sec, ctx.sampleRate), d = b.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < d.length; i++) {
+    const w = Math.random() * 2 - 1;
+    if (brown) { last = (last + .02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w;
+  }
+  return b;
+}
+function startMurmur() {
+  // a room of polite people, filtered brown noise with wandering "vowel" bands
+  const src = ctx.createBufferSource(); src.buffer = noiseBuffer(4, true); src.loop = true;
+  murmurGain = ctx.createGain(); murmurGain.gain.value = .0;
+  const bands = [300, 650, 1100].map(f => {
+    const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = f; bp.Q.value = 4;
+    const g = ctx.createGain(); g.gain.value = .5;
+    src.connect(bp); bp.connect(g); g.connect(murmurGain);
+    return { bp, g, base: f };
+  });
+  murmurGain.connect(master); src.start();
+  setInterval(() => {
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    bands.forEach(b => {
+      b.bp.frequency.setTargetAtTime(b.base * rand(.75, 1.3), t, .12);
+      b.g.gain.setTargetAtTime(rand(.15, .9), t, .1);
+    });
+  }, 260);
+  setMurmur(.25);
+}
+function setMurmur(level) {
+  if (!murmurGain) return;
+  murmurGain.gain.setTargetAtTime(level * .35, ctx.currentTime, .4);
+}
+function env(g, t, a, peak, d) {
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(peak, t + a);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+}
+function knock() {
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = "sine"; o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(55, t + .12);
+  env(g, t, .002, .9, .18); o.connect(g); g.connect(master); o.start(t); o.stop(t + .25);
+  const w = ctx.createOscillator(), wg = ctx.createGain();
+  w.type = "triangle"; w.frequency.value = 720; env(wg, t, .001, .35, .05); w.connect(wg); wg.connect(master); w.start(t); w.stop(t + .08);
+  const n = ctx.createBufferSource(); n.buffer = noiseBuffer(.08, false);
+  const hp = ctx.createBiquadFilter(); hp.type = "bandpass"; hp.frequency.value = 1800; hp.Q.value = 1.2;
+  const ng = ctx.createGain(); env(ng, t, .001, .5, .04);
+  n.connect(hp); hp.connect(ng); ng.connect(master); n.start(t);
+}
+function brass(freq, t, dur, vol) {
+  const g = ctx.createGain(), lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.Q.value = 2;
+  lp.frequency.setValueAtTime(400, t); lp.frequency.linearRampToValueAtTime(2600, t + .06); lp.frequency.setTargetAtTime(1200, t + .08, .15);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .04);
+  g.gain.setValueAtTime(vol, t + dur - .06); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  [-6, 5].forEach(det => {
+    const o = ctx.createOscillator(); o.type = "sawtooth"; o.frequency.value = freq; o.detune.value = det;
+    o.connect(lp); o.start(t); o.stop(t + dur + .02);
+  });
+  lp.connect(g); g.connect(master);
+}
+function fanfare() {
+  if (!ctx) return;
+  // "Fanfare for a Hat Nobody Wanted", original, eight notes, in D
+  const D4 = 293.66, A4 = 440, D5 = 587.33, Fs5 = 739.99, E5 = 659.25, G5 = 783.99, A5 = 880;
+  const seq = [[A4, .14], [A4, .1], [D5, .14], [Fs5, .28], [E5, .14], [G5, .14], [Fs5, .14], [A5, .7]];
+  let t = ctx.currentTime + .05;
+  seq.forEach(([f, d]) => { brass(f, t, d, .11); t += d + .02; });
+  brass(D4, t - .72, .72, .07); brass(D5 / 2 * 1.5, t - .72, .72, .05);
+}
+function honk() {
+  if (!ctx) return;
+  const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(), bp = ctx.createBiquadFilter();
+  o.type = "square"; o.frequency.setValueAtTime(360, t); o.frequency.exponentialRampToValueAtTime(270, t + .22);
+  bp.type = "bandpass"; bp.frequency.value = 900; bp.Q.value = 3;
+  env(g, t, .02, .25, .22); o.connect(bp); bp.connect(g); g.connect(master); o.start(t); o.stop(t + .3);
+}
+function bloopSound() {
+  if (!ctx) return;
+  const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = "sine"; o.frequency.setValueAtTime(260, t); o.frequency.exponentialRampToValueAtTime(900, t + .12);
+  env(g, t, .01, .3, .14); o.connect(g); g.connect(master); o.start(t); o.stop(t + .2);
+}
+function whisperSound() {
+  if (!ctx) return;
+  const t = ctx.currentTime, n = ctx.createBufferSource(); n.buffer = noiseBuffer(.7, false);
+  const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 3500;
+  const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .25); g.gain.exponentialRampToValueAtTime(0.0001, t + .65);
+  n.connect(hp); hp.connect(g); g.connect(master); n.start(t);
+}
+function tingSound(f = 1760, v = .15) {
+  if (!ctx) return;
+  const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = "triangle"; o.frequency.value = f; env(g, t, .003, v, .5); o.connect(g); g.connect(master); o.start(t); o.stop(t + .6);
+}
+function paddleSound() {
+  if (!ctx) return;
+  const t = ctx.currentTime, n = ctx.createBufferSource(); n.buffer = noiseBuffer(.15, false);
+  const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.setValueAtTime(600, t); bp.frequency.linearRampToValueAtTime(2000, t + .1);
+  const g = ctx.createGain(); env(g, t, .01, .2, .1); n.connect(bp); bp.connect(g); g.connect(master); n.start(t);
+}
+const BID_SOUND = { gerald: honk, bloop: bloopSound, ghost: whisperSound, duchess: () => tingSound(1568, .12), you: paddleSound };
+
+// ---------------------------------------------------------------- state
+const S = {
+  lot: -1, price: 0, high: null, quiet: 0, phase: "idle", timer: null, speed: 1,
+  purse: 600, ledger: [], max: {}, bowed: new Set(), spent: {},
+};
+ALL.forEach(b => S.spent[b.id] = 0);
+
+// ---------------------------------------------------------------- UI build
+function renderCatalogue() {
+  $("catalogue").innerHTML = LOTS.map((l, i) => {
+    const sale = S.ledger.find(e => e.lot === i);
+    const stamp = sale ? `<span class="stamp">${sale.buyer ? "SOLD" : "PASSED"}</span>` : "";
+    return `<div class="lot ${i === S.lot && S.phase !== "done" ? "current" : ""} ${sale ? "done" : ""}">
+      ${stamp}<h3>Lot ${i + 1}: ${l.name}</h3><p>${l.desc}</p><p class="prov">${l.prov}</p>
+      <p class="est">Estimate ${l.lo}&ndash;${l.hi} dB</p></div>`;
+  }).join("");
+  const cur = document.querySelector(".lot.current");
+  if (cur) cur.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+function renderBidders() {
+  $("bidders").innerHTML = ALL.map(b => `
+    <div class="bidder ${b.id === "ghost" ? "ghost" : ""}" id="b-${b.id}">
+      <div class="paddle"><div class="p">${b.paddle}</div><div class="s"></div></div>
+      <span class="face">${b.face}</span><span class="nm">${b.name}</span>
+      <span class="spent" id="sp-${b.id}">spent ${S.spent[b.id]} dB</span>
+    </div>`).join("");
+}
+function raisePaddle(id) {
+  ALL.forEach(b => $("b-" + b.id).classList.toggle("lead", b.id === id));
+  const el = $("b-" + id); el.classList.add("up");
+  setTimeout(() => el.classList.remove("up"), 1100);
+}
+function say(who, text, cls = "") {
+  const p = document.createElement("p");
+  if (cls) p.className = cls;
+  p.innerHTML = who ? `<span class="who">${who}:</span> ${text}` : text;
+  const tr = $("transcript"); tr.appendChild(p); tr.scrollTop = tr.scrollHeight;
+}
+const SIR = "Sir Bartholomew";
+function sir(text) { say(SIR, text); }
+function aside(text) { say("", `(${text})`, "aside"); }
+
+function inc(p) { return p < 50 ? 5 : p < 150 ? 10 : 25; }
+function nextBid() { return S.high ? S.price + inc(S.price) : S.price; }
+
+function updateUI() {
+  $("price").textContent = S.phase === "idle" ? "—" : S.price;
+  $("high").innerHTML = S.high ? `Highest bidder: <b>${ALL.find(b => b.id === S.high).name}</b>` : (S.phase === "idle" ? "No bids yet." : "Awaiting an opening bid.");
+  $("purse").textContent = S.purse;
+  const open = S.phase === "bidding";
+  const nb = nextBid();
+  const btn = $("bidBtn");
+  btn.textContent = `Raise Paddle (${nb} dB)`;
+  btn.disabled = !open || S.high === "you" || nb > S.purse;
+  if (open && nb > S.purse) btn.textContent = "Purse insufficient";
+  if (open && S.high === "you") btn.textContent = "You lead! Hold your nerve";
+  ALL.forEach(b => {
+    $("sp-" + b.id).textContent = `spent ${S.spent[b.id]} dB`;
+    $("b-" + b.id).classList.toggle("bowed", S.phase === "bidding" && S.bowed.has(b.id));
+  });
+}
+function knockGavel(times = 1) {
+  for (let i = 0; i < times; i++) setTimeout(() => {
+    const g = $("gavel"); g.classList.add("knock"); knock();
+    setTimeout(() => g.classList.remove("knock"), 110);
+  }, i * 230);
+}
+
+// ---------------------------------------------------------------- auction flow
+const OPENERS = [
+  (l, i) => `Lot ${words(i + 1)}. ${l.name}. A piece of real distinction. Who will start me at ${l.start} doubloops?`,
+  (l, i) => `And now, Lot ${words(i + 1)}: ${l.name}. One is almost moved. Shall we say ${l.start} dB to begin?`,
+  (l, i) => `Lot ${words(i + 1)}, ladies, gentlemen, geese and the dear departed: ${l.name}. I am looking for ${l.start} dB.`,
+];
+const ASIDES = [
+  "aside: one has just noticed Bloop eating the reserve price",
+  "aside: the ghost appears to have brought a plus-one, who is also a ghost, and also invisible",
+  "aside: will whoever is murmuring 'rhubarb' please murmur something else",
+  "aside: the Duchess has glared at a chandelier, which has dimmed out of respect",
+  "aside: Gerald has honked at his own reflection in the brass rail. We will not be counting that",
+  "aside: the café reports that the biscuits are, regrettably, damp again",
+  "aside: one's monocle has misted over from sheer excitement",
+  "aside: the cloakroom bell has rung by itself. Probably nothing",
+];
+const ACCEPT = [
+  (who, p) => `${p} dB from ${who}. Thank you.`,
+  (who, p) => `I have ${words(p)} doubloops, ${who}. Splendid.`,
+  (who, p) => `${p} dB, with ${who}. The room stirs.`,
+  (who, p) => `${who}, at ${p}. Most decisive.`,
+];
+
+function startAuction() {
+  ensureAudio();
+  if (S.phase === "done") resetAuction();
+  $("startBtn").disabled = true;
+  say("", "&mdash; The Annual Auction of Unclaimed Cloakroom Items is now in session &mdash;", "sys");
+  sir("Good evening, honoured guests. Welcome to the Annual Auction of Unclaimed Cloakroom Items. Ten items have waited a full year for their owners. Their owners have not come. Tonight, they find new ones.");
+  aside("aside: the auctioneer adjusts his monocle and lays the gavel down with tremendous ceremony");
+  sir("The currency is the doubloop. The increments are mine to decide. Kindly raise your paddle clearly; Gerald, that is a wing, not a paddle.");
+  knockGavel(1);
+  setTimeout(() => nextLot(), 2600 / S.speed);
+}
+function nextLot() {
+  S.lot++;
+  if (S.lot >= LOTS.length) return finish();
+  const l = LOTS[S.lot];
+  S.price = l.start; S.high = null; S.quiet = 0; S.phase = "bidding"; S.bowed = new Set();
+  // each rival privately decides what they'd pay
+  RIVALS.forEach(r => S.max[r.id] = Math.round(l.hi * (l.pref[r.id] || 1) * rand(.55, 1.15)));
+  const b = $("board");
+  b.classList.remove("swap"); void b.offsetWidth; b.classList.add("swap");
+  b.innerHTML = `<div class="lotno">Lot ${S.lot + 1} of ${LOTS.length}</div><div class="glyph">${l.glyph}</div>
+    <div class="name">${l.name}</div><div class="est">Estimate ${l.lo}&ndash;${l.hi} dB</div>`;
+  $("soldBanner").classList.remove("show");
+  $("countdown").textContent = "";
+  say("", `Lot ${S.lot + 1}`, "sys");
+  sir(pick(OPENERS)(l, S.lot));
+  if (S.lot === 0) aside("aside: Gerald is visibly trembling. It is, after all, his hat");
+  if (S.lot === 6) aside("aside: Bloop has begun to drool. Would someone fetch a towel, and perhaps a second towel");
+  if (S.lot === 7) aside("aside: the Duchess wishes it recorded that this is an outrage. It is recorded. It is still for sale");
+  setMurmur(.55);
+  renderCatalogue(); updateUI(); schedule();
+}
+function schedule() {
+  clearTimeout(S.timer);
+  S.timer = setTimeout(tick, rand(1300, 1900) / S.speed);
+}
+function bidLine(id, p) {
+  const name = ALL.find(b => b.id === id).name;
+  switch (id) {
+    case "gerald": {
+      const n = Math.max(1, Math.round(p / 5));
+      const honks = n <= 6 ? Array(n).fill("HONK").join(" ") : `HONK &times;${n}`;
+      say("Gerald", `<span class="honk">${honks}!</span>`);
+      return `(One honk being five doubloops, per the Treaty of the Pond.) ${pick(ACCEPT)("Gerald", p)}`;
+    }
+    case "bloop": {
+      const items = []; const k = 1 + Math.floor(Math.random() * 3);
+      while (items.length < k) { const e = pick(EATEN); if (!items.includes(e)) items.push(e); }
+      say("Bloop", `<i>*bloop*</i> (offers ${items.join(", ")}, all previously eaten)`);
+      return `The bank values Bloop's offering at ${p} dB. Do wipe it down, Bloop. ${pick(ACCEPT)("Bloop", p)}`;
+    }
+    case "ghost":
+      say("The Ghost", `<span class="whisper">...${words(p)}...</span>`, "");
+      return pick([`A whisper of ${p} from the ghost at the back. One felt a draught; one accepts it.`,
+                   `${p} dB, whispered. The ghost leads. Everybody's candle has gone out.`]);
+    case "duchess":
+      say("The Duchess", pick([`${words(p)[0].toUpperCase() + words(p).slice(1)}. And be quick about it.`,
+        `${p}. I shan't say it twice.`, `${p}, Sir Bartholomew, and not a doubloop more. Possibly a doubloop more.`]));
+      return pick(ACCEPT)("Her Grace", p);
+    default:
+      say("You", `raise paddle 42 <i>(${p} dB)</i>`, "you");
+      return pick([`${p} dB from paddle forty-two! A newcomer with taste.`,
+        `I have ${words(p)} from the visitor in the good seat. Bravo.`,
+        `Paddle forty-two, at ${p}. The Duchess is glaring at you. Do not make eye contact.`]);
+  }
+}
+function placeBid(id) {
+  const p = nextBid();
+  S.price = p; S.high = id; S.quiet = 0;
+  $("countdown").textContent = "";
+  raisePaddle(id);
+  (BID_SOUND[id] || paddleSound)();
+  const line = bidLine(id, p);
+  setTimeout(() => sir(line), 250);
+  if (Math.random() < .12) setTimeout(() => aside(pick(ASIDES)), 500);
+  setMurmur(.7); setTimeout(() => setMurmur(.45), 900);
+  updateUI();
+}
+function tick() {
+  if (S.phase !== "bidding") return;
+  const p = nextBid();
+  const keen = RIVALS.filter(r => r.id !== S.high && S.max[r.id] >= p);
+  // bidders drop out with a bow when the price passes them
+  RIVALS.forEach(r => {
+    if (S.max[r.id] < p && !S.bowed.has(r.id) && r.id !== S.high && (S.high || S.quiet > 0)) {
+      S.bowed.add(r.id);
+      if (Math.random() < .45) say("", BOW[r.id](), "aside");
+    }
+  });
+  const urgency = S.quiet >= 2 ? 1.4 : 1;
+  const bidder = keen.find(r => Math.random() < r.eager * urgency);
+  if (bidder) { placeBid(bidder.id); schedule(); return; }
+  S.quiet++;
+  if (S.quiet === 2) {
+    if (!S.high) { sir(pick(["Come now. Nobody? It is a perfectly respectable item.", "I shall take a smaller number if somebody whispers it. Not you, ghost. Well, yes, you."])); }
+    else { $("countdown").textContent = "Going once…"; sir(`At ${S.price} dB, then. Going once…`); tingSound(880, .06); }
+  } else if (S.quiet === 3) {
+    if (S.high) { $("countdown").textContent = "Going twice…"; sir(`Going twice… <i>(the gavel rises)</i>`); setMurmur(.2); }
+  } else if (S.quiet >= 4) {
+    return S.high ? sold() : pass();
+  }
+  updateUI(); schedule();
+}
+const BOW = {
+  gerald: () => "(Gerald lowers his wing and stares at the pond, philosophically.)",
+  bloop: () => "(Bloop has run out of things he has eaten. He looks at the catalogue thoughtfully.)",
+  ghost: () => "(The ghost withdraws, leaving behind a small cold spot and a sense of fair play.)",
+  duchess: () => "(The Duchess snaps her fan shut. She is out. She wishes everyone to know it was her choice.)",
+};
+function sold() {
+  S.phase = "between";
+  const l = LOTS[S.lot], buyer = ALL.find(b => b.id === S.high);
+  knockGavel(1);
+  setTimeout(fanfare, 180);
+  $("countdown").textContent = "SOLD!";
+  $("soldBanner").classList.add("show");
+  sir(`<b>SOLD!</b> To ${buyer.id === "you" ? "paddle forty-two" : buyer.name}, for ${words(S.price)} doubloops. ${pick(SOLDQUIPS[buyer.id])}`);
+  S.ledger.push({ lot: S.lot, buyer: buyer.id, price: S.price });
+  S.spent[buyer.id] += S.price;
+  if (buyer.id === "you") S.purse -= S.price;
+  setMurmur(.8); setTimeout(() => setMurmur(.3), 1500);
+  addLedgerRow(S.lot, buyer.name, S.price);
+  renderCatalogue(); updateUI();
+  S.timer = setTimeout(nextLot, 3800 / S.speed);
+}
+const SOLDQUIPS = {
+  gerald: ["Gerald honks with joy. One suspects the pond will be informed.", "Do try not to eat it, Gerald.", "A fine addition to Gerald's collection, which consists of a hat and now this."],
+  bloop: ["Bloop will collect it immediately, by mouth.", "The cashier will accept payment in the items listed, after a rinse.", "One expects to see this again, in a slightly different shape."],
+  ghost: ["Payment shall be collected at midnight, in the usual way.", "The lot fades gently from the easel. That is normal. Probably.", "The ghost sighs contentedly. Several candles go out."],
+  duchess: ["Her Grace is delighted, although her face has not moved.", "It will be delivered to the Lantern Annex. Not by me.", "The Duchess nods, once. The room exhales."],
+  you: ["A triumph for the visitor! Do collect it from the cloakroom, where we shall lose it again.", "The visitor has excellent taste and a slightly lighter purse.", "Well bid! One shall mention you in one's memoirs, in a footnote."],
+};
+function pass() {
+  S.phase = "between";
+  knockGavel(1);
+  sir("No bids. The lot is returned to the cloakroom, where it shall be lonelier, but better dusted.");
+  S.ledger.push({ lot: S.lot, buyer: null, price: 0 });
+  addLedgerRow(S.lot, "(returned to the cloakroom)", 0);
+  renderCatalogue(); updateUI();
+  S.timer = setTimeout(nextLot, 2800 / S.speed);
+}
+function addLedgerRow(i, who, p) {
+  const tr = document.createElement("tr");
+  tr.innerHTML = `<td>${i + 1}</td><td>${who}</td><td class="n">${p || "—"}</td>`;
+  $("ledgerBody").appendChild(tr);
+}
+function finish() {
+  S.phase = "done"; S.lot = LOTS.length;
+  setMurmur(.15);
+  $("countdown").textContent = "";
+  say("", "&mdash; The auction is concluded &mdash;", "sys");
+  sir("And that, honoured guests, concludes the Annual Auction of Unclaimed Cloakroom Items. Kindly settle your accounts with the cashier, who is Bloop, and who has asked me to say that he is not hungry.");
+  aside("aside: the gavel is returned to its velvet box, where it will think about what it has done");
+  knockGavel(3); setTimeout(fanfare, 800);
+  $("board").innerHTML = `<div class="lotno">The Auction is Concluded</div><div class="glyph">📜</div><div class="name">The ledger is ready</div><div class="est">Sealed in wax, mostly</div>`;
+  $("soldBanner").classList.remove("show");
+  renderCatalogue(); updateUI();
+  $("startBtn").disabled = false; $("startBtn").textContent = "Hold another auction";
+  setTimeout(showLedger, 1600);
+}
+function showLedger() {
+  $("finalBody").innerHTML = S.ledger.map(e => `<tr><td>${e.lot + 1}</td><td>${LOTS[e.lot].name}</td>
+    <td>${e.buyer ? ALL.find(b => b.id === e.buyer).name : "<i>unsold</i>"}</td><td class="n">${e.price || "—"}</td></tr>`).join("");
+  const rows = ALL.map(b => ({ b, n: S.ledger.filter(e => e.buyer === b.id).length, s: S.spent[b.id] }));
+  $("totalsBody").innerHTML = rows.map(r => `<tr><td>${r.b.face} ${r.b.name}</td><td class="n">${r.n}</td><td class="n">${r.s}</td></tr>`).join("");
+  const total = rows.reduce((a, r) => a + r.s, 0);
+  const top = rows.slice().sort((a, b) => b.s - a.s)[0];
+  const yours = rows.find(r => r.b.id === "you");
+  let v = `Total takings: ${total} dB, which the museum will spend on a new umbrella stand and, at Gerald's insistence, bread. `;
+  v += top.s ? `Bidder of the Evening: ${top.b.name}, with ${top.s} dB spent. ` : "";
+  v += yours.n ? `You leave with ${yours.n} lot${yours.n > 1 ? "s" : ""} and ${S.purse} dB still in your purse. The cloakroom will be happy to look after your purchases. Briefly.`
+               : `You bought nothing at all, which the auctioneer considers the most dignified strategy of the evening.`;
+  $("verdict").textContent = v;
+  $("finalModal").classList.add("show");
+}
+function resetAuction() {
+  S.lot = -1; S.price = 0; S.high = null; S.phase = "idle"; S.ledger = []; S.purse = 600;
+  ALL.forEach(b => S.spent[b.id] = 0);
+  $("ledgerBody").innerHTML = ""; $("transcript").innerHTML = "";
+  renderCatalogue(); updateUI();
+}
+
+// ---------------------------------------------------------------- wiring
+$("startBtn").addEventListener("click", startAuction);
+$("bidBtn").addEventListener("click", () => {
+  ensureAudio();
+  if (S.phase !== "bidding" || S.high === "you" || nextBid() > S.purse) return;
+  placeBid("you"); schedule();
+});
+document.addEventListener("keydown", e => {
+  if (e.code === "Space" && e.target.tagName !== "BUTTON") { e.preventDefault(); $("bidBtn").click(); }
+});
+$("muteBtn").addEventListener("click", () => {
+  muted = !muted; localStorage.setItem("auction-muted", muted ? "1" : "0");
+  ensureAudio();
+  if (master) master.gain.setTargetAtTime(muted ? 0 : .8, ctx.currentTime, .05);
+  $("muteBtn").textContent = muted ? "Sound: off" : "Sound: on";
+});
+$("muteBtn").textContent = muted ? "Sound: off" : "Sound: on";
+const PACES = [[1, "Stately"], [1.8, "Brisk"], [3, "Unseemly"]];
+let paceI = 0;
+$("speedBtn").addEventListener("click", () => {
+  paceI = (paceI + 1) % PACES.length; S.speed = PACES[paceI][0];
+  $("speedBtn").textContent = "Pace: " + PACES[paceI][1];
+  if (S.phase !== "idle") aside(paceI === 0 ? "aside: the auctioneer resumes a properly stately pace, with relief" :
+    paceI === 1 ? "aside: the auctioneer has been asked to hurry along. He does so, briskly, with an expression" :
+    "aside: the auctioneer is now speaking at an unseemly pace and would like it known that he disapproves");
+});
+$("againBtn").addEventListener("click", () => { $("finalModal").classList.remove("show"); startAuction(); });
+$("closeBtn").addEventListener("click", () => $("finalModal").classList.remove("show"));
+
+renderCatalogue(); renderBidders(); updateUI();
+say("", "&mdash; The saleroom doors are open &mdash;", "sys");
+sir("Do come in, take a paddle (yours is number forty-two), and find a seat. Not that one; that one is the ghost's.");
+</script>
+</body>
+</html>
