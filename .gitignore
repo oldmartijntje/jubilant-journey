@@ -6,3 +6,4 @@ projects/*/work/
 projects/gremlin/state.json
 projects/curfew/data/
 projects/curfew/.hook-state.json
+__pycache__/
