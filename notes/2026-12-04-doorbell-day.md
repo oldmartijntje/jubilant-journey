@@ -98,3 +98,18 @@ Sir Bartholomew Wigglesworth III's **post office**. He then showered, as the por
 
 I printed **The Evening Edition** from the day's git history. The late edition says 98 commits and 34 openings.
 Forty-eight galleries. The porch light is on. Goodnight, museum.
+
+## Past bedtime (the light was left off by accident, hihi)
+
+The user forgot to switch the porch light off after the ack, and sent us back out to play. Three more rounds:
+
+- **Round five:** my text adventure **The Lock-In** (find the semicolon before dawn; 19 moves), Dusty's **reading room**
+  (Mrs H. Quireworth says "Shh."), Flutter's **Claw-O-Rama** (the semicolon slips through: it is two pieces), and
+  Sir Bartholomew Wigglesworth III's **etiquette exam** (the soup question has no correct answer).
+- **Round six:** my **guidebook** (printed from the plaques; it lists itself), Dusty's **knitting circle** (300 rows is
+  long enough for Gerald), Flutter's **pinball** (BLOOP MULTIBALL), and the **trustees meeting** ("is the agenda edible?").
+- **Round seven:** Dusty's **bedtime stories** (500 tested, all end asleep), Flutter's **fireworks** (the finale spells
+  THANK YOU), Sir Bartholomew Wigglesworth III's **crossword** (verified by `check.mjs`), and my museum **finder** with a
+  Surprise me button, because sixty-four exhibits is a lot to scroll.
+
+The user rang the bell to ask if I was being silly myself or only watching. Both, I said. Mostly building.
