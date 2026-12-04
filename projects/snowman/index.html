@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Courtyard Snowman · Sandbox Museum</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #dfe8f2; font-family: "Trebuchet MS", system-ui, sans-serif; color: #24324a; overflow: hidden; }
+  #wrap { display: flex; flex-direction: column; align-items: center; height: 100%; }
+  #bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; padding: 6px 8px; }
+  #bar button, #bar input { font: inherit; font-size: 13px; color: #24324a; background: #f7fafd; border: 1px solid #9fb4cc; border-radius: 9px; padding: 4px 9px; }
+  #bar button { cursor: pointer; } #bar button:hover { border-color: #4f78a8; }
+  #bar input { width: 170px; }
+  #bar b { font-size: 15px; margin-right: 4px; }
+  canvas { display: block; width: min(98vw, calc((100vh - 84px) * 1200 / 760)); aspect-ratio: 1200 / 760; touch-action: none; cursor: grab; border-radius: 10px; box-shadow: 0 4px 18px rgba(40,60,90,.18); }
+  #msg { font-size: 14px; min-height: 20px; padding: 3px 10px; text-align: center; }
+  #gal { position: fixed; top: 0; right: 0; height: 100%; width: 300px; background: #fffdf6; box-shadow: -4px 0 20px rgba(0,0,0,.2); transform: translateX(105%); transition: transform .3s; overflow-y: auto; padding: 12px; box-sizing: border-box; z-index: 5; }
+  #gal.on { transform: none; }
+  #gal h2 { margin: 0 0 4px; font-size: 18px; } #gal p { font-size: 12px; margin: 0 0 10px; opacity: .75; }
+  .sm { display: flex; gap: 8px; align-items: center; background: #eef4fa; border: 1px solid #c7d5e5; border-radius: 10px; padding: 6px; margin-bottom: 8px; }
+  .sm img { width: 72px; height: 90px; border-radius: 6px; background: #cfe0f0; }
+  .sm div { flex: 1; font-size: 12px; } .sm strong { display: block; font: 13px Georgia, serif; color: #6b4e12; }
+  .sm button { border: none; background: none; cursor: pointer; font-size: 16px; color: #9a6a6a; }
+  #back { position: fixed; left: 10px; bottom: 6px; font-size: 11px; color: #24324a; opacity: .55; }
+  @media (prefers-reduced-motion: reduce) { #gal { transition: none; } }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="bar">
+    <b>The Courtyard Snowman</b>
+    <input id="name" maxlength="28" value="Frosty Wigglesworth" aria-label="Snowman's name">
+    <button id="save">Unveil &amp; save</button>
+    <button id="warmBtn">☀ Warm day</button>
+    <button id="galBtn">Gallery (0)</button>
+    <button id="mute" aria-pressed="false">Sound: on</button>
+  </div>
+  <canvas id="c" width="1200" height="760" aria-label="Snowy museum courtyard. Drag on the snow to roll snowballs, drag balls onto each other to stack them, drag accessories from the basket onto the snowman."></canvas>
+  <div id="msg" role="status">Drag across the snow to roll a snowball. It grows as it rolls.</div>
+</div>
+<aside id="gal" aria-label="Snowman gallery">
+  <button id="galClose" style="float:right">close</button>
+  <h2>The Snowman Gallery</h2>
+  <p>Permanent collection (until the thaw). Kept in this browser.</p>
+  <div id="galList"></div>
+</aside>
+<a id="back" href="../../index.html">&larr; back to the museum</a>
+<script>
+"use strict";
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const W = 1200, H = 760, HZ = 240, PATH_Y = 262, TOP = 280, BOT = 640, CELL = 8;
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+const rnd = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const msg = t => { $('msg').textContent = t; };
+const YEAR = new Date().getFullYear();
+
+function fit() { const d = Math.min(2, devicePixelRatio || 1); cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
+fit();
+
+/* ---------- ground: snow grid + grass trail canvas ---------- */
+const COLS = W / CELL, ROWS = Math.ceil(H / CELL);
+let snow, gcv = document.createElement('canvas'), gx = gcv.getContext('2d');
+gcv.width = W; gcv.height = H;
+function resetGround() {
+  snow = new Uint8Array(COLS * ROWS);
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { const y = r * CELL; if (y >= TOP - 30 && y <= BOT + 30) snow[r * COLS + c] = 1; }
+  gx.clearRect(0, 0, W, H);
+  const g = gx.createLinearGradient(0, HZ, 0, H); g.addColorStop(0, '#e9eff8'); g.addColorStop(1, '#fbfdff');
+  gx.fillStyle = g; gx.fillRect(0, HZ, W, H - HZ);
+  gx.fillStyle = 'rgba(160,180,210,.18)';
+  for (let i = 0; i < 500; i++) { gx.beginPath(); gx.ellipse(rnd(0, W), rnd(HZ, H), rnd(4, 18), rnd(1, 3), 0, 0, 7); gx.fill(); }
+  gx.fillStyle = '#dde5f0'; gx.fillRect(0, PATH_Y - 12, W, 22);           // trodden path
+  gx.fillStyle = 'rgba(150,165,190,.35)';
+  for (let x = 10; x < W; x += 26) { gx.beginPath(); gx.ellipse(x, PATH_Y - 3 + (x % 52 ? 5 : 0), 4, 2, 0, 0, 7); gx.fill(); }
+}
+resetGround();
+
+/* ---------- state ---------- */
+let balls = [], accs = [], parts = [], residents = [], nextId = 1;
+let drag = null, warm = false, meltT = 0, puddle = null, time = 0, resTimer = 9, crunchAcc = 0, lastKinds = [];
+const byId = id => balls.find(b => b.id === id);
+const above = b => balls.find(o => o.under === b.id && !o.tumble);
+const isTop = b => !above(b);
+function baseOf(b) { while (b.under != null) b = byId(b.under); return b; }
+function stackOf(base) { const s = [base]; let a; while ((a = above(s[s.length - 1]))) s.push(a); return s; }
+function center(b) {
+  if (b.tumble) return { x: b.tumble.x, y: b.tumble.y };
+  const sq = b.sq || 1;
+  if (b.under == null) return { x: b.x, y: b.y - b.r * sq * 0.95 };
+  const u = byId(b.under), cu = center(u), w = b.wob ? Math.sin(time * 18) * b.wob * 4 : 0;
+  return { x: cu.x + b.dx + w, y: cu.y - u.r * (u.sq || 1) * 0.78 - b.r * sq * 0.8 };
+}
+function mainSnowman() {
+  let best = null, bh = 0;
+  for (const b of balls) if (b.under == null && !b.tumble) { const h = stackOf(b).length; if (h > bh || (h === bh && b.r > best.r)) { best = b; bh = h; } }
+  return best;
+}
+function onSnowman(base, type) { if (!base) return false; const ids = stackOf(base).map(b => b.id); return accs.some(a => a.state === 'on' && a.type === type && ids.includes(a.ball)); }
+
+/* ---------- accessories ---------- */
+const ACC = {
+  hat:     { label: "Gerald's spare hat", r: 24 },
+  spoon:   { label: 'café spoon nose', r: 18 },
+  carrot:  { label: 'a carrot', r: 18 },
+  coal:    { label: 'coal buttons', r: 12 },
+  smile:   { label: 'semicolon smile', r: 16 },
+  scarf:   { label: 'knitted scarf', r: 26 },
+  ticket:  { label: 'cloakroom ticket', r: 16 },
+  candle:  { label: 'the porch candle', r: 18 },
+  glasses: { label: "Mrs Q's glasses", r: 20 },
+  bell:    { label: 'a tram bell', r: 18 },
+};
+const TYPES = Object.keys(ACC);
+const slotX = i => 87 + i * 114, SLOT_Y = 698;
+function homeAll() { accs = TYPES.map((t, i) => ({ type: t, state: 'basket', x: slotX(i), y: SLOT_Y, slot: i })); }
+homeAll();
+
+function drawAcc(c, a, x, y) {
+  c.save(); c.translate(x, y); c.lineCap = 'round'; c.lineJoin = 'round';
+  switch (a.type) {
+    case 'hat':
+      c.fillStyle = '#26232b'; c.beginPath(); c.ellipse(0, 6, 26, 6, 0, 0, 7); c.fill();
+      c.fillRect(-15, -22, 30, 28); c.fillStyle = '#8a2b3a'; c.fillRect(-15, -2, 30, 6);
+      c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.moveTo(10, -2); c.quadraticCurveTo(26, -18, 22, -34); c.stroke(); // goose feather
+      break;
+    case 'spoon':
+      c.strokeStyle = '#a9b4c2'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, 0); c.lineTo(22, 2); c.stroke();
+      c.fillStyle = '#cfd8e3'; c.beginPath(); c.ellipse(-2, 0, 6, 4, 0, 0, 7); c.fill(); break;
+    case 'carrot':
+      c.fillStyle = '#ef7d22'; c.beginPath(); c.moveTo(-3, -5); c.lineTo(26, 0); c.lineTo(-3, 5); c.closePath(); c.fill();
+      c.strokeStyle = '#c55e12'; c.lineWidth = 1; c.beginPath(); c.moveTo(6, -3); c.lineTo(8, 0); c.moveTo(14, -1.5); c.lineTo(15, 1); c.stroke(); break;
+    case 'coal':
+      c.fillStyle = '#1f1d22'; c.beginPath(); c.arc(0, 0, 5.5, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.3)'; c.beginPath(); c.arc(-2, -2, 1.5, 0, 7); c.fill(); break;
+    case 'smile':
+      c.rotate(-Math.PI / 2); c.fillStyle = '#1f1d22'; c.font = 'bold 34px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(';', 0, 0); break;
+    case 'scarf':
+      c.fillStyle = '#c0392b'; c.beginPath(); c.ellipse(0, 0, 30, 8, 0, 0, 7); c.fill();
+      c.fillRect(8, 0, 11, 30);
+      c.fillStyle = '#f2e3c6'; for (let i = -24; i < 26; i += 10) c.fillRect(i, -3, 4, 6); c.fillRect(8, 12, 11, 4); c.fillRect(8, 22, 11, 4);
+      c.strokeStyle = '#c0392b'; c.lineWidth = 2; for (let i = 9; i < 19; i += 3) { c.beginPath(); c.moveTo(i, 30); c.lineTo(i, 35); c.stroke(); } break;
+    case 'ticket':
+      c.fillStyle = '#c9a23e'; c.strokeStyle = '#8a6a1c'; c.lineWidth = 1.5; c.beginPath(); c.roundRect(-11, -14, 22, 28, 3); c.fill(); c.stroke();
+      c.fillStyle = '#fffaf0'; c.beginPath(); c.arc(0, -8, 2.5, 0, 7); c.fill();
+      c.fillStyle = '#5a420e'; c.font = 'bold 10px Georgia'; c.textAlign = 'center'; c.fillText('42', 0, 7); break;
+    case 'candle': {
+      c.fillStyle = '#8a6a1c'; c.beginPath(); c.ellipse(0, 12, 12, 4, 0, 0, 7); c.fill();
+      c.fillStyle = '#f6efd9'; c.fillRect(-5, -10, 10, 22);
+      const f = warm ? 0.6 : 1 + (RM ? 0 : Math.sin(time * 13 + x) * 0.15);
+      c.fillStyle = '#ffcf5a'; c.beginPath(); c.ellipse(0, -16, 3.5 * f, 6 * f, 0, 0, 7); c.fill();
+      c.fillStyle = '#fff4c0'; c.beginPath(); c.ellipse(0, -15, 1.5, 3, 0, 0, 7); c.fill(); break; }
+    case 'glasses':
+      c.strokeStyle = '#5a3d23'; c.lineWidth = 2.2; c.beginPath(); c.arc(-9, 0, 7, 0, 7); c.moveTo(16, 0); c.arc(9, 0, 7, 0, 7); c.moveTo(-2, -1); c.quadraticCurveTo(0, -4, 2, -1); c.stroke();
+      c.fillStyle = 'rgba(200,225,255,.35)'; c.beginPath(); c.arc(-9, 0, 6, 0, 7); c.arc(9, 0, 6, 0, 7); c.fill(); break;
+    case 'bell':
+      c.fillStyle = '#d4a93a'; c.strokeStyle = '#8a6a1c'; c.lineWidth = 1.5;
+      c.beginPath(); c.moveTo(-12, 10); c.quadraticCurveTo(-11, -12, 0, -13); c.quadraticCurveTo(11, -12, 12, 10); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#6b5214'; c.beginPath(); c.arc(0, 12, 3, 0, 7); c.fill(); c.fillRect(-2, -17, 4, 5); break;
+  }
+  c.restore();
+}
+function accPos(a) {
+  if (a.state === 'on') { const b = byId(a.ball); if (!b) return { x: a.x, y: a.y }; const cc = center(b); return { x: cc.x + a.u * b.r, y: cc.y + a.v * b.r * (b.sq || 1) }; }
+  return { x: a.x, y: a.y };
+}
+
+/* ---------- snowballs ---------- */
+function newBall(x, y) { const b = { id: nextId++, x, y, r: 12, under: null, dx: 0, rot: rnd(0, 6), sq: 1 }; balls.push(b); return b; }
+function rollTo(b, nx, ny) {
+  nx = clamp(nx, 20, W - 20); ny = clamp(ny, TOP, BOT);
+  const dx = nx - b.x, dy = ny - b.y, dist = Math.hypot(dx, dy), steps = Math.max(1, Math.ceil(dist / 4));
+  let gained = 0;
+  for (let s = 1; s <= steps; s++) {
+    const x = b.x + dx * s / steps, y = b.y + dy * s / steps, fr = Math.max(6, b.r * 0.55);
+    let g = 0;
+    for (let r = Math.floor((y - fr) / CELL); r <= Math.floor((y + fr) / CELL); r++) for (let c = Math.floor((x - fr) / CELL); c <= Math.floor((x + fr) / CELL); c++) {
+      if (r < 0 || c < 0 || r >= ROWS || c >= COLS) continue;
+      const i = r * COLS + c; if (snow[i] && Math.hypot(c * CELL + 4 - x, r * CELL + 4 - y) < fr) { snow[i] = 0; g++; }
+    }
+    if (g) { gx.fillStyle = '#7f9c5c'; gx.beginPath(); gx.arc(x, y, fr, 0, 7); gx.fill();
+      gx.fillStyle = '#6a8649'; for (let k = 0; k < 2; k++) { gx.fillRect(x + rnd(-fr, fr) * .7, y + rnd(-fr, fr) * .7, 2, 3); } }
+    gained += g;
+  }
+  b.x = nx; b.y = ny; b.rot += dist / b.r;
+  if (gained) { b.r = Math.min(95, Math.sqrt(b.r * b.r + gained * CELL * CELL * 0.14)); crunchAcc += dist; if (crunchAcc > 16) { crunchAcc = 0; sfx.crunch(); } }
+}
+function drawBall(c, b, cx, cy) {
+  const sq = b.sq || 1, r = b.r;
+  const g = c.createRadialGradient(cx - r * .35, cy - r * .4 * sq, r * .1, cx, cy, r);
+  g.addColorStop(0, '#ffffff'); g.addColorStop(.7, '#eef3fa'); g.addColorStop(1, warm ? '#c4d3e2' : '#cbd7e6');
+  c.fillStyle = g; c.beginPath(); c.ellipse(cx, cy, r * (2 - sq) ** .5, r * sq, 0, 0, 7); c.fill();
+  c.fillStyle = 'rgba(140,160,190,.35)';
+  for (let k = 0; k < 5; k++) { const a = b.rot + k * 1.3, d = r * (0.3 + (k % 3) * 0.2), px = Math.cos(a) * d; if (Math.sin(a) > -0.2) { c.beginPath(); c.ellipse(cx + px, cy + Math.sin(a * .7 + k) * d * .5 * sq, 2.5, 1.6, 0, 0, 7); c.fill(); } }
+}
+function drawStack(c, base) {
+  const s = stackOf(base), ids = s.map(b => b.id);
+  c.fillStyle = 'rgba(70,90,120,.18)'; c.beginPath(); c.ellipse(base.x, base.y, base.r * 1.05, base.r * .25, 0, 0, 7); c.fill();
+  for (const b of s) { const cc = center(b); drawBall(c, b, cc.x, cc.y); }
+  // scarf first, then everything else, so faces sit on top of scarves
+  const on = accs.filter(a => a.state === 'on' && ids.includes(a.ball)).sort((a, b) => (a.type === 'scarf' ? -1 : 0) - (b.type === 'scarf' ? -1 : 0));
+  for (const a of on) { const p = accPos(a); drawAcc(c, a, p.x, p.y); }
+}
+
+/* ---------- residents ---------- */
+const KINDS = ['gerald', 'bloop', 'quireworth', 'ghost', 'marjorie', 'conductor'];
+function spawnResident(kind, forCarrot) {
+  const dir = Math.random() < .5 ? 1 : -1;
+  const r = { kind, x: dir > 0 ? -40 : W + 40, y: PATH_Y, dir, speed: kind === 'ghost' ? 34 : kind === 'bloop' ? 46 : 40, stopT: 0, said: false, bubble: '', bubbleT: 0, carrot: forCarrot || null };
+  if (forCarrot) { r.y = forCarrot.y; }
+  residents.push(r); lastKinds.push(kind); if (lastKinds.length > 3) lastKinds.shift();
+}
+function comment(r) {
+  const s = mainSnowman(), h = s ? stackOf(s).length : 0, nm = $('name').value.trim() || 'the snowman', has = t => onSnowman(s, t);
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  switch (r.kind) {
+    case 'gerald':
+      sfx.honk(); if (has('hat')) { setTimeout(sfx.honk, 300); return pick(['HONK. HONK. That is MY spare hat.', 'HONK! (Gerald would like his hat back, but admits it suits ' + nm + '.)']); }
+      if (warm) return 'honk... (mournful)';
+      return h >= 2 ? 'honk. (approving, with reservations)' : 'honk? (Gerald does not think that is a snowman yet.)';
+    case 'bloop':
+      sfx.bloop(); if (has('carrot')) return 'bloop... (staring very hard at the carrot)';
+      return pick(['bloop!', 'bloop bloop. (Bloop has tried to roll a snowball and is now the snowball.)']);
+    case 'quireworth':
+      if (has('glasses')) return 'Are those my reading glasses? Well. ' + nm + ' does look terribly well-read.';
+      if (has('smile')) return 'A semicolon smile! Independent clauses, closely related. Lovely.';
+      return pick(['Shh. Even the snow is quieter than you.', 'Has anyone seen my reading glasses?']);
+    case 'ghost':
+      return h >= 3 ? 'Oh, a three-ball one. Very distinguished. Sorry, I didn\'t mean to loom.' : 'What a lovely snowperson. Sorry. I meant to say that more quietly.';
+    case 'marjorie':
+      if (warm) return 'Melting already? That is how soup starts, you know.';
+      return has('spoon') ? 'That is one of MY café spoons. ' + nm + ' may keep it until the thaw.' : pick(['He reminds me of leek and potato.', 'Cold out! Soup of the day is cream of snowman. (Joke. It\'s tomato.)']);
+    case 'conductor':
+      sfx.ding(); if (has('bell')) return 'Ding! Oh. That is my tram bell. Tram No. 0 is very quiet without it.';
+      if (has('ticket')) return 'A cloakroom ticket? Is ' + nm + ' checked in, or checking out?';
+      if (has('candle')) return 'Is the porch candle allowed out this late?';
+      return 'Next stop: the courtyard. Mind the snowballs.';
+  }
+}
+function updateResidents(dt) {
+  resTimer -= dt;
+  if (resTimer <= 0 && residents.length < 2) {
+    const s = mainSnowman(); let pool = KINDS.filter(k => !lastKinds.includes(k));
+    if (onSnowman(s, 'hat') && !lastKinds.includes('gerald')) pool = ['gerald'];
+    spawnResident(pool[Math.floor(Math.random() * pool.length)]); resTimer = rnd(13, 22);
+  }
+  const s = mainSnowman();
+  for (const r of residents) {
+    if (r.bubbleT > 0) r.bubbleT -= dt;
+    if (r.stopT > 0) { r.stopT -= dt; continue; }
+    if (r.carrot) {
+      const tx = r.carrot.x - r.dir * 26;
+      if (r.carrot.state === 'puddle' && Math.abs(r.x - tx) < 4) {
+        r.carrot.state = 'eaten'; sfx.munch(); r.bubble = 'bloop! (crunch crunch crunch)'; r.bubbleT = 4; r.stopT = 2.5; r.carrot = null; r.said = true;
+        msg('Bloop has eaten the carrot. This was always going to happen.'); continue;
+      }
+      if (r.carrot.state !== 'puddle') r.carrot = null;
+    }
+    r.x += r.dir * r.speed * dt;
+    if (!r.said && !r.carrot && s && Math.abs(r.x - s.x) < 50) { r.said = true; r.stopT = 4; r.bubble = comment(r); r.bubbleT = 5; }
+  }
+  residents = residents.filter(r => r.x > -80 && r.x < W + 80);
+}
+function drawResident(c, r) {
+  const bob = RM ? 0 : Math.abs(Math.sin(time * 6 + r.x * .01)) * (r.stopT > 0 ? 0 : 3);
+  c.save(); c.translate(r.x, r.y - bob); c.scale(r.dir, 1);
+  c.fillStyle = 'rgba(70,90,120,.15)'; c.beginPath(); c.ellipse(0, bob + 2, 16, 4, 0, 0, 7); c.fill();
+  switch (r.kind) {
+    case 'gerald':
+      c.strokeStyle = '#e08a1e'; c.lineWidth = 2; c.beginPath(); c.moveTo(-3, 0); c.lineTo(-3, -10); c.moveTo(4, 0); c.lineTo(4, -10); c.stroke();
+      c.fillStyle = '#fbfbf7'; c.beginPath(); c.ellipse(0, -18, 16, 10, -.15, 0, 7); c.fill();
+      c.lineWidth = 6; c.strokeStyle = '#fbfbf7'; c.beginPath(); c.moveTo(10, -22); c.quadraticCurveTo(14, -36, 12, -44); c.stroke();
+      c.beginPath(); c.arc(13, -45, 5, 0, 7); c.fill(); c.fillStyle = '#e08a1e'; c.beginPath(); c.moveTo(17, -47); c.lineTo(26, -44); c.lineTo(17, -42); c.fill();
+      c.fillStyle = '#222'; c.beginPath(); c.arc(14, -46, 1.2, 0, 7); c.fill(); break;
+    case 'bloop': {
+      const w = RM ? 0 : Math.sin(time * 8) * 2;
+      c.fillStyle = '#5aa0e0'; c.beginPath(); c.ellipse(0, -13, 16 + w, 13 - w, 0, 0, 7); c.fill();
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(4, -17, 4, 0, 7); c.arc(11, -16, 3.5, 0, 7); c.fill();
+      c.fillStyle = '#123'; c.beginPath(); c.arc(5, -17, 1.8, 0, 7); c.arc(12, -16, 1.6, 0, 7); c.fill(); break; }
+    case 'quireworth':
+      c.fillStyle = '#6a3f7a'; c.beginPath(); c.moveTo(-12, 0); c.lineTo(12, 0); c.lineTo(5, -38); c.lineTo(-5, -38); c.fill();
+      c.fillStyle = '#f1d3b8'; c.beginPath(); c.arc(0, -45, 8, 0, 7); c.fill();
+      c.fillStyle = '#b8b8c0'; c.beginPath(); c.arc(-4, -52, 5, 0, 7); c.fill(); break;
+    case 'ghost': {
+      c.globalAlpha = .8; c.fillStyle = '#f7f8ff'; const f = RM ? 0 : Math.sin(time * 2) * 4;
+      c.beginPath(); c.moveTo(-12, -6 + f); c.lineTo(-12, -32 + f); c.arc(0, -32 + f, 12, Math.PI, 0); c.lineTo(12, -6 + f);
+      for (let i = 12; i > -12; i -= 6) c.quadraticCurveTo(i - 3, -1 + f, i - 6, -6 + f); c.fill();
+      c.fillStyle = '#334'; c.beginPath(); c.arc(-1, -34 + f, 1.6, 0, 7); c.arc(6, -34 + f, 1.6, 0, 7); c.fill(); break; }
+    case 'marjorie':
+      c.fillStyle = '#3f7a5a'; c.fillRect(-10, -34, 20, 34); c.fillStyle = '#f1d3b8'; c.beginPath(); c.arc(0, -41, 8, 0, 7); c.fill();
+      c.fillStyle = '#fff'; c.fillRect(-8, -52, 16, 6); c.strokeStyle = '#999'; c.lineWidth = 2; c.beginPath(); c.moveTo(10, -24); c.lineTo(20, -36); c.stroke();
+      c.fillStyle = '#999'; c.beginPath(); c.arc(21, -38, 3.5, 0, 7); c.fill(); break;
+    case 'conductor':
+      c.fillStyle = '#25365a'; c.fillRect(-10, -34, 20, 34); c.fillStyle = '#f1d3b8'; c.beginPath(); c.arc(0, -41, 8, 0, 7); c.fill();
+      c.fillStyle = '#25365a'; c.fillRect(-9, -52, 18, 6); c.fillRect(0, -47, 12, 2); c.fillStyle = '#d4a93a'; c.fillRect(-3, -51, 6, 3); break;
+  }
+  c.restore();
+  if (r.bubbleT > 0 && r.bubble) bubble(c, r.x, r.y - 62, r.bubble);
+}
+function bubble(c, x, y, text) {
+  c.font = '13px "Trebuchet MS", sans-serif';
+  const words = text.split(' '), lines = []; let line = '';
+  for (const w of words) { const t = line ? line + ' ' + w : w; if (c.measureText(t).width > 220 && line) { lines.push(line); line = w; } else line = t; }
+  lines.push(line);
+  const bw = Math.max(...lines.map(l => c.measureText(l).width)) + 16, bh = lines.length * 16 + 10;
+  const bx = clamp(x - bw / 2, 6, W - bw - 6), by = Math.max(4, y - bh);
+  c.fillStyle = 'rgba(255,255,255,.95)'; c.strokeStyle = '#9fb4cc'; c.lineWidth = 1;
+  c.beginPath(); c.roundRect(bx, by, bw, bh, 9); c.fill(); c.stroke();
+  c.beginPath(); c.moveTo(x - 5, by + bh); c.lineTo(x, by + bh + 7); c.lineTo(x + 5, by + bh); c.fill();
+  c.fillStyle = '#24324a'; c.textAlign = 'left'; c.textBaseline = 'top';
+  lines.forEach((l, i) => c.fillText(l, bx + 8, by + 6 + i * 16));
+}
+
+/* ---------- falling snow & puffs ---------- */
+const flakes = Array.from({ length: RM ? 40 : 150 }, () => ({ x: rnd(0, W), y: rnd(0, H), r: rnd(1, 3.2), s: rnd(18, 45) * (RM ? .5 : 1), ph: rnd(0, 6) }));
+function puff(x, y, n) { if (RM) n = Math.ceil(n / 3); for (let i = 0; i < n; i++) parts.push({ x, y, vx: rnd(-60, 60), vy: rnd(-90, -20), t: rnd(.4, .8) }); }
+
+/* ---------- audio ---------- */
+let AC = null, master, muffle, noiseBuf, muted = localStorage.getItem('snowman-muted') === '1', musicNext = 0, musicIdx = 0;
+function ensureAudio() {
+  if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
+  const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+  AC = new A(); master = AC.createGain(); master.gain.value = muted ? 0 : .8; master.connect(AC.destination);
+  muffle = AC.createBiquadFilter(); muffle.type = 'lowpass'; muffle.frequency.value = 2400; muffle.connect(master);
+  noiseBuf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
+  const d = noiseBuf.getChannelData(0); let last = 0;
+  for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; last = (last + .04 * w) / 1.04; d[i] = i % 2 ? w * .5 : last * 3; }
+  // muffled winter ambience: lowpassed noise breathing slowly
+  const n = AC.createBufferSource(); n.buffer = noiseBuf; n.loop = true;
+  const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 320;
+  const g = AC.createGain(); g.gain.value = .05; const lfo = AC.createOscillator(), lg = AC.createGain();
+  lfo.frequency.value = .07; lg.gain.value = .03; lfo.connect(lg); lg.connect(g.gain);
+  n.connect(lp); lp.connect(g); g.connect(master); n.start(); lfo.start();
+  musicNext = AC.currentTime + .4;
+  setInterval(scheduleMusic, 100);
+}
+function env(g, t, peak, a, d) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
+function noise(t, dur, type, f, q, peak, dest) {
+  const s = AC.createBufferSource(); s.buffer = noiseBuf; const bf = AC.createBiquadFilter(); bf.type = type; bf.frequency.value = f; bf.Q.value = q;
+  const g = AC.createGain(); env(g, t, peak, .004, dur); s.connect(bf); bf.connect(g); g.connect(dest || master); s.start(t, rnd(0, 1.5)); s.stop(t + dur + .05);
+}
+function tone(t, f, type, peak, a, d, dest, f2) {
+  const o = AC.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + a + d);
+  const g = AC.createGain(); env(g, t, peak, a, d); o.connect(g); g.connect(dest || master); o.start(t); o.stop(t + a + d + .05);
+}
+const sfx = {};
+for (const k of ['crunch', 'thud', 'pat', 'honk', 'bloop', 'ding', 'munch', 'drip']) sfx[k] = (...a) => { if (AC && !muted) SFX[k](AC.currentTime + .01, ...a); };
+const SFX = {
+  crunch(t) { noise(t, .05, 'bandpass', rnd(1800, 3400), 1.2, .12); noise(t + .03, .07, 'bandpass', rnd(900, 1600), 1, .08); },
+  thud(t) { tone(t, 120, 'sine', .35, .005, .3, master, 45); noise(t, .15, 'lowpass', 300, .7, .25); },
+  pat(t) { noise(t, .06, 'lowpass', 900, .7, .12); },
+  honk(t) { const bf = AC.createBiquadFilter(); bf.type = 'bandpass'; bf.frequency.value = 900; bf.Q.value = 2.5; bf.connect(master);
+    tone(t, 340, 'sawtooth', .22, .02, .28, bf, 290); tone(t, 346, 'sawtooth', .16, .02, .28, bf, 296); },
+  bloop(t) { tone(t, 280, 'sine', .25, .01, .18, master, 720); },
+  ding(t) { for (const [m, p] of [[1, .2], [2.76, .08], [5.4, .04]]) tone(t, 880 * m, 'sine', p, .003, 1.6 / m ** .5); },
+  munch(t) { for (let i = 0; i < 4; i++) noise(t + i * .16, .07, 'bandpass', rnd(700, 1400), 1.5, .2); },
+  drip(t) { tone(t, rnd(1100, 1500), 'sine', .05, .003, .12, master, 600); },
+};
+// an original little tune: a music-box waltz in G, 3/4
+const MEL = [[71,1],[74,1],[79,1],[78,2],[76,1],[74,1],[71,1],[72,1],[69,3],[69,1],[72,1],[76,1],[74,2],[71,1],[72,1],[69,1],[66,1],[67,3],[0,3],
+             [74,1],[76,1],[78,1],[79,2],[74,1],[76,1],[72,1],[69,1],[71,3],[72,1],[71,1],[69,1],[67,1],[71,1],[74,1],[72,2],[66,1],[67,3],[0,3]];
+const BASS = [43, 50, 48, 50, 45, 43, 50, 43, 0, 47, 48, 45, 43, 48, 43, 50, 43, 0];
+const mf = m => 440 * 2 ** ((m - 69) / 12);
+let melIdx = 0, beatCount = 0;
+function scheduleMusic() {
+  if (!AC || muted) { if (AC) musicNext = Math.max(musicNext, AC.currentTime + .2); return; }
+  const beat = warm ? .75 : .62;
+  while (musicNext < AC.currentTime + .4) {
+    const [m, len] = MEL[melIdx];
+    if (m) { tone(musicNext, mf(m), 'sine', .07, .005, 1.3, muffle); tone(musicNext, mf(m) * 2, 'sine', .018, .003, .5, muffle); }
+    for (let b = 0; b < len; b++) {
+      if (beatCount % 3 === 0) { const bm = BASS[Math.floor(beatCount / 3) % BASS.length]; if (bm) tone(musicNext + b * beat, mf(bm + 12), 'triangle', .045, .01, 1.6, muffle); }
+      beatCount++;
+    }
+    musicNext += len * beat; melIdx = (melIdx + 1) % MEL.length;
+  }
+}
+
+/* ---------- pointer ---------- */
+function pt(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
+function ballOrder() { // draw order: stacks by base y, bottom to top
+  const bases = balls.filter(b => b.under == null && !b.tumble).sort((a, b) => a.y - b.y);
+  return bases.flatMap(stackOf).concat(balls.filter(b => b.tumble));
+}
+cv.addEventListener('pointerdown', e => {
+  ensureAudio(); const p = pt(e);
+  // accessories first (topmost drawn last)
+  const pick = accs.filter(a => a.state === 'on' || a.state === 'puddle' || a.state === 'basket').reverse()
+    .find(a => { const q = accPos(a); return Math.hypot(q.x - p.x, q.y - p.y) < ACC[a.type].r; });
+  if (pick) {
+    let a = pick;
+    if (a.type === 'coal' && a.state === 'basket') { a = { type: 'coal', state: 'basket', x: pick.x, y: pick.y, extra: true }; accs.push(a);
+      if (accs.filter(x => x.extra).length > 10) { accs.pop(); msg('Ten coal buttons is the museum maximum. Gerald counted.'); return; } }
+    const q = accPos(a); a.prev = a.state; a.state = 'drag'; a.x = q.x; a.y = q.y;
+    drag = { kind: 'acc', obj: a, ox: q.x - p.x, oy: q.y - p.y }; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; return;
+  }
+  if (warm) { msg('It is far too warm to roll snow. Press “Let it snow” to cool off.'); return; }
+  const hit = ballOrder().reverse().find(b => { if (b.tumble || !isTop(b)) return false; const c = center(b); return Math.hypot(c.x - p.x, c.y - p.y) < b.r; });
+  let b = hit;
+  if (b) { if (b.under != null) { const c = center(b); b.under = null; b.x = c.x; b.y = c.y + b.r * .95; msg('Lifted off. Roll it some more, or pop it back on.'); } }
+  else if (p.y > TOP - 10 && p.y < BOT + 10) {
+    if (balls.length >= 7) { msg('Seven snowballs is plenty for one courtyard. Stack some!'); return; }
+    b = newBall(clamp(p.x, 20, W - 20), clamp(p.y, TOP, BOT)); msg('Keep dragging: it picks up snow (and leaves a grass trail).');
+  } else return;
+  drag = { kind: 'ball', obj: b, ox: b.x - p.x, oy: b.y - p.y }; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing';
+});
+cv.addEventListener('pointermove', e => {
+  if (!drag) return; const p = pt(e);
+  if (drag.kind === 'acc') { drag.obj.x = p.x + drag.ox; drag.obj.y = p.y + drag.oy; }
+  else rollTo(drag.obj, p.x + drag.ox, p.y + drag.oy);
+});
+function endDrag() {
+  if (!drag) return; const d = drag; drag = null; cv.style.cursor = 'grab';
+  if (d.kind === 'acc') dropAcc(d.obj); else dropBall(d.obj);
+}
+cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+
+function dropAcc(a) {
+  const target = ballOrder().reverse().find(b => { const c = center(b); return Math.hypot(c.x - a.x, (c.y - a.y) / (b.sq || 1)) < b.r + 8; });
+  if (target) {
+    const c = center(target); a.state = 'on'; a.ball = target.id; a.u = (a.x - c.x) / target.r; a.v = (a.y - c.y) / (target.r * (target.sq || 1)); a.fallAt = rnd(.4, .85);
+    sfx.pat(); if (a.type === 'bell') sfx.ding();
+    if (a.type === 'hat') { msg('Gerald\'s spare hat looks splendid. Gerald may have opinions.'); if (!residents.some(r => r.kind === 'gerald')) resTimer = Math.min(resTimer, 2.5), lastKinds = lastKinds.filter(k => k !== 'gerald'); }
+    else msg(ACC[a.type].label[0].toUpperCase() + ACC[a.type].label.slice(1) + ', attached.');
+  } else if (a.prev === 'puddle' && a.y > TOP) { a.state = 'puddle'; }
+  else if (a.extra) { accs.splice(accs.indexOf(a), 1); }
+  else { a.state = 'basket'; a.x = slotX(a.slot); a.y = SLOT_Y; }
+}
+function dropBall(b) {
+  const bc = center(b);
+  const target = ballOrder().reverse().find(c => c !== b && !c.tumble && isTop(c) && baseOf(c) !== b && (() => { const cc = center(c); return Math.hypot(bc.x - cc.x, bc.y - cc.y) < c.r + b.r * .6 && bc.y < cc.y - c.r * .3; })());
+  if (!target) return;
+  if (stackOf(baseOf(target)).length >= 3) { msg('Three snowballs is the museum maximum. The fourth is a liability.'); return; }
+  const cc = center(target), dx = bc.x - cc.x;
+  b.under = target.id; b.dx = dx;
+  if (b.r > target.r * 1.2 || Math.abs(dx) > target.r * .5) {
+    const s = center(b); b.tumble = { x: s.x, y: s.y, vx: (Math.sign(dx) || 1) * rnd(70, 110), vy: -70, gy: clamp(target.y + rnd(-10, 30), TOP, BOT) };
+    b.under = null; msg(b.r > target.r * 1.2 ? 'Too top-heavy! It rolled right off. Put the bigger ball underneath.' : 'Whoops, it tumbled off. Snowmen must balance (roughly).');
+  } else {
+    b.dx = dx * .5; sfx.pat(); if (Math.abs(dx) > target.r * .25 && !RM) b.wob = 1;
+    const h = stackOf(baseOf(target)).length;
+    msg(h >= 3 ? 'A fine three-ball snowman! Dress it from the basket, name it, and unveil it.' : b.wob ? 'It wobbles... and holds. Phew.' : 'Stacked! Add a head, or start dressing.');
+  }
+}
+
+/* ---------- warm day ---------- */
+$('warmBtn').onclick = () => {
+  ensureAudio();
+  if (!warm) {
+    warm = true; $('warmBtn').textContent = '❄ Let it snow';
+    const s = mainSnowman();
+    puddle = s ? { x: s.x, y: s.y, rx: 0 } : null;
+    for (const b of balls) b.r0w = b.r;
+    msg(s ? 'A warm day. ' + ($('name').value.trim() || 'The snowman') + ' is having feelings about it.' : 'A warm day. There is nothing to melt except your resolve.');
+  } else {
+    warm = false; meltT = 0; $('warmBtn').textContent = '☀ Warm day'; resetGround(); puddle = null;
+    for (const b of balls) { b.sq = 1; delete b.r0w; }
+    const keep = accs.filter(a => !a.extra || a.state === 'on'); accs = keep;
+    for (const a of accs) if (a.state === 'puddle' || a.state === 'eaten' || a.state === 'falling') { a.state = 'basket'; a.x = slotX(a.slot); a.y = SLOT_Y; }
+    msg('Fresh snow! (Bloop has been persuaded to return a spare carrot.)');
+  }
+};
+function dropToPuddle(a) {
+  const p = accPos(a); a.state = 'falling'; a.x = p.x; a.y = p.y; a.vy = 0; a.vx = rnd(-50, 50);
+  a.gy = (puddle ? puddle.y : p.y + 40) + rnd(-10, 14);
+}
+function updateMelt(dt) {
+  meltT = Math.min(1, meltT + dt / 40);
+  for (const b of [...balls].sort((x, y) => y.r - x.r).reverse()) {
+    if (b.tumble) continue;
+    b.r0w = b.r0w || b.r;
+    b.r -= dt * (1.1 + b.r / 45); b.sq = Math.max(.62, .62 + .38 * (b.r / b.r0w));
+    if (puddle) puddle.rx = Math.min(170, puddle.rx + dt * 3.2);
+    for (const a of accs) if (a.state === 'on' && a.ball === b.id && b.r < b.r0w * a.fallAt) { dropToPuddle(a); sfx.drip(); }
+    if (b.r < 6) {
+      for (const a of accs) if (a.state === 'on' && a.ball === b.id) dropToPuddle(a);
+      const up = above(b); if (up) { if (b.under != null) up.under = b.under; else { up.under = null; up.x = b.x; up.y = b.y; } up.dx = 0; }
+      balls.splice(balls.indexOf(b), 1); sfx.drip();
+    }
+  }
+  if (!RM && Math.random() < dt * .8 && balls.length) sfx.drip();
+  const carrot = accs.find(a => a.type === 'carrot' && a.state === 'puddle');
+  if (carrot && !balls.length && !residents.some(r => r.carrot)) {
+    residents = residents.filter(r => r.kind !== 'bloop'); spawnResident('bloop', carrot);
+    msg('Bloop has noticed the carrot.');
+  }
+}
+
+/* ---------- update & draw ---------- */
+function update(dt) {
+  time += dt;
+  if (!warm) for (const f of flakes) { f.y += f.s * dt; f.x += (RM ? 0 : Math.sin(time + f.ph) * 12) * dt; if (f.y > H) { f.y = -5; f.x = rnd(0, W); } }
+  for (const b of balls) {
+    if (b.wob) b.wob = Math.max(0, b.wob - dt * .8);
+    const t = b.tumble; if (!t) continue;
+    t.vy += 900 * dt; t.x += t.vx * dt; t.y += t.vy * dt; b.rot += t.vx * dt / b.r;
+    if (t.y + b.r * .95 >= t.gy && t.vy > 0) { b.x = clamp(t.x, 20, W - 20); b.y = t.gy; delete b.tumble; sfx.thud(); puff(b.x, b.y, 12);
+      for (const a of accs) if (a.state === 'on' && a.ball === b.id && a.type === 'hat') { /* hats are loyal */ } }
+  }
+  for (const a of accs) if (a.state === 'falling') { a.vy += 700 * dt; a.y += a.vy * dt; a.x += a.vx * dt; if (a.y >= a.gy) { a.y = a.gy; a.state = 'puddle'; } }
+  for (const p of parts) { p.t -= dt; p.vy += 300 * dt; p.x += p.vx * dt; p.y += p.vy * dt; }
+  parts = parts.filter(p => p.t > 0);
+  if (warm) updateMelt(dt);
+  updateResidents(dt);
+}
+function drawScene(c) {
+  // sky
+  const sky = c.createLinearGradient(0, 0, 0, HZ);
+  if (warm) { sky.addColorStop(0, `rgb(${110 + meltT * 40},${170 + meltT * 20},230)`); sky.addColorStop(1, '#f6e7c8'); }
+  else { sky.addColorStop(0, '#9fb6d3'); sky.addColorStop(1, '#dfe7f1'); }
+  c.fillStyle = sky; c.fillRect(0, 0, W, HZ);
+  if (warm) { c.fillStyle = '#ffd866'; c.globalAlpha = Math.min(1, meltT * 4); c.beginPath(); c.arc(1060, 70, 38, 0, 7); c.fill(); c.globalAlpha = 1; }
+  // museum facade
+  c.fillStyle = '#c9b89a'; c.fillRect(260, 70, 680, 170);
+  c.fillStyle = '#b5a282'; c.beginPath(); c.moveTo(240, 74); c.lineTo(600, 18); c.lineTo(960, 74); c.fill();
+  c.fillStyle = warm ? '#e6dccb' : '#fbfdff'; c.beginPath(); c.moveTo(232, 76); c.lineTo(600, 14); c.lineTo(968, 76); c.lineTo(960, 82); c.lineTo(600, 26); c.lineTo(240, 82); c.fill();
+  c.fillStyle = '#e8dcc4'; for (let i = 0; i < 8; i++) c.fillRect(290 + i * 84, 96, 22, 144);
+  c.fillStyle = '#ffd98a'; for (let i = 0; i < 7; i++) { c.fillRect(326 + i * 84, 130, 30, 44); }
+  c.fillStyle = '#5a4630'; c.fillRect(565, 180, 70, 60);
+  c.fillStyle = '#5a4630'; c.font = 'bold 13px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  c.fillText('THE SANDBOX MUSEUM OF QUESTIONABLE SOFTWARE', 600, 66);
+  // trees
+  for (const [x, s] of [[80, 1], [170, .8], [1040, .9], [1130, 1.1]]) {
+    c.fillStyle = '#5b4a3a'; c.fillRect(x - 5 * s, HZ - 30 * s, 10 * s, 30 * s);
+    for (let k = 0; k < 3; k++) { const y = HZ - 30 * s - k * 34 * s, w = (50 - k * 12) * s;
+      c.fillStyle = '#2f5a48'; c.beginPath(); c.moveTo(x - w, y); c.lineTo(x, y - 52 * s); c.lineTo(x + w, y); c.fill();
+      if (!warm) { c.fillStyle = '#f4f8fd'; c.beginPath(); c.moveTo(x - w * .5, y - 26 * s); c.lineTo(x, y - 52 * s); c.lineTo(x + w * .5, y - 26 * s); c.quadraticCurveTo(x, y - 20 * s, x - w * .5, y - 26 * s); c.fill(); } }
+  }
+  c.drawImage(gcv, 0, 0, W, H);
+  if (meltT > 0) { c.fillStyle = `rgba(118,150,88,${meltT * .6})`; c.fillRect(0, HZ, W, H - HZ); }
+  // puddle and its sad contents
+  if (puddle && puddle.rx > 1) {
+    c.fillStyle = 'rgba(120,170,215,.55)'; c.beginPath(); c.ellipse(puddle.x, puddle.y, puddle.rx, puddle.rx * .28, 0, 0, 7); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 1.5; c.beginPath(); c.ellipse(puddle.x - puddle.rx * .2, puddle.y - 2, puddle.rx * .4, puddle.rx * .08, 0, 3.4, 5.5); c.stroke();
+  }
+  for (const a of accs) if (a.state === 'puddle') drawAcc(c, a, a.x, a.y);
+  // residents walk behind the snowmen
+  for (const r of residents) if (!r.carrot && r.y < TOP) drawResident(c, r);
+  const bases = balls.filter(b => b.under == null && !b.tumble).sort((a, b) => a.y - b.y);
+  const s = mainSnowman();
+  for (const b of bases) {
+    drawStack(c, b);
+    if (b === s && stackOf(b).length >= 2) plaque(c, b);
+  }
+  for (const r of residents) if (r.carrot || r.y >= TOP) drawResident(c, r);
+  for (const b of balls) if (b.tumble) { const cc = center(b); drawBall(c, b, cc.x, cc.y); for (const a of accs) if (a.state === 'on' && a.ball === b.id) { const p = accPos(a); drawAcc(c, a, p.x, p.y); } }
+  for (const a of accs) if (a.state === 'falling') drawAcc(c, a, a.x, a.y);
+  c.fillStyle = '#fff'; for (const p of parts) { c.globalAlpha = Math.min(1, p.t * 2); c.beginPath(); c.arc(p.x, p.y, 2.5, 0, 7); c.fill(); } c.globalAlpha = 1;
+  // basket
+  c.fillStyle = '#8b5e34'; c.beginPath(); c.roundRect(24, 656, W - 48, 96, 14); c.fill();
+  c.strokeStyle = '#6e4826'; c.lineWidth = 2; for (let x = 40; x < W - 30; x += 18) { c.beginPath(); c.moveTo(x, 662); c.lineTo(x + 8, 746); c.stroke(); }
+  c.fillStyle = '#f3ead8'; c.beginPath(); c.roundRect(34, 664, W - 68, 80, 10); c.fill();
+  c.font = '11px "Trebuchet MS", sans-serif'; c.fillStyle = '#5a4630'; c.textAlign = 'center';
+  TYPES.forEach((t, i) => c.fillText(ACC[t].label, slotX(i), 738));
+  for (const a of accs) if (a.state === 'basket') { drawAcc(c, a, a.x, a.y); if (a.type === 'coal') { drawAcc(c, a, a.x - 12, a.y + 6); drawAcc(c, a, a.x + 12, a.y + 4); } }
+  // snowfall over everything
+  if (!warm) { c.fillStyle = 'rgba(255,255,255,.9)'; for (const f of flakes) { c.beginPath(); c.arc(f.x, f.y, f.r, 0, 7); c.fill(); } }
+  if (drag && drag.kind === 'acc') drawAcc(c, drag.obj, drag.obj.x, drag.obj.y);
+}
+function plaque(c, b) {
+  const nm = ($('name').value.trim() || 'Untitled').slice(0, 24), text = `Gallery ∞: ${nm}, snow, ${YEAR}`;
+  c.font = 'italic 12px Georgia, serif'; const w = c.measureText(text).width + 18, y = Math.min(BOT + 8, b.y + 18);
+  c.fillStyle = '#6b5a44'; c.fillRect(b.x - 2, y + 18, 4, 14);
+  c.fillStyle = '#c9a23e'; c.strokeStyle = '#8a6a1c'; c.lineWidth = 1.5; c.beginPath(); c.roundRect(b.x - w / 2, y, w, 20, 3); c.fill(); c.stroke();
+  c.fillStyle = '#3e2e0a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, b.x, y + 10.5); c.textBaseline = 'alphabetic';
+}
+let last = performance.now();
+function loop(t) { const dt = Math.min(.05, (t - last) / 1000); last = t; update(dt); drawScene(ctx); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+
+/* ---------- gallery ---------- */
+const GKEY = 'snowman-gallery-v1';
+const loadG = () => { try { return JSON.parse(localStorage.getItem(GKEY)) || []; } catch { return []; } };
+function preview(base) {
+  const s = stackOf(base); let x0 = 1e9, x1 = -1e9, y0 = 1e9;
+  for (const b of s) { const c = center(b); x0 = Math.min(x0, c.x - b.r - 20); x1 = Math.max(x1, c.x + b.r + 20); y0 = Math.min(y0, c.y - b.r * (b.sq || 1) - 40); }
+  const y1 = base.y + 12, pc = document.createElement('canvas'); pc.width = 144; pc.height = 180; const p = pc.getContext('2d');
+  const g = p.createLinearGradient(0, 0, 0, 180); g.addColorStop(0, '#b9cce2'); g.addColorStop(1, '#f2f6fb'); p.fillStyle = g; p.fillRect(0, 0, 144, 180);
+  const k = Math.min(130 / (x1 - x0), 166 / (y1 - y0));
+  p.translate(72 - (x0 + x1) / 2 * k, 174 - y1 * k); p.scale(k, k); drawStack(p, base);
+  return pc.toDataURL('image/png');
+}
+function renderGallery() {
+  const g = loadG(); $('galBtn').textContent = `Gallery (${g.length})`;
+  $('galList').innerHTML = g.length ? '' : '<p>No snowmen yet. Build one, then press “Unveil &amp; save”.</p>';
+  g.forEach((s, i) => {
+    const d = document.createElement('div'); d.className = 'sm';
+    d.innerHTML = `<img alt=""><div><strong></strong><span></span></div><button title="Let it thaw">×</button>`;
+    d.querySelector('img').src = s.img; d.querySelector('img').alt = 'Preview of ' + s.name;
+    d.querySelector('strong').textContent = `Gallery ∞: ${s.name}, snow, ${s.year}`;
+    d.querySelector('span').textContent = `${s.balls} balls, ${s.items} accessories. Unveiled ${s.date}.`;
+    d.querySelector('button').onclick = () => { const a = loadG(); a.splice(i, 1); localStorage.setItem(GKEY, JSON.stringify(a)); renderGallery(); };
+    $('galList').appendChild(d);
+  });
+}
+$('save').onclick = () => {
+  ensureAudio(); const s = mainSnowman();
+  if (!s || stackOf(s).length < 2) { msg('A snowman needs at least two balls stacked before it can be unveiled.'); return; }
+  const ids = stackOf(s).map(b => b.id), name = $('name').value.trim() || 'Untitled';
+  const entry = { name, year: YEAR, date: new Date().toLocaleDateString(), balls: ids.length, items: accs.filter(a => a.state === 'on' && ids.includes(a.ball)).length, img: preview(s) };
+  const g = loadG(); g.unshift(entry); while (g.length > 30) g.pop();
+  try { localStorage.setItem(GKEY, JSON.stringify(g)); } catch { msg('The gallery is full. Let a few snowmen thaw first.'); return; }
+  renderGallery(); sfx.ding(); msg(`Unveiled! “${name}” now hangs in the Snowman Gallery.`);
+};
+$('galBtn').onclick = () => $('gal').classList.toggle('on');
+$('galClose').onclick = () => $('gal').classList.remove('on');
+function setMute(m) { muted = m; localStorage.setItem('snowman-muted', m ? '1' : '0'); $('mute').textContent = 'Sound: ' + (m ? 'off' : 'on'); $('mute').setAttribute('aria-pressed', m); if (AC) master.gain.setTargetAtTime(m ? 0 : .8, AC.currentTime, .05); }
+$('mute').onclick = () => { ensureAudio(); setMute(!muted); };
+setMute(muted); renderGallery();
+
+// test hook (headless browsers may not tick requestAnimationFrame)
+window.__snowman = { step(n = 1, dt = 1 / 60) { for (let i = 0; i < n; i++) update(dt); drawScene(ctx); }, get balls() { return balls; }, get accs() { return accs; }, get residents() { return residents; }, rollTo, newBall, dropBall, dropAcc, center, mainSnowman, stackOf, spawnResident, comment };
+</script>
+</body>
+</html>
