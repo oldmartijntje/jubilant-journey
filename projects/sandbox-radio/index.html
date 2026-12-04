@@ -318,6 +318,22 @@
       pool: {}, artists: ['Pip the Early Moth', 'The Night Shift', 'Neon Raccoon (clocking out)', 'Dawn Chorus Collective', 'Bloop (just woke up)'],
       news: ['a night in six songs. it starts at 3am and ends with the first birds.', 'this station gets a little brighter every song. no, you are not imagining it.',
         'the moth would like to remind you that the sun is a very large porch light.'] },
+
+    { id: 'snow', trim: 1.0, name: 'Snowglobe Town', freq: 90.7, color: '#bfe6ff', dj: 'Mayor Mittens',
+      bpm: [84, 108], swing16: [0.04, 0.1], keys: [48, 57], waltz: 0.3, grid: 1, chordBars: [1, 2],
+      harm: [['ionian', ['0maj9 5maj7', '0maj 9min 5maj 7maj', '0add9 4m7 5maj7 7sus4', '5maj7 0maj7 2m7 7dom7']],
+        ['lydian', ['0maj7 2maj', '0maj9 2dom7 7maj7 0maj7']],
+        ['mixolydian', ['0maj 10maj 5maj 0maj', '0maj 5maj 7min 5maj']]],
+      chordInst: ['piano', 'rhodes', 'musicbox'], chordStyle: ['arp', 'block'],
+      leadInst: ['tinybell', 'celesta', 'vibes', 'musicbox'], leadP: 0.9, density: [0.2, 0.36], leadOct: 24,
+      bassInst: ['round'], bassStyle: ['lazy'], kit: 'sleigh', arp: 0.5,
+      lp: 4200, lfo: 400, wobble: 3, rev: 0.45, del: 0.22, crackle: 0.03, bed: 'wind', bedP: 1, events: 'jingle', sparkle: 0.14,
+      tpl: ['snow on {obj}', 'the {animal} shovels the {place}', 'cocoa at {place}', 'last bus to {place}', 'footprints to {obj}', 'lights on at {place}',
+        'the town clock, again', 'mittens for {subj}', 'a quiet {animal} in the snow', 'chimney smoke over {place}'],
+      pool: { place: ['the bakery', 'the bus stop', 'the town square', 'the little bridge', 'the lamp post'] },
+      artists: ['Mayor Mittens', 'The Snowed-In Quartet', 'Cocoa Collective', 'Sleigh Bell Steve', 'The Town Clock (hourly)', 'Dusty (by the window)'],
+      news: ['snow report: it is snowing. it is always snowing. the town is fine with this.', 'the bakery is open until the bread runs out, or the snow does.',
+        'a cat has been seen walking across the whole town square, very slowly, with purpose.', 'the town clock is four minutes fast and nobody minds.'] },
   ];
   var ON = ['semicolons', 'the heap', 'a rack of sleepy servers', 'rubber ducks', 'a broken staging env', 'bubble wrap', 'a borrowed kazoo', 'one (1) spoon'];
   var PRE = ['that was', 'you just heard', 'coming off the decks:', 'smooth, that was', 'lovely, that was'];
@@ -771,6 +787,11 @@
       if (s % 4 === 0) noise(t, 0.01, 'highpass', 6000, 2, lvl > 1 ? 0.04 : 0.025);
       if (lvl > 1 && s === 0) kick(t, 'heart', 0.35);
     },
+    sleigh: function (S, s, t, lvl, fill, r) {
+      if (lvl > 1 && s % 8 === 0) kick(t, 'heart', s ? 0.3 : 0.45);
+      if (lvl > 1 && s % 4 === 2 && r() < 0.8) hat(t, false, 'pedal');
+      if (lvl > 1 && s % 4 === 0 && r() < 0.5) EVENTS.jingle(S, s, t, r, true);
+    },
     heartbeat: function (S, s, t, lvl) {
       if (lvl > 1 && (s === 0 || s === 3)) kick(t, 'heart', s ? 0.35 : 0.55);
     }
@@ -781,7 +802,8 @@
     rain: { lvl: 0.06, layers: [['lowpass', 1300, 0.5, 1], ['highpass', 5000, 0.5, 0.3]] },
     hiss: { lvl: 0.012, layers: [['highpass', 7000, 0.7, 1]] },
     room: { lvl: 0.035, layers: [['lowpass', 420, 0.7, 1], ['bandpass', 1200, 2, 0.15]] },
-    night: { lvl: 0.02, layers: [['bandpass', 500, 0.6, 1]] }
+    night: { lvl: 0.02, layers: [['bandpass', 500, 0.6, 1]] },
+    wind: { lvl: 0.03, layers: [['lowpass', 260, 0.8, 1], ['bandpass', 700, 3, 0.12]] }
   };
   var bed = null;
   function bedStop(t) {
@@ -812,6 +834,13 @@
         g.gain.setValueAtTime(0, t);
         for (var i = 0; i < n; i++) { var c = t + i * 0.055; g.gain.setValueAtTime(0.0001, c); g.gain.linearRampToValueAtTime(0.012, c + 0.012); g.gain.linearRampToValueAtTime(0.0001, c + 0.035); }
         o.connect(g); out(g, { bus: drumBus, pan: rr(r, -0.9, 0.9), rev: 0.2 });
+      }
+    },
+    jingle: function (S, s, t, r, forced) {
+      EVENTS.sparkle(S, s, t, r);
+      if (forced || r() < 0.02) { // a little shake of sleigh bells
+        var n = 3 + Math.floor(r() * 3), pn = rr(r, -0.6, 0.6);
+        for (var i = 0; i < n; i++) INST.tinybell(t + i * 0.045, 100 + Math.floor(r() * 5) * 2, 0.15, rr(r, 0.15, 0.3), { pan: pn, bus: drumBus });
       }
     },
     sparkle: function (S, s, t, r) {
@@ -1075,7 +1104,7 @@
         slow = has(/slow|calm|relax|unwind/), cosy = has(/\b(cosy|cozy|snow\w*|bells?|warm|cats?|kitten|blanket|winter|christmas|fireplace|hugs?)\b/);
     if (has(/sleep|sunrise|dawn|morning|tired|nap|yawn|\bbed\b|wake/)) m.st = stById('dawn');
     else if (has(/music box|lullab|waltz|baby/)) m.st = stById('box');
-    else if (cosy) { m.st = stById('jazz'); m.vibes = true; }
+    else if (cosy) { m.st = stById('snow'); }
     else if (has(/rain|window|lo-?fi|study/)) m.st = stById('rain');
     else if (has(/cricket|porch|moth|dusty|quiet/)) m.st = stById('porch');
     else if (has(/chip|8.?bit|arcade|video ?game|retro game/)) m.st = stById('chip');
