@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Honk Hero — The Sandbox Museum of Questionable Software</title>
+<style>
+  :root { --bg:#14101f; --ink:#f4ead2; --dim:#9b8fb3; --honk:#f7b538; --bloop:#6be37a; --ding:#5fb8ff; --clack:#ff6f91; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:radial-gradient(circle at 50% 0%, #2a1f45, var(--bg) 70%); color:var(--ink);
+         font:16px/1.4 "Trebuchet MS", system-ui, sans-serif; min-height:100vh; user-select:none; }
+  header { display:flex; align-items:center; justify-content:space-between; padding:10px 18px; }
+  h1 { margin:0; font-size:28px; letter-spacing:1px; text-shadow:3px 3px 0 #000; }
+  h1 span { color:var(--honk); }
+  button { font:inherit; color:var(--ink); background:#2c2245; border:2px solid #5a4a80; border-radius:10px;
+           padding:8px 14px; cursor:pointer; }
+  button:hover, button:focus-visible { background:#3c2f5e; border-color:var(--honk); outline:none; }
+  main { display:flex; justify-content:center; gap:18px; padding:0 12px 12px; flex-wrap:wrap; }
+  #stage { position:relative; width:420px; max-width:100%; }
+  canvas { display:block; width:100%; background:#0c0916; border:3px solid #3d3160; border-radius:14px; }
+  #pads { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:6px; }
+  .pad { padding:14px 0; font-weight:bold; border-radius:12px; touch-action:manipulation; }
+  .pad small { display:block; font-weight:normal; color:var(--dim); }
+  .pad.on { transform:translateY(2px); filter:brightness(1.5); }
+  aside { width:220px; display:flex; flex-direction:column; gap:10px; }
+  .card { background:#1e1733cc; border:2px solid #3d3160; border-radius:14px; padding:10px; text-align:center; }
+  #score { font-size:28px; font-weight:bold; color:var(--honk); }
+  #combo { font-size:22px; }
+  #judge { position:absolute; left:0; right:0; top:52%; text-align:center; font-size:34px; font-weight:bold;
+           text-shadow:3px 3px 0 #000; pointer-events:none; opacity:0; transition:opacity .3s; }
+  #judge.show { opacity:1; transition:none; }
+  .overlay { position:absolute; inset:0; background:#0c0916ee; border-radius:14px; display:flex; flex-direction:column;
+             align-items:center; justify-content:center; gap:10px; padding:16px; text-align:center; }
+  .overlay[hidden] { display:none; }
+  .song { width:100%; text-align:left; }
+  .song b { color:var(--honk); }
+  .song small { display:block; color:var(--dim); }
+  .grade { font-size:40px; font-weight:bold; color:var(--honk); text-shadow:3px 3px 0 #000; }
+  #gerald svg { width:110px; transform-origin:50% 90%; }
+  #gerald.nod svg { animation:nod .35s ease-in-out; }
+  #gerald.party svg { animation:nod .2s ease-in-out infinite; }
+  @keyframes nod { 50% { transform:rotate(-12deg) translateY(4px); } }
+  #bloop svg { width:90px; }
+  #bloop.chomp .mouth { animation:chomp .3s; }
+  #bloop.chomp svg { animation:wobble .3s; }
+  @keyframes chomp { 50% { transform:scaleY(2.6); } }
+  @keyframes wobble { 50% { transform:scale(1.15,.9); } }
+  .mouth { transform-box:fill-box; transform-origin:center; }
+  .say { font-size:13px; color:var(--dim); min-height:2.6em; }
+  footer { text-align:center; color:var(--dim); font-size:12px; padding:8px; }
+  kbd { background:#2c2245; border:1px solid #5a4a80; border-radius:4px; padding:0 5px; }
+  @media (prefers-reduced-motion: reduce) { #gerald svg, #bloop svg, .mouth { animation:none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>HONK <span>HERO</span></h1>
+  <div><button id="calBtn">Calibrate</button> <button id="muteBtn" aria-pressed="false">🔊 Sound</button></div>
+</header>
+<main>
+  <aside>
+    <div class="card" id="gerald" title="Gerald, Head of Audience">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <ellipse cx="55" cy="72" rx="30" ry="18" fill="#fff"/>
+        <path d="M38 70 Q30 40 34 22" stroke="#fff" stroke-width="11" fill="none" stroke-linecap="round"/>
+        <circle cx="36" cy="20" r="10" fill="#fff"/><circle cx="33" cy="18" r="2.2" fill="#000"/>
+        <path d="M27 20 L12 24 L27 26 Z" fill="#f7b538"/>
+        <path d="M60 60 q12 -4 20 8" stroke="#ddd" stroke-width="3" fill="none"/>
+      </svg>
+      <div><b>Gerald</b></div><div class="say" id="geraldSay">Gerald awaits a beat.</div>
+    </div>
+    <div class="card" id="bloop" title="Bloop, Gremlin of Missed Notes">
+      <svg viewBox="0 0 100 80" aria-hidden="true">
+        <path d="M15 70 Q5 30 50 15 Q95 30 85 70 Z" fill="#6be37a"/>
+        <circle cx="38" cy="38" r="7" fill="#fff"/><circle cx="62" cy="38" r="7" fill="#fff"/>
+        <circle cx="39" cy="39" r="3" fill="#000"/><circle cx="61" cy="39" r="3" fill="#000"/>
+        <ellipse class="mouth" cx="50" cy="56" rx="9" ry="3" fill="#123"/>
+      </svg>
+      <div><b>Bloop</b> <span id="eaten">(0 notes eaten)</span></div><div class="say" id="bloopSay">Bloop is peckish.</div>
+    </div>
+  </aside>
+  <div id="stage">
+   <div style="position:relative">
+    <canvas id="cv" width="420" height="560"></canvas>
+    <div id="judge"></div>
+    <div class="overlay" id="title">
+      <h2 style="margin:0">Welcome to the Rhythm Gallery</h2>
+      <p>Hit the notes as they cross the line.<br>Keys <kbd>D</kbd> <kbd>F</kbd> <kbd>J</kbd> <kbd>K</kbd> or tap the pads.</p>
+      <div id="songList" style="width:100%;display:grid;gap:8px"></div>
+      <p class="say">Silent until you click something. Gerald insists.</p>
+    </div>
+    <div class="overlay" id="cal" hidden>
+      <h2 style="margin:0">Latency Calibration</h2>
+      <p>Tap <kbd>Space</kbd> (or any lane key / pad) on each DING.<br>Sixteen dings. Gerald is counting.</p>
+      <div style="font-size:30px" id="calOut">offset: 0 ms</div>
+      <div class="say" id="calInfo"></div>
+      <div><button id="calGo">Start dings</button> <button id="calMinus">−5</button> <button id="calPlus">+5</button> <button id="calZero">0</button></div>
+      <button id="calDone">Done</button>
+    </div>
+    <div class="overlay" id="results" hidden>
+      <div class="say" id="resSong"></div>
+      <div class="grade" id="resGrade"></div>
+      <div id="resStats"></div>
+      <div class="say" id="resBest"></div>
+      <div><button id="retry">Again!</button> <button id="menu">Song list</button></div>
+    </div>
+   </div>
+    <div id="pads"></div>
+  </div>
+  <aside>
+    <div class="card"><div class="say">SCORE</div><div id="score">0</div></div>
+    <div class="card"><div class="say">COMBO</div><div id="combo">0</div></div>
+    <div class="card"><div class="say">ACCURACY</div><div id="acc">100.0%</div></div>
+    <div class="card"><div class="say">NOW PLAYING</div><div id="nowPlaying">—</div>
+      <button id="quit" style="margin-top:6px" hidden>Abandon song</button></div>
+  </aside>
+</main>
+<footer>The Sandbox Museum of Questionable Software · Rhythm Gallery · No lamps were consulted in the tuning of this instrument.</footer>
+
+<!-- Hand-written charts. Each measure is a string; every character is an equal slice of the 4-beat measure.
+     0-3 = lane (D F J K), A = lanes 0+3, B = lanes 1+2, "." = rest. -->
+<script id="songs" type="application/json">
+[
+ { "id":"happy", "title":"Honk If You're Happy", "level":"Easy", "bpm":100, "key":48, "speed":300,
+   "chords":[[0,4,7],[5,9,12],[7,11,14],[0,4,7]], "drums":"easy",
+   "chart":["....","....",
+     "0.0.","1.1.","0.2.","3...",
+     "0101","2.3.","0123","3...",
+     "0.0.","1.1.","2.2.","3.3.",
+     "01..","23..","0.3.","A..."] },
+ { "id":"platform", "title":"Platform ½ Express", "level":"Medium", "bpm":128, "key":45, "speed":380,
+   "chords":[[0,3,7],[-4,0,3],[-7,-3,0],[-5,-1,2]], "drums":"medium",
+   "chart":["........","........",
+     "0.1.2.3.","3.2.1.0.","0.0.1.1.","2.3.2.3.",
+     "01.23.0.","1.2.3.2.","0.2.1.3.","A...B...",
+     "0123.321","0.0.3.3.","1212.3..","0.1.2.3.",
+     "01230123","32103210","0.2.1.3.","A.B.A..."] },
+ { "id":"semicolon", "title":"Semicolon Panic", "level":"Hard", "bpm":160, "key":40, "speed":520,
+   "chords":[[0,3,7],[1,5,8],[0,3,7],[-2,2,5]], "drums":"hard",
+   "chart":["................","................",
+     "0.1.2.3.0.1.2.3.","3.2.1.0.3.2.1.0.","0123012301230123","A...B...A...B...",
+     "0.0.1.1.2.2.3.3.","01.201.23.230.3.","0.2.1.3.0.2.1.3.","A.B.A.B.0123....",
+     "0123321001233210","0.1.0.2.0.3.0.2.","3210321032103210","B...A...B...0.3.",
+     "01230123A...B...","0.1.2.3.32103210","0213021302130213","A.B.A.B.A...A..."] }
+]
+</script>
+<script>
+"use strict";
+const SONGS = JSON.parse(document.getElementById('songs').textContent);
+const LANES = [
+  { key:'d', name:'HONK',  who:'Gerald',   color:'#f7b538' },
+  { key:'f', name:'BLOOP', who:'gremlin',  color:'#6be37a' },
+  { key:'j', name:'DING',  who:'doorbell', color:'#5fb8ff' },
+  { key:'k', name:'CLACK', who:'tram',     color:'#ff6f91' }];
+const WIN = { PERFECT:0.045, GOOD:0.09, OK:0.135 };
+const JUDGE = { PERFECT:{pts:300,w:1,c:'#fff36b'}, GOOD:{pts:200,w:.7,c:'#6be37a'}, OK:{pts:100,w:.4,c:'#5fb8ff'}, 'HONK?':{pts:0,w:0,c:'#ff6f91'} };
+const GRADES = [[97,'GOOSE GOD'],[92,'Honk Laureate'],[85,'Tram Conductor'],[75,'Doorbell Enthusiast'],[60,'Semicolon Apprentice'],[0,'Bloop-tier']];
+const $ = id => document.getElementById(id);
+
+// ---------- chart parsing (mirrored in check.mjs) ----------
+function parseChart(song) {
+  const spb = 60 / song.bpm, notes = [];
+  song.chart.forEach((m, mi) => {
+    [...m].forEach((ch, i) => {
+      const beat = mi * 4 + i * 4 / m.length;
+      const lanes = ch === 'A' ? [0,3] : ch === 'B' ? [1,2] : /[0-3]/.test(ch) ? [+ch] : [];
+      lanes.forEach(l => notes.push({ t: beat * spb, beat, lane: l, done: false }));
+    });
+  });
+  return notes;
+}
+const songLength = s => (s.chart.length + 1) * 4 * 60 / s.bpm; // chart + one tail measure
+
+// ---------- storage ----------
+const SAVE_KEY = 'honk-hero';
+let save = { offset: 0, muted: false, best: {} };
+try { Object.assign(save, JSON.parse(localStorage.getItem(SAVE_KEY)) || {}); } catch (e) {}
+const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
+
+// ---------- audio ----------
+let ctx = null, master = null, noiseBuf = null;
+function audio() {
+  if (!ctx) {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    master = ctx.createGain(); master.gain.value = save.muted ? 0 : 0.6; master.connect(ctx.destination);
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  if (ctx.state === 'suspended') ctx.resume();
+  return ctx;
+}
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+function env(t, peak, a, d) { const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); g.connect(master); return g; }
+function osc(type, f, t, dur, dest, f2) { const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur); o.connect(dest); o.start(t); o.stop(t + dur + 0.05); return o; }
+function noise(t, dur, dest, type, freq) { const s = ctx.createBufferSource(); s.buffer = noiseBuf;
+  const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; s.connect(f); f.connect(dest); s.start(t); s.stop(t + dur); }
+const SFX = [
+  t => { const g = env(t, .35, .01, .2), f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 2; f.connect(g);
+         osc('sawtooth', 330, t, .2, f, 250); osc('square', 334, t, .2, f, 248); },                     // HONK
+  t => { osc('sine', 280, t, .14, env(t, .5, .005, .14), 1100); },                                        // BLOOP
+  t => { osc('sine', 1318, t, .5, env(t, .3, .003, .5)); osc('sine', 2636, t, .25, env(t, .08, .003, .25)); }, // DING
+  t => { noise(t, .04, env(t, .5, .001, .04), 'highpass', 2500); osc('square', 1800, t, .02, env(t, .15, .001, .02)); } // CLACK
+];
+function kick(t, v=.9) { osc('sine', 150, t, .25, env(t, v, .003, .25), 40); }
+function snare(t, v=.35) { noise(t, .15, env(t, v, .002, .15), 'bandpass', 1800); osc('triangle', 220, t, .08, env(t, v*.5, .002, .08), 120); }
+function hat(t, v=.1) { noise(t, .04, env(t, v, .001, .035), 'highpass', 7000); }
+function tone(type, m, t, dur, v) { osc(type, mtof(m), t, dur, env(t, v, .01, dur)); }
+
+const DRUMS = {
+  easy:   { k:[0,8], s:[4,12], h:[0,2,4,6,8,10,12,14], bass:[0,8], arp:[0,4,8,12] },
+  medium: { k:[0,6,8], s:[4,12], h:[...Array(16).keys()], bass:[0,3,6,8,11,14], arp:[0,2,4,6,8,10,12,14] },
+  hard:   { k:[0,3,8,10], s:[4,12,15], h:[...Array(16).keys()], bass:[0,2,3,6,8,10,11,14], arp:[...Array(16).keys()] }
+};
+// Schedule one 16th-step of the backing track at audio time t.
+function playStep(song, step, t) {
+  const m = Math.floor(step / 16), s = step % 16, dr = DRUMS[song.drums], last = song.chart.length;
+  if (m < 2) { if (s % 4 === 0) tone('sine', s === 0 ? 96 : 84, t, .08, .2); if (dr.h.includes(s)) hat(t, .05); return; } // count-in
+  if (m === last) { if (s === 0) { kick(t); song.chords[0].forEach(n => tone('triangle', song.key + 12 + n, t, 1.6, .12)); } return; }
+  const ch = song.chords[(m - 2) % song.chords.length];
+  if (dr.k.includes(s)) kick(t);
+  if (dr.s.includes(s)) snare(t);
+  if (dr.h.includes(s)) hat(t, s % 4 ? .06 : .1);
+  if (dr.bass.includes(s)) tone('square', song.key - 12 + ch[0] + (s === 14 ? 7 : 0), t, .14, .1);
+  if (dr.arp.includes(s)) { const i = dr.arp.indexOf(s); tone('triangle', song.key + 24 + ch[i % 3] + (i % 6 > 2 ? 12 : 0), t, .12, .05); }
+}
+
+// ---------- game state ----------
+const cv = $('cv'), g2 = cv.getContext('2d'), W = cv.width, H = cv.height, HIT_Y = H - 70, LW = W / 4;
+let G = null; // current game
+const flash = [0,0,0,0];
+function newGame(idx) {
+  const song = SONGS[idx];
+  G = { idx, song, notes: parseChart(song), start: audio().currentTime + 0.6, step: 0, combo: 0, maxCombo: 0, score: 0,
+        counts: { PERFECT:0, GOOD:0, OK:0, 'HONK?':0 }, wsum: 0, judged: 0, eaten: 0, over: false };
+  G.spStep = 60 / song.bpm / 4; G.totalSteps = (song.chart.length + 1) * 16; G.length = songLength(song);
+  G.lastT = Math.max(...G.notes.map(n => n.t));
+  ['title','results','cal'].forEach(i => $(i).hidden = true);
+  $('nowPlaying').textContent = song.title; $('quit').hidden = false; $('eaten').textContent = '(0 notes eaten)';
+  say('gerald', 'Gerald fluffs up. Here we go.'); say('bloop', 'Bloop sharpens its tiny cutlery.');
+  hud();
+}
+const songTime = () => ctx.currentTime - G.start;
+function scheduler() { // look-ahead: everything scheduled from AudioContext.currentTime
+  if (!G || G.over || !ctx) return;
+  while (G.step < G.totalSteps && G.start + G.step * G.spStep < ctx.currentTime + 0.12) {
+    playStep(G.song, G.step, G.start + G.step * G.spStep); G.step++;
+  }
+}
+setInterval(scheduler, 25);
+
+function judge(n, name) {
+  n.done = true; const J = JUDGE[name];
+  G.counts[name]++; G.judged++; G.wsum += J.w;
+  if (name === 'HONK?') { G.combo = 0; bloopEats(n); }
+  else { G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo); G.score += Math.round(J.pts * (1 + Math.min(G.combo, 100) / 50));
+         if (G.combo % 10 === 0) geraldNod(); }
+  const el = $('judge'); el.textContent = name + (G.combo > 4 ? ' ×' + G.combo : ''); el.style.color = J.c;
+  el.classList.add('show'); clearTimeout(judge.t); judge.t = setTimeout(() => el.classList.remove('show'), 250);
+  hud();
+}
+function press(lane) {
+  if (!ctx) audio();
+  SFX[lane](ctx.currentTime); flash[lane] = 1;
+  const pad = $('pads').children[lane]; pad.classList.add('on'); setTimeout(() => pad.classList.remove('on'), 90);
+  if (CAL.on) return calTap();
+  if (!G || G.over) return;
+  const t = songTime() - save.offset / 1000;
+  let best = null;
+  for (const n of G.notes) if (!n.done && n.lane === lane && Math.abs(n.t - t) <= WIN.OK && (!best || Math.abs(n.t - t) < Math.abs(best.t - t))) best = n;
+  if (!best) return; // ghost taps are free; the museum is not a monster
+  const d = Math.abs(best.t - t);
+  judge(best, d <= WIN.PERFECT ? 'PERFECT' : d <= WIN.GOOD ? 'GOOD' : 'OK');
+}
+
+// ---------- audience ----------
+function say(who, txt) { $(who + 'Say').textContent = txt; }
+const GERALD_LINES = ['Gerald nods approvingly.', 'Gerald honks in 4/4.', 'Gerald is visibly moved.', 'Gerald has entered the groove.', 'Gerald requests an encore.'];
+function geraldNod() {
+  const g = $('gerald'); g.classList.remove('nod'); void g.offsetWidth; g.classList.add('nod');
+  say('gerald', GERALD_LINES[Math.min(G.combo / 10 - 1, GERALD_LINES.length - 1)]);
+}
+function bloopEats(n) {
+  G.eaten++; $('eaten').textContent = `(${G.eaten} note${G.eaten === 1 ? '' : 's'} eaten)`;
+  const b = $('bloop'); b.classList.remove('chomp'); void b.offsetWidth; b.classList.add('chomp');
+  say('bloop', ['Nom. A ' + LANES[n.lane].name + '.', 'Bloop: "crunchy."', 'Bloop thanks you for the snack.', 'Gerald looks away politely.'][G.eaten % 4]);
+  if (ctx) osc('sine', 500, ctx.currentTime, .1, env(ctx.currentTime, .15, .005, .1), 150);
+}
+
+// ---------- frame ----------
+function hud() {
+  if (!G) return;
+  $('score').textContent = G.score.toLocaleString(); $('combo').textContent = G.combo;
+  $('acc').textContent = (G.judged ? 100 * G.wsum / G.judged : 100).toFixed(1) + '%';
+  $('gerald').classList.toggle('party', G.combo >= 30);
+}
+function frame() {
+  g2.clearRect(0, 0, W, H);
+  for (let l = 0; l < 4; l++) {
+    g2.fillStyle = l % 2 ? '#130e22' : '#17112a'; g2.fillRect(l * LW, 0, LW, H);
+    if (flash[l] > 0) { g2.fillStyle = LANES[l].color + Math.floor(flash[l] * 80).toString(16).padStart(2, '0'); g2.fillRect(l * LW, 0, LW, H); flash[l] = Math.max(0, flash[l] - .08); }
+    g2.strokeStyle = LANES[l].color; g2.lineWidth = 3; g2.beginPath(); g2.arc(l * LW + LW / 2, HIT_Y, 24, 0, 7); g2.stroke();
+    g2.fillStyle = LANES[l].color; g2.font = 'bold 12px sans-serif'; g2.textAlign = 'center'; g2.fillText(LANES[l].name, l * LW + LW / 2, H - 22);
+  }
+  g2.fillStyle = '#f4ead255'; g2.fillRect(0, HIT_Y - 1, W, 2);
+  if (G && ctx) {
+    const now = songTime(), tj = now - save.offset / 1000, sp = G.song.speed, spb = 60 / G.song.bpm;
+    g2.fillStyle = '#ffffff10';
+    for (let b = Math.ceil(now / spb); b * spb < now + HIT_Y / sp; b++) { const y = HIT_Y - (b * spb - now) * sp; if (b % 4 === 0) g2.fillRect(0, y, W, 1); }
+    for (const n of G.notes) {
+      if (!n.done && tj - n.t > WIN.OK) judge(n, 'HONK?');
+      if (HonkHero.auto && !n.done && Math.abs(tj - n.t) < 0.012) { SFX[n.lane](ctx.currentTime); flash[n.lane] = 1; judge(n, 'PERFECT'); }
+      if (n.done) continue;
+      const y = HIT_Y - (n.t - now) * sp; if (y < -30 || y > H + 30) continue;
+      g2.fillStyle = LANES[n.lane].color; g2.beginPath(); g2.arc(n.lane * LW + LW / 2, y, 20, 0, 7); g2.fill();
+      g2.fillStyle = '#0008'; g2.font = 'bold 10px sans-serif'; g2.fillText(LANES[n.lane].name, n.lane * LW + LW / 2, y + 4);
+    }
+    if (!G.over && (now > G.length + 0.5 || (now > G.lastT + 1.5 && G.notes.every(n => n.done)))) finish();
+  }
+}
+function loop() { frame(); requestAnimationFrame(loop); }
+
+function finish() {
+  G.over = true; $('quit').hidden = true;
+  const acc = G.judged ? 100 * G.wsum / G.judged : 0, grade = GRADES.find(([min]) => acc >= min)[1];
+  const prev = save.best[G.song.id], isBest = !prev || G.score > prev.score;
+  if (isBest) { save.best[G.song.id] = { score: G.score, acc: +acc.toFixed(1), grade }; persist(); }
+  $('resSong').textContent = G.song.title + ' · ' + G.song.level;
+  $('resGrade').textContent = grade;
+  $('resStats').innerHTML = `Score <b>${G.score.toLocaleString()}</b> · Accuracy <b>${acc.toFixed(1)}%</b> · Max combo <b>${G.maxCombo}</b><br>` +
+    Object.entries(G.counts).map(([k, v]) => `${k} ${v}`).join(' · ');
+  $('resBest').textContent = isBest ? 'NEW BEST! Gerald will tell everyone.' : `Best: ${prev.score.toLocaleString()} (${prev.grade})`;
+  $('results').hidden = false;
+  say('gerald', grade === 'GOOSE GOD' ? 'Gerald bows deeply. You are one of them now.' : 'Gerald honks a polite ovation.');
+  say('bloop', G.eaten ? `Bloop ate ${G.eaten}. Bloop is full.` : 'Bloop went hungry. Bloop respects you.');
+  if (ctx) [0, 4, 7, 12].forEach((n, i) => tone('triangle', 72 + n, ctx.currentTime + i * .09, .3, .1));
+}
+
+// ---------- calibration ----------
+const CAL = { on: false, start: 0, taps: [], bpm: 100, beats: 16 };
+function calStart() {
+  audio(); CAL.on = true; CAL.taps = []; CAL.start = ctx.currentTime + 1;
+  const spb = 60 / CAL.bpm;
+  for (let i = 0; i < CAL.beats; i++) { const t = CAL.start + i * spb; SFX[2](t); if (i % 4 === 0) kick(t, .5); }
+  $('calInfo').textContent = 'Tap on every DING...';
+  clearTimeout(CAL.timer); CAL.timer = setTimeout(calEnd, (1 + CAL.beats * spb + 0.5) * 1000);
+}
+function calTap() {
+  const spb = 60 / CAL.bpm, rel = ctx.currentTime - CAL.start, i = Math.round(rel / spb);
+  if (i < 0 || i >= CAL.beats) return;
+  CAL.taps.push(rel - i * spb); $('calInfo').textContent = `${CAL.taps.length} taps · last ${Math.round((rel - i * spb) * 1000)} ms`;
+}
+function calEnd() {
+  CAL.on = false;
+  const t = CAL.taps.slice(2).sort((a, b) => a - b); // skip the first two warm-up taps, take the median
+  if (t.length < 4) { $('calInfo').textContent = 'Not enough taps. Gerald suggests trying again.'; return; }
+  save.offset = Math.round(t[t.length >> 1] * 1000); persist(); calShow();
+  $('calInfo').textContent = `Saved! Median of ${t.length} taps. ` + (Math.abs(save.offset) < 15 ? 'Gerald: "impeccable."' : 'Your speakers are a bit sleepy.');
+}
+const calShow = () => $('calOut').textContent = `offset: ${save.offset} ms`;
+const adj = d => { save.offset = d === null ? 0 : save.offset + d; persist(); calShow(); };
+
+// ---------- UI ----------
+function menu() {
+  G = null; CAL.on = false; ['results','cal'].forEach(i => $(i).hidden = true); $('title').hidden = false;
+  $('nowPlaying').textContent = '—'; $('quit').hidden = true; $('gerald').classList.remove('party');
+  $('songList').innerHTML = '';
+  SONGS.forEach((s, i) => {
+    const b = document.createElement('button'), best = save.best[s.id];
+    b.className = 'song';
+    b.innerHTML = `<b>${s.title}</b> — ${s.level}<small>${s.bpm} BPM · ${parseChart(s).length} notes · ${best ? 'best ' + best.score.toLocaleString() + ' (' + best.grade + ')' : 'unplayed'}</small>`;
+    b.onclick = () => newGame(i); $('songList').appendChild(b);
+  });
+}
+LANES.forEach((l, i) => {
+  const b = document.createElement('button'); b.className = 'pad'; b.style.color = l.color;
+  b.innerHTML = `${l.name}<small>${l.key.toUpperCase()} · ${l.who}</small>`;
+  b.addEventListener('pointerdown', e => { e.preventDefault(); press(i); });
+  $('pads').appendChild(b);
+});
+addEventListener('keydown', e => {
+  if (e.repeat || e.ctrlKey || e.metaKey) return;
+  const i = LANES.findIndex(l => l.key === e.key.toLowerCase());
+  if (i >= 0) { e.preventDefault(); press(i); }
+  else if (e.key === ' ' && CAL.on) { e.preventDefault(); press(2); }
+  else if (e.key === 'Escape' && G) menu();
+});
+function setMute(m) { save.muted = m; persist(); if (master) master.gain.value = m ? 0 : 0.6;
+  $('muteBtn').textContent = m ? '🔇 Muted' : '🔊 Sound'; $('muteBtn').setAttribute('aria-pressed', m); }
+$('muteBtn').onclick = () => setMute(!save.muted);
+$('calBtn').onclick = () => { G = null; $('title').hidden = $('results').hidden = true; $('cal').hidden = false; calShow(); $('calInfo').textContent = ''; };
+$('calGo').onclick = calStart; $('calMinus').onclick = () => adj(-5); $('calPlus').onclick = () => adj(5); $('calZero').onclick = () => adj(null);
+$('calDone').onclick = menu; $('retry').onclick = () => newGame(G.idx); $('menu').onclick = menu; $('quit').onclick = menu;
+
+const HonkHero = window.HonkHero = { SONGS, parseChart, songLength, newGame, frame, get G() { return G; }, get ctx() { return ctx; }, auto: false };
+setMute(save.muted); menu(); loop();
+</script>
+</body>
+</html>
