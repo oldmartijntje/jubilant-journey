@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Museum Lift — Going Up (Sideways, Possibly)</title>
+<link rel="stylesheet" href="../fa-omp/dist/fa-omp.css">
+<style>
+  :root {
+    --brass: #c9a24a; --brass-hi: #f3d98a; --brass-lo: #7a5a1c;
+    --wood: #4a2a17; --wood2: #6b3d22; --carpet: #6d1a2a;
+    --steel: #9aa3ad; --ink: #1c130b; --glow: #ffb347;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: #f6ead0;
+    font-family: Georgia, "Times New Roman", serif;
+    background:
+      repeating-linear-gradient(90deg, var(--wood) 0 38px, var(--wood2) 38px 40px),
+      var(--wood);
+    display: flex; flex-direction: column; align-items: center;
+  }
+  header { text-align: center; padding: 14px 10px 4px; }
+  header h1 { margin: 0; font-size: 1.7rem; letter-spacing: .06em; color: var(--brass-hi); text-shadow: 0 2px 0 #000; }
+  header p { margin: 4px 0 0; font-style: italic; opacity: .85; font-size: .92rem; }
+  .lobby-link { color: var(--brass-hi); }
+
+  .lift { display: flex; gap: 22px; padding: 16px; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
+
+  /* ---------- the car ---------- */
+  .car { width: min(560px, 94vw); }
+  .indicator {
+    margin: 0 auto 10px; width: 260px; height: 140px; position: relative;
+    background: radial-gradient(ellipse at 50% 100%, #2b1d0c 0 60%, transparent 61%),
+                linear-gradient(var(--brass-hi), var(--brass) 40%, var(--brass-lo));
+    border-radius: 130px 130px 10px 10px; border: 3px solid var(--brass-lo);
+    box-shadow: 0 4px 0 #000a, inset 0 2px 6px #fff6;
+  }
+  .indicator .tick { position: absolute; left: 50%; bottom: 12px; width: 2px; height: 104px; transform-origin: 50% 100%; }
+  .indicator .tick span {
+    position: absolute; top: -4px; left: 50%; transform: translateX(-50%);
+    font-size: 12px; color: #f3d98a; white-space: nowrap; font-family: monospace;
+  }
+  .needle {
+    position: absolute; left: calc(50% - 2px); bottom: 12px; width: 4px; height: 92px;
+    background: linear-gradient(#ff5a3c, #8a1d10); border-radius: 2px;
+    transform-origin: 50% 100%; transform: rotate(-80deg);
+    transition: transform 2.6s cubic-bezier(.5,-0.3,.4,1.35);
+  }
+  .needle.wobble { animation: wob .25s infinite alternate; transition: none; }
+  @keyframes wob { from { transform: rotate(var(--a)); } to { transform: rotate(calc(var(--a) + 6deg)); } }
+  .needle.spin { animation: spin .5s linear infinite; transition: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .hub { position: absolute; left: calc(50% - 10px); bottom: 2px; width: 20px; height: 20px; border-radius: 50%; background: var(--brass-lo); border: 2px solid var(--brass-hi); }
+  .readout {
+    margin: 0 auto 12px; width: 260px; text-align: center; font-family: "Courier New", monospace;
+    background: #120a03; color: var(--glow); border: 2px solid var(--brass-lo); border-radius: 6px;
+    padding: 4px; font-size: 1.05rem; text-shadow: 0 0 6px var(--glow); min-height: 2em;
+  }
+  .readout .arrow { display: inline-block; width: 1.2em; }
+
+  .doorway {
+    position: relative; height: 340px; overflow: hidden;
+    border: 10px solid var(--brass); border-bottom-width: 14px; border-radius: 6px 6px 0 0;
+    box-shadow: inset 0 0 0 3px var(--brass-lo), 0 6px 0 #000a;
+    background: #222;
+  }
+  .doorway.shake { animation: shake .09s infinite alternate; }
+  @keyframes shake { from { transform: translate(-1px, 1px); } to { transform: translate(1px, -1px); } }
+  .doorway.jolt { animation: jolt .5s; }
+  @keyframes jolt { 0%{transform:translateY(0)} 20%{transform:translateY(9px)} 45%{transform:translateY(-4px)} 70%{transform:translateY(2px)} 100%{transform:translateY(0)} }
+
+  .scene { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 18px; }
+  .scene .art { font-size: 64px; line-height: 1.1; margin-bottom: 8px; }
+  .scene .art .fa-omp { font-size: 64px; }
+  .scene h2 { margin: 4px 0; font-size: 1.3rem; text-shadow: 0 2px 0 #000; }
+  .scene p { margin: 4px 0; max-width: 420px; font-size: .95rem; text-shadow: 0 1px 0 #000; }
+  .scene.half .art { transform: scale(.5); }
+  .scene.half h2, .scene.half p { font-size: 50%; }
+  .snow { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .snow i { position: absolute; top: -10px; width: 6px; height: 6px; border-radius: 50%; background: #fff; opacity: .85; animation: fall linear infinite; }
+  @keyframes fall { to { transform: translateY(360px) translateX(20px); } }
+  .tram { position: absolute; bottom: 18px; left: -120px; font-size: 40px; animation: tram 4s linear infinite; }
+  @keyframes tram { to { left: 110%; } }
+
+  .door {
+    position: absolute; top: 0; bottom: 0; width: 50%;
+    background: linear-gradient(90deg, #8d969f, #c6ccd3 45%, #8d969f);
+    transition: transform 1.1s cubic-bezier(.6,.05,.3,1); z-index: 3;
+  }
+  .door::after { content: ""; position: absolute; inset: 30px 24px; border: 2px solid #7a838c; border-radius: 3px; }
+  .door.left { left: 0; border-right: 1px solid #555; transform: translateX(-100%); }
+  .door.right { right: 0; border-left: 1px solid #555; transform: translateX(100%); }
+  .doorway.closed .door { transform: translateX(0); }
+  .doorway.closed .door.right::before {
+    content: "MUSEUM LIFT Co. — MAX LOAD: 6 MOTHS OR 1 GOOSE"; position: absolute; top: 10px; right: 6px; left: -100%;
+    text-align: center; font-size: 10px; color: #3b4148; letter-spacing: .08em; z-index: 1;
+  }
+
+  .passenger {
+    position: absolute; bottom: 8px; right: 14px; z-index: 4; font-size: 44px;
+    transition: opacity .6s, transform .6s; opacity: 0; transform: translateY(20px);
+    filter: drop-shadow(0 3px 2px #000);
+  }
+  .passenger .fa-omp { font-size: 48px; }
+  .passenger.in { opacity: 1; transform: translateY(0); }
+  .passenger.ghost { opacity: 0; }
+  .passenger.ghost.in { opacity: .55; }
+
+  .floorboard { height: 26px; background: repeating-linear-gradient(45deg, var(--carpet) 0 8px, #5a1422 8px 16px); border: 4px solid var(--brass-lo); border-top: 0; }
+
+  .intercom {
+    margin-top: 12px; background: #120a03; border: 3px solid var(--brass-lo); border-radius: 8px;
+    padding: 8px 12px; font-family: "Courier New", monospace; font-size: .88rem; min-height: 4.6em; color: #d8f7c8;
+  }
+  .intercom b { color: var(--brass-hi); }
+  .intercom .who { color: #ffd27a; }
+
+  /* ---------- brass panel ---------- */
+  .panel {
+    width: 250px; padding: 16px 14px 18px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--brass-hi), var(--brass) 30%, var(--brass-lo) 70%, var(--brass) 100%);
+    border: 3px solid #5c4212; box-shadow: 0 8px 0 #000a, inset 0 2px 8px #fff8, inset 0 -3px 8px #0006;
+    color: var(--ink); position: relative;
+  }
+  .panel .screw { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(#e9d39a, #6b4f18); }
+  .panel .screw::after { content: ""; position: absolute; left: 1px; right: 1px; top: 4px; height: 2px; background: #3a2a0a; transform: rotate(35deg); }
+  .plate { text-align: center; font-weight: bold; letter-spacing: .12em; font-size: .8rem; margin-bottom: 10px; text-shadow: 0 1px 0 #fff6; }
+  .buttons { display: flex; flex-direction: column; gap: 7px; }
+  .btn {
+    display: flex; align-items: center; gap: 10px; width: 100%; padding: 0; border: 0; background: none;
+    cursor: pointer; font-family: inherit; color: var(--ink); text-align: left; font-size: .82rem;
+  }
+  .btn .cap {
+    flex: 0 0 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+    background: radial-gradient(circle at 35% 30%, #fff7da, #d8c088 45%, #8a6a2a);
+    border: 3px solid #5c4212; box-shadow: 0 3px 0 #3a2a0a, inset 0 -2px 3px #0004;
+    font-weight: bold; font-size: .85rem; transition: transform .08s, box-shadow .08s, background .2s;
+  }
+  .btn:active .cap { transform: translateY(2px); box-shadow: 0 1px 0 #3a2a0a; }
+  .btn.lit .cap { background: radial-gradient(circle at 35% 30%, #fff, #ffcf6b 45%, #d9861a); box-shadow: 0 3px 0 #3a2a0a, 0 0 12px #ffb347; }
+  .btn.here .label { text-decoration: underline wavy #5c4212; }
+  .btn:focus-visible .cap { outline: 3px solid #fff; outline-offset: 2px; }
+  .btn .label { line-height: 1.15; }
+
+  .row { display: flex; gap: 8px; margin-top: 14px; }
+  .big {
+    flex: 1; padding: 9px 4px; border-radius: 8px; border: 3px solid #5c4212; cursor: pointer;
+    font-family: inherit; font-weight: bold; font-size: .8rem; box-shadow: 0 3px 0 #3a2a0a;
+  }
+  .big:active { transform: translateY(2px); box-shadow: 0 1px 0 #3a2a0a; }
+  .alarm { background: radial-gradient(#ff8a6b, #b3200f); color: #fff; }
+  .alarm.urgent { animation: pulse .5s infinite alternate; }
+  @keyframes pulse { to { box-shadow: 0 3px 0 #3a2a0a, 0 0 18px #ff3b1f; } }
+  .mute { background: radial-gradient(#fff7da, #c9a24a); color: var(--ink); }
+  .inspect { margin-top: 12px; font-size: .7rem; text-align: center; font-style: italic; line-height: 1.3; }
+
+  footer { font-size: .78rem; opacity: .75; padding: 10px 10px 18px; text-align: center; font-style: italic; }
+</style>
+</head>
+<body>
+<header>
+  <h1>THE MUSEUM LIFT</h1>
+  <p>Serving floors that do not, strictly speaking, exist. Please hold the handrail. There is no handrail.</p>
+</header>
+
+<main class="lift">
+  <section class="car" aria-label="Lift car">
+    <div class="indicator" id="indicator" aria-hidden="true">
+      <div class="needle" id="needle"></div>
+      <div class="hub"></div>
+    </div>
+    <div class="readout" id="readout" role="status" aria-live="polite"><span class="arrow" id="arrow">·</span> <span id="floorName">G</span></div>
+
+    <div class="doorway" id="doorway">
+      <div class="scene" id="scene"></div>
+      <div class="door left"></div>
+      <div class="door right"></div>
+      <div class="passenger" id="passenger" aria-hidden="true"></div>
+    </div>
+    <div class="floorboard"></div>
+
+    <div class="intercom" id="intercom" aria-live="polite"><b>INTERCOM:</b> <span id="intercomText">Crackle. Welcome aboard. Press a floor. Any floor. Even the weird ones.</span></div>
+  </section>
+
+  <aside class="panel" aria-label="Lift control panel">
+    <span class="screw" style="top:6px;left:6px"></span><span class="screw" style="top:6px;right:6px"></span>
+    <span class="screw" style="bottom:6px;left:6px"></span><span class="screw" style="bottom:6px;right:6px"></span>
+    <div class="plate">OTIS-ISH MODEL 13¾</div>
+    <div class="buttons" id="buttons"></div>
+    <div class="row">
+      <button class="big alarm" id="alarm" title="Honks. Gerald answers.">ALARM</button>
+      <button class="big mute" id="mute" title="Mute all sound">MUTE: OFF</button>
+    </div>
+    <div class="inspect">Last inspected by: a goose.<br>Certificate: mostly crayon.</div>
+  </aside>
+</main>
+
+<footer>An exhibit of The Sandbox Museum of Questionable Software. <a class="lobby-link" href="../../index.html">Back to the lobby</a> (take the stairs).</footer>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const fa = n => `<span class="fa-omp fa-omp-${n}"></span>`;
+
+// ---------- floors ----------
+// pos = order on the dial (left to right)
+const FLOORS = [
+  { id: "below", cap: "▼▼", label: "The Floor Below The Floor", pos: 0,
+    bg: "radial-gradient(#1a1030, #05020c)",
+    art: "🕳️🔦", title: "The Floor Below The Floor",
+    text: "It is darker than dark. Something down here is also pressing buttons. You hear a faint, polite 'after you'." },
+  { id: "B", cap: "B", label: "B (for Bloop)", pos: 1,
+    bg: "radial-gradient(#3b2a5c, #120a22)",
+    art: "<b style='font-size:80px;color:#9ef'>;</b> 💰🧦🔑🪙🧷", title: "B — Bloop's Hoard",
+    text: "Mountains of stuff: lost socks, one key to nothing, 4,000 stray semicolons. Bloop the semicolon sits on top and says ';'. You are not allowed to touch anything." },
+  { id: "G", cap: "G", label: "G (Ground, allegedly)", pos: 2,
+    bg: "linear-gradient(#5b4a3a, #2a1e14)",
+    art: "🏛️🖼️🪑", title: "Ground Floor",
+    text: "The museum lobby. A bench, a velvet rope, a sign reading 'PLEASE DO NOT LICK THE EXHIBITS'. Someone has licked an exhibit." },
+  { id: "half", cap: "½", label: "½", pos: 3, half: true,
+    bg: "linear-gradient(#5d7a5a, #2a3d28)",
+    art: "🪑🖼️🐌☕", title: "Floor One-Half",
+    text: "Everything here is half-size. Half chairs. Half paintings. A full-size snail, which is upsetting. Please speak at half volume." },
+  { id: "1", cap: "1", label: "1", pos: 4,
+    bg: "linear-gradient(#6a4c7a, #2d1f36)",
+    art: "🖼️🗿🎨", title: "First Floor — Galleries",
+    text: "Exhibits of Questionable Software. A plaque reads 'Commit Haiku, c. yesterday'. A docent moth is asleep in a frame." },
+  { id: "2", cap: "2", label: "2", pos: 5,
+    bg: "linear-gradient(#4a6a8a, #1b2a3a)",
+    art: "🥪🫖🎻", title: "Second Floor — The Tea Room",
+    text: "A string quartet plays the lift music, but slower, out of respect. The scones are load-bearing." },
+  { id: "1334", cap: "13¾", label: "13¾", pos: 6, tram: true,
+    bg: "linear-gradient(#3a3a48, #15151e)",
+    art: "🚋💨", title: "Floor Thirteen-and-Three-Quarters",
+    text: "There is no platform. There is only a sound: clackety-clack. Dusty's tram passes straight through the wall, waves, and is gone. Mind the gap (the gap is the whole floor)." },
+  { id: "roof", cap: "R", label: "Roof (snowy)", pos: 7, snow: true,
+    bg: "linear-gradient(#9cc4e8, #dfeefa)",
+    art: "⛄🌨️🏔️", title: "The Roof (snowy)",
+    text: "Snow everywhere. A snowman wearing a tiny hard hat is holding a clipboard. He says the lift passed inspection. He is made of snow." },
+  { id: "gift", cap: "🎁", label: "Gift Shop (all floors lead here)", pos: 8, gift: true,
+    bg: "linear-gradient(#a8406a, #4a1430)",
+    art: "🛍️🧸🖍️🔑", title: "THE GIFT SHOP",
+    text: "Of course. Every floor leads here eventually. Today's special: a keyring of the lift you are standing in. £13.75." },
+];
+const byId = Object.fromEntries(FLOORS.map(f => [f.id, f]));
+const angleFor = pos => -80 + pos * 20; // 9 floors across 160 degrees
+
+// draw dial ticks
+FLOORS.forEach(f => {
+  const t = document.createElement("div");
+  t.className = "tick"; t.style.transform = `rotate(${angleFor(f.pos)}deg)`;
+  t.innerHTML = `<span style="transform:translateX(-50%) rotate(${-angleFor(f.pos)}deg);display:inline-block">${f.cap}</span>`;
+  $("indicator").appendChild(t);
+});
+
+// draw buttons (highest floor at the top, like a real panel)
+const btnEls = {};
+[...FLOORS].sort((a, b) => b.pos - a.pos).forEach(f => {
+  const b = document.createElement("button");
+  b.className = "btn"; b.dataset.id = f.id;
+  b.setAttribute("aria-label", "Go to " + f.label);
+  b.innerHTML = `<span class="cap">${f.cap}</span><span class="label">${f.label}</span>`;
+  b.addEventListener("click", () => press(f.id));
+  $("buttons").appendChild(b); btnEls[f.id] = b;
+});
+
+// ---------- state ----------
+let current = "G", moving = false, stuck = false, stuckResolve = null, rider = null;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const say = (who, msg) => { $("intercomText").innerHTML = who ? `<span class="who">${who}:</span> ${msg}` : msg; };
+
+function showScene(f) {
+  const s = $("scene");
+  s.className = "scene" + (f.half ? " half" : "");
+  s.style.background = f.bg;
+  s.style.color = f.id === "roof" ? "#12304a" : "";
+  let extra = "";
+  if (f.snow) extra += `<div class="snow">${Array.from({ length: 40 }, () =>
+      `<i style="left:${Math.random() * 100}%;animation-duration:${2 + Math.random() * 3}s;animation-delay:${-Math.random() * 5}s"></i>`).join("")}</div>`;
+  if (f.tram) extra += `<div class="tram">🚋</div>`;
+  s.innerHTML = `${extra}<div class="art">${f.art}</div><h2>${f.title}</h2><p>${f.text}</p>`;
+  document.querySelectorAll(".btn").forEach(b => b.classList.toggle("here", b.dataset.id === f.id));
+  $("floorName").textContent = f.label;
+}
+
+function setNeedle(pos, mode) {
+  const n = $("needle");
+  n.classList.remove("wobble", "spin");
+  n.style.setProperty("--a", angleFor(pos) + "deg");
+  if (mode) { void n.offsetWidth; n.classList.add(mode); }
+  else n.style.transform = `rotate(${angleFor(pos)}deg)`;
+}
+
+// ---------- passengers ----------
+const RIDERS = [
+  { key: "goose", html: fa("claude-goose"), name: "a goose",
+    on: "A goose gets in. It does not press a button. It stares at you. It honks once, quietly, like a cough.",
+    off: "The goose gets out, taking your sense of calm with it." },
+  { key: "gremlin", html: fa("claude-gremlin"), name: "a gremlin",
+    on: "A gremlin squeezes in and presses EVERY button with its elbow. You un-press them. It looks betrayed.",
+    off: "The gremlin leaves, but one button is now slightly sticky." },
+  { key: "ghost", html: "👻", name: "a polite ghost", ghost: true,
+    on: "A polite ghost drifts in. 'Terribly sorry. Going down? Oh, I go through floors anyway. I just like the music.'",
+    off: "The polite ghost tips a hat it does not have and floats out through the wall. 'Lovely ride.'" },
+  { key: "moth", html: fa("claude-moth"), name: "a moth",
+    on: "A moth flutters in and immediately starts dancing to the muzak. Excellent taste.",
+    off: "The moth leaves, humming the tune. It will be stuck in its head for weeks." },
+];
+async function maybeRider(atStart) {
+  const p = $("passenger");
+  if (rider && !atStart && Math.random() < 0.6) {
+    say("", rider.off);
+    p.classList.remove("in"); await sleep(700); rider = null; p.className = "passenger";
+    return true;
+  }
+  if (!rider && atStart && Math.random() < 0.3) {
+    rider = RIDERS[Math.floor(Math.random() * RIDERS.length)];
+    p.className = "passenger" + (rider.ghost ? " ghost" : "");
+    p.innerHTML = rider.html;
+    void p.offsetWidth; p.classList.add("in");
+    say("", rider.on);
+    if (rider.key === "goose") honk(0.4);
+    await sleep(1600);
+    return true;
+  }
+  return false;
+}
+
+// ---------- the ride ----------
+async function press(id) {
+  audioInit();
+  if (stuck) { say("", "The buttons are not listening. They are scared. Try the ALARM."); return; }
+  if (moving) { btnEls[id].classList.add("lit"); say("", "Noted. The lift will think about it."); setTimeout(() => btnEls[id].classList.remove("lit"), 900); return; }
+  if (id === current) { say("", "You are already here. The lift does a small shrug."); clunk(); return; }
+
+  moving = true;
+  btnEls[id].classList.add("lit");
+  const from = byId[current]; let to = byId[id];
+
+  // close the doors
+  whoosh(); $("doorway").classList.add("closed");
+  await sleep(1150);
+  await maybeRider(true);
+
+  // motor + muzak
+  hum(true); muzak(true);
+  $("doorway").classList.add("shake");
+  $("arrow").textContent = to.pos > from.pos ? "▲" : "▼";
+  if (!rider) say("", pick(["Now playing: 'Girl From The Mezzanine (Not That One)'.", "Now playing: 'Escalator Envy'.", "Now playing: 'Smooth Ascent No. 5'.", "Now playing: 'Bossa Floor-a'."]));
+
+  if (to.gift) setNeedle(to.pos, "spin");
+
+  // chaos: stuck between floors
+  if (Math.random() < 0.25) {
+    const midPos = (from.pos + to.pos) / 2;
+    setNeedle(midPos);
+    await sleep(1800);
+    await getStuck(midPos);
+  }
+
+  // chaos: diverted to the gift shop
+  if (!to.gift && Math.random() < 0.12) {
+    say("", "The lift has a sudden, irresistible urge. You are going to the gift shop.");
+    to = byId.gift;
+    btnEls[id].classList.remove("lit"); btnEls.gift.classList.add("lit");
+    setNeedle(0, "spin");
+  }
+
+  if (!to.gift) setNeedle(to.pos);
+  $("floorName").textContent = "…between …";
+  await sleep(to.gift ? 3000 : 2700);
+  if (to.gift) setNeedle(to.pos);
+
+  // arrive
+  hum(false); muzak(false);
+  $("doorway").classList.remove("shake");
+  $("doorway").classList.add("jolt");
+  await sleep(350);
+  $("doorway").classList.remove("jolt");
+  ding(to.id === "below" ? 0.5 : to.half ? 2 : 1);
+  $("arrow").textContent = "·";
+  current = to.id;
+  showScene(to);
+  await sleep(500);
+  whoosh(); $("doorway").classList.remove("closed");
+  btnEls[to.id].classList.remove("lit"); btnEls[id].classList.remove("lit");
+  if (!(await maybeRider(false))) say("", `Ding. ${to.title}. ${floorQuip(to)}`);
+  moving = false;
+}
+
+function floorQuip(f) {
+  return ({
+    below: "The lift is reluctant to admit it went here.",
+    B: "Bloop has noticed you. Bloop says ';'.",
+    G: "Good old ground. Solid. Grounded.",
+    half: "(ding)",
+    "1": "Please do not feed the exhibits.",
+    "2": "Kettle's on.",
+    "1334": "Clackety-clack. Did you hear it too?",
+    roof: "Brrr. Wrap up. Mind the snowman.",
+    gift: "Exit through the gift shop. Enter through the gift shop. Live in the gift shop.",
+  })[f.id];
+}
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+async function getStuck(midPos) {
+  stuck = true;
+  hum(false); muzak("sad");
+  $("doorway").classList.remove("shake"); $("doorway").classList.add("jolt");
+  clunk();
+  setNeedle(midPos, "wobble");
+  $("floorName").textContent = "STUCK (between floors)";
+  $("arrow").textContent = "?";
+  $("alarm").classList.add("urgent");
+  say("", rider ? `CLUNK. The lift stops. ${cap(rider.name)} looks at you as if this is your fault. Press the ALARM.`
+               : "CLUNK. The lift has stopped between floors. The muzak keeps going, which is somehow worse. Press the ALARM.");
+  await new Promise(r => { stuckResolve = r; });
+  $("doorway").classList.remove("jolt"); $("doorway").classList.add("shake");
+  hum(true); muzak(true);
+  stuck = false;
+}
+const cap = s => s[0].toUpperCase() + s.slice(1);
+
+const GERALD = [
+  "HONK. Gerald here, Head of Lifts. Have you tried turning the building off and on again? ...I'll do it. Hold on.",
+  "HONK HONK. This is Gerald. I am standing on the lift cable. I have stopped standing on the lift cable. Proceed.",
+  "Gerald speaking. I see the problem: a semicolon was stuck in the gears. Bloop says sorry. Bloop does not look sorry.",
+  "HONK. Gerald. I have filed a petition with the Crown to un-stick the lift. The Crown said 'fine'. Going up. Or down. Whichever.",
+  "Gerald here. The lift was simply having a little sit-down. Like a goose. It's fine now. HONK.",
+];
+$("alarm").addEventListener("click", async () => {
+  audioInit();
+  honk(1);
+  if (!stuck) { say("Gerald (intercom)", "HONK? ...Nothing's wrong? Don't honk me for nothing. I was having a pond moment."); return; }
+  $("alarm").classList.remove("urgent");
+  say("", "Ringing Gerald... bzzzt...");
+  await sleep(1300);
+  honk(0.6);
+  say("Gerald (intercom)", pick(GERALD));
+  await sleep(2600);
+  clunk();
+  const r = stuckResolve; stuckResolve = null; r && r();
+});
+
+// ---------- AUDIO (Web Audio, nothing until first click) ----------
+let ac = null, master = null, muted = false;
+function audioInit() {
+  if (ac) { if (ac.state === "suspended") ac.resume(); return; }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  ac = new AC();
+  master = ac.createGain(); master.gain.value = muted ? 0 : 0.8;
+  const comp = ac.createDynamicsCompressor();
+  master.connect(comp); comp.connect(ac.destination);
+}
+$("mute").addEventListener("click", () => {
+  muted = !muted;
+  $("mute").textContent = "MUTE: " + (muted ? "ON" : "OFF");
+  if (master) master.gain.setTargetAtTime(muted ? 0 : 0.8, ac.currentTime, 0.05);
+});
+
+function env(g, t, a, peak, d) {
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(peak, t + a);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+}
+function tone(freq, t, dur, type = "sine", vol = 0.2, dest = master) {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.value = freq;
+  env(g, t, 0.01, vol, dur);
+  o.connect(g); g.connect(dest);
+  o.start(t); o.stop(t + dur + 0.05);
+  return o;
+}
+let noiseBuf = null;
+function noise() {
+  if (!noiseBuf) {
+    noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const s = ac.createBufferSource(); s.buffer = noiseBuf; return s;
+}
+
+function ding(mult = 1) {
+  if (!ac) return;
+  const t = ac.currentTime;
+  // a bell: fundamental + inharmonic partials
+  [[1, 0.25], [2.76, 0.08], [5.4, 0.04], [2, 0.06]].forEach(([p, v]) => tone(1318.5 * mult * p / 1, t, 1.8 / p + 0.3, "sine", v));
+}
+function whoosh() {
+  if (!ac) return;
+  const t = ac.currentTime, n = noise(), f = ac.createBiquadFilter(), g = ac.createGain();
+  f.type = "bandpass"; f.Q.value = 1.2;
+  f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(2200, t + 0.5); f.frequency.exponentialRampToValueAtTime(500, t + 1.1);
+  env(g, t, 0.25, 0.25, 0.85);
+  n.connect(f); f.connect(g); g.connect(master); n.start(t); n.stop(t + 1.2);
+}
+function clunk() {
+  if (!ac) return;
+  const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+  o.type = "triangle"; o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.25);
+  env(g, t, 0.005, 0.5, 0.3); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.4);
+}
+function honk(vol = 1) {
+  if (!ac) return;
+  const t = ac.currentTime;
+  [0, 0.32].forEach(off => {
+    const f = ac.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 900; f.Q.value = 2;
+    const g = ac.createGain(); env(g, t + off, 0.02, 0.35 * vol, 0.26);
+    [311, 349].forEach(fr => {
+      const o = ac.createOscillator(); o.type = "sawtooth";
+      o.frequency.setValueAtTime(fr * 1.08, t + off); o.frequency.exponentialRampToValueAtTime(fr * 0.9, t + off + 0.28);
+      o.connect(f); o.start(t + off); o.stop(t + off + 0.32);
+    });
+    f.connect(g); g.connect(master);
+  });
+}
+
+// motor hum
+let humNodes = null;
+function hum(on) {
+  if (!ac) return;
+  const t = ac.currentTime;
+  if (on && !humNodes) {
+    const o1 = ac.createOscillator(), o2 = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
+    const lfo = ac.createOscillator(), lg = ac.createGain();
+    o1.type = "sawtooth"; o1.frequency.value = 55; o2.type = "sine"; o2.frequency.value = 110.6;
+    f.type = "lowpass"; f.frequency.value = 260;
+    lfo.frequency.value = 3.3; lg.gain.value = 40; lfo.connect(lg); lg.connect(f.frequency);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.6);
+    o1.connect(f); o2.connect(f); f.connect(g); g.connect(master);
+    [o1, o2, lfo].forEach(o => o.start(t));
+    humNodes = { g, oscs: [o1, o2, lfo] };
+  } else if (!on && humNodes) {
+    const h = humNodes; humNodes = null;
+    h.g.gain.setTargetAtTime(0.0001, t, 0.15);
+    h.oscs.forEach(o => o.stop(t + 0.8));
+  }
+}
+
+// ---------- MUZAK: "Bossa Floor-a" (original, cheesy, looping) ----------
+// key of F, 8-bar loop at ~118 bpm, swung-ish bossa feel
+const midi = m => 440 * Math.pow(2, (m - 69) / 12);
+const CHORDS = [ // [bass root midi, chord tones midi]
+  [41, [57, 60, 64, 67]],   // Fmaj7
+  [38, [57, 60, 62, 65]],   // Dm9-ish
+  [43, [58, 62, 65, 69]],   // Gm9
+  [36, [58, 62, 64, 67]],   // C9-ish (C13 sus flavour)
+  [46, [57, 62, 65, 69]],   // Bbmaj7#11-ish
+  [45, [55, 60, 61, 67]],   // A7b9-ish
+  [43, [58, 62, 65, 67]],   // Gm7
+  [36, [58, 60, 64, 69]],   // C13
+];
+// melody: [bar, beat (in 8ths), midi, length in 8ths]  (original tune by Flutter the moth)
+const MELODY = [
+  [0,0,72,3],[0,3,69,1],[0,4,67,2],[0,6,69,2],
+  [1,0,74,3],[1,3,72,1],[1,4,69,4],
+  [2,1,70,1],[2,2,72,1],[2,3,74,2],[2,5,77,3],
+  [3,0,76,2],[3,2,74,1],[3,3,72,5],
+  [4,0,74,1],[4,1,76,1],[4,2,77,2],[4,4,81,3],[4,7,79,1],
+  [5,0,76,3],[5,3,73,1],[5,4,79,2],[5,6,76,2],
+  [6,0,74,2],[6,2,77,2],[6,4,74,1],[6,5,70,3],
+  [7,0,72,2],[7,2,69,1],[7,3,67,1],[7,4,72,4],
+];
+// bossa bass: root on 1, fifth on "and of 2", root again on 3... (in 8ths)
+const BASS = [[0, 0, 3], [3, 7, 1], [4, 0, 3], [7, 7, 1]]; // [8th, interval, len]
+const COMP = [0, 3, 5, 6];      // syncopated chord stabs (8ths)
+const RIM  = [0, 3, 6, 10, 12]; // clave-ish over 2 bars (16 8ths)
+
+let muz = { on: false, sad: false, step: 0, next: 0, timer: null, bus: null };
+function muzak(state) {
+  if (!ac) return;
+  if (state) {
+    muz.sad = state === "sad";
+    if (muz.on) return;
+    muz.on = true;
+    muz.bus = ac.createGain(); muz.bus.gain.value = 0.0001;
+    const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3200; // "tinny lift speaker"
+    const hp = ac.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 120;
+    muz.bus.connect(hp); hp.connect(lp); lp.connect(master);
+    muz.bus.gain.exponentialRampToValueAtTime(0.9, ac.currentTime + 0.8);
+    muz.step = 0; muz.next = ac.currentTime + 0.1;
+    muz.timer = setInterval(schedule, 25);
+  } else if (muz.on) {
+    muz.on = false; clearInterval(muz.timer);
+    const b = muz.bus; b.gain.setTargetAtTime(0.0001, ac.currentTime, 0.2);
+    setTimeout(() => b.disconnect(), 1500);
+  }
+}
+function schedule() {
+  const eighth = muz.sad ? 60 / 80 / 2 : 60 / 118 / 2;
+  while (muz.next < ac.currentTime + 0.15) {
+    playStep(muz.step, muz.next, eighth);
+    // light swing: long-short 8ths
+    muz.next += eighth * (muz.step % 2 === 0 ? 1.12 : 0.88);
+    muz.step = (muz.step + 1) % 64;
+  }
+}
+function playStep(step, t, e) {
+  const bar = Math.floor(step / 8), s = step % 8, [root, chord] = CHORDS[bar];
+  const detune = muz.sad ? -35 : 0, bus = muz.bus;
+  // bass (round sine-triangle)
+  BASS.forEach(([pos, iv, len]) => { if (pos === s) {
+    const o = tone(midi(root + iv), t, e * len * 0.95, "triangle", 0.28, bus); o.detune.value = detune; } });
+  // e-piano-ish comp
+  if (COMP.includes(s)) chord.forEach(n => {
+    const o = tone(midi(n), t, e * 1.4, "sine", 0.045, bus); o.detune.value = detune + (Math.random() * 6 - 3);
+    const o2 = tone(midi(n + 12), t, e * 0.5, "triangle", 0.012, bus); o2.detune.value = detune;
+  });
+  // melody (vibraphone-ish: sine with tremolo)
+  MELODY.forEach(([b, p, n, len]) => { if (b === bar && p === s) {
+    const o = ac.createOscillator(), g = ac.createGain(), trem = ac.createOscillator(), tg = ac.createGain();
+    o.type = "sine"; o.frequency.value = midi(n); o.detune.value = detune;
+    trem.frequency.value = 5.5; tg.gain.value = 0.03; trem.connect(tg); tg.connect(g.gain);
+    env(g, t, 0.015, 0.11, e * len * 1.1);
+    o.connect(g); g.connect(bus);
+    o.start(t); trem.start(t); o.stop(t + e * len * 1.2 + 0.1); trem.stop(t + e * len * 1.2 + 0.1);
+  } });
+  // rim click + shaker
+  if (RIM.includes(step % 16)) {
+    const n = noise(), f = ac.createBiquadFilter(), g = ac.createGain();
+    f.type = "bandpass"; f.frequency.value = 1800; f.Q.value = 8;
+    env(g, t, 0.002, 0.35, 0.04); n.connect(f); f.connect(g); g.connect(bus); n.start(t); n.stop(t + 0.06);
+  }
+  { const n = noise(), f = ac.createBiquadFilter(), g = ac.createGain();
+    f.type = "highpass"; f.frequency.value = 7000;
+    env(g, t, 0.004, s % 2 ? 0.03 : 0.06, 0.05); n.connect(f); f.connect(g); g.connect(bus); n.start(t); n.stop(t + 0.08); }
+}
+
+// ---------- start ----------
+showScene(byId.G);
+setNeedle(byId.G.pos);
+// The one permitted lamp joke: the lift has no lamp. It runs on vibes and muzak.
+</script>
+</body>
+</html>
