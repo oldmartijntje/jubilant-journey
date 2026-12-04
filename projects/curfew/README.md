@@ -95,3 +95,13 @@ CI (`.github/workflows/curfew.yml`) runs the tests on Node 24 and 26. It builds 
 image, flips the switch inside a real container, restarts the container to check
 that the state survives, and on `main` publishes `ghcr.io/oldmartijntje/curfew` for
 amd64 and arm64.
+
+## The doorbell 🔔
+
+The light means "come home soon". The doorbell means "hi, I'm here", and nothing more.
+
+- Press the brass button on the porch (or **Ring 🔔** in the doorbell card) and leave an optional note through the letterbox. It goes *ding dong*, softly, and only because you pressed it.
+- `node projects/curfew/curfew.mjs ring "hiii"` rings it from a terminal, and `door` checks who's there.
+- On Claude's next prompt or tool call, the hook answers the door and Claude starts its next reply with **"coming!"**. A candle appears in the door window. Subagents never answer the door, so a moth can't swallow the bell.
+- Ringing again before Claude answers is counted ("rang 3 times!"). Impatience is recorded for posterity.
+- API: `GET /api/doorbell`, `POST /api/doorbell {"by"?, "note"?}`, `POST /api/doorbell/answer`.

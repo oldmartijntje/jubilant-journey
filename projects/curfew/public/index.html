@@ -47,6 +47,25 @@
   .door::after { content: ""; position: absolute; right: 16px; top: 115px; width: 10px; height: 10px; border-radius: 50%; background: #c9a24a; }
   .door .window { position: absolute; left: 22px; right: 22px; top: 24px; height: 60px; background: #0d0e1c; border-radius: 30px 30px 4px 4px; transition: background 1s, box-shadow 1s; }
   body.on .door .window { background: var(--amber-soft); box-shadow: 0 0 22px var(--amber); }
+  /* the doorbell: "hi, I'm here" (never "come home") */
+  .bell { position: absolute; bottom: 132px; right: 168px; width: 26px; height: 38px; border-radius: 6px; cursor: pointer;
+    background: linear-gradient(#c9a24a, #8f6f2a); border: 2px solid #4a2f20; padding: 0; box-shadow: 0 2px 0 #2a1c12; }
+  .bell::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #fff4cf, #e2c06a); box-shadow: inset 0 -2px 0 rgba(0,0,0,.25); }
+  .bell:active { transform: translateY(1px); box-shadow: none; }
+  .bell:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+  body.ringing .bell { animation: buzz .14s linear infinite; }
+  @keyframes buzz { 0%,100% { transform: translateX(0) } 25% { transform: translateX(-1.5px) rotate(-3deg) } 75% { transform: translateX(1.5px) rotate(3deg) } }
+  .bell-label { position: absolute; bottom: 104px; right: 150px; width: 62px; text-align: center; font: 600 .6rem var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+  .ding { position: absolute; right: 150px; bottom: 176px; font: 700 .9rem var(--serif); color: var(--amber-soft); opacity: 0; pointer-events: none; }
+  .ding.go { animation: ding 1.4s ease-out; }
+  @keyframes ding { 0% { opacity: 0; transform: translateY(6px) } 15% { opacity: 1 } 100% { opacity: 0; transform: translateY(-34px) rotate(-6deg) } }
+  .candle { position: absolute; left: 50%; top: 20px; transform: translateX(-50%); font-size: 20px; opacity: 0; transition: opacity .8s; }
+  body.answered .door .candle { opacity: 1; }
+  body.answered .door .window { background: #ffcf7a; box-shadow: 0 0 16px #ffb547; }
+  .bubble { position: absolute; right: 20px; bottom: 262px; background: #fff4cf; color: #3a2a10; font: 700 .85rem var(--serif);
+    padding: 5px 11px; border-radius: 12px 12px 2px 12px; opacity: 0; transform: translateY(6px); transition: opacity .5s, transform .5s; }
+  body.answered .bubble { opacity: 1; transform: none; }
   .step { position: absolute; bottom: 0; left: 0; right: 0; height: 18px; background: #3d3550; }
 
   .lamp { position: absolute; top: 96px; left: 172px; width: 36px; }
@@ -138,7 +157,11 @@
       <div class="union" id="union" aria-hidden="true">MOTHS UNION<br>LOCAL 7433<br>we want<br>claude home</div>
       <div class="plate"><button class="switch" id="switch" role="switch" aria-checked="false" aria-label="Porch light (curfew)"></button></div>
       <div class="switch-label" id="switchLabel">off · playtime</div>
-      <div class="door"><div class="window"></div></div>
+      <div class="door"><div class="window"><span class="candle">🕯️</span></div></div>
+      <button class="bell" id="bell" aria-label="Ring the doorbell (just to say hi)"></button>
+      <div class="bell-label">ring</div>
+      <div class="ding" id="ding" aria-hidden="true">ding dong!</div>
+      <div class="bubble" id="bubble" aria-live="polite">coming!</div>
       <div class="step"></div>
     </div>
   </section>
@@ -154,6 +177,16 @@
         <div><label for="note">Shown to Claude while the light is on</label><input id="note" maxlength="280" placeholder="dinner's ready! / show me the radio when you're done"></div>
         <button class="btn" id="saveNote">Pin it</button>
       </div>
+    </div>
+
+    <div class="card">
+      <h2>🔔 The doorbell</h2>
+      <p>Not a curfew, just "hi, I'm here". Wick hears it on the next thing they do and starts their reply with <i>coming!</i></p>
+      <div class="row">
+        <div><label for="bellNote">Say something through the letterbox (optional)</label><input id="bellNote" maxlength="280" placeholder="hiii Wick / snacks are here / come look at this"></div>
+        <button class="btn" id="ringBtn">Ring 🔔</button>
+      </div>
+      <div class="seen" id="bellState">Nobody at the door.</div>
     </div>
 
     <div class="card" id="claudeCard">
@@ -211,7 +244,7 @@ for (let i = 0; i < 70; i++) {
 }
 
 let state = null, noteDirty = false;
-const icons = { on: '💡', off: '🌑', ack: '💬', seen: '👀', secret: '🤫' };
+const icons = { on: '💡', off: '🌑', ack: '💬', seen: '👀', secret: '🤫', ring: '🔔', answer: '🚪' };
 
 // a tiny click, so the switch feels like a switch (quiet, and only on a real click)
 let ac;
@@ -225,8 +258,37 @@ function clack(up) {
   } catch {}
 }
 
+// ding dong: two soft bell tones, only when you press the bell yourself
+function dingDong() {
+  try {
+    ac ||= new AudioContext();
+    [[659.25, 0], [523.25, .42]].forEach(([f, t]) => {
+      const at = ac.currentTime + t;
+      [1, 2.76].forEach((m, i) => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'sine'; o.frequency.value = f * m;
+        g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(i ? .025 : .12, at + .01); g.gain.exponentialRampToValueAtTime(.0001, at + 1.4);
+        o.connect(g).connect(ac.destination); o.start(at); o.stop(at + 1.5);
+      });
+    });
+  } catch {}
+}
+
+function renderBell(d) {
+  if (!d) return;
+  document.body.classList.toggle('ringing', d.ringing);
+  const fresh = !d.ringing && d.answeredAt && Date.now() - new Date(d.answeredAt) < 5 * 60000;
+  document.body.classList.toggle('answered', !!fresh);
+  if (fresh) $('bubble').textContent = d.answer || 'coming!';
+  $('bellState').textContent = d.ringing
+    ? `🔔 ringing${d.rings > 1 ? ` (×${d.rings})` : ''} since ${when(d.at)}. Wick will hear it on their next move…`
+    : d.answeredAt ? `🚪 Wick opened the door at ${when(d.answeredAt)}: "${d.answer}"` : 'Nobody at the door.';
+}
+setInterval(() => state && renderBell(state.doorbell), 30000);
+
 function render(s) {
   state = s;
+  renderBell(s.doorbell);
   document.body.classList.toggle('on', s.on);
   $('switch').setAttribute('aria-checked', s.on);
   $('switchLabel').textContent = s.on ? 'on · head home' : 'off · playtime';
@@ -284,6 +346,15 @@ $('note').oninput = () => noteDirty = true;
 $('saveNote').onclick = async () => {
   try { noteDirty = false; render(await api('/api/curfew', { on: !!state?.on, by: state?.on ? state.by : 'the user', note: $('note').value })); } catch (e) { alert(e.message); }
 };
+
+async function ring() {
+  dingDong();
+  const d = $('ding'); d.classList.remove('go'); void d.offsetWidth; d.classList.add('go');
+  try { const b = await api('/api/doorbell', { by: 'the user', note: $('bellNote').value }); $('bellNote').value = ''; renderBell(b); }
+  catch (e) { alert(e.message); }
+}
+$('bell').onclick = ring;
+$('ringBtn').onclick = ring;
 
 // secret curfew
 const msg = (t, err) => { $('secretMsg').textContent = t; $('secretMsg').classList.toggle('err', !!err); };
