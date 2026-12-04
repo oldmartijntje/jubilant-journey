@@ -46,7 +46,7 @@ try {
     const r = await post('/api/doorbell/answer', { by: 'claude (hook)', answer: 'coming!' });
     const tally = Object.entries((d.chimes || []).reduce((t, c) => (t[c] = (t[c] || 0) + 1, t), {})).map(([c, n]) => n > 1 ? `${c} ×${n}` : c).join(', ');
     if (r.ok) bellLines = [
-      `🔔 DING DONG. ${d.by} rang the porch doorbell${d.rings > 1 ? ` (${d.rings} times!)` : ''}.${tally ? ` Chimes: ${tally}.` : ''}${d.note ? ` They said: "${d.note}"` : ''}`,
+      `🔔 DING DONG. ${d.by} rang the porch doorbell${d.rings > 1 ? ` (${d.rings} times!)` : ''}.${tally ? ` Chimes: ${tally}.` : ''}${(d.letters || []).length > 1 ? ` Letters through the letterbox, oldest first: ${d.letters.map(l => `"${l.note}"`).join(' · ')}` : d.note ? ` They said: "${d.note}"` : ''}`,
       'It means "hi, I\'m here", not "wrap up". Start your very next message to the user with "coming!", then say hello and carry on.',
     ].join('\n');
   }

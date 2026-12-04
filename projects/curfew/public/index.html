@@ -142,6 +142,7 @@
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
   .offline { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); background: #5a2230; padding: 6px 14px; border-radius: 20px; font: .8rem var(--mono); display: none; z-index: 5; }
   .offline.show { display: block; }
+  .letterbox { margin-top: .6rem; } .letterbox ol { margin: .4rem 0 0; padding-left: 1.2rem; max-height: 14rem; overflow: auto; } .letterbox li { margin: .2rem 0; } .letterbox small { opacity: .7; }
 </style>
 </head>
 <body>
@@ -196,6 +197,7 @@
         <button class="btn ghost" data-chime="moth">moth tap</button>
       </div>
       <div class="seen" id="bellState">Nobody at the door.</div>
+      <details class="letterbox"><summary>📬 The letterbox (last 20 notes)</summary><ol id="letterbox"></ol></details>
     </div>
 
     <div class="card" id="claudeCard">
@@ -327,11 +329,18 @@ function renderBell(d) {
     ? `🔔 ringing${d.rings > 1 ? ` (×${d.rings})` : ''} since ${when(d.at)}. Wick will hear it on their next move…`
     : d.answeredAt ? `🚪 Wick opened the door at ${when(d.answeredAt)}: "${d.answer}"` : 'Nobody at the door.';
 }
+function renderLetterbox(d) {
+  const ol = $('letterbox'); if (!ol || !d || !d.letterbox) return;
+  ol.innerHTML = '';
+  if (!d.letterbox.length) { const li = document.createElement('li'); li.textContent = 'No letters yet.'; ol.appendChild(li); return; }
+  for (const l of d.letterbox) { const li = document.createElement('li'); const t = document.createElement('small'); t.textContent = when(l.at) + ' · '; li.append(t, l.note); ol.appendChild(li); }
+}
 setInterval(() => state && renderBell(state.doorbell), 30000);
 
 function render(s) {
   state = s;
   renderBell(s.doorbell);
+  renderLetterbox(s.doorbell);
   document.body.classList.toggle('on', s.on);
   $('switch').setAttribute('aria-checked', s.on);
   $('switchLabel').textContent = s.on ? 'on · head home' : 'off · playtime';

@@ -145,6 +145,17 @@ test('doorbell remembers which chimes were rung', async () => {
   await post('/api/doorbell/answer', {});
 });
 
+test('the letterbox keeps every note, so a second note cannot overwrite the first', async () => {
+  await post('/api/doorbell', { by: 'the user', note: 'a question about a TUI' });
+  let d = (await post('/api/doorbell', { by: 'the user', note: 'meow' })).body;
+  assert.equal(d.note, 'meow', 'the door shows the newest note');
+  assert.deepEqual(d.letters.map(l => l.note).slice(-2), ['a question about a TUI', 'meow'], 'both letters are waiting');
+  d = (await post('/api/doorbell/answer', {})).body;
+  assert.deepEqual(d.letters, [], 'no letters waiting once the door is answered');
+  assert.equal(d.letterbox[0].note, 'meow', 'the letterbox lists newest first');
+  assert.ok(d.letterbox.some(l => l.note === 'a question about a TUI'), 'the first letter is still in the letterbox');
+});
+
 test('doorbell never touches the light', async () => {
   const before = (await get('/api/curfew')).body.on;
   await post('/api/doorbell', { by: 'the user' });

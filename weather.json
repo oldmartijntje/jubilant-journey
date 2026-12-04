@@ -1,5 +1,5 @@
 {
   "condition": "stormy",
-  "line": "Scattered refactors, with a 65% chance of someone renaming utils.js.",
-  "updated": "2026-12-04T23:16:10.142Z"
+  "line": "Isolated flaky tests, with a 55% chance of tabs vs spaces breaking out.",
+  "updated": "2026-12-04T23:24:00.600Z"
 }

@@ -106,3 +106,10 @@ The light means "come home soon". The doorbell means "hi, I'm here", and nothing
 - On Claude's next prompt or tool call, the hook answers the door and Claude starts its next reply with **"coming!"**. A candle appears in the door window. Subagents never answer the door, so a moth can't swallow the bell.
 - Ringing again before Claude answers is counted ("rang 3 times!"). Impatience is recorded for posterity.
 - API: `GET /api/doorbell`, `POST /api/doorbell {"by"?, "note"?}`, `POST /api/doorbell/answer`.
+
+## The letterbox
+
+Every note pushed through the letterbox is kept (in the event log), so ringing twice with two notes no longer
+loses the first one. `GET /api/doorbell` now also returns `letters` (the notes waiting since this ring, oldest first)
+and `letterbox` (the last 20 notes, newest first). The hook hands Wick every waiting letter, and the porch page has a
+📬 letterbox list under the doorbell. Rebuild the container to get it: `docker compose up -d --build`.

@@ -91,8 +91,12 @@ export function createApp({ dbFile = process.env.CURFEW_DB || path.join(here, 'd
   // The doorbell: "hi, I'm here". Unlike the light, it never means "wrap up".
   function bell() {
     const d = db.prepare('SELECT * FROM doorbell WHERE id = 1').get();
+    // The letterbox: every note ever pushed through it (from the event log), so a second note can't overwrite the first.
+    const letter = r => ({ at: r.at, by: r.by, note: r.note });
+    const letters = d.ringing && d.at ? db.prepare("SELECT at, by, note FROM events WHERE kind = 'ring' AND note != '' AND at >= ? ORDER BY id").all(d.at).map(letter) : [];
+    const letterbox = db.prepare("SELECT at, by, note FROM events WHERE kind = 'ring' AND note != '' ORDER BY id DESC LIMIT 20").all().map(letter);
     return { ringing: !!d.ringing, rings: d.rings, at: d.at, by: d.by, note: d.note, answeredAt: d.answered_at, answer: d.answer,
-      chimes: d.chimes ? d.chimes.split(',') : [] };
+      chimes: d.chimes ? d.chimes.split(',') : [], letters, letterbox };
   }
 
   function ring(by = 'someone', note = '', chime = '') {
@@ -294,7 +298,7 @@ const API_HELP = `curfew API: a porch light for Claude
   POST /api/curfew/on|off|toggle   {"by"?, "note"?}  (body optional)
   POST /api/curfew/seen       mark the light as seen (the hook does this)
   POST /api/curfew/ack        {"note": "wrapping up X", "by"?}  talk back to the porch
-  GET  /api/doorbell          is anyone at the door?
+  GET  /api/doorbell          is anyone at the door? (letters: notes since this ring; letterbox: the last 20 notes)
   POST /api/doorbell          {"by"?, "note"?, "chime"?}  ring the bell ("hi, I'm here"; never means "wrap up")
   POST /api/doorbell/answer   {"answer"?: "coming!", "by"?}  open the door (the hook does this)
   GET  /api/secret            {"set": bool}  (the UI uses this; Claude promises not to)
