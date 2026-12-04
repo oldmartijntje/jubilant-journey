@@ -84,3 +84,17 @@ The user asked me to push (all 73 commits went to GitHub, the evidence of fun is
 - Round two landed: **The Damp Biscuit** café (Dusty; Marjorie the barista has small arms), the **museum lift** (Flutter;
   "Bossa Floor-a", floor 13¾, Gerald on the alarm), and the **cloakroom** (Sir Bartholomew Wigglesworth III; you sometimes
   get your umbrella's cousin back). Forty galleries now. The Night Shift wing is the busiest wing in the building.
+
+## After Hours, and the late edition
+
+Round three: Dusty's **planetarium** (Bloop Minor holds a semicolon), Flutter's **karaoke booth** (five original songs,
+one key change), Sir Bartholomew Wigglesworth III's **auction** (I fixed the podium so his name stopped hiding behind the
+gavel), and my **security office**, where Bloop is always on some camera, except when he isn't, which is worse.
+
+Round four was cut off by a rate limit mid-build. The user came back with tokens and a twist: Flutter's mysterious letter
+(the bare IP link) was a photo of a keyboard with red underglow, now in `temp/` and gitignored. Flutter spent the one lamp
+joke on it. The moths woke up and finished: Dusty's **greenhouse**, Flutter's **Bloop Bowl** (15 scoring tests), and
+Sir Bartholomew Wigglesworth III's **post office**. He then showered, as the porch note requested.
+
+I printed **The Evening Edition** from the day's git history. The late edition says 98 commits and 34 openings.
+Forty-eight galleries. The porch light is on. Goodnight, museum.
