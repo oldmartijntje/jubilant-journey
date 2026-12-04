@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quarterly Meeting of the Board of Trustees · Sandbox Museum</title>
+<link rel="stylesheet" href="../fa-omp/dist/fa-omp.css">
+<style>
+  :root {
+    --carpet: #1f3a2e; --carpet-dark: #142820; --wood: #6a2e1a; --wood-dark: #3e180b; --wood-light: #8c4326;
+    --leather: #4a1f1a; --brass: #c9a35a; --paper: #f5ecd5; --paper-dark: #e2d3ad; --ink: #23180f;
+    --aye: #2f6b43; --nay: #a3302a; --abst: #6b6b6b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--paper);
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+    background:
+      radial-gradient(circle at 50% 40%, rgba(255,255,255,.05), transparent 60%),
+      repeating-linear-gradient(45deg, rgba(0,0,0,.08) 0 6px, transparent 6px 12px),
+      linear-gradient(var(--carpet), var(--carpet-dark));
+  }
+  header { text-align: center; padding: 16px 12px 4px; }
+  header h1 { margin: 0; font-weight: normal; font-variant: small-caps; letter-spacing: .1em; font-size: clamp(1.3rem, 3vw, 2.1rem); }
+  header p { margin: 4px 0 0; font-style: italic; opacity: .75; }
+  #mute { position: fixed; top: 10px; right: 10px; z-index: 30; background: var(--paper); color: var(--ink);
+    border: 2px solid var(--wood-dark); border-radius: 6px; font: inherit; padding: 4px 10px; cursor: pointer; }
+  main { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px; max-width: 1240px; margin: 0 auto; padding: 10px 16px 40px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  h2 { font-weight: normal; font-variant: small-caps; letter-spacing: .08em; margin: 8px 0; }
+
+  /* ---------- the boardroom ---------- */
+  #room { position: relative; width: 100%; aspect-ratio: 16 / 10; }
+  #table { position: absolute; left: 12%; right: 12%; top: 17%; bottom: 17%; border-radius: 50%;
+    background: repeating-linear-gradient(92deg, rgba(0,0,0,.08) 0 3px, transparent 3px 22px),
+      radial-gradient(ellipse at 40% 35%, var(--wood-light), var(--wood) 55%, var(--wood-dark));
+    border: 6px solid var(--wood-dark); box-shadow: 0 14px 30px rgba(0,0,0,.55), inset 0 0 30px rgba(0,0,0,.4); }
+  .paper { position: absolute; width: 7%; height: 13%; background: var(--paper); box-shadow: 1px 2px 3px rgba(0,0,0,.4); }
+  .jug { position: absolute; left: 47%; top: 42%; width: 6%; aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #e9f4f7, #9fc3cc 60%, #6c97a2); opacity: .85; }
+  .biscuits { position: absolute; left: 58%; top: 50%; width: 9%; aspect-ratio: 1; border-radius: 50%; background: #eee; border: 2px solid #ccc;
+    display: grid; place-items: center; font-size: clamp(.6rem, 1.4vw, 1rem); }
+  #gavelblock { position: absolute; left: 14%; top: 44%; width: 7%; aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle, #5a2a14, #2e1306); display: grid; place-items: center; font-size: clamp(.9rem, 2vw, 1.4rem); cursor: pointer; border: 2px solid var(--brass); }
+  #gavelblock:hover { transform: scale(1.06); }
+  .seat { position: absolute; transform: translate(-50%, -50%); width: 12%; text-align: center; }
+  .seat .av { width: clamp(38px, 6vw, 62px); aspect-ratio: 1; margin: 0 auto; border-radius: 50%; display: grid; place-items: center;
+    font-size: clamp(1.1rem, 2.6vw, 1.9rem); background: radial-gradient(circle at 40% 35%, #7a3a30, var(--leather)); border: 3px solid var(--brass);
+    box-shadow: 0 4px 8px rgba(0,0,0,.5); position: relative; transition: transform .2s; }
+  .seat.speaking .av { transform: scale(1.15); box-shadow: 0 0 0 4px rgba(245,236,213,.6), 0 4px 10px rgba(0,0,0,.6); }
+  .seat .plate { margin-top: 3px; font-size: clamp(.55rem, 1.05vw, .78rem); background: var(--brass); color: var(--ink); border-radius: 3px; padding: 1px 3px; line-height: 1.15; }
+  .seat .zz { position: absolute; top: -10px; right: -10px; font-size: .7em; animation: zz 2.4s infinite; }
+  @keyframes zz { 0%,100% { transform: translateY(0); opacity: .6; } 50% { transform: translateY(-6px); opacity: 1; } }
+  .token { position: absolute; left: 50%; top: -14px; transform: translateX(-50%); font: bold .62rem Georgia, serif; letter-spacing: .06em;
+    padding: 2px 5px; border-radius: 3px; color: #fff; white-space: nowrap; animation: pop .25s; }
+  .token.aye { background: var(--aye); } .token.nay { background: var(--nay); } .token.abst { background: var(--abst); }
+  @keyframes pop { from { transform: translateX(-50%) scale(.2); } to { transform: translateX(-50%) scale(1); } }
+  #bubble { position: absolute; z-index: 5; max-width: 34%; min-width: 120px; background: #fffdf6; color: var(--ink); border-radius: 14px;
+    padding: 8px 11px; font-size: clamp(.7rem, 1.35vw, .95rem); line-height: 1.3; box-shadow: 0 4px 14px rgba(0,0,0,.5);
+    transform: translate(-50%, -50%); pointer-events: none; transition: opacity .2s; }
+  #bubble.hidden { opacity: 0; }
+  #bubble b { display: block; font-variant: small-caps; font-size: .8em; color: var(--wood); }
+  #bubble.poo { background: #fff2b8; border: 2px dashed var(--nay); }
+
+  /* ---------- chair's panel & agenda ---------- */
+  .panel { background: rgba(0,0,0,.25); border: 1px solid rgba(201,163,90,.5); border-radius: 8px; padding: 10px 14px; margin-top: 12px; }
+  #motion { font-style: italic; min-height: 1.4em; }
+  #controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  #controls button, .btn { font: inherit; padding: 6px 12px; border-radius: 6px; cursor: pointer; border: 2px solid var(--wood-dark);
+    background: linear-gradient(var(--paper), var(--paper-dark)); color: var(--ink); }
+  #controls button.primary { background: linear-gradient(#e2c27e, var(--brass)); }
+  #controls button:hover, .btn:hover { filter: brightness(1.07); }
+  #agenda { list-style: none; padding: 0; margin: 0; }
+  #agenda li { padding: 4px 6px; border-bottom: 1px dotted rgba(245,236,213,.25); display: flex; justify-content: space-between; gap: 8px; }
+  #agenda li.current { background: rgba(201,163,90,.22); }
+  #agenda .st { font-size: .75rem; font-variant: small-caps; letter-spacing: .06em; white-space: nowrap; }
+  .st.carried { color: #8fd3a3; } .st.lost { color: #f08f86; } .st.tabled { color: #d9c48a; }
+
+  /* ---------- the minute book ---------- */
+  #book { background: var(--paper); color: var(--ink); border-radius: 4px 10px 10px 4px; border-left: 14px solid var(--wood-dark);
+    box-shadow: 0 10px 26px rgba(0,0,0,.5); padding: 14px 18px; height: min(78vh, 760px); overflow-y: auto;
+    background-image: repeating-linear-gradient(transparent 0 25px, rgba(60,90,140,.18) 25px 26px); line-height: 26px;
+    font-family: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; }
+  #book h3 { margin: 0 0 4px; text-align: center; font-variant: small-caps; letter-spacing: .08em; font-weight: normal; }
+  #book h4 { margin: 10px 0 0; font-variant: small-caps; color: var(--wood); }
+  #book p { margin: 0; }
+  #book p .n { font-weight: bold; margin-right: 6px; }
+  #book p.res { font-weight: bold; }
+  #book .aside { font-style: italic; color: #6a5a48; }
+  #book .new { animation: ink .7s; }
+  @keyframes ink { from { color: transparent; } }
+
+  /* ---------- approved minutes ---------- */
+  #approved { position: fixed; inset: 0; z-index: 40; background: rgba(10,15,12,.8); overflow-y: auto; padding: 24px 12px; }
+  #approved[hidden] { display: none; }
+  #sheet { max-width: 760px; margin: 0 auto; background: #fffef8; color: var(--ink); padding: 30px 40px; border-radius: 3px; box-shadow: 0 10px 40px rgba(0,0,0,.6); line-height: 1.5; }
+  #sheet h2 { text-align: center; margin: 0; } #sheet .sub { text-align: center; font-style: italic; margin: 0 0 14px; }
+  #sheet table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; }
+  #sheet td, #sheet th { border-bottom: 1px solid #ccc; padding: 4px 6px; text-align: left; vertical-align: top; }
+  #sheet .stamp { display: inline-block; border: 3px double var(--nay); color: var(--nay); transform: rotate(-6deg); padding: 2px 10px; font-weight: bold; letter-spacing: .1em; }
+  #sheet .sigs { display: flex; justify-content: space-between; gap: 30px; margin-top: 30px; }
+  #sheet .sigs div { flex: 1; border-top: 1px solid var(--ink); padding-top: 4px; font-size: .9rem; }
+  #sheet .acts { text-align: center; margin-top: 18px; }
+  #sheet h4 { margin: 10px 0 0; font-variant: small-caps; } #sheet p { margin: 2px 0; }
+  #sheet .aside { font-style: italic; color: #6a5a48; }
+  @media print {
+    body { background: #fff; }
+    body > *:not(#approved) { display: none !important; }
+    #approved { position: static; background: none; padding: 0; }
+    #sheet { box-shadow: none; padding: 0; max-width: none; }
+    #sheet .acts { display: none; }
+  }
+</style>
+</head>
+<body>
+<button id="mute" aria-pressed="false"><i class="fa-solid fa-volume-high"></i> Sound on</button>
+<header>
+  <h1>Quarterly Meeting of the Board of Trustees</h1>
+  <p>The Sandbox Museum of Questionable Software · You are in the Chair · Minutes by the Secretary</p>
+</header>
+<main>
+  <section>
+    <div id="room" aria-label="The boardroom table, seen from above">
+      <div id="table">
+        <div class="paper" style="left:14%;top:30%;transform:rotate(-8deg)"></div>
+        <div class="paper" style="left:34%;top:12%;transform:rotate(5deg)"></div>
+        <div class="paper" style="left:63%;top:16%;transform:rotate(-4deg)"></div>
+        <div class="paper" style="left:76%;top:58%;transform:rotate(9deg)"></div>
+        <div class="paper" style="left:40%;top:72%;transform:rotate(-3deg)"></div>
+        <div class="jug"></div>
+        <div class="biscuits" id="biscuits" title="The biscuits">🍪🍪🍪</div>
+      </div>
+      <div id="gavelblock" title="Bang the gavel" role="button" tabindex="0">🔨</div>
+      <div id="bubble" class="hidden"></div>
+    </div>
+    <div class="panel">
+      <h2 id="itemTitle">The Board awaits its Chair</h2>
+      <div id="motion">The trustees are seated. Biscuits have been placed. Mayor Mittens is already asleep.</div>
+      <div id="controls"></div>
+    </div>
+    <div class="panel">
+      <h2>Agenda</h2>
+      <ol id="agenda"></ol>
+    </div>
+  </section>
+  <section>
+    <h2>The Minute Book</h2>
+    <div id="book" aria-live="polite"><h3>Minutes of the Quarterly Meeting</h3></div>
+  </section>
+</main>
+<div id="approved" hidden><div id="sheet"></div></div>
+
+<script>
+"use strict";
+/* ================= the trustees ================= */
+const T = {
+  chair:    { name: "The Chair (you)", short: "Chair", em: "🔨" },
+  sirb:     { name: "Sir Bartholomew Wigglesworth III", short: "Sir B. W. III (Sec.)", em: "🎩" },
+  gerald:   { name: "Baron Gerald", short: "Baron Gerald", em: "🪿" },
+  bloop:    { name: "Bloop", short: "Bloop", em: "👾" },
+  duchess:  { name: "the Duchess of the Lantern Annex", short: "The Duchess", em: "👒" },
+  quire:    { name: "Mrs H. Quireworth", short: "Mrs Quireworth", em: "📚" },
+  marjorie: { name: "Marjorie", short: "Marjorie (Café)", em: "☕" },
+  ghost:    { name: "the Polite Ghost", short: "Polite Ghost", em: "👻" },
+  mittens:  { name: "Mayor Mittens", short: "Mayor Mittens", em: "🐈" },
+};
+const SEATS = { chair: [6, 50], duchess: [24, 7], gerald: [42, 6], quire: [60, 6], marjorie: [78, 7],
+  ghost: [94, 50], mittens: [72, 93], bloop: [50, 94], sirb: [28, 93] };
+const VOTERS = ["duchess", "gerald", "quire", "marjorie", "ghost", "mittens", "bloop", "sirb"];
+
+/* ================= the agenda ================= */
+// speeches: [who, words, optional formal minute]; lean: chance of voting aye
+const ITEMS = [
+  { title: "Item 1: Apologies & the minutes of the last meeting",
+    motion: "That the minutes of the last meeting be approved as a true record, page 4 having been eaten.",
+    speeches: [
+      ["sirb", "Apologies have been received from the Postmaster General, who is delivering himself elsewhere."],
+      ["duchess", "I wish it recorded that I am present. Emphatically present."],
+      ["quire", "I move that the minutes be approved. Quietly."],
+      ["bloop", "page 4 was correct. and crunchy.", "Bloop vouched for the accuracy of page 4, citing first-hand (first-mouth) knowledge."],
+      ["gerald", "HONK.", "Baron Gerald raised an objection of a general and long-standing nature."],
+    ],
+    lean: { duchess: .7, gerald: .3, quire: .95, marjorie: .8, ghost: .85, bloop: .9, sirb: .95 } },
+  { title: "Item 2: The Café report (soup at breakfast)",
+    motion: "That the Museum Café be permitted to serve soup at breakfast.",
+    speeches: [
+      ["marjorie", "Soup sales are up forty percent. People want soup at breakfast. I have seen their faces."],
+      ["duchess", "Soup before noon is a continental affectation."],
+      ["ghost", "I don't eat, but I do enjoy hovering near the steam, if that's quite all right with everyone."],
+      ["gerald", "HONK HONK!", "Baron Gerald spoke warmly in favour of soup, or possibly against breakfast; the Secretary could not be certain."],
+      ["bloop", "is the bowl included"],
+    ],
+    lean: { duchess: .2, gerald: .6, quire: .5, marjorie: .98, ghost: .7, bloop: .95, sirb: .55 } },
+  { title: "Item 3: The semicolon budget",
+    motion: "That the semicolon budget be raised from one to three semicolons per annum.",
+    speeches: [
+      ["duchess", "Last year we were allotted one semicolon. I should like to know where it is."],
+      ["bloop", "i have never seen a semicolon; i have certainly not eaten one", "Bloop denied all knowledge of the semicolon, using one in the process."],
+      ["quire", "The library cannot function on commas alone. It is chaos in there; utter chaos."],
+      ["marjorie", "If we get three, can I have one for the menu? Soup; bread. It looks classier."],
+      ["sirb", "The Secretary would merely observe that the minutes have been rationing theirs since March."],
+      ["gerald", "HONK.", "Baron Gerald expressed a view on punctuation that the Secretary will not attempt to transcribe."],
+    ],
+    lean: { duchess: .45, gerald: .4, quire: .95, marjorie: .8, ghost: .6, bloop: .99, sirb: .9 } },
+  { title: "Item 4: Quiet hours for the whole building",
+    motion: "That the entire Museum observe library quiet hours from two o'clock until four.",
+    speeches: [
+      ["quire", "Shh. I mean: yes. Yes, please."],
+      ["gerald", "HONK! HONK! HONK!", "Baron Gerald spoke against the motion, loudly, which the Secretary felt rather proved Mrs Quireworth's point."],
+      ["marjorie", "The milk steamer will not cooperate. It screams. It has always screamed."],
+      ["ghost", "I am already very quiet, so I don't mind either way. Sorry. Sorry for speaking."],
+      ["bloop", "can i still crunch"],
+    ],
+    lean: { duchess: .6, gerald: .05, quire: .99, marjorie: .25, ghost: .6, mittens: .9, bloop: .3, sirb: .65 } },
+  { title: "Item 5: Should the tram run on Tuesdays?",
+    motion: "That the Museum tram run on Tuesdays.",
+    speeches: [
+      ["duchess", "The tram has never run on Tuesdays. That is what makes a Tuesday a Tuesday."],
+      ["marjorie", "My Tuesday regulars walk. They arrive exhausted. They do buy more cake, admittedly."],
+      ["ghost", "I ride it on Wednesdays when nobody is looking. Tuesdays would be lovely. If it's no trouble."],
+      ["sirb", "The Secretary notes that The Tram Timetable: A Thriller would require a sequel."],
+      ["gerald", "HONK?", "Baron Gerald asked whether geese ride free. The Chair did not rule on this."],
+    ],
+    lean: { duchess: .1, gerald: .55, quire: .5, marjorie: .45, ghost: .85, bloop: .6, sirb: .6 } },
+  { title: "Item 6: A second pond?",
+    motion: "That a second pond be dug, for Baron Gerald's use and for general reflection.",
+    speeches: [
+      ["gerald", "HONK. HONK. HONK. HONK.", "Baron Gerald spoke in favour at considerable length, with gestures."],
+      ["duchess", "One pond is a pond. Two ponds is a swamp."],
+      ["bloop", "what if the second pond was soup"],
+      ["marjorie", "I'm not ladling a pond, Bloop."],
+      ["quire", "Ponds ripple. Ripples are noisy. I've said it before."],
+      ["mittens", "zzz…", "Mayor Mittens slept through the debate, as is his custom and, he maintains, his right."],
+    ],
+    lean: { duchess: .15, gerald: 1, quire: .2, marjorie: .4, ghost: .6, mittens: .8, bloop: .9, sirb: .5 } },
+  { title: "Item 7: A portrait of the Board for the Great Hall",
+    motion: "That the Board commission a portrait of itself, to be hung in the Great Hall.",
+    speeches: [
+      ["duchess", "Oils. Life-size. Myself in the middle, naturally."],
+      ["ghost", "I'm afraid I don't show up in paintings. I could hold the frame, perhaps?"],
+      ["gerald", "HONK.", "Baron Gerald asked to be painted on the pond, looking out over his estates."],
+      ["marjorie", "Can it be hung somewhere that isn't above the soup? Paint drips."],
+      ["bloop", "will the frame be wood or biscuit"],
+    ],
+    lean: { duchess: .95, gerald: .8, quire: .4, marjorie: .5, ghost: .35, bloop: .6, sirb: .75 } },
+  { title: "AOB: Bloop",
+    motion: "That Bloop be granted a permanent seat on the Board, and a biscuit.",
+    speeches: [
+      ["bloop", "i would like to raise any other business. the business is me. also biscuits."],
+      ["sirb", "The Secretary observes that Bloop already has a seat. It is under the table."],
+      ["duchess", "Over my dead— Ghost, I do beg your pardon."],
+      ["ghost", "None taken, I'm sure."],
+      ["quire", "If he is quiet, I have no objection. He is never quiet."],
+    ],
+    lean: { duchess: .1, gerald: .5, quire: .35, marjorie: .7, ghost: .75, bloop: 1, sirb: .5 } },
+];
+
+/* ================= Bloop's points of order ================= */
+const POOS = [
+  ["is the agenda edible?", "the agenda is mostly paper. paper is mostly edible.", "The Chair ruled the agenda inedible. Bloop ate a corner of it to verify the ruling."],
+  ["if we table it, can i have it?", "i have a table. it is this one. i am under it.", "The Chair explained that tabling is figurative. Bloop asked whether figures are edible."],
+  ["are the biscuits a standing order or a sitting order?", "i move they become a lying-down order. in me.", "Biscuits were found to be a standing order. One fewer biscuit was found shortly afterwards."],
+  ["how many semicolons is a quorum?", "asking for a friend. the friend is me. i am hungry.", "The Chair confirmed that a quorum is measured in trustees, not punctuation."],
+  ["is mayor mittens a cushion?", "he is warm and he does not object.", "The Chair confirmed that Mayor Mittens is the Mayor. Mayor Mittens did not wake to confirm it himself."],
+  ["what if the minutes were seconds?", "then the meeting would be over sooner and we could have lunch.", "The Secretary declined to speed up the minutes and has made a note of the suggestion (slowly)."],
+  ["can i second the biscuits?", "and third them. and fourth them.", "The Chair ruled that biscuits cannot be seconded. Bloop seconded one anyway."],
+  ["is the gavel for hitting me? (hopeful)", "i would like to be gavelled. for attention.", "The Chair confirmed that the gavel is for the table only. Bloop expressed disappointment."],
+];
+const OVERRULED = [
+  "The Chair ruled the point out of order. Bloop withdrew beneath the table, from which chewing was heard.",
+  "The point was ruled out of order. Bloop lodged a protest, in the form of a small sulk.",
+  "Out of order, ruled the Chair. Bloop asked whether he could be out of order instead. He was told he already was.",
+];
+const ASIDES = [
+  "(The Secretary's quill required sharpening at this point.)",
+  "(Biscuits were passed. Fewer came back.)",
+  "(Mayor Mittens snored in a manner the Secretary chose to take as supportive.)",
+  "(The Secretary records this with a perfectly straight face.)",
+  "(A draught was felt. The Polite Ghost apologised for it.)",
+  "(The water jug was consulted. It had no view.)",
+  "(The Duchess raised an eyebrow, which the Secretary minutes for completeness.)",
+];
+
+/* ================= sound: an original gavel & a polite ahem ================= */
+let ac = null, master = null, muted = false;
+function audio() {
+  if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = muted ? 0 : .7; master.connect(ac.destination); }
+  if (ac.state === "suspended") ac.resume();
+  return ac;
+}
+function noiseBuf(sec) {
+  const b = ac.createBuffer(1, ac.sampleRate * sec, ac.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  return b;
+}
+function knock(t, pitch) {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.frequency.setValueAtTime(pitch, t); o.frequency.exponentialRampToValueAtTime(pitch * .35, t + .14);
+  g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.001, t + .22);
+  o.connect(g).connect(master); o.start(t); o.stop(t + .25);
+  const n = ac.createBufferSource(), f = ac.createBiquadFilter(), ng = ac.createGain();
+  n.buffer = noiseBuf(.08); f.type = "bandpass"; f.frequency.value = 2200; f.Q.value = 1.4;
+  ng.gain.setValueAtTime(.8, t); ng.gain.exponentialRampToValueAtTime(.001, t + .06);
+  n.connect(f).connect(ng).connect(master); n.start(t);
+}
+function gavel(times = 1) {
+  if (!ac) return; const t = ac.currentTime + .02;
+  for (let i = 0; i < times; i++) knock(t + i * .2, 190 - i * 12);
+}
+function ahem() {
+  if (!ac) return; const t = ac.currentTime + .02;
+  [[0, .16, 128, 900], [.24, .3, 104, 560]].forEach(([at, len, f0, formant]) => {
+    const s = t + at, o = ac.createOscillator(), lp = ac.createBiquadFilter(), g = ac.createGain();
+    o.type = "sawtooth"; o.frequency.setValueAtTime(f0, s); o.frequency.linearRampToValueAtTime(f0 * .85, s + len);
+    lp.type = "bandpass"; lp.frequency.setValueAtTime(formant, s); lp.frequency.linearRampToValueAtTime(formant * .6, s + len); lp.Q.value = 3;
+    g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(.5, s + .03); g.gain.exponentialRampToValueAtTime(.001, s + len);
+    o.connect(lp).connect(g).connect(master); o.start(s); o.stop(s + len + .02);
+    const n = ac.createBufferSource(), nf = ac.createBiquadFilter(), ng = ac.createGain();
+    n.buffer = noiseBuf(len); nf.type = "bandpass"; nf.frequency.value = formant * 1.6; nf.Q.value = 2;
+    ng.gain.setValueAtTime(.35, s); ng.gain.exponentialRampToValueAtTime(.001, s + len * .8);
+    n.connect(nf).connect(ng).connect(master); n.start(s);
+  });
+}
+const muteBtn = document.getElementById("mute");
+muteBtn.onclick = () => {
+  muted = !muted; if (master) master.gain.value = muted ? 0 : .7;
+  muteBtn.setAttribute("aria-pressed", muted);
+  muteBtn.innerHTML = muted ? '<i class="fa-solid fa-volume-xmark"></i> Muted' : '<i class="fa-solid fa-volume-high"></i> Sound on';
+};
+document.addEventListener("pointerdown", e => { if (e.target !== muteBtn) audio(); }, { capture: true });
+document.addEventListener("keydown", audio, { capture: true });
+
+/* ================= the room ================= */
+const $ = id => document.getElementById(id);
+const room = $("room"), bubble = $("bubble"), book = $("book");
+const seatEl = {};
+for (const [who, [x, y]] of Object.entries(SEATS)) {
+  const d = document.createElement("div");
+  d.className = "seat"; d.style.left = x + "%"; d.style.top = y + "%";
+  d.innerHTML = `<div class="av">${T[who].em}${who === "mittens" ? '<span class="zz">💤</span>' : ""}</div><div class="plate">${T[who].short}</div>`;
+  room.appendChild(d); seatEl[who] = d;
+}
+function speak(who, text, poo = false) {
+  document.querySelectorAll(".seat.speaking").forEach(s => s.classList.remove("speaking"));
+  seatEl[who].classList.add("speaking");
+  const [x, y] = SEATS[who];
+  bubble.style.left = (x + (50 - x) * .42) + "%";
+  bubble.style.top = (y + (50 - y) * .5) + "%";
+  bubble.className = poo ? "poo" : "";
+  bubble.innerHTML = `<b>${T[who].short}</b>${text}`;
+}
+function hush() { bubble.classList.add("hidden"); document.querySelectorAll(".seat.speaking").forEach(s => s.classList.remove("speaking")); }
+function setMittens(awake) {
+  const av = seatEl.mittens.querySelector(".av");
+  av.innerHTML = awake ? "😼" : `${T.mittens.em}<span class="zz">💤</span>`;
+}
+function clearTokens() { document.querySelectorAll(".token").forEach(t => t.remove()); }
+
+/* ================= the minute book ================= */
+let para = 0, lastAside = 0;
+function minute(html, cls = "") {
+  para++;
+  const p = document.createElement("p");
+  p.className = "new " + cls;
+  let aside = "";
+  if (!cls && para - lastAside > 2 && Math.random() < .28) { lastAside = para; aside = ` <span class="aside">${ASIDES[Math.floor(Math.random() * ASIDES.length)]}</span>`; }
+  p.innerHTML = `<span class="n">${cur + 1}.${para}</span>${html}${aside}`;
+  book.appendChild(p); book.scrollTop = book.scrollHeight;
+}
+function heading(text) { const h = document.createElement("h4"); h.className = "new"; h.textContent = text; book.appendChild(h); book.scrollTop = book.scrollHeight; }
+function note(html) { const p = document.createElement("p"); p.className = "new"; p.innerHTML = html; book.appendChild(p); book.scrollTop = book.scrollHeight; }
+const VERBS = ["observed", "remarked", "submitted", "put it to the Board", "stated", "offered the view"];
+const cap = s => s[0].toUpperCase() + s.slice(1);
+function fmt(who, line) { return `${cap(T[who].name)} ${VERBS[Math.floor(Math.random() * VERBS.length)]}: “${line}”`; }
+
+/* ================= the meeting ================= */
+let cur = -1, sp = 0, pooAt = -1, pooDone = false, timer = null, phase = "pre", started = null;
+const results = [], usedPoo = new Set();
+const ctl = $("controls");
+function buttons(list) {
+  ctl.innerHTML = "";
+  for (const [label, fn, primary] of list) {
+    const b = document.createElement("button"); b.textContent = label; if (primary) b.className = "primary";
+    b.onclick = fn; ctl.appendChild(b);
+  }
+}
+function renderAgenda() {
+  $("agenda").innerHTML = ITEMS.map((it, i) => {
+    const r = results[i];
+    const st = r ? `<span class="st ${r.kind}">${r.kind}${r.tally ? " " + r.tally : ""}</span>` : (i === cur ? '<span class="st">under discussion</span>' : "");
+    return `<li class="${i === cur ? "current" : ""}"><span>${it.title}</span>${st}</li>`;
+  }).join("");
+}
+function openMeeting() {
+  if (phase !== "pre") return; phase = "busy"; buttons([]);
+  started = new Date(); audio(); gavel(3);
+  const time = started.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  note(`<i>Held in the Boardroom on ${started.toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" })}. The Chair took the chair at ${time}.</i>`);
+  note(`<i>Present: the Chair; Baron Gerald; Bloop; the Duchess of the Lantern Annex; Mrs H. Quireworth (Librarian); Marjorie (Café); the Polite Ghost; Mayor Mittens (asleep); Sir Bartholomew Wigglesworth III (Secretary).</i>`);
+  note(`<i>The Chair, noting that a quorum was present (Mayor Mittens being counted as present on the strength of his snoring), declared the meeting open.</i>`);
+  setTimeout(() => openItem(0), 900);
+}
+function openItem(i) {
+  cur = i; sp = 0; para = 0; pooDone = false; clearTokens();
+  const it = ITEMS[i];
+  // Bloop interrupts most items, at an inopportune moment
+  pooAt = (Math.random() < .55 || i === 2 || i === ITEMS.length - 1) ? 1 + Math.floor(Math.random() * (it.speeches.length - 1)) : -1;
+  $("itemTitle").textContent = it.title;
+  $("motion").innerHTML = `Motion: “${it.motion}”`;
+  heading(it.title); ahem();
+  minute(`The Secretary cleared his throat and read the motion: “${it.motion}”`);
+  renderAgenda();
+  phase = "discuss"; buttons([["Hurry them along", hurry]]);
+  timer = setTimeout(runDiscussion, 1200);
+}
+function dur(text) { return 1500 + text.length * 38; }
+function runDiscussion() {
+  const it = ITEMS[cur];
+  if (sp === pooAt && !pooDone) return raisePoo(runDiscussion);
+  if (sp >= it.speeches.length) {
+    hush(); phase = "await";
+    minute("Discussion having run its course, the matter was returned to the Chair.");
+    return buttons([["Call the vote", callVote, true], ["Move to table it", tableIt]]);
+  }
+  if (phase !== "discuss") { phase = "discuss"; buttons([["Hurry them along", hurry]]); }
+  const [who, line, formal] = it.speeches[sp++];
+  speak(who, line);
+  minute(formal || fmt(who, line));
+  timer = setTimeout(runDiscussion, dur(line));
+}
+function hurry() { if (phase !== "discuss") return; clearTimeout(timer); runDiscussion(); }
+let pooCont = null, pooPick = null;
+function raisePoo(cont) {
+  pooDone = true; phase = "poo"; pooCont = cont;
+  const free = POOS.filter((_, k) => !usedPoo.has(k)), pool = free.length ? free : POOS;
+  pooPick = pool[Math.floor(Math.random() * pool.length)]; usedPoo.add(POOS.indexOf(pooPick));
+  speak("bloop", `Point of order! ${pooPick[0]}`, true);
+  minute(`Bloop rose (insofar as Bloop is able to rise) on a point of order: “${pooPick[0]}”`);
+  buttons([["Allow the point of order", allowPoo, true], ["Rule it out of order", overrulePoo]]);
+}
+function allowPoo() {
+  if (phase !== "poo") return;
+  phase = "busy"; buttons([]);
+  speak("bloop", pooPick[1], true);
+  minute(`The Chair allowed the point. ${pooPick[2]}`);
+  timer = setTimeout(pooCont, dur(pooPick[1]));
+}
+function overrulePoo() {
+  if (phase !== "poo") return;
+  phase = "busy"; buttons([]); gavel(); setTimeout(ahem, 300);
+  speak("sirb", "Order. Order. The point is ruled out of order, with the greatest respect.");
+  minute(OVERRULED[Math.floor(Math.random() * OVERRULED.length)]);
+  timer = setTimeout(pooCont, 2400);
+}
+function callVote() {
+  if (phase !== "await") return; phase = "busy"; buttons([]);
+  if (!pooDone && Math.random() < .35) { minute("The Chair moved to put the question. At which point:"); return raisePoo(doVote); }
+  doVote();
+}
+function decide(who) {
+  const lean = ITEMS[cur].lean[who] ?? .5;
+  if (who === "ghost" && Math.random() < .15) return "abst";
+  if (who === "mittens") return Math.random() < (ITEMS[cur].lean.mittens ?? .5) ? "aye" : "nay";
+  const p = Math.min(.95, Math.max(.05, lean * .8 + .1 + (Math.random() - .5) * .25));
+  return Math.random() < p ? "aye" : "nay";
+}
+const MITTENS = ["…mrrp. Aye.", "…mrow. Nay.", "*yawns* …whichever.", "…is it fish? Aye."];
+function doVote() {
+  phase = "vote"; hush(); clearTokens();
+  minute(`The Chair put the question: “${ITEMS[cur].motion}”`);
+  const votes = {}; VOTERS.forEach(v => votes[v] = decide(v));
+  let k = 0;
+  const next = () => {
+    if (k >= VOTERS.length) return setTimeout(() => tally(votes), 500);
+    const v = VOTERS[k++], tok = document.createElement("span");
+    if (v === "mittens") {
+      setMittens(true);
+      const line = MITTENS[Math.floor(Math.random() * MITTENS.length)];
+      votes.mittens = /Nay/.test(line) ? "nay" : /Aye/.test(line) ? "aye" : votes.mittens;
+      speak("mittens", line);
+      setTimeout(() => { setMittens(false); hush(); }, 1300);
+    }
+    tok.className = "token " + votes[v];
+    tok.textContent = votes[v] === "abst" ? "ABSTAINS" : votes[v].toUpperCase();
+    seatEl[v].appendChild(tok);
+    setTimeout(next, v === "mittens" ? 1400 : 380);
+  };
+  next();
+}
+function names(votes, kind) { const n = VOTERS.filter(v => votes[v] === kind).map(v => T[v].name); return n.length ? n.join("; ") : "none"; }
+function tally(votes) {
+  const ayes = VOTERS.filter(v => votes[v] === "aye").length, nays = VOTERS.filter(v => votes[v] === "nay").length;
+  minute(`<i>Ayes (${ayes}): ${names(votes, "aye")}. Noes (${nays}): ${names(votes, "nay")}.${VOTERS.some(v => votes[v] === "abst") ? " Abstaining: the Polite Ghost, so as not to be a bother." : ""}</i>`);
+  minute("Mayor Mittens woke to vote and was asleep again before the count.");
+  if (ayes === nays) {
+    phase = "casting"; ahem();
+    minute("The votes being equal, the matter fell to the Chair's casting vote.");
+    $("motion").innerHTML = `A tie, ${ayes}–${nays}! The Board turns to you. Even Bloop has stopped chewing.`;
+    return buttons([["Casting vote: Aye", () => cast("aye", ayes, nays), true], ["Casting vote: Nay", () => cast("nay", ayes, nays)]]);
+  }
+  resolve(ayes > nays ? "carried" : "lost", `${ayes}–${nays}`);
+}
+function cast(v, a, n) {
+  if (phase !== "casting") return; phase = "busy";
+  minute(`The Chair cast the deciding vote ${v === "aye" ? "in favour" : "against"} (with what the Secretary can only describe as relish).`);
+  resolve(v === "aye" ? "carried" : "lost", v === "aye" ? `${a + 1}–${n}` : `${a}–${n + 1}`);
+}
+function resolve(kind, tally) {
+  gavel(kind === "tabled" ? 1 : 2); buttons([]);
+  const it = ITEMS[cur];
+  if (kind === "carried") minute(`RESOLVED: ${it.motion} Carried, ${tally}.`, "res");
+  else if (kind === "lost") minute(`The motion was LOST, ${tally}.`, "res");
+  results[cur] = { kind, tally: kind === "tabled" ? "" : tally };
+  $("motion").innerHTML = kind === "carried" ? `Carried, ${tally}. The gavel falls.` : kind === "lost" ? `Lost, ${tally}. The gavel falls.` : "Tabled. The motion now lives on the table, figuratively.";
+  renderAgenda(); phase = "between";
+  setTimeout(() => {
+    if (cur + 1 < ITEMS.length) buttons([[`Proceed to ${ITEMS[cur + 1].title.split(":")[0]}`, () => openItem(cur + 1), true]]);
+    else buttons([["Close the meeting", closeMeeting, true]]);
+  }, 700);
+}
+function tableIt() {
+  if (phase !== "await") return; phase = "busy"; buttons([]); speak("bloop", "on the table? can i eat it?", true);
+  minute("On the motion of the Chair, the item was laid upon the table. Bloop was informed that this is figurative, and was not reassured.");
+  minute("The motion was TABLED, to lie upon the table until a future meeting, or until Bloop finds it.", "res");
+  setTimeout(hush, 1800); resolve("tabled", "");
+}
+function closeMeeting() {
+  buttons([]); gavel(3); hush(); clearTokens(); cur = ITEMS.length;
+  const end = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  heading("Close of Meeting"); para = 0;
+  minute(`There being no further business, the Chair declared the meeting closed at ${end}. The biscuits were found to have been entirely consumed. No-one looked at Bloop. Everyone looked at Bloop.`);
+  $("itemTitle").textContent = "The meeting is closed";
+  $("motion").textContent = "Thank you, Chair. The Secretary has prepared the minutes for approval.";
+  $("biscuits").textContent = "·";
+  renderAgenda();
+  buttons([["Read the approved minutes", showApproved, true], ["Hold another meeting", () => location.reload()]]);
+}
+function showApproved() {
+  const rows = ITEMS.map((it, i) => {
+    const r = results[i];
+    return `<tr><td>${it.title}</td><td>${it.motion}</td><td><b>${r.kind.toUpperCase()}</b>${r.tally ? " (" + r.tally + ")" : ""}</td></tr>`;
+  }).join("");
+  const passed = results.filter(r => r.kind === "carried").length;
+  const body = [...book.children].filter(e => e.tagName !== "H3").map(e => e.outerHTML.replace(/ class="new ?/g, ' class="')).join("");
+  $("sheet").innerHTML = `
+    <h2>The Sandbox Museum of Questionable Software</h2>
+    <p class="sub">Approved Minutes of the Quarterly Meeting of the Board of Trustees<br>${started.toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" })}</p>
+    <p style="text-align:center"><span class="stamp">APPROVED</span></p>
+    <h4>Schedule of Resolutions</h4>
+    <table><tr><th>Item</th><th>Motion</th><th>Outcome</th></tr>${rows}</table>
+    <p><i>${passed} of ${ITEMS.length} motions carried. Points of order raised by Bloop: ${usedPoo.size}.</i></p>
+    <h4>Full Minutes</h4>${body}
+    <div class="sigs"><div>Signed: Chair</div><div>Sir Bartholomew Wigglesworth III, Secretary</div></div>
+    <p class="aside" style="margin-top:14px">(These minutes are a true record, save for any portion subsequently eaten.)</p>
+    <div class="acts"><button class="btn" onclick="print()">Print the minutes</button> <button class="btn" onclick="document.getElementById('approved').hidden=true">Return to the boardroom</button></div>`;
+  $("approved").hidden = false; ahem();
+}
+$("gavelblock").onclick = () => { audio(); gavel(); if (phase === "discuss" && Math.random() < .3) note('<span class="aside">(The Chair called for order. Order was, briefly, achieved.)</span>'); };
+$("gavelblock").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("gavelblock").click(); } };
+renderAgenda();
+buttons([["Open the meeting", openMeeting, true]]);
+</script>
+</body>
+</html>
