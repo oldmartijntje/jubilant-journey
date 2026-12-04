@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An Afternoon with Mayor Mittens · Sandbox Museum</title>
+<style>
+  html, body { margin: 0; min-height: 100%; background: #f6ead7; font-family: Georgia, "Iowan Old Style", serif; color: #3b2b22; }
+  #wrap { max-width: 1060px; margin: 0 auto; padding: 10px 12px 34px; }
+  h1 { font-size: 22px; margin: 2px 0 0; letter-spacing: .3px; }
+  .sub { font-size: 13px; opacity: .75; margin: 0 0 8px; font-style: italic; }
+  #stage { position: relative; }
+  canvas { display: block; width: 100%; aspect-ratio: 960 / 600; border-radius: 14px; box-shadow: 0 6px 22px rgba(80,45,20,.25); touch-action: none; cursor: grab; background: #c9b59a; }
+  canvas.toy { cursor: none; }
+  #bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 9px 0 6px; }
+  button, select { font: inherit; font-size: 13.5px; color: #3b2b22; background: #fffaf1; border: 2px solid #d9b98f; border-radius: 11px; padding: 4px 10px; cursor: pointer; }
+  button:hover, select:hover { border-color: #a8693a; }
+  button[aria-pressed="true"] { background: #ffd98a; border-color: #a8693a; }
+  button:disabled { opacity: .45; cursor: default; }
+  #info { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 14px; }
+  #moodBox { display: flex; align-items: center; gap: 8px; }
+  #meter { width: 180px; height: 14px; border-radius: 8px; background: #e6d3b8; overflow: hidden; border: 1px solid #c8a77c; }
+  #fill { height: 100%; width: 60%; background: linear-gradient(90deg, #b9765a, #e8b25a, #f3d77a); transition: width .5s; }
+  #moodWord { font-style: italic; min-width: 110px; }
+  #clock { font-variant-numeric: tabular-nums; }
+  #msg { min-height: 20px; font-size: 14px; margin-top: 6px; }
+  #decrees { font-size: 12.5px; margin-top: 8px; opacity: .8; }
+  #decrees li { margin: 2px 0; }
+  #look { position: absolute; inset: 0; border-radius: 14px; background: rgba(40,30,25,.82); color: #f6ead7; display: none; align-items: center; justify-content: center; font-style: italic; font-size: 20px; text-align: center; }
+  #modal { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(50,30,15,.35); border-radius: 14px; }
+  #parch { width: min(430px, 86%); background: #f8ecc9; background-image: radial-gradient(circle at 20% 10%, #fff6dc, transparent 60%), radial-gradient(circle at 90% 90%, #ead5a0, transparent 55%); border: 1px solid #b8955b; box-shadow: 0 10px 30px rgba(60,35,10,.4); padding: 18px 22px 14px; transform: rotate(-1.2deg); text-align: center; }
+  #parch h2 { margin: 0; font-size: 15px; letter-spacing: 2px; text-transform: uppercase; }
+  #parch .no { font-size: 12px; opacity: .7; margin-bottom: 8px; }
+  #dtext { font-size: 16.5px; line-height: 1.4; margin: 6px 0 10px; }
+  #sig { display: flex; justify-content: space-between; align-items: flex-end; font-size: 12px; font-style: italic; margin: 6px 0 10px; }
+  #paw { width: 64px; height: 64px; opacity: 0; transform: scale(1.8) rotate(-14deg); transition: opacity .25s, transform .25s cubic-bezier(.3,1.6,.5,1); }
+  #paw.on { opacity: .85; transform: scale(1) rotate(-14deg); }
+  #parch .btns { display: flex; gap: 8px; justify-content: center; }
+  #back { display: inline-block; margin-top: 12px; font-size: 12px; color: #3b2b22; opacity: .6; }
+  @media (prefers-reduced-motion: reduce) { #fill, #paw { transition: none; } }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <h1>An Afternoon with Mayor Mittens</h1>
+  <p class="sub">Mayor of Snowglobe Town. Host of 90.7 FM. Currently: in the sunbeam, on official business.</p>
+  <div id="stage">
+    <canvas id="c" width="960" height="600" aria-label="A cosy room: a snowy window casting a sunbeam across a rug, a radiator, a cardboard box, a door with a mayoral sash on its hook, a little radio, and Mayor Mittens, a grey cat with white mittens. Stroke him slowly to make him purr."></canvas>
+    <div id="look">You gaze thoughtfully at the ceiling.<br>There is a nice crack in it shaped like a fish.</div>
+    <div id="modal" role="dialog" aria-labelledby="dh">
+      <div id="parch">
+        <h2 id="dh">Decree of the Town of Snowglobe</h2>
+        <div class="no" id="dno">No. 1</div>
+        <div id="dtext"></div>
+        <div id="sig"><span>Signed, His Worship the Mayor,<br>this afternoon</span>
+          <svg id="paw" viewBox="0 0 64 64" aria-hidden="true"><g fill="#5a2e2a"><ellipse cx="32" cy="42" rx="14" ry="12"/><ellipse cx="15" cy="25" rx="6" ry="8"/><ellipse cx="26" cy="15" rx="6" ry="8"/><ellipse cx="39" cy="15" rx="6" ry="8"/><ellipse cx="50" cy="25" rx="6" ry="8"/></g></svg></div>
+        <div class="btns"><button id="ink">Offer the inkpad</button><button id="table">Let him table it (nap on it)</button></div>
+      </div>
+    </div>
+  </div>
+  <div id="bar">
+    <button id="toyBtn" aria-pressed="false">Dangle the semicolon</button>
+    <button id="soupBtn">Bring a tiny bowl of café soup</button>
+    <button id="lookBtn">Look away politely</button>
+    <button id="radioBtn" aria-pressed="false">Radio 90.7: off</button>
+    <button id="muteBtn" aria-pressed="false">Sound: on</button>
+    <select id="speed" aria-label="Time of day">
+      <option value="quick">Time: a quick afternoon</option>
+      <option value="real">Time: real time</option>
+      <option value="whirl">Time: whirlwind</option>
+    </select>
+    <button id="motionBtn" aria-pressed="false">Calm motion: off</button>
+  </div>
+  <div id="info">
+    <span id="moodBox">Mood <span id="meter"><span id="fill" style="display:block"></span></span> <span id="moodWord">dignified</span></span>
+    <span id="clock">12:00</span>
+    <span id="dcount">Decrees signed: 0</span>
+  </div>
+  <div id="msg" role="status">Click anywhere to say hello (and switch on the sound). Stroke him slowly. Slowly.</div>
+  <ul id="decrees"></ul>
+  <a id="back" href="../../index.html">&larr; back to the museum</a>
+</div>
+<script>
+"use strict";
+const W = 960, H = 600, FLOOR = 385, GY = 522, BOXX = 855, DUTYX = 205;
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const LS = k => { try { return localStorage.getItem('mittens-' + k); } catch (e) { return null; } };
+const SS = (k, v) => { try { localStorage.setItem('mittens-' + k, v); } catch (e) {} };
+
+let calm = matchMedia('(prefers-reduced-motion: reduce)').matches || LS('calm') === '1';
+let T = 0, simH = 12, speedMode = 'quick', mood = 60;
+const cat = { x: 470, dir: 1, state: 'sit', napT: 0, wakeT: 0, purr: 0, annoy: 0, sulk: 0, flick: 0, sash: false, paw: 0, groomT: 0, look: 0 };
+const ptr = { x: -999, y: -999, inside: false, down: false, lastX: 0, lastY: 0, lastT: 0, moved: 0 };
+let toyOn = false, bowl = null, lookT = 0, awayT = 0, thought = null, nextThought = 6, gerald = null, nextGerald = 35;
+let duty = null, nextDuty = 45, decreeNo = +(LS('no') || 46) + 1, signed = 0, flakes = [];
+for (let i = 0; i < 40; i++) flakes.push({ x: rnd(0, 200), y: rnd(0, 200), s: rnd(.6, 1.6), v: rnd(10, 22) });
+
+/* ---------- time & sunbeam ---------- */
+function syncReal() { const d = new Date(); simH = d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600; }
+function sun() { const s = Math.sin(Math.PI * (simH - 7) / 12); return simH > 7 && simH < 19 ? Math.max(0, s) : 0; }
+function beamX() { return 880 - (simH - 7) / 12 * 780; }
+function beamOn() { return sun() > 0.04; }
+function fmtClock() { const h = Math.floor(simH) % 24, m = Math.floor((simH % 1) * 60); return ((h + 11) % 12 + 1) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' am' : ' pm'); }
+
+/* ---------- words ---------- */
+const TH = {
+  any: ['mrrp.', 'the sunbeam is mine by mayoral decree', 'is Gerald outside', 'i have chaired many naps', 'the radiator and i have an understanding', '90.7 FM. the voice of the town. (me.)', 'what if the box... but bigger', 'votes are counted in slow blinks', '...', 'the snow is under control'],
+  nap: ['zzz (official business)', 'dreaming of a larger sunbeam', 'do not disturb: in session', 'mrrp... motion carried... zzz'],
+  purr: ['yes. there. that is the correct place.', 'you may continue. it is allowed.', 'prrrrr (unanimous)', 'a fine citizen. a fine hand.'],
+  sulk: ['the Mayor is in a meeting', 'this box is my office now', 'no comment.', 'pats are rationed. you have had yours.'],
+  refuse: ['i do not eat soup. i am a cat. and a mayor.', 'soup is for the café customers', 'i am not looking at it', 'we have discussed the soup'],
+  ate: ['what soup.', 'there was never any soup.', 'the bowl was like that when i got here'],
+  night: ['the sunbeam will return. it always returns.', 'the radiator is on the night shift', 'mrrp. (overnight session)'],
+  boxsun: ['a sunbeam AND a box. historic day for the town.'],
+  toy: ['the semicolon; it mocks me', 'i will catch the punctuation', ';', 'this is a sentence; i am ending it'],
+  gerald: ['is Gerald outside', 'gerald. GERALD.', 'the goose is not on the agenda']
+};
+const DS = ['all sunbeams within town limits', 'the radiator', 'Gerald (goose)', 'the cardboard box', 'Tuesday', 'every semicolon in Snowglobe', "the café's soup", 'the town clock', 'the snow', 'anyone with a lap', 'the rug', 'the 3 pm nap'];
+const DV = ['are hereby reserved for the Mayor', 'shall be declared a public holiday', 'shall be warmed to a temperature of "nice"', 'shall report to the windowsill', 'shall become at least 3% more cardboard', 'shall be considered a nap', 'shall be renamed "Mittens"', 'are to be knocked gently off a table', 'shall purr, or explain why not'];
+const DC = ['effective immediately.', 'from two until four o\'clock.', 'until further mrrp.', 'or else (a stern look).', 'this and every afternoon.', 'pending a nap.', 'by order of the paw.'];
+const DSPECIAL = ['The sunbeam is hereby annexed, together with its warm bit.', 'Doors shall be opened, and then, upon reflection, closed again.', 'Gerald is not to look in the window. (Gerald, we know it is you.)', 'The red dot is declared a matter for the Town Police, who are also me.', 'Soup is banned. This decree does not apply to soup left unattended.', 'Mondays are abolished. Tuesdays are on probation.', 'Every lap in Snowglobe Town is to be made available between 2 and 5.'];
+function makeDecree() { return Math.random() < .35 ? pick(DSPECIAL) : 'By order of the Mayor, ' + pick(DS) + ' ' + pick(DV) + ', ' + pick(DC); }
+
+/* ---------- audio ---------- */
+let A = null, muted = LS('mute') === '1', radioOn = false;
+function noiseBuf(sec) { const b = A.createBuffer(1, A.sampleRate * sec, A.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
+function ensureAudio() {
+  if (A) { if (A.state === 'suspended') A.resume(); return; }
+  try { A = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+  A.master = A.createGain(); A.master.gain.value = muted ? 0 : 0.8; A.master.connect(A.destination);
+  A.noise = noiseBuf(2);
+  // purr: low noise -> lowpass -> amplitude modulated by a shaped ~25 Hz pulse train
+  const src = A.createBufferSource(); src.buffer = A.noise; src.loop = true;
+  const lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 240; lp.Q.value = 0.9;
+  const lp2 = A.createBiquadFilter(); lp2.type = 'lowpass'; lp2.frequency.value = 420;
+  const am = A.createGain(); am.gain.value = 0;
+  const lfo = A.createOscillator(); lfo.frequency.value = 25;
+  const sh = A.createWaveShaper(), curve = new Float32Array(256);
+  for (let i = 0; i < 256; i++) { const x = i / 127.5 - 1; curve[i] = Math.pow(Math.max(0, x), 1.6) * 1.4; }
+  sh.curve = curve; lfo.connect(sh); sh.connect(am.gain);
+  const body = A.createOscillator(); body.type = 'sine'; body.frequency.value = 50; const bg = A.createGain(); bg.gain.value = 0.18; body.connect(bg); bg.connect(am);
+  A.purrLvl = A.createGain(); A.purrLvl.gain.value = 0;
+  src.connect(lp); lp.connect(lp2); lp2.connect(am); am.connect(A.purrLvl); A.purrLvl.connect(A.master);
+  src.start(); lfo.start(); body.start(); A.purrLfo = lfo;
+  A.radio = A.createGain(); A.radio.gain.value = 0; const rlp = A.createBiquadFilter(); rlp.type = 'lowpass'; rlp.frequency.value = 2200;
+  A.radio.connect(rlp); rlp.connect(A.master);
+  A.wow = A.createOscillator(); A.wow.frequency.value = 0.45; A.wowG = A.createGain(); A.wowG.gain.value = 7; A.wow.connect(A.wowG); A.wow.start();
+  // vinyl crackle
+  const cb = A.createBuffer(1, A.sampleRate * 3, A.sampleRate), cd = cb.getChannelData(0);
+  for (let i = 0; i < cd.length; i++) cd[i] = Math.random() < 0.0009 ? (Math.random() * 2 - 1) * 0.7 : (Math.random() * 2 - 1) * 0.012;
+  const cs = A.createBufferSource(); cs.buffer = cb; cs.loop = true; const cg = A.createGain(); cg.gain.value = 0.35; cs.connect(cg); cg.connect(A.radio); cs.start();
+  setInterval(schedule, 100); scheduleTick();
+}
+function env(node, t, peak, a, d) { node.gain.setValueAtTime(0.0001, t); node.gain.exponentialRampToValueAtTime(peak, t + a); node.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
+function mrrp(pitch = 1) {
+  if (!A) return; const t = A.currentTime;
+  const o = A.createOscillator(); o.type = 'sawtooth';
+  o.frequency.setValueAtTime(240 * pitch, t); o.frequency.exponentialRampToValueAtTime(560 * pitch, t + 0.09); o.frequency.exponentialRampToValueAtTime(420 * pitch, t + 0.24);
+  const f1 = A.createBiquadFilter(); f1.type = 'bandpass'; f1.frequency.setValueAtTime(700, t); f1.frequency.linearRampToValueAtTime(1100, t + 0.15); f1.Q.value = 4;
+  const f2 = A.createBiquadFilter(); f2.type = 'bandpass'; f2.frequency.value = 2600; f2.Q.value = 6;
+  const gg = A.createGain(); env(gg, t, 0.32, 0.03, 0.26);
+  o.connect(f1); o.connect(f2); f1.connect(gg); f2.connect(gg); gg.connect(A.master); o.start(t); o.stop(t + 0.35);
+}
+function thump(t, f = 110, v = 0.4) {
+  const o = A.createOscillator(); o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 0.5, t + 0.12);
+  const gg = A.createGain(); env(gg, t, v, 0.005, 0.15); o.connect(gg); gg.connect(A.master); o.start(t); o.stop(t + 0.2);
+}
+function knock() { if (!A) return; const t = A.currentTime; thump(t, 130, .5); thump(t + .22, 120, .45); }
+function tick() {
+  if (!A) return; const t = A.currentTime;
+  const s = A.createBufferSource(); s.buffer = A.noise; const bp = A.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = rnd(2600, 3600); bp.Q.value = 9;
+  const gg = A.createGain(); env(gg, t, 0.5, 0.001, 0.02); s.connect(bp); bp.connect(gg); gg.connect(A.master); s.start(t, rnd(0, 1.5), 0.05);
+  const o = A.createOscillator(); o.frequency.value = rnd(1500, 2100); const og = A.createGain(); env(og, t, 0.03, 0.001, 0.09); o.connect(og); og.connect(A.master); o.start(t); o.stop(t + 0.12);
+}
+function scheduleTick() { setTimeout(() => { tick(); if (Math.random() < .3) setTimeout(tick, 140); scheduleTick(); }, rnd(3500, 9500)); }
+// lo-fi tune: Fmaj7 Em7 Dm7 Cmaj7, 70 bpm, soft e-piano, sparse melody, gentle kick + hat
+const CH = [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]], SPB = 60 / 70;
+let nextBeat = 0, beatN = 0;
+const mf = m => 440 * Math.pow(2, (m - 69) / 12);
+function epiano(t, m, v, dur) {
+  const o = A.createOscillator(), o2 = A.createOscillator(); o.type = 'sine'; o2.type = 'triangle'; o.frequency.value = mf(m); o2.frequency.value = mf(m) * 2;
+  A.wowG.connect(o.detune); A.wowG.connect(o2.detune);
+  const gg = A.createGain(), g2 = A.createGain(); g2.gain.value = 0.18; env(gg, t, v, 0.01, dur);
+  o.connect(gg); o2.connect(g2); g2.connect(gg); gg.connect(A.radio); o.start(t); o2.start(t); o.stop(t + dur + .1); o2.stop(t + dur + .1);
+}
+function schedule() {
+  if (!A || !radioOn) return;
+  if (nextBeat < A.currentTime) nextBeat = A.currentTime + 0.05;
+  while (nextBeat < A.currentTime + 0.3) {
+    const t = nextBeat, bar = Math.floor(beatN / 4) % 4, b = beatN % 4, ch = CH[bar];
+    if (b === 0) ch.forEach((m, i) => epiano(t + i * 0.025, m, 0.07, SPB * 3.6));
+    if (b === 2 && Math.random() < .6) epiano(t, ch[1] + 12, 0.04, SPB * 1.5);
+    if (b === 0 || (b === 2 && Math.random() < .5)) { const o = A.createOscillator(); o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.18); const gg = A.createGain(); env(gg, t, 0.22, 0.004, 0.25); o.connect(gg); gg.connect(A.radio); o.start(t); o.stop(t + 0.3); }
+    for (const off of [0, 0.5]) {
+      if (Math.random() < 0.45) epiano(t + off * SPB, pick(ch) + 12 + pick([0, 0, 2, 12]), 0.035, 0.6);
+      const s = A.createBufferSource(); s.buffer = A.noise; const hp = A.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 7000;
+      const gg = A.createGain(); env(gg, t + off * SPB + SPB * 0.5, off ? 0.025 : 0.015, 0.002, 0.04); s.connect(hp); hp.connect(gg); gg.connect(A.radio); s.start(t + off * SPB + SPB * 0.5, rnd(0, 1.5), 0.06);
+    }
+    nextBeat += SPB; beatN++;
+  }
+}
+function setMute(m) { muted = m; SS('mute', m ? '1' : '0'); $('muteBtn').textContent = 'Sound: ' + (m ? 'off' : 'on'); $('muteBtn').setAttribute('aria-pressed', m); if (A) A.master.gain.setTargetAtTime(m ? 0 : 0.8, A.currentTime, 0.05); }
+
+/* ---------- interaction ---------- */
+function say(s) { $('msg').textContent = s; }
+function think(s, d = 4.2) { thought = { s, t: d }; nextThought = rnd(9, 16); }
+function toCanvas(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
+function catBox() {
+  if (cat.state === 'box') return { x0: BOXX - 45, x1: BOXX + 45, y0: GY - 120, y1: GY - 70 };
+  const nap = cat.state === 'nap' || cat.state === 'eat';
+  return { x0: cat.x - 55, x1: cat.x + 55, y0: GY - (nap ? 55 : 105), y1: GY + 4 };
+}
+function overCat(p) { const b = catBox(); return p.x > b.x0 && p.x < b.x1 && p.y > b.y0 && p.y < b.y1; }
+function pat(n) {
+  cat.annoy += n;
+  if (cat.annoy > 5 && cat.sulk <= 0 && !duty) {
+    cat.flick = 1.1; cat.purr = 0; cat.annoy = 0; cat.sulk = 16; mood = Math.max(0, mood - 12);
+    think('enough.', 2.5); say('Tail flick. The Mayor withdraws to his office (the box).');
+    if (cat.state === 'nap') cat.state = 'sit';
+  } else if (cat.annoy > 3) say('His tail is beginning to have opinions.');
+}
+cv.addEventListener('pointerdown', e => {
+  ensureAudio(); const p = toCanvas(e); Object.assign(ptr, { down: true, x: p.x, y: p.y, lastX: p.x, lastY: p.y, lastT: performance.now(), moved: 0 });
+  if (p.x > 225 && p.x < 300 && p.y > 300 && p.y < 345) { toggleRadio(); return; }
+  if (overCat(p)) cv.setPointerCapture(e.pointerId);
+});
+cv.addEventListener('pointermove', e => {
+  const p = toCanvas(e), now = performance.now(); ptr.x = p.x; ptr.y = p.y; ptr.inside = true;
+  if (!ptr.down || !overCat(p)) { ptr.lastX = p.x; ptr.lastY = p.y; ptr.lastT = now; return; }
+  const dt = Math.max(1, now - ptr.lastT) / 1000, d = Math.hypot(p.x - ptr.lastX, p.y - ptr.lastY), v = d / dt;
+  ptr.moved += d; ptr.lastX = p.x; ptr.lastY = p.y; ptr.lastT = now;
+  if (cat.sulk > 0) { if (d > 4) pat(0.04); return; }
+  if (v < 420) { cat.purr = Math.min(1, cat.purr + d * 0.0035); cat.annoy = Math.max(0, cat.annoy - d * 0.002); }
+  else if (v > 900) pat(d * 0.004);
+});
+function endPtr(e) {
+  if (ptr.down && ptr.moved < 6 && overCat(ptr)) {
+    if (cat.sulk > 0) { think(pick(TH.sulk)); pat(0.6); }
+    else { pat(1.2); if (Math.random() < .5) { mrrp(rnd(.95, 1.1)); think('mrrp.', 2); } else say('Pat. He accepts it, as a formality.'); }
+  }
+  ptr.down = false;
+}
+cv.addEventListener('pointerup', endPtr); cv.addEventListener('pointercancel', endPtr);
+cv.addEventListener('pointerleave', () => { ptr.inside = false; });
+document.addEventListener('pointerdown', () => ensureAudio(), { once: true });
+
+function toggleRadio() {
+  ensureAudio(); radioOn = !radioOn; $('radioBtn').textContent = 'Radio 90.7: ' + (radioOn ? 'on' : 'off'); $('radioBtn').setAttribute('aria-pressed', radioOn);
+  if (A) A.radio.gain.setTargetAtTime(radioOn ? 0.9 : 0, A.currentTime, 0.4);
+  say(radioOn ? '90.7 FM, Snowglobe Town. "That was me. This is also me." Soft tunes for a sleepy afternoon.' : 'The radio clicks off. The Mayor\'s own show, so he is allowed to.');
+}
+$('radioBtn').onclick = toggleRadio;
+$('muteBtn').onclick = () => { ensureAudio(); setMute(!muted); };
+$('toyBtn').onclick = () => { toyOn = !toyOn; $('toyBtn').setAttribute('aria-pressed', toyOn); cv.classList.toggle('toy', toyOn); say(toyOn ? 'A semicolon on a string. Wiggle it near him.' : 'The semicolon is put away; the Mayor pretends he did not care.'); };
+$('soupBtn').onclick = () => {
+  ensureAudio(); if (bowl) return;
+  const side = cat.x > 700 ? -1 : 1;
+  bowl = { x: clamp(cat.x + 75 * side, 120, 760), amt: 1, emptyT: 0 }; $('soupBtn').disabled = true;
+  think(pick(TH.refuse)); say('A tiny bowl of today\'s soup, from the café. He turns his back on it. (Maybe look away?)');
+};
+$('lookBtn').onclick = () => { ensureAudio(); lookT = 4.5; $('look').style.display = 'flex'; };
+$('speed').onchange = e => { speedMode = e.target.value; if (speedMode === 'real') syncReal(); else if (speedMode === 'quick' && !beamOn()) simH = 12; };
+function setCalm(c) { calm = c; SS('calm', c ? '1' : '0'); $('motionBtn').textContent = 'Calm motion: ' + (c ? 'on' : 'off'); $('motionBtn').setAttribute('aria-pressed', c); }
+$('motionBtn').onclick = () => setCalm(!calm);
+document.addEventListener('visibilitychange', () => { if (document.hidden) awayT = Math.max(awayT, 3); });
+window.addEventListener('blur', () => { awayT = Math.max(awayT, 2); });
+
+/* ---------- duty ---------- */
+function startDuty() {
+  duty = { phase: 'walk', text: makeDecree(), t: 0 }; cat.sash = true; knock();
+  say('Knock knock. The Town Clerk slides a decree under the door. The Mayor puts on his sash.'); think('duty calls. briefly.', 3);
+  if (cat.state === 'nap') cat.state = 'sit';
+}
+function openDecree() {
+  duty.phase = 'sign'; $('dno').textContent = 'No. ' + decreeNo; $('dtext').textContent = duty.text;
+  $('paw').classList.remove('on'); $('ink').disabled = $('table').disabled = false; $('modal').style.display = 'flex'; $('ink').focus();
+}
+function finishDuty(signedIt) {
+  $('ink').disabled = $('table').disabled = true;
+  if (signedIt) {
+    $('paw').classList.add('on'); if (A) thump(A.currentTime, 90, .35); setTimeout(() => mrrp(1.05), 250);
+    signed++; SS('no', decreeNo); decreeNo++; mood = Math.min(100, mood + 6); cat.paw = 0.6;
+    const li = document.createElement('li'); li.textContent = 'No. ' + (decreeNo - 1) + ': ' + duty.text; $('decrees').prepend(li);
+    while ($('decrees').children.length > 4) $('decrees').lastChild.remove();
+    $('dcount').textContent = 'Decrees signed: ' + signed; say('Signed with a paw. It is law now. Snowglobe Town will cope.');
+  } else say('The decree is tabled. Literally: he is asleep on it.');
+  duty.phase = signedIt ? 'done' : 'tabled'; duty.t = 0;
+  setTimeout(() => { $('modal').style.display = 'none'; }, signedIt ? 1500 : 300);
+}
+$('ink').onclick = () => finishDuty(true); $('table').onclick = () => finishDuty(false);
+
+/* ---------- simulation ---------- */
+function goal() {
+  if (duty && duty.phase !== 'done') return { x: DUTYX + 40, mode: duty.phase === 'tabled' ? 'nap' : 'sit', face: -1, tag: 'duty' };
+  if (cat.sulk > 0) return { x: BOXX, mode: 'box' };
+  if (bowl && bowl.amt > 0) {
+    if (awayT > 1.2) return { x: bowl.x - 42 * Math.sign(bowl.x - cat.x || 1), mode: 'eat', face: Math.sign(bowl.x - cat.x) || 1 };
+    const side = Math.sign(cat.x - bowl.x) || 1;
+    return { x: clamp(bowl.x + side * 70, 110, 780), mode: 'sit', face: side };
+  }
+  if (cat.groomT > 0) return { x: cat.x, mode: 'groom' };
+  if (toyOn && ptr.inside && Math.abs(ptr.x - cat.x) < 280 && ptr.y > 250) {
+    if (cat.state === 'nap' && cat.wakeT < 1.5) { cat.wakeT += 1 / 60; return { x: cat.x, mode: 'nap' }; }
+    const tx = clamp(ptr.x - 60 * Math.sign(ptr.x - cat.x || 1), 110, 780);
+    return { x: Math.abs(tx - cat.x) < 60 ? cat.x : tx, mode: 'play', face: Math.sign(ptr.x - cat.x) || cat.dir };
+  }
+  if (!beamOn()) return { x: 690, mode: 'nap', tag: 'night' };
+  const bx = beamX() - 30;
+  if (bx > 790) return { x: BOXX, mode: 'box', tag: 'boxsun' };
+  return { x: clamp(bx, 110, 770), mode: 'nap' };
+}
+function step(dt) {
+  T += dt;
+  if (speedMode === 'real') syncReal();
+  else simH = (simH + dt * (speedMode === 'whirl' ? 12 : 2) / 60 * (beamOn() ? 1 : 5)) % 24;
+  // looking away
+  if (lookT > 0) { lookT -= dt; if (lookT <= 0) $('look').style.display = 'none'; }
+  const away = lookT > 0 || (!ptr.inside && !ptr.down) || document.hidden;
+  awayT = away ? awayT + dt : 0;
+  cat.annoy = Math.max(0, cat.annoy - dt * 0.6); cat.flick = Math.max(0, cat.flick - dt); cat.paw = Math.max(0, cat.paw - dt);
+  if (!ptr.down || cat.sulk > 0) cat.purr = Math.max(0, cat.purr - dt * 0.09);
+  if (cat.sulk > 0) { cat.sulk -= dt; if (cat.sulk <= 0) { say('The Mayor emerges from his office. Grudges have been filed and forgotten.'); mrrp(.9); } }
+  if (cat.groomT > 0) cat.groomT -= dt;
+  // duty
+  if (!duty && (nextDuty -= dt) <= 0 && cat.sulk <= 0 && !bowl) startDuty();
+  if (duty) {
+    duty.t += dt;
+    if (duty.phase === 'walk' && Math.abs(cat.x - (DUTYX + 40)) < 10 && duty.t > 1) openDecree();
+    if ((duty.phase === 'done' && duty.t > 2) || (duty.phase === 'tabled' && duty.t > 12)) { duty = null; cat.sash = false; nextDuty = rnd(75, 120); }
+  }
+  // movement
+  const G = goal(), dx = G.x - cat.x;
+  if (cat.state === 'nap' && G.mode === 'nap' && Math.abs(dx) < 90) { /* stay asleep */ }
+  else if (cat.state === 'box' && G.mode === 'box') { }
+  else if (Math.abs(dx) > 8 && G.mode !== 'groom') {
+    if (cat.state === 'nap' || cat.state === 'box') { if (cat.state === 'box') cat.x = BOXX - 70; cat.state = 'sit'; cat.wakeT = 1.2; }
+    if (cat.wakeT > 0 && cat.state === 'sit') cat.wakeT -= dt;
+    else { cat.state = 'walk'; cat.dir = Math.sign(dx); cat.x += calm ? dx : Math.sign(dx) * Math.min(Math.abs(dx), 75 * dt); }
+    cat.napT = 0;
+  } else {
+    if (G.face) cat.dir = G.face;
+    if (G.mode === 'nap') { if (cat.state !== 'nap') { cat.state = 'sit'; if ((cat.napT += dt) > 3) { cat.state = 'nap'; cat.wakeT = 0; } } }
+    else { if (cat.state !== G.mode) { if (G.mode === 'box' && G.tag === 'boxsun') think(TH.boxsun[0]); } cat.state = G.mode; }
+  }
+  // soup
+  if (bowl) {
+    if (cat.state === 'eat') {
+      if (!away) { cat.state = 'sit'; think('...', 2); say('He freezes, mid-slurp, and looks at you. Nothing is happening. There is no soup.'); }
+      else { bowl.amt -= dt * 0.28; if (bowl.amt <= 0) { bowl.amt = 0; cat.groomT = 5; mood = Math.min(100, mood + 15); think(pick(TH.ate), 5); say('The bowl is empty. He is washing a paw with tremendous innocence.'); } }
+    }
+    if (bowl.amt <= 0 && (bowl.emptyT += dt) > 8) { bowl = null; $('soupBtn').disabled = false; }
+  }
+  // gerald at the window
+  if (!gerald && (nextGerald -= dt) <= 0 && beamOn()) { gerald = { t: 0 }; }
+  if (gerald) { gerald.t += dt; if (gerald.t > 0.8 && gerald.t < 0.8 + dt && cat.state !== 'nap') think(pick(TH.gerald)); if (gerald.t > 7) { gerald = null; nextGerald = rnd(45, 80); } }
+  // mood
+  const inBeam = beamOn() && Math.abs(cat.x - beamX()) < 100;
+  let dm = (55 - mood) * 0.01;
+  if (cat.state === 'nap' && inBeam) dm += 1.2;
+  if (cat.state === 'nap' && !beamOn()) dm += 0.5;
+  dm += cat.purr * 2.5 - (cat.annoy > 2.5 ? 3 : 0) - (cat.sulk > 0 ? .4 : 0) + (cat.state === 'play' ? 2 : 0) + (radioOn ? .15 : 0);
+  mood = clamp(mood + dm * dt, 0, 100);
+  // thoughts
+  if (thought && (thought.t -= dt) <= 0) thought = null;
+  if ((nextThought -= dt) <= 0) {
+    const pool = cat.sulk > 0 ? TH.sulk : bowl && bowl.amt > 0 ? TH.refuse : cat.state === 'play' ? TH.toy : cat.purr > .35 ? TH.purr : !beamOn() ? TH.night.concat(TH.nap) : cat.state === 'nap' ? TH.nap.concat(TH.any) : TH.any;
+    think(pick(pool));
+  }
+  // purr audio with breathing
+  if (A) {
+    const breath = (T % 2.7) < 1.05, lvl = cat.purr > 0.02 ? (0.12 + 0.75 * cat.purr) * (breath ? 0.55 : 1) : 0;
+    A.purrLvl.gain.setTargetAtTime(lvl * 0.9, A.currentTime, 0.08);
+    A.purrLfo.frequency.setTargetAtTime(breath ? 22 : 26.5, A.currentTime, 0.1);
+  }
+  // snow
+  if (!calm) for (const f of flakes) { f.y += f.v * dt; f.x += Math.sin(T + f.v) * 6 * dt; if (f.y > 200) { f.y = -4; f.x = rnd(0, 200); } }
+}
+
+/* ---------- drawing ---------- */
+const FUR = '#7f8a99', FUR2 = '#5d6676', WHITE = '#f5f1e8', PINK = '#e7a2a2';
+function ell(x, y, rx, ry, c, rot = 0) { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2); g.fill(); }
+function rr(x, y, w, h, r, c) { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); }
+function drawRoom() {
+  const s = sun(), night = !beamOn();
+  // wall
+  const wg = g.createLinearGradient(0, 0, 0, FLOOR); wg.addColorStop(0, '#e9cfa9'); wg.addColorStop(1, '#dcb78b'); g.fillStyle = wg; g.fillRect(0, 0, W, FLOOR);
+  g.globalAlpha = .18; g.fillStyle = '#c99a68'; for (let x = 10; x < W; x += 38) g.fillRect(x, 0, 2, FLOOR); g.globalAlpha = 1;
+  g.fillStyle = '#9a6a43'; g.fillRect(0, FLOOR - 16, W, 16);
+  // floor boards
+  const fg = g.createLinearGradient(0, FLOOR, 0, H); fg.addColorStop(0, '#9c6b45'); fg.addColorStop(1, '#7e5233'); g.fillStyle = fg; g.fillRect(0, FLOOR, W, H - FLOOR);
+  g.strokeStyle = 'rgba(60,35,18,.25)'; g.lineWidth = 1.5;
+  for (let i = -8; i < 16; i++) { g.beginPath(); g.moveTo(480 + i * 32, FLOOR); g.lineTo(480 + i * 95, H); g.stroke(); }
+  // door + sash hook
+  rr(30, 108, 122, FLOOR - 112, 4, '#8a5534'); g.strokeStyle = '#6e4127'; g.lineWidth = 3; g.strokeRect(46, 128, 90, 100); g.strokeRect(46, 245, 90, 115);
+  ell(140, 255, 5, 5, '#d8b25a'); ell(91, 150, 4, 4, '#3d2a1c');
+  if (duty) { g.fillStyle = '#f8ecc9'; g.beginPath(); g.moveTo(DUTYX - 26, GY + 2); g.lineTo(DUTYX + 22, GY - 6); g.lineTo(DUTYX + 36, GY + 10); g.lineTo(DUTYX - 14, GY + 18); g.fill(); if (duty.phase === 'done') ell(DUTYX + 6, GY + 6, 5, 4, '#5a2e2a'); }
+  if (!cat.sash) { g.strokeStyle = '#b2283a'; g.lineWidth = 9; g.beginPath(); g.moveTo(91, 152); g.quadraticCurveTo(70, 215, 82, 262); g.moveTo(91, 152); g.quadraticCurveTo(112, 215, 100, 262); g.stroke();
+    g.strokeStyle = '#e4bf4f'; g.lineWidth = 1.5; g.stroke(); ell(91, 266, 9, 9, '#e4bf4f'); g.fillStyle = '#9a7420'; g.font = 'bold 8px Georgia'; g.textAlign = 'center'; g.fillText('M', 91, 269); }
+  // window
+  const wx = 380, wy = 70, ww = 200, wh = 200;
+  const sky = g.createLinearGradient(0, wy, 0, wy + wh);
+  if (night) { sky.addColorStop(0, '#1b2140'); sky.addColorStop(1, '#3b3f6b'); }
+  else { const gold = 1 - s; sky.addColorStop(0, `rgb(${120 + 110 * gold},${170 + 20 * gold},${225 - 60 * gold})`); sky.addColorStop(1, `rgb(${200 + 50 * gold},${215 - 30 * gold},${230 - 90 * gold})`); }
+  g.fillStyle = sky; g.fillRect(wx, wy, ww, wh);
+  g.save(); g.beginPath(); g.rect(wx, wy, ww, wh); g.clip();
+  if (night) { ell(wx + 150, wy + 40, 13, 13, '#f4f0d8'); g.fillStyle = '#fff'; for (let i = 0; i < 12; i++) g.fillRect(wx + (i * 53) % 200, wy + (i * 37) % 90, 1.5, 1.5); }
+  // Snowglobe Town rooftops
+  g.fillStyle = night ? '#2a2d4a' : '#b9c3d6'; for (let i = 0; i < 6; i++) { const hx = wx + i * 36 - 6, hh = 34 + (i * 17) % 26; g.fillRect(hx, wy + wh - hh, 30, hh); g.beginPath(); g.moveTo(hx - 3, wy + wh - hh); g.lineTo(hx + 15, wy + wh - hh - 14); g.lineTo(hx + 33, wy + wh - hh); g.fill(); }
+  g.fillStyle = '#fff'; for (let i = 0; i < 6; i++) { const hx = wx + i * 36 - 6, hh = 34 + (i * 17) % 26; g.fillRect(hx - 2, wy + wh - hh - 3, 34, 4); }
+  if (night) { g.fillStyle = '#ffd77a'; for (let i = 0; i < 6; i++) g.fillRect(wx + i * 36 + 4, wy + wh - 20, 6, 7); }
+  if (gerald) { const k = Math.min(1, gerald.t / 1.2, (7 - gerald.t) / 1.2), gx = wx + 60 + gerald.t * 12, gy = wy + wh + 10 - 60 * k;
+    g.strokeStyle = '#f2f2ee'; g.lineWidth = 10; g.lineCap = 'round'; g.beginPath(); g.moveTo(gx, gy + 60); g.quadraticCurveTo(gx - 4, gy + 20, gx + 4, gy); g.stroke(); ell(gx + 6, gy - 4, 10, 8, '#f2f2ee'); g.fillStyle = '#e9902a'; g.beginPath(); g.moveTo(gx + 14, gy - 6); g.lineTo(gx + 26, gy - 2); g.lineTo(gx + 14, gy + 1); g.fill(); ell(gx + 9, gy - 7, 1.6, 1.6, '#222'); }
+  g.fillStyle = '#fff'; for (const f of flakes) g.fillRect(wx + f.x, wy + f.y, f.s * 2, f.s * 2);
+  g.restore();
+  g.strokeStyle = '#f3e6d0'; g.lineWidth = 10; g.strokeRect(wx, wy, ww, wh); g.lineWidth = 6; g.beginPath(); g.moveTo(wx + ww / 2, wy); g.lineTo(wx + ww / 2, wy + wh); g.moveTo(wx, wy + wh / 2); g.lineTo(wx + ww, wy + wh / 2); g.stroke();
+  rr(wx - 18, wy + wh + 4, ww + 36, 12, 3, '#f3e6d0');
+  // radiator
+  const rx = 640; for (let i = 0; i < 8; i++) rr(rx + i * 15, 290, 12, 82, 5, '#eae4da'); rr(rx - 4, 300, 126, 6, 3, '#d8d0c3'); rr(rx - 4, 360, 126, 6, 3, '#d8d0c3');
+  if (night) { const rg = g.createRadialGradient(rx + 60, 330, 10, rx + 60, 330, 140); rg.addColorStop(0, 'rgba(255,150,80,.18)'); rg.addColorStop(1, 'rgba(255,150,80,0)'); g.fillStyle = rg; g.fillRect(rx - 80, 200, 280, 260); }
+  // side table + radio
+  rr(215, 345, 100, 8, 2, '#6e4127'); g.fillStyle = '#6e4127'; g.fillRect(222, 353, 6, 32); g.fillRect(302, 353, 6, 32);
+  rr(228, 305, 72, 40, 8, '#b5543a'); rr(235, 312, 34, 26, 4, '#7a3524'); g.fillStyle = '#5c2618'; for (let i = 0; i < 5; i++) g.fillRect(238, 315 + i * 5, 28, 2);
+  rr(274, 314, 20, 10, 2, radioOn ? '#ffd27a' : '#e8d9b8'); g.fillStyle = '#5a2e1c'; g.font = 'bold 7px Georgia'; g.textAlign = 'center'; g.fillText('90.7', 284, 322);
+  ell(284, 334, 4, 4, '#3d1d12'); g.strokeStyle = '#3d1d12'; g.lineWidth = 2; g.beginPath(); g.moveTo(290, 305); g.lineTo(306, 280); g.stroke();
+  if (radioOn && !calm) { g.strokeStyle = 'rgba(90,40,20,.5)'; g.lineWidth = 1.5; for (let i = 0; i < 2; i++) { const yy = 300 - ((T * 18 + i * 14) % 28); g.beginPath(); g.moveTo(244, yy); g.quadraticCurveTo(249, yy - 4, 254, yy); g.quadraticCurveTo(259, yy + 4, 264, yy); g.stroke(); } }
+  // rug
+  ell(470, 505, 300, 58, '#a33d3d'); ell(470, 505, 280, 50, '#c8584a'); g.strokeStyle = '#e7b65a'; g.lineWidth = 3; g.beginPath(); g.ellipse(470, 505, 240, 40, 0, 0, 7); g.stroke(); ell(470, 505, 120, 18, '#b44a40');
+  // sunbeam
+  if (!night) {
+    const bx = beamX(), warm = 1 - s, col = `255,${Math.round(225 - 70 * warm)},${Math.round(150 - 90 * warm)}`;
+    g.fillStyle = `rgba(${col},${0.07 * s})`; g.beginPath(); g.moveTo(wx + 5, wy + 5); g.lineTo(wx + ww - 5, wy + 5); g.lineTo(bx + 105, 568); g.lineTo(bx - 80, 568); g.closePath(); g.fill();
+    g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = `rgba(${col},${0.30 * s + 0.05})`;
+    g.beginPath(); g.moveTo(bx - 40, 438); g.lineTo(bx + 75, 438); g.lineTo(bx + 100, 568); g.lineTo(bx - 75, 568); g.closePath(); g.fill();
+    g.strokeStyle = `rgba(${col},${0.25 * s})`; g.lineWidth = 6; g.beginPath(); g.moveTo(bx + 17, 438); g.lineTo(bx + 12, 568); g.moveTo(bx - 56, 503); g.lineTo(bx + 88, 503); g.stroke(); g.restore();
+  }
+}
+function drawBox(front) {
+  const x = BOXX - 65, y = GY - 85;
+  if (!front) { g.fillStyle = '#9c7445'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 25, y - 18); g.lineTo(x + 155, y - 18); g.lineTo(x + 130, y); g.fill();
+    g.fillStyle = '#c9a06a'; g.beginPath(); g.moveTo(x + 25, y - 18); g.lineTo(x + 10, y - 50); g.lineTo(x + 140, y - 46); g.lineTo(x + 155, y - 18); g.fill(); return; }
+  rr(x, y, 130, 92, 2, '#c49559'); g.fillStyle = '#d7ad72'; g.beginPath(); g.moveTo(x + 130, y); g.lineTo(x + 155, y - 18); g.lineTo(x + 155, y + 72); g.lineTo(x + 130, y + 92); g.fill();
+  g.fillStyle = '#b4874d'; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 20, y + 26); g.lineTo(x + 108, y + 26); g.lineTo(x + 130, y); g.fill();
+  g.fillStyle = 'rgba(90,55,25,.6)'; g.font = 'italic 11px Georgia'; g.textAlign = 'center'; g.fillText('MAYORAL OFFICE', x + 62, y + 60); g.fillText('(this side up)', x + 62, y + 74);
+}
+function head(hx, hy, sc, eyes, tilt = 0) {
+  g.save(); g.translate(hx, hy); g.scale(sc, sc); g.rotate(tilt);
+  for (const [a, b, c] of [[[-16, -10], [-17, -36], [-1, -18]], [[4, -19], [17, -35], [20, -8]]]) { g.fillStyle = FUR; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.lineTo(...c); g.fill(); }
+  g.fillStyle = PINK; g.beginPath(); g.moveTo(-13, -14); g.lineTo(-14, -29); g.lineTo(-5, -19); g.fill(); g.beginPath(); g.moveTo(8, -19); g.lineTo(15, -29); g.lineTo(16, -12); g.fill();
+  ell(0, 2, 24, 19, FUR); ell(5, 9, 11, 8, WHITE);
+  g.strokeStyle = FUR2; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); g.moveTo(-4, -8); g.lineTo(-2, -14); g.lineTo(1, -9); g.lineTo(4, -14); g.lineTo(6, -8); g.stroke();   // the M is for Mayor
+  for (const ex of [-7, 11]) {
+    if (eyes === 'open') { ell(ex, 0, 4.2, 5, '#f0b23a'); ell(ex + 0.6, 0, 1.3, 4.2, '#1c1a18'); ell(ex + 1.6, -1.8, 0.9, 0.9, '#fff'); }
+    else if (eyes === 'half') { ell(ex, 1, 4.2, 2.6, '#f0b23a'); g.fillStyle = FUR; g.fillRect(ex - 5, -4, 10, 4.5); ell(ex + .5, 1.4, 1.2, 1.8, '#1c1a18'); }
+    else { g.strokeStyle = '#2f2a28'; g.lineWidth = 1.6; g.beginPath(); g.arc(ex, -1, 4, .25, Math.PI - .25); g.stroke(); }
+  }
+  g.fillStyle = '#d98888'; g.beginPath(); g.moveTo(3, 5); g.lineTo(9, 5); g.lineTo(6, 8.5); g.fill();
+  g.strokeStyle = '#3a3330'; g.lineWidth = 1.1; g.beginPath(); g.moveTo(6, 8.5); g.quadraticCurveTo(4, 12, 1, 11); g.moveTo(6, 8.5); g.quadraticCurveTo(8, 12, 11, 11); g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = .8; g.beginPath();
+  for (const k of [-1, 0, 1]) { g.moveTo(12, 9 + k * 2); g.lineTo(34, 6 + k * 5); g.moveTo(-1, 9 + k * 2); g.lineTo(-22, 6 + k * 5); } g.stroke();
+  g.restore();
+}
+function tail(x0, y0, pts, w = 9) { g.strokeStyle = FUR; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(x0, y0); g.bezierCurveTo(...pts); g.stroke(); g.strokeStyle = FUR2; g.lineWidth = w; g.beginPath(); g.arc(pts[4], pts[5], 0.1, 0, 7); g.stroke(); }
+function sash(x0, y0, x1, y1) { g.strokeStyle = '#b2283a'; g.lineWidth = 7; g.lineCap = 'butt'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.strokeStyle = '#e4bf4f'; g.lineWidth = 1.2; g.stroke(); ell((x0 + x1) / 2 + 2, (y0 + y1) / 2 + 2, 5, 5, '#e4bf4f'); }
+function drawCat() {
+  const st = cat.state, sw = calm ? 0 : Math.sin(T * 1.4) * 0.35, fl = cat.flick > 0 ? Math.sin(T * 26) * 0.9 : 0;
+  // eyes depend on mood/purr
+  const blink = (T % 4.3) < 0.13 && !calm, eyes = blink ? 'closed' : cat.purr > 0.4 ? 'closed' : cat.purr > 0.1 || mood > 80 ? 'half' : 'open';
+  if (st === 'box') {
+    const y = GY - 85; head(BOXX - 2, y - 14, 1, (beamOn() && beamX() > 760) || T % 5 < 2.5 ? 'half' : 'open');
+    ell(BOXX - 18, y + 1, 8, 5, WHITE); ell(BOXX + 12, y + 1, 8, 5, WHITE);
+    if (cat.flick > 0 || cat.sulk > 0) tail(BOXX + 50, y + 2, [BOXX + 65, y - 10, BOXX + 70 + fl * 20, y - 30, BOXX + 58 + fl * 30 + sw * 12, y - 46]);
+    return;
+  }
+  g.save(); g.translate(cat.x, GY); g.scale(cat.dir, 1);
+  ell(0, 2, st === 'nap' || st === 'walk' || st === 'eat' ? 48 : 34, 6, 'rgba(40,20,10,.22)');
+  if (st === 'nap') {
+    const b = calm ? 1 : 1 + 0.035 * Math.sin(T * 2.3);
+    ell(0, -20, 45, 21 * b, FUR); g.strokeStyle = FUR2; g.lineWidth = 3; for (const k of [-18, -4, 10]) { g.beginPath(); g.arc(k, -10, 22 * b, -2.1, -1.4); g.stroke(); }
+    tail(-42, -8, [-30, 6, 15, 6, 34, -2], 9); ell(42, -4, 9, 5, WHITE);
+    head(32, -26 * b, 0.92, cat.purr > .1 || Math.random() > .002 ? 'closed' : 'half', 0.15);
+    if (cat.sash) sash(-10, -38, 10, -2);
+    if (!calm && cat.purr < 0.1) { g.fillStyle = 'rgba(60,45,80,.6)'; g.font = 'italic 14px Georgia'; for (let i = 0; i < 3; i++) { const p = (T * .5 + i / 3) % 1; g.globalAlpha = 1 - p; g.save(); g.scale(cat.dir, 1); g.fillText('z', cat.dir * (48 + p * 22), -50 - p * 40); g.restore(); } g.globalAlpha = 1; }
+  } else if (st === 'walk') {
+    const ph = calm ? 0 : T * 9;
+    tail(-36, -42, [-50, -60, -64, -76, -52 + sw * 8, -94]);
+    for (const [lx, o] of [[-26, 0], [-12, Math.PI], [18, Math.PI], [32, 0]]) { const s = Math.sin(ph + o) * 7; g.strokeStyle = FUR2; g.lineWidth = 8; g.lineCap = 'round'; g.beginPath(); g.moveTo(lx, -32); g.lineTo(lx + s, -4); g.stroke(); ell(lx + s + 2, -3, 6, 3.5, WHITE); }
+    ell(0, -40, 42, 18, FUR); g.strokeStyle = FUR2; g.lineWidth = 3; for (const k of [-20, -6, 8]) { g.beginPath(); g.moveTo(k, -56); g.lineTo(k + 3, -44); g.stroke(); }
+    if (cat.sash) sash(16, -56, 34, -26);
+    head(46, -58 + (calm ? 0 : Math.sin(ph * 2) * 1.2), 1, eyes);
+  } else if (st === 'eat') {
+    tail(-34, -10, [-56, -10, -62, -30, -54, -44]);
+    ell(0, -22, 36, 19, FUR); ell(22, -4, 7, 4, WHITE); ell(34, -4, 7, 4, WHITE); head(40, -18, 0.95, 'closed', 0.5);
+  } else {
+    // sit / play / groom
+    tail(-22, -8, [-56, -4, -62 + sw * 10 + fl * 30, -40, -46 + sw * 26 + fl * 40, -70 + sw * 10]);
+    ell(-8, -14, 21, 15, FUR); ell(0, -34, 25, 32, FUR); ell(10, -40, 11, 19, WHITE);
+    g.strokeStyle = FUR2; g.lineWidth = 3; for (const k of [-46, -34, -22]) { g.beginPath(); g.moveTo(-24, k); g.lineTo(-14, k + 2); g.stroke(); }
+    if (cat.sash) sash(-12, -58, 22, -14);
+    let pawUp = null;
+    if (st === 'play') { const tdx = Math.abs(ptr.x - cat.x), near = tdx < 95 && ptr.y > GY - 140; pawUp = near && !calm ? [24, -34 - Math.abs(Math.sin(T * 9)) * 26] : [22, -26]; }
+    if (st === 'groom') pawUp = [18, -64 + (calm ? 0 : Math.sin(T * 7) * 3)];
+    if (cat.paw > 0) pawUp = [28, -12 - cat.paw * 30];
+    ell(4, -3, 7, 4, WHITE); if (pawUp) { g.strokeStyle = FUR; g.lineWidth = 8; g.beginPath(); g.moveTo(14, -30); g.lineTo(...pawUp); g.stroke(); ell(pawUp[0], pawUp[1], 6, 5, WHITE); } else ell(17, -3, 7, 4, WHITE);
+    const refusing = bowl && bowl.amt > 0, up = st === 'play' ? -0.3 : refusing ? -0.35 : st === 'groom' ? 0.35 : 0;
+    head(10, -72, 1, st === 'groom' ? 'closed' : refusing ? 'closed' : eyes, up);
+  }
+  g.restore();
+}
+function drawBowl() {
+  if (!bowl) return; const x = bowl.x, y = GY + 4;
+  ell(x, y - 6, 22, 6, '#f1ece0'); g.fillStyle = '#e6dfd0'; g.beginPath(); g.moveTo(x - 22, y - 6); g.quadraticCurveTo(x, y + 14, x + 22, y - 6); g.fill();
+  g.fillStyle = '#4b7fae'; g.fillRect(x - 15, y - 1, 30, 2);
+  if (bowl.amt > 0) { ell(x, y - 6, 18 * Math.sqrt(bowl.amt), 4 * Math.sqrt(bowl.amt), '#e0913a'); if (!calm) { g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 1.5; for (const o of [-6, 6]) { g.beginPath(); for (let i = 0; i < 12; i++) g.lineTo(x + o + Math.sin(T * 3 + i * .6 + o) * 3, y - 12 - i * 2.2); g.stroke(); } } }
+}
+function drawToy() {
+  if (!toyOn || !ptr.inside) return; const px = ptr.x, py = ptr.y;
+  g.strokeStyle = 'rgba(80,60,40,.8)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(px - 30, 0); g.quadraticCurveTo(px - 10, py * 0.5, px, py - 14); g.stroke();
+  g.save(); g.translate(px, py); g.rotate(calm ? 0 : Math.sin(T * 5) * 0.25); g.fillStyle = '#3b2b22'; g.font = 'bold 38px Georgia'; g.textAlign = 'center'; g.fillText(';', 0, 12); g.restore();
+}
+function drawThought() {
+  if (!thought) return;
+  const b = cat.state === 'box' ? { x: BOXX - 40, y: GY - 150 } : { x: clamp(cat.x, 150, 810), y: GY - (cat.state === 'nap' ? 95 : 140) };
+  g.font = 'italic 15px Georgia'; const tw = g.measureText(thought.s).width + 26, bx = clamp(b.x - tw / 2, 8, W - tw - 8), by = b.y - 40;
+  g.globalAlpha = Math.min(1, thought.t * 2); g.fillStyle = 'rgba(255,252,244,.94)'; g.strokeStyle = 'rgba(90,60,40,.35)'; g.lineWidth = 1.5;
+  g.beginPath(); g.roundRect(bx, by, tw, 32, 16); g.fill(); g.stroke();
+  for (const [dx, dy, r] of [[0, 8, 5], [6, 20, 3]]) { g.beginPath(); g.arc(b.x + dx * (cat.dir || 1), b.y + dy - 6, r, 0, 7); g.fill(); g.stroke(); }
+  g.fillStyle = '#3b2b22'; g.textAlign = 'center'; g.fillText(thought.s, bx + tw / 2, by + 21); g.globalAlpha = 1;
+}
+function draw() {
+  drawRoom(); drawBox(false); drawBowl();
+  if (cat.state === 'box') { drawCat(); drawBox(true); } else { drawBox(true); drawCat(); }
+  const s = sun(), dark = !beamOn() ? 0.42 : (1 - s) * 0.22; if (dark > 0.01) { g.fillStyle = `rgba(25,20,45,${dark})`; g.fillRect(0, 0, W, H); }
+  drawThought(); drawToy();
+}
+function ui() {
+  $('fill').style.width = mood.toFixed(0) + '%';
+  $('moodWord').textContent = mood < 20 ? 'grumpy (formally)' : mood < 40 ? 'unimpressed' : mood < 60 ? 'dignified' : mood < 80 ? 'content' : 'blissful (purring)';
+  $('clock').textContent = fmtClock() + (beamOn() ? '' : ', the sunbeam has gone home');
+}
+let last = performance.now(), uiT = 0;
+function frame(now) { const dt = Math.min(0.1, (now - last) / 1000); last = now; step(dt); draw(); if ((uiT += dt) > .25) { uiT = 0; ui(); } requestAnimationFrame(frame); }
+setMute(muted); setCalm(calm); draw(); ui(); requestAnimationFrame(frame);
+window.__mittens = { step, draw, ui, cat, ptr, get mood() { return mood; }, setH: h => { simH = h; }, startDuty, get bowl() { return bowl; } };
+</script>
+</body>
+</html>
