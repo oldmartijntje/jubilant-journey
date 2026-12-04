@@ -37,6 +37,13 @@ if (process.argv.includes('--drill')) {
     'fa-omp': 'present. crowned itself Fire Marshal. nobody argued.', 'icon-horoscope': 'present. predicted this drill. smug about it.',
     'rune-push': 'present. pushed a stone into the fire exit. press Z.', 'snack-run': 'present. caught three snacks on the way out.',
     postcards: 'present. "wish you were here (outside, in the car park)".',
+    'lamp-society': 'present. reviewed the emergency lighting. four stars. "a little shouty".',
+    thunderstorm: 'present. asked if the alarm was thunder. it was not. stomped anyway.',
+    'goose-ministry': 'present. filed an incident report against the fire alarm (Article VII: noise).',
+    soiree: 'present. kept serving. the haiku was about smoke. there was no smoke.',
+    'moth-map': 'present. forecast a MOTHCANE over the car park. all moths accounted for.',
+    election: 'present. held a snap vote on whether to evacuate. a moth ballot was found.',
+    'snow-globe': 'present. got shaken on the way out. still settling.',
   };
   console.log('\n🚨 FIRE DRILL. This is a drill. Please proceed calmly to the car park (scratch/).\n');
   for (const e of exhibits) {
