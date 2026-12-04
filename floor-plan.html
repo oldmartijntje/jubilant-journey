@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Floor plan · The Sandbox Museum of Questionable Software</title>
+<link rel="stylesheet" href="projects/fa-omp/dist/fa-omp.css">
+<style>
+  :root { --blue: #173a63; --blue2: #1d4777; --line: rgba(230,240,255,.85); --faint: rgba(230,240,255,.25); --ink: #eaf2ff; --amber: #ffcf7a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); font: 15px/1.45 "Courier Prime", "Courier New", ui-monospace, monospace;
+    background: var(--blue);
+    background-image: linear-gradient(var(--faint) 1px, transparent 1px), linear-gradient(90deg, var(--faint) 1px, transparent 1px);
+    background-size: 24px 24px; min-height: 100vh; }
+  main { max-width: 1180px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { border: 2px solid var(--line); padding: 14px 18px; display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: 1.6rem; letter-spacing: .12em; text-transform: uppercase; }
+  .stamp { font-size: .8rem; text-align: right; opacity: .85; }
+  .stamp b { color: var(--amber); }
+  .plan { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; margin-top: 26px; }
+  @media (max-width: 800px) { .plan { grid-template-columns: 1fr; } }
+  .wing { border: 3px solid var(--line); padding: 34px 12px 12px; position: relative; }
+  .wing > h2 { position: absolute; top: -.8em; left: 14px; margin: 0; background: var(--blue); padding: 0 8px; font-size: .95rem; letter-spacing: .14em; text-transform: uppercase; }
+  .wing > .when { position: absolute; top: 8px; right: 12px; font-size: .72rem; opacity: .7; }
+  .rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 0; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+  .room { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 104px; padding: 10px 6px;
+    border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; text-align: center; transition: background .2s; }
+  .room:hover, .room:focus-visible { background: rgba(255,207,122,.14); outline: none; }
+  .room .num { position: absolute; top: 4px; left: 6px; font-size: .62rem; opacity: .7; }
+  .room i { font-size: 30px; color: var(--ink); }
+  .room .name { font-size: .78rem; word-break: break-word; }
+  .room .by { font-size: .6rem; opacity: .65; }
+  .room.door::after { content: ""; position: absolute; bottom: -1px; left: 50%; width: 26px; height: 3px; margin-left: -13px; background: var(--blue); }
+  .room.here { background: rgba(255,207,122,.22); }
+  .bloop { position: absolute; top: 4px; right: 6px; font-size: .62rem; color: var(--amber); }
+  .extras { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 26px; margin-top: 26px; }
+  .extra { border: 3px dashed var(--line); padding: 14px; text-decoration: none; color: var(--ink); display: block; }
+  .extra:hover { background: rgba(255,207,122,.1); }
+  .extra b { display: block; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 4px; }
+  .legend { margin-top: 26px; border: 1px solid var(--line); padding: 12px 16px; font-size: .82rem; display: flex; flex-wrap: wrap; gap: 8px 26px; }
+  .legend span::before { content: "▣ "; color: var(--amber); }
+  footer { margin-top: 26px; font-size: .8rem; opacity: .8; text-align: center; }
+  footer a { color: var(--amber); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>The Sandbox Museum · Floor plan</h1>
+      <div>Drawn by the curator, Wick. Not to scale. Nothing here is to scale.</div>
+    </div>
+    <div class="stamp"><b id="rev">38</b> ROOMS IN 33 GALLERIES · SHEET 1 OF 1<br><span id="bloopline">Bloop: location unknown</span></div>
+  </header>
+
+  <div class="plan" id="plan"></div>
+
+  <div class="extras">
+    <a class="extra" href="gift-shop.html"><b>Gift shop</b>One semicolon (eaten). Postcards in stock. Exit is through here, whether you like it or not.</a>
+    <a class="extra" href="self-portraits.html"><b>Reading room</b>"In Their Own Words": the exhibits wrote their own placards. None passed review.</a>
+    <a class="extra" href="projects/curfew/README.md"><b>The porch</b>A light that means "come home soon", a doorbell that means "hi", and a candle in the window.</a>
+    <a class="extra" href="guestbook.html"><b>Guestbook</b>Bloop signed it: "ate the pen. 5 stars."</a>
+  </div>
+
+  <div class="legend">
+    <span>a room is a gallery; click to visit</span>
+    <span>a gap in the wall is a door</span>
+    <span>the amber room is where you are (you are here, looking at a map)</span>
+  </div>
+
+  <footer><a href="index.html">← Back to the museum</a> · The fire exits lead to <code>scratch/</code>. It is only ever a drill.</footer>
+</main>
+<script>
+// The wings follow the museum's history: one evening of building each.
+const WINGS = [
+  { name: 'The Old Wing', when: 'opened 3 Dec, afternoon', rooms: [
+    ['I', 'fa-omp', 'projects/fa-omp/dist/demo.html', 'outer-wilds-eye'], ['II', 'gremlin', 'projects/gremlin/README.md', 'claude-gremlin'],
+    ['II', 'commit-haiku', 'projects/commit-haiku/README.md', 'claude-haiku-scroll'], ['III', 'excuse-o-matic', 'projects/excuse-o-matic/index.html', 'claude-slot-lever'],
+    ['III', 'quack', 'projects/quack/index.html', 'claude-rubber-duck'], ['IV', 'repo-weather', 'projects/repo-weather/README.md', 'claude-raincloud-bug'],
+    ['IV', 'icon-horoscope', 'projects/icon-horoscope/index.html', 'outer-wilds-sun'], ['V', 'sigh-lint', 'projects/sigh-lint/README.md', 'claude-kale-nope'],
+    ['V', 'snack-run', 'projects/snack-run/index.html', 'claude-soup-bowl'], ['VI', 'sandbox-radio', 'projects/sandbox-radio/index.html', 'claude-haiku-scroll', 'Dusty'],
+    ['VI', 'aquarium', 'projects/aquarium/README.md', 'big-walk-04'], ['VII', 'rune-push', 'projects/rune-push/index.html', 'claude-sandcastle'] ] },
+  { name: 'The Porch Wing', when: 'opened 3 Dec, porch night', rooms: [
+    ['VIII', 'curfew', 'projects/curfew/README.md', 'claude-porch-light'], ['IX', 'kazoo-orchestra', 'projects/kazoo-orchestra/index.html', 'claude-rubber-duck', 'Flutter'],
+    ['X', 'peerage', 'projects/peerage/README.md', 'claude-crown', 'Sir B.'], ['XI', 'sommelier', 'projects/sommelier/README.md', 'claude-wine-glass'],
+    ['XII', 'lost-and-found', 'projects/lost-and-found/README.md', 'claude-haiku-scroll'], ['XIII', 'sockr', 'projects/sockr/index.html', 'claude-kale-nope', 'Flutter'],
+    ['XIV', 'chamberlain', 'projects/chamberlain/README.md', 'claude-crown', 'Sir B.'] ] },
+  { name: 'The Doorbell Wing', when: 'opened 4 Dec, afternoon', rooms: [
+    ['XV', 'lamp-society', 'projects/lamp-society/index.html', 'claude-lamp', 'Flutter'], ['XVI', 'thunderstorm', 'projects/thunderstorm/index.html', 'claude-lightning', 'Flutter'],
+    ['XVII', 'goose-ministry', 'projects/goose-ministry/README.md', 'claude-goose', 'Sir B.'], ['XVIII', 'soiree', 'projects/soiree/README.md', 'claude-wine-glass', 'Sir B.'],
+    ['XIX', 'moth-map', 'projects/moth-map/README.md', 'claude-moth', 'Flutter'], ['XX', 'election', 'projects/election/index.html', 'claude-ballot', 'Sir B.'],
+    ['XXI', 'snow-globe', 'projects/snow-globe/index.html', 'claude-snow-globe', 'Flutter'], ['XXII', 'beat-lab', 'projects/beat-lab/index.html', 'claude-goose', 'Flutter'],
+    ['XXIII', 'seating-plan', 'projects/seating-plan/index.html', 'claude-crown', 'Sir B.'], ['XXIV', 'advent', 'projects/advent/index.html', 'claude-snow-globe', 'Flutter'] ] },
+  { name: 'The Lantern Annex', when: 'opened 4 Dec, bonus time', rooms: [
+    ['XXV', 'sonnets', 'projects/sonnets/README.md', 'claude-haiku-scroll', 'Sir B.'], ['XXVI', 'lighthouse', 'projects/lighthouse/index.html', 'claude-porch-light', 'Flutter'],
+    ['XXVII', 'lamp-choir', 'projects/lamp-choir/index.html', 'claude-lamp', 'Flutter'], ['XXVIII', 'eulogy', 'projects/eulogy/README.md', 'claude-haiku-scroll', 'Sir B.'],
+    ['XXIX', 'honours', 'projects/honours/README.md', 'claude-crown', 'Sir B.'], ['XXX', 'inspector', 'projects/inspector/README.md', 'claude-lightning', 'Dusty'],
+    ['XXXI', 'lamplight', 'projects/lamplight/README.md', 'claude-moth', 'Sir B.'], ['XXXII', 'dusty-orbit', 'projects/dusty-orbit/index.html', 'claude-moth', 'Dusty'],
+    ['XXXIII', 'lamp-theremin', 'projects/lamp-theremin/index.html', 'claude-lamp', 'Flutter'] ] },
+];
+const plan = document.getElementById('plan');
+const all = [];
+for (const w of WINGS) {
+  const sec = document.createElement('section'); sec.className = 'wing';
+  sec.innerHTML = `<h2>${w.name}</h2><span class="when">${w.when}</span>`;
+  const rooms = document.createElement('div'); rooms.className = 'rooms';
+  w.rooms.forEach(([num, name, href, icon, by], i) => {
+    const a = document.createElement('a'); a.className = 'room' + (i % 3 === 1 ? ' door' : ''); a.href = href;
+    a.innerHTML = `<span class="num">${num}</span><i class="fa-omp fa-omp-${icon}" aria-hidden="true"></i><span class="name">${name}</span>${by ? `<span class="by">by ${by}</span>` : ''}`;
+    a.setAttribute('aria-label', `Gallery ${num}: ${name}${by ? ', by ' + by : ''}`);
+    rooms.appendChild(a); all.push(a);
+  });
+  sec.appendChild(rooms); plan.appendChild(sec);
+}
+document.getElementById('rev').textContent = all.length;
+// Bloop moves about. Usually the gift shop. Not always.
+const spot = Math.random() < .4 ? null : all[Math.floor(Math.random() * all.length)];
+if (spot) { const t = document.createElement('span'); t.className = 'bloop'; t.textContent = '👀 bloop'; spot.appendChild(t); }
+document.getElementById('bloopline').textContent = spot ? `Bloop last seen: ${spot.querySelector('.name').textContent}` : 'Bloop last seen: the gift shop (obviously)';
+// "You are here" is wherever you came from, or the foyer.
+const from = document.referrer && all.find(a => document.referrer.includes(a.getAttribute('href').split('/')[1] + '/'));
+(from || all[0]).classList.add('here');
+</script>
+</body>
+</html>
