@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Courtyard Bouncy Castle · Sandbox Museum</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #fdf1d8; font-family: "Trebuchet MS", system-ui, sans-serif; color: #3a2440; overflow: hidden; }
+  #wrap { display: flex; flex-direction: column; align-items: center; height: 100%; }
+  #bar { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; justify-content: center; padding: 6px 8px; }
+  #bar button { font: inherit; font-size: 13px; color: #3a2440; background: #fffaf0; border: 2px solid #e4a8c0; border-radius: 12px; padding: 3px 9px; cursor: pointer; }
+  #bar button:hover { border-color: #c2457a; }
+  #bar button[aria-pressed="true"] { background: #ffd34d; border-color: #c2457a; font-weight: bold; }
+  #bar b { font-size: 15px; margin-right: 4px; color: #c2457a; }
+  #bar .sep { width: 1px; height: 22px; background: #e4a8c0; margin: 0 3px; }
+  #pump { background: #bfe8ff !important; user-select: none; touch-action: none; }
+  #pump.on { background: #6cc4ff !important; }
+  canvas { display: block; width: min(98vw, calc((100vh - 84px) * 1200 / 760)); aspect-ratio: 1200 / 760; touch-action: none; cursor: crosshair; border-radius: 12px; box-shadow: 0 4px 18px rgba(90,40,70,.2); }
+  #msg { font-size: 14px; min-height: 20px; padding: 3px 10px; text-align: center; }
+  #back { position: fixed; left: 10px; bottom: 6px; font-size: 11px; color: #3a2440; opacity: .55; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="bar">
+    <b>The Bouncy Castle</b>
+    <span id="who"></span>
+    <span class="sep"></span>
+    <button id="pump" title="Hold to pump (or hold Space)">Pump (hold)</button>
+    <button id="partyBtn" aria-pressed="false">PARTY MODE</button>
+    <button id="clear">Everyone off</button>
+    <button id="mute" aria-pressed="false">Sound: on</button>
+  </div>
+  <canvas id="c" width="1200" height="760" aria-label="An inflatable bouncy castle in the museum courtyard. Click to drop the chosen resident onto it, click a resident to make it hop, click a leak to patch it. Hold the pump button or Space to inflate."></canvas>
+  <div id="msg" role="status">Pick a resident and click above the castle to drop them in. Shoes off, please.</div>
+</div>
+<a id="back" href="../../index.html">&larr; back to the museum</a>
+<script>
+"use strict";
+const cv = document.getElementById('c'), cx = cv.getContext('2d'), msgEl = document.getElementById('msg');
+const W = 1200, H = 760, GROUND = 700, FX0 = 240, FX1 = 960, N = 49, SP = (FX1 - FX0) / (N - 1), NODE_M = .5, G = 1400;
+const mq = matchMedia('(prefers-reduced-motion: reduce)'); let RM = mq.matches; mq.addEventListener?.('change', e => RM = e.matches);
+const d = new Float32Array(N), v = new Float32Array(N);
+const TYPES = {
+  gerald: { label: 'Gerald', m: 3, w: 70, h: 62, rest: .9, g: 1, hop: 1 },
+  bloop: { label: 'Bloop', m: 2, w: 56, h: 46, rest: .95, g: 1, hop: 1 },
+  duck: { label: 'Rubber duck', m: .8, w: 42, h: 38, rest: 1, g: 1, hop: 1 },
+  ghost: { label: 'Polite Ghost', m: .6, w: 52, h: 62, rest: .22, g: .1, drag: 1.4, hop: 0 },
+  semi: { label: ';', m: .4, w: 24, h: 50, rest: 1.05, g: 1, hop: 1 },
+  tram: { label: 'Tram No. 0', m: 140, w: 170, h: 84, rest: .03, g: 1, hop: 0 },
+};
+let air = 1, party = false, pumping = false, t = 0, leaks = [], patches = [], residents = [], parts = [], bubbles = [];
+let biteTimer = 20, chomp = null, shake = 0, pumpPh = 0, sel = 'gerald', idc = 0, msgT = 0;
+const rnd = (a, b) => a + Math.random() * (b - a), clamp = (x, a, b) => x < a ? a : x > b ? b : x;
+const say = s => { msgEl.textContent = s; msgT = 6; };
+const rest0 = () => 548 + (1 - air) * 78, wallTop = () => 330 + (1 - air) * 190;
+const dmax = () => GROUND - 14 - rest0();
+function surfAt(x) { const f = clamp((x - FX0) / SP, 0, N - 1.001), i = f | 0; return rest0() + d[i] + (d[i + 1] - d[i]) * (f - i); }
+const bubble = (r, text) => bubbles.push({ r, text, t: 1.6 });
+
+// ---------- UI ----------
+const who = document.getElementById('who');
+for (const k in TYPES) {
+  const b = document.createElement('button'); b.textContent = TYPES[k].label; b.dataset.k = k;
+  b.setAttribute('aria-pressed', k === sel); b.onclick = () => { sel = k; for (const o of who.children) o.setAttribute('aria-pressed', o.dataset.k === k); };
+  who.appendChild(b);
+}
+const pumpBtn = document.getElementById('pump');
+const setPump = on => { pumping = on; pumpBtn.classList.toggle('on', on); if (on) initAudio(); };
+pumpBtn.addEventListener('pointerdown', e => { e.preventDefault(); pumpBtn.setPointerCapture?.(e.pointerId); setPump(true); });
+for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) pumpBtn.addEventListener(ev, () => setPump(false));
+pumpBtn.addEventListener('keydown', e => { if (e.key === 'Enter') setPump(true); });
+pumpBtn.addEventListener('keyup', e => { if (e.key === 'Enter') setPump(false); });
+addEventListener('keydown', e => { if (e.code === 'Space' && !e.repeat) { e.preventDefault(); setPump(true); } });
+addEventListener('keyup', e => { if (e.code === 'Space') setPump(false); });
+const partyBtn = document.getElementById('partyBtn');
+partyBtn.onclick = () => {
+  initAudio(); party = !party; partyBtn.setAttribute('aria-pressed', party);
+  say(party ? 'PARTY MODE! Bounciness doubled. The trustees have been informed and are on their way.' : 'Party over. Somebody find a broom for the confetti.');
+  if (party) sfx.fanfare();
+};
+document.getElementById('clear').onclick = () => { residents = []; say('Everyone off! Bloop is sulking on the grass.'); };
+const muteBtn = document.getElementById('mute');
+const showMute = () => { muteBtn.textContent = 'Sound: ' + (muted ? 'off' : 'on'); muteBtn.setAttribute('aria-pressed', muted); };
+muteBtn.onclick = () => { muted = !muted; localStorage.setItem('bouncy-castle-muted', muted ? '1' : '0'); showMute(); initAudio(); if (master) master.gain.setTargetAtTime(muted ? 0 : .8, ac.currentTime, .05); };
+
+cv.addEventListener('pointerdown', e => {
+  initAudio();
+  const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height;
+  for (let i = 0; i < leaks.length; i++) if (Math.hypot(leaks[i].x - x, leaks[i].y - y) < 30) {
+    patches.push(leaks[i]); if (patches.length > 14) patches.shift(); leaks.splice(i, 1);
+    sfx.patch(); say(leaks.length ? 'Patched! More hissing elsewhere though...' : 'Patched! A sticking plaster with a little moth on it. Good as new-ish.'); return;
+  }
+  for (const o of residents) { const T = TYPES[o.type]; if (Math.abs(o.x - x) < T.w / 2 && Math.abs(o.y - y) < T.h / 2) { if (T.hop || o.type === 'ghost') { o.vy = -rnd(700, 1000) * (o.type === 'ghost' ? .4 : 1); o.vx += rnd(-120, 120); sfx.squeak(1); } else { say('The tram does not hop. The tram has never hopped.'); } return; } }
+  drop(sel, x, Math.min(y, 420));
+});
+function drop(type, x, y) {
+  const T = TYPES[type];
+  if (residents.length >= 22) residents.shift();
+  residents.push({ type, x: clamp(x, T.w / 2, W - T.w / 2), y: Math.max(y, -40), vx: 0, vy: 0, sq: 0, sqv: 0, contact: false, impact: 0, rt: 0, outT: 0, arm: false, lv: 0, id: idc++, face: Math.random() < .5 ? -1 : 1 });
+  const lines = { gerald: 'Gerald is on the castle. Gerald has opinions about altitude.', bloop: 'Bloop is aboard. Keep an eye on its teeth.', duck: 'Rubber duck deployed. Squeak readiness: maximum.', ghost: 'The Polite Ghost drifts in. "Sorry, is this seat taken?"', semi: 'A semicolon; it pauses, then bounces.', tram: 'Tram No. 0 has arrived at the bouncy castle. The bouncy castle regrets this.' };
+  say(lines[type]);
+}
+
+// ---------- simulation ----------
+function startBite() {
+  const bl = residents.filter(r => r.type === 'bloop' && r.contact);
+  const src = bl.length ? bl[(Math.random() * bl.length) | 0] : null;
+  const x = src ? clamp(src.x, FX0 + 20, FX1 - 20) : rnd(FX0 + 30, FX1 - 30);
+  chomp = { x, y: src ? surfAt(x) + 22 : rnd(645, 680), t: 0, src, done: false };
+  if (!src) say('Bloop is lurking near the castle with a hungry look...');
+}
+function step(dt) {
+  t += dt; if (msgT > 0) msgT -= dt;
+  if (pumping) {
+    air += .17 * dt; pumpPh += dt * 2.2;
+    if (pumpPh >= 1) { pumpPh -= 1; sfx.wheeze(); if (air >= 1) { sfx.squeak(.5); if (Math.random() < .3) say('It is FULL. The vinyl is squeaking in protest.'); } }
+  } else pumpPh = Math.max(0, pumpPh - dt * 2);
+  air = clamp(air - (.0075 + leaks.length * .028) * dt, 0, 1);
+  if (air < .25 && msgT <= 0) say('The castle is going floppy! Hold the pump (or Space).');
+  if (!chomp && air > .2) { biteTimer -= dt; if (biteTimer <= 0) { startBite(); biteTimer = rnd(22, 45); } }
+  if (chomp) {
+    chomp.t += dt; if (chomp.t > 1 && !chomp.done) { chomp.done = true; leaks.push({ x: chomp.x, y: chomp.y }); sfx.chomp(); say('CHOMP. Bloop bit the castle! Click the hissing leak to patch it.'); }
+    if (chomp.t > 1.8) chomp = null;
+  }
+  sfx.hiss(leaks.length);
+  const sub = 6, h = dt / sub;
+  for (let s = 0; s < sub; s++) { floorStep(h); for (const r of residents) residentStep(r, h); collide(); }
+  for (const r of residents) {
+    if (r.type === 'gerald' && r.arm && r.vy >= 0) { r.arm = false; if (r.lv > 700) { sfx.honk(); bubble(r, 'HONK!'); } }
+  }
+  for (const l of leaks) if (Math.random() < (RM ? .2 : .6)) parts.push({ x: l.x, y: l.y, vx: rnd(-40, 40), vy: rnd(-60, -20), life: .6, kind: 'puff' });
+  if (party) { const n = (RM ? 6 : 40) * dt + Math.random(); for (let i = 0; i < n; i++) parts.push({ x: rnd(0, W), y: -10, vx: rnd(-40, 40), vy: rnd(40, 120), a: rnd(0, 6), va: RM ? 0 : rnd(-8, 8), life: 6, kind: 'conf', c: `hsl(${rnd(0, 360) | 0},90%,60%)` }); }
+  for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; if (p.kind === 'conf') { p.a += p.va * dt; p.vx += Math.sin(t * 3 + p.y / 40) * (RM ? 0 : 30) * dt; if (p.y > GROUND + 20) p.life = 0; } }
+  parts = parts.filter(p => p.life > 0); if (parts.length > 700) parts.splice(0, parts.length - 700);
+  for (const b of bubbles) b.t -= dt; bubbles = bubbles.filter(b => b.t > 0 && residents.includes(b.r));
+  shake = Math.max(0, shake - dt * 30);
+}
+function floorStep(h) {
+  const K = 140 * (.12 + .88 * air), T = 2600 * (.3 + .7 * air), C = 2.2 + (1 - air) * 3, dm = dmax();
+  for (let i = 1; i < N - 1; i++) v[i] += (-K * d[i] - C * v[i] + T * (d[i - 1] + d[i + 1] - 2 * d[i])) * h;
+  for (let i = 1; i < N - 1; i++) { d[i] += v[i] * h; if (d[i] > dm) { d[i] = dm; if (v[i] > 0) v[i] = 0; } else if (d[i] < -70) { d[i] = -70; if (v[i] < 0) v[i] = 0; } }
+}
+function residentStep(r, h) {
+  const T = TYPES[r.type], hw = T.w / 2, hh = T.h / 2;
+  r.vy += G * T.g * h;
+  if (T.drag) { r.vx *= 1 - T.drag * h; r.vy *= 1 - T.drag * h; r.vy += Math.sin(t * 2 + r.id) * 40 * h; }
+  r.vx *= 1 - .2 * h; r.x += r.vx * h; r.y += r.vy * h;
+  const inside = r.x > FX0 - 20 && r.x < FX1 + 20, wt = wallTop();
+  let contact = false, sv = 0;
+  if (inside) {
+    if (r.y + hh > wt - 10) {
+      if (r.x - hw < FX0) { r.x = FX0 + hw; if (r.vx < 0) { if (r.vx < -150) sfx.squeak(.6); r.vx = -r.vx * .6; } }
+      if (r.x + hw > FX1) { r.x = FX1 - hw; if (r.vx > 0) { if (r.vx > 150) sfx.squeak(.6); r.vx = -r.vx * .6; } }
+    }
+    const fw = Math.max(hw * .8, SP * 1.5), i0 = Math.max(1, Math.ceil((r.x - fw - FX0) / SP)), i1 = Math.min(N - 2, Math.floor((r.x + fw - FX0) / SP));
+    let sw = 0, db = 0, vb = 0;
+    for (let i = i0; i <= i1; i++) { const w = 1.05 - Math.abs(FX0 + i * SP - r.x) / fw; sw += w; db += w * d[i]; vb += w * v[i]; }
+    if (sw > 0) {
+      db /= sw; vb /= sw; const surf = rest0() + db;
+      if (r.y + hh > surf) {
+        contact = true; sv = vb;
+        if (!r.contact) r.impact = Math.max(0, r.vy - vb), r.rt = 0;
+        r.y = surf - hh;
+        const M = sw * NODE_M, j = (r.vy - vb) * T.m * M / (T.m + M);
+        r.vy -= j / T.m;
+        for (let i = i0; i <= i1; i++) { const w = 1.05 - Math.abs(FX0 + i * SP - r.x) / fw; v[i] += j * (w / sw) / NODE_M; }
+        r.vx += (d[i1] - d[i0]) / ((i1 - i0 || 1) * SP) * G * .7 * h;
+        r.vx *= 1 - 1.2 * h;
+        if (r.impact > 900 && r.type === 'tram' && !r.thud) { r.thud = 1; sfx.thud(); shake = RM ? 0 : 10; say('THOOMPH. The tram has flattened the floor. Everyone is sliding into the tram-shaped dent.'); }
+        r.rt += h;
+        if (T.hop && r.rt > .35 + (r.id % 5) * .12 && Math.abs(r.vy) < 200 && air > .15) r.vy = -rnd(380, 720) * (.5 + .5 * air), r.rt = -1;
+      }
+    }
+  } else {
+    if (r.y + hh > wt && r.x + hw > 200 && r.x < 600) { r.x = 200 - hw; r.vx = -Math.abs(r.vx) * .5; }
+    if (r.y + hh > wt && r.x - hw < 1000 && r.x > 600) { r.x = 1000 + hw; r.vx = Math.abs(r.vx) * .5; }
+    if (r.y + hh > GROUND) {
+      r.y = GROUND - hh; if (r.vy > 250) { r.vy = -r.vy * .3; sfx.boing(r.vy * -2, T.m, .4); } else r.vy = 0;
+      r.vx *= 1 - 4 * h; r.outT += h;
+      if (r.outT > 2.2 && (T.hop || r.type === 'ghost')) {
+        r.outT = 0; const ghost = r.type === 'ghost';
+        r.vy = ghost ? -260 : -1250; r.vx = clamp((rnd(450, 750) - r.x) / (ghost ? 3 : 1.75), -500, 500);
+        if (Math.random() < .5) bubble(r, ghost ? 'pardon me...' : r.type === 'gerald' ? 'honk (re-entry)' : 'again!');
+      }
+    }
+  }
+  if (r.x < hw) { r.x = hw; r.vx = Math.abs(r.vx); } if (r.x > W - hw) { r.x = W - hw; r.vx = -Math.abs(r.vx); }
+  if (r.contact && !contact && r.vy < 0) {
+    const boost = T.rest * (.55 + .45 * air) * (1 + .035 * Math.min(residents.length, 20)) * (party ? 2 : 1);
+    const launch = Math.min(Math.max(-r.vy, r.impact * boost), party ? 2000 : 1600);
+    r.vy = -launch; r.arm = true; r.lv = launch;
+    if (r.impact > 140) {
+      sfx.boing(r.impact, T.m, T.drag ? .3 : 1);
+      if (r.type === 'duck') sfx.squeak(1.6);
+      if (r.type === 'ghost' && Math.random() < .5) bubble(r, ['sorry!', 'oh dear, sorry', 'pardon!'][r.id % 3]);
+      if (r.type === 'semi' && Math.random() < .25) bubble(r, ';)');
+      if (Math.random() < .12) sfx.squeak(.8);
+    }
+    r.impact = 0;
+  }
+  r.contact = contact;
+  const target = contact ? clamp(Math.max(0, sv) / 1300 + .05, 0, .42) : -clamp(Math.abs(r.vy) / 2600, 0, .22);
+  r.sqv += (target - r.sq) * 380 * h - r.sqv * 13 * h; r.sq += r.sqv * h; r.sq = clamp(r.sq, -.3, .5);
+}
+function collide() {
+  for (let i = 0; i < residents.length; i++) for (let j = i + 1; j < residents.length; j++) {
+    const a = residents[i], b = residents[j], A = TYPES[a.type], B = TYPES[b.type];
+    const ra = (A.w + A.h) / 4.2, rb = (B.w + B.h) / 4.2, dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy) || .01, ov = ra + rb - dist;
+    if (ov <= 0) continue;
+    const nx = dx / dist, ny = dy / dist, im = 1 / A.m + 1 / B.m, k = ov / im;
+    a.x -= nx * k / A.m; a.y -= ny * k / A.m; b.x += nx * k / B.m; b.y += ny * k / B.m;
+    const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+    if (rv < 0) { const jj = -1.7 * rv / im; a.vx -= jj * nx / A.m; a.vy -= jj * ny / A.m; b.vx += jj * nx / B.m; b.vy += jj * ny / B.m; if (rv < -300) sfx.squeak(.9); }
+  }
+}
+
+// ---------- drawing ----------
+const wob = (k = 1) => RM ? 0 : Math.sin(t * 3.1 * k) * (1 - air) * (1 - air);
+function blob(x, y, w, h, r) { cx.beginPath(); cx.roundRect(x, y, w, h, r); cx.fill(); }
+function turret(x, base, height, wd, c1, c2, side) {
+  const segs = 6, sh = height / segs, droop = (1 - air) * .16 * side + wob(1.3) * .08 * side;
+  cx.save(); cx.translate(x, base);
+  for (let i = 0; i < segs; i++) {
+    cx.rotate(droop * (i / segs));
+    cx.fillStyle = i % 2 ? c2 : c1; blob(-wd / 2, -sh - 2, wd, sh + 6, wd * .35);
+    cx.fillStyle = 'rgba(255,255,255,.25)'; blob(-wd / 2 + 6, -sh + 2, wd * .18, sh - 4, 5);
+    cx.translate(0, -sh);
+  }
+  cx.rotate(droop * 1.5);
+  cx.fillStyle = c2; cx.beginPath(); cx.moveTo(-wd / 2 - 8, 4); cx.quadraticCurveTo(-wd * .2, -wd * .5, side * (1 - air) * 18, -wd * 1.1); cx.quadraticCurveTo(wd * .2, -wd * .5, wd / 2 + 8, 4); cx.closePath(); cx.fill();
+  const fx = side * (1 - air) * 18, fy = -wd * 1.1;
+  cx.strokeStyle = '#6b4a2a'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(fx, fy); cx.lineTo(fx, fy - 34); cx.stroke();
+  cx.fillStyle = party ? `hsl(${(t * 200) % 360},90%,60%)` : '#ff5aa0'; cx.beginPath(); const fl = RM ? 0 : Math.sin(t * 6 + x) * 4;
+  cx.moveTo(fx, fy - 34); cx.quadraticCurveTo(fx + 14, fy - 30 + fl, fx + 26, fy - 26); cx.lineTo(fx, fy - 18); cx.fill();
+  cx.restore();
+}
+function drawCastle() {
+  const r0 = rest0(), wt = wallTop(), s = 1 - air;
+  turret(420, r0, r0 - wt + 60, 58, '#3a8be8', '#ffcc33', -1); turret(780, r0, r0 - wt + 60, 58, '#3a8be8', '#ffcc33', 1);
+  // back wall with puffy crenellations
+  const topY = x => wt + s * 46 * Math.sin(Math.PI * (x - FX0) / (FX1 - FX0)) + wob() * 10 * Math.sin(x / 70 + t * 4);
+  cx.fillStyle = '#e8443a'; cx.beginPath(); cx.moveTo(FX0, r0 + 10);
+  for (let x = FX0; x <= FX1; x += 20) cx.lineTo(x, topY(x)); cx.lineTo(FX1, r0 + 10); cx.fill();
+  for (let x = FX0 + 10; x < FX1; x += 60) { cx.fillStyle = (x / 60 | 0) % 2 ? '#ffcc33' : '#e8443a'; blob(x, topY(x) - 30 + s * 14, 40, 40, 14); }
+  cx.fillStyle = '#ffcc33'; cx.fillRect(FX0, topY(FX0) + 24 + s * 20, FX1 - FX0, 16);
+  // netted arch window
+  const ax = 600, ay = (wt + r0) / 2 + 10, aw = 230, ah = Math.max(40, (r0 - wt) * .45);
+  cx.save(); cx.beginPath(); cx.ellipse(ax, ay, aw / 2, ah, 0, Math.PI, 0); cx.lineTo(ax + aw / 2, ay + ah * .4); cx.lineTo(ax - aw / 2, ay + ah * .4); cx.closePath();
+  cx.fillStyle = 'rgba(190,230,255,.55)'; cx.fill(); cx.clip(); cx.strokeStyle = 'rgba(255,255,255,.7)'; cx.lineWidth = 1.5;
+  for (let k = -300; k < 300; k += 16) { cx.beginPath(); cx.moveTo(ax + k, ay - ah); cx.lineTo(ax + k + 200, ay + ah); cx.moveTo(ax + k, ay - ah); cx.lineTo(ax + k - 200, ay + ah); cx.stroke(); }
+  cx.restore();
+  // floor (the soft-body bit) + base
+  cx.beginPath(); cx.moveTo(200, r0 + 10);
+  for (let i = 0; i < N; i++) cx.lineTo(FX0 + i * SP, r0 + d[i]);
+  cx.lineTo(1000, r0 + 10); cx.lineTo(1000, GROUND); cx.lineTo(200, GROUND); cx.closePath();
+  cx.fillStyle = '#4cc26b'; cx.fill();
+  cx.beginPath(); for (let i = 0; i < N; i++) cx.lineTo(FX0 + i * SP, r0 + d[i] + 7);
+  cx.strokeStyle = '#2f8bd8'; cx.lineWidth = 14; cx.lineJoin = 'round'; cx.stroke();
+  cx.strokeStyle = 'rgba(255,255,255,.35)'; cx.lineWidth = 3; cx.beginPath(); for (let i = 0; i < N; i++) cx.lineTo(FX0 + i * SP, r0 + d[i] + 3); cx.stroke();
+  for (let k = 0; k < 3; k++) { const y = GROUND - 14 - k * 18 - s * k * 4; cx.strokeStyle = 'rgba(0,60,20,.18)'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(208, y); for (let x = 208; x <= 992; x += 24) cx.lineTo(x, y + wob() * 4 * Math.sin(x / 50 + t * 5)); cx.stroke(); }
+  // side walls
+  for (const [x0, side] of [[200, -1], [FX1, 1]]) {
+    const top = wt + 70 + s * 30;
+    cx.save(); cx.translate(x0 + 20, r0 + 20); cx.rotate(side * s * .07 + wob(1.7) * .05 * side);
+    cx.fillStyle = '#ffcc33'; blob(-20, top - r0 - 20, 40, r0 - top + 10, 18); cx.fillStyle = '#e8443a'; blob(-22, top - r0 - 34, 44, 34, 17); cx.restore();
+  }
+  turret(200, GROUND, GROUND - wt + 30, 78, '#e8443a', '#ffcc33', -1); turret(1000, GROUND, GROUND - wt + 30, 78, '#e8443a', '#ffcc33', 1);
+  // pump
+  const pc = pumping ? Math.abs(Math.sin(pumpPh * Math.PI)) : 0;
+  cx.strokeStyle = '#555'; cx.lineWidth = 8; cx.beginPath(); cx.moveTo(110, GROUND - 14); cx.bezierCurveTo(140, GROUND + 6, 170, GROUND - 10, 205, GROUND - 30); cx.stroke();
+  cx.fillStyle = '#c23b5a'; blob(60, GROUND - 30 + pc * 14, 60, 30 - pc * 14, 8);
+  for (let k = 0; k < 3; k++) { cx.strokeStyle = '#8a2240'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(62, GROUND - 22 + pc * 14 + k * (8 - pc * 4)); cx.lineTo(118, GROUND - 22 + pc * 14 + k * (8 - pc * 4)); cx.stroke(); }
+  cx.fillStyle = '#444'; blob(52, GROUND - 4, 76, 8, 3); cx.fillStyle = '#3a2440'; cx.font = 'bold 13px Trebuchet MS'; cx.textAlign = 'center'; cx.fillText('PUMP', 90, GROUND + 26);
+  // leaks + patches + Bloop chomping
+  for (const p of patches) { cx.save(); cx.translate(p.x, p.y); cx.rotate(.4); cx.fillStyle = '#f2cf9d'; blob(-16, -7, 32, 14, 5); cx.fillStyle = '#b8895a'; cx.fillRect(-4, -4, 8, 8); cx.restore(); }
+  for (const l of leaks) { cx.fillStyle = '#222'; cx.beginPath(); cx.ellipse(l.x, l.y, 6, 4, 0, 0, 7); cx.fill(); cx.strokeStyle = `rgba(255,255,255,${.5 + .5 * Math.sin(t * 8)})`; cx.lineWidth = 2; cx.beginPath(); cx.arc(l.x, l.y, 16, 0, 7); cx.stroke(); cx.fillStyle = '#3a2440'; cx.font = 'italic 12px Trebuchet MS'; cx.fillText('hssss', l.x, l.y - 20); }
+  if (chomp && !chomp.src) { const open = Math.sin(chomp.t * 18) > 0; cx.save(); cx.translate(chomp.x, chomp.y + 22); drawBloop(1, open); cx.restore(); }
+}
+function drawBloop(f, open) {
+  cx.fillStyle = '#5fd17a'; cx.beginPath(); cx.ellipse(0, 0, 28, 23, 0, 0, 7); cx.fill();
+  cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(-9, -7, 7, 0, 7); cx.arc(10, -7, 7, 0, 7); cx.fill();
+  cx.fillStyle = '#222'; cx.beginPath(); cx.arc(-8 + f * 2, -6, 3.2, 0, 7); cx.arc(11 + f * 2, -6, 3.2, 0, 7); cx.fill();
+  cx.fillStyle = '#2a5e35'; cx.beginPath(); cx.ellipse(0, 8, 11, open ? 7 : 2, 0, 0, 7); cx.fill();
+  if (open) { cx.fillStyle = '#fff'; cx.fillRect(-7, 2, 4, 4); cx.fillRect(3, 2, 4, 4); }
+}
+function drawResident(r) {
+  const T = TYPES[r.type], k = RM ? .35 : 1, sy = 1 - r.sq * k, sx = 1 + r.sq * k * .8;
+  cx.save(); cx.translate(r.x, r.y + T.h / 2); cx.scale(sx, sy); cx.translate(0, -T.h / 2);
+  const f = r.vx > 20 ? 1 : r.vx < -20 ? -1 : r.face; r.face = f;
+  if (r.type === 'gerald') {
+    cx.scale(f, 1);
+    cx.fillStyle = '#fff'; cx.beginPath(); cx.ellipse(-6, 12, 30, 19, 0, 0, 7); cx.fill();
+    cx.strokeStyle = '#fff'; cx.lineWidth = 11; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(14, 6); cx.quadraticCurveTo(26, -8, 18, -22); cx.stroke();
+    cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(19, -24, 9, 0, 7); cx.fill();
+    cx.fillStyle = '#ff9a1f'; cx.beginPath(); cx.moveTo(26, -27); cx.lineTo(40, -22); cx.lineTo(26, -19); cx.fill();
+    cx.fillStyle = '#222'; cx.beginPath(); cx.arc(21, -26, 2.2, 0, 7); cx.fill();
+    cx.strokeStyle = '#ccc'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(-28, 8); cx.quadraticCurveTo(-10, 0, 4, 12); cx.stroke();
+    cx.fillStyle = '#ff9a1f'; cx.fillRect(-12, 29, 5, 3); cx.fillRect(0, 29, 5, 3);
+  } else if (r.type === 'bloop') { drawBloop(f, !r.contact); }
+  else if (r.type === 'duck') {
+    cx.scale(f, 1);
+    cx.fillStyle = '#ffd52e'; cx.beginPath(); cx.ellipse(-2, 8, 20, 12, 0, 0, 7); cx.arc(8, -6, 10, 0, 7); cx.fill();
+    cx.fillStyle = '#ff8a1f'; cx.beginPath(); cx.ellipse(20, -4, 7, 3.5, 0, 0, 7); cx.fill();
+    cx.fillStyle = '#222'; cx.beginPath(); cx.arc(11, -9, 2, 0, 7); cx.fill();
+    cx.fillStyle = '#f2b800'; cx.beginPath(); cx.ellipse(-6, 6, 9, 5, -.3, 0, 7); cx.fill();
+  } else if (r.type === 'ghost') {
+    cx.globalAlpha = .82; cx.fillStyle = '#f4f6ff'; cx.beginPath(); cx.moveTo(-24, 28); cx.lineTo(-24, -6); cx.arc(0, -6, 24, Math.PI, 0); cx.lineTo(24, 28);
+    for (let i = 0; i < 4; i++) cx.quadraticCurveTo(18 - i * 12, 20 + (RM ? 0 : Math.sin(t * 5 + i) * 4), 12 - i * 12, 28);
+    cx.fill(); cx.globalAlpha = 1; cx.fillStyle = '#3a3a5a'; cx.beginPath(); cx.arc(-8, -6, 3, 0, 7); cx.arc(8, -6, 3, 0, 7); cx.fill();
+    cx.strokeStyle = '#3a3a5a'; cx.lineWidth = 2; cx.beginPath(); cx.arc(0, 4, 5, .2, Math.PI - .2); cx.stroke();
+    cx.fillStyle = 'rgba(255,140,170,.5)'; cx.beginPath(); cx.arc(-14, 2, 4, 0, 7); cx.arc(14, 2, 4, 0, 7); cx.fill();
+  } else if (r.type === 'semi') {
+    cx.fillStyle = '#2b1d33'; cx.beginPath(); cx.arc(0, -14, 8, 0, 7); cx.fill();
+    cx.beginPath(); cx.arc(0, 8, 8, 0, 7); cx.fill(); cx.beginPath(); cx.moveTo(4, 10); cx.quadraticCurveTo(6, 22, -6, 26); cx.lineTo(-2, 12); cx.fill();
+  } else if (r.type === 'tram') {
+    cx.fillStyle = '#c8202e'; blob(-85, -30, 170, 62, 12); cx.fillStyle = '#f7e7c4'; cx.fillRect(-85, -2, 170, 10);
+    cx.fillStyle = '#bfe3ff'; for (let i = 0; i < 5; i++) blob(-74 + i * 31, -22, 24, 18, 4);
+    cx.fillStyle = '#222'; for (const wx of [-55, 55]) { cx.beginPath(); cx.arc(wx, 34, 9, 0, 7); cx.fill(); }
+    cx.strokeStyle = '#333'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(-20, -30); cx.lineTo(0, -44); cx.lineTo(20, -30); cx.stroke();
+    cx.fillStyle = '#fff'; cx.font = 'bold 14px Trebuchet MS'; cx.textAlign = 'center'; cx.fillText('0', 0, 24);
+  }
+  cx.restore();
+  if (r.y < -T.h / 2) { cx.fillStyle = '#c2457a'; cx.beginPath(); cx.moveTo(r.x, 6); cx.lineTo(r.x - 8, 20); cx.lineTo(r.x + 8, 20); cx.fill(); }
+}
+function draw() {
+  cx.save(); if (shake) cx.translate(rnd(-shake, shake), rnd(-shake, shake));
+  const sky = cx.createLinearGradient(0, 0, 0, GROUND);
+  if (party && !RM) { const hue = (t * 40) % 360; sky.addColorStop(0, `hsl(${hue},70%,72%)`); sky.addColorStop(1, `hsl(${(hue + 60) % 360},80%,85%)`); }
+  else { sky.addColorStop(0, party ? '#f2b3e0' : '#9fd7ff'); sky.addColorStop(1, '#fff3d6'); }
+  cx.fillStyle = sky; cx.fillRect(-20, -20, W + 40, GROUND + 20);
+  cx.fillStyle = '#d9c3a3'; cx.fillRect(-20, 330, W + 40, GROUND - 330); cx.fillStyle = 'rgba(120,90,60,.15)';
+  for (let x = 0; x < W; x += 60) for (let y = 345; y < GROUND; y += 40) cx.fillRect(x + ((y / 40) % 2) * 30, y, 56, 36);
+  cx.fillStyle = '#7cc76a'; cx.fillRect(-20, GROUND, W + 40, H - GROUND + 20); cx.fillStyle = '#5fae55'; for (let x = 0; x < W; x += 14) cx.fillRect(x, GROUND, 3, 6 + (x * 7) % 9);
+  if (party) { cx.strokeStyle = '#7a5a8a'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(0, 60); cx.quadraticCurveTo(W / 2, 150, W, 60); cx.stroke();
+    for (let i = 1; i < 24; i++) { const x = i * W / 24, y = 60 + 90 * (1 - Math.pow(2 * i / 24 - 1, 2)) / 2 + 4; cx.fillStyle = `hsl(${i * 47 % 360},85%,${RM ? 60 : 50 + 15 * Math.sin(t * 6 + i)}%)`; cx.beginPath(); cx.moveTo(x - 12, y); cx.lineTo(x + 12, y); cx.lineTo(x, y + 22); cx.fill(); } }
+  drawCastle();
+  for (const r of residents) drawResident(r);
+  for (const p of parts) {
+    if (p.kind === 'puff') { cx.fillStyle = `rgba(255,255,255,${p.life})`; cx.beginPath(); cx.arc(p.x, p.y, 4 + (0.6 - p.life) * 14, 0, 7); cx.fill(); }
+    else { cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.fillStyle = p.c; cx.fillRect(-4, -2.5, 8, 5); cx.restore(); }
+  }
+  cx.font = 'bold 15px Trebuchet MS'; cx.textAlign = 'center';
+  for (const b of bubbles) { const x = b.r.x, y = b.r.y - TYPES[b.r.type].h / 2 - 22, w = cx.measureText(b.text).width + 16; cx.globalAlpha = Math.min(1, b.t * 2); cx.fillStyle = '#fff'; blob(x - w / 2, y - 18, w, 26, 10); cx.fillStyle = '#3a2440'; cx.fillText(b.text, x, y); cx.globalAlpha = 1; }
+  // air gauge
+  cx.fillStyle = 'rgba(255,255,255,.85)'; blob(16, 14, 210, 40, 12); cx.fillStyle = '#3a2440'; cx.textAlign = 'left'; cx.font = 'bold 14px Trebuchet MS'; cx.fillText('AIR', 28, 40);
+  cx.fillStyle = '#eee'; blob(64, 26, 148, 16, 8); cx.fillStyle = air > .5 ? '#4cc26b' : air > .25 ? '#ffb02e' : '#e8443a'; blob(64, 26, Math.max(10, 148 * air), 16, 8);
+  cx.fillStyle = '#3a2440'; cx.font = '12px Trebuchet MS'; cx.textAlign = 'right'; cx.fillText(`${residents.length} aboard${party ? ' · PARTY' : ''}${leaks.length ? ' · ' + leaks.length + ' leak' + (leaks.length > 1 ? 's' : '') : ''}`, 1184, 30);
+  cx.restore();
+}
+
+// ---------- sound (all Web Audio, nothing until first click) ----------
+let ac = null, master, sfxBus, musBus, hissGain, noiseBuf, muted = localStorage.getItem('bouncy-castle-muted') === '1', lastBoing = 0, lastSq = 0, musT = 0, musStep = 0;
+showMute();
+function initAudio() {
+  if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+  const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+  ac = new A(); const comp = ac.createDynamicsCompressor(); comp.connect(ac.destination);
+  master = ac.createGain(); master.gain.value = muted ? 0 : .8; master.connect(comp);
+  sfxBus = ac.createGain(); sfxBus.connect(master); musBus = ac.createGain(); musBus.gain.value = .2; musBus.connect(master);
+  noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const nd = noiseBuf.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  const hs = ac.createBufferSource(); hs.buffer = noiseBuf; hs.loop = true; const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3200;
+  hissGain = ac.createGain(); hissGain.gain.value = 0; hs.connect(hp).connect(hissGain).connect(sfxBus); hs.start();
+  musT = ac.currentTime + .15; setInterval(music, 60);
+}
+function env(g, t0, a, peak, dec) { g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(peak, t0 + a); g.gain.exponentialRampToValueAtTime(.0001, t0 + a + dec); }
+function osc(type, f, t0, dur, out) { const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t0); o.connect(out); o.start(t0); o.stop(t0 + dur + .05); return o; }
+function noise(t0, dur, out) { const s = ac.createBufferSource(); s.buffer = noiseBuf; s.connect(out); s.start(t0, Math.random()); s.stop(t0 + dur + .05); return s; }
+const live = () => ac && !muted && ac.state === 'running';
+const sfx = {
+  boing(imp, m, vol = 1) {
+    if (!live()) return; const t0 = ac.currentTime; if (t0 - lastBoing < .045) return; lastBoing = t0;
+    const f0 = clamp(560 - imp * .17 - Math.log2(1 + m) * 70, 60, 600), g = ac.createGain(); g.connect(sfxBus);
+    const o = osc('sine', f0 * 1.7, t0, .5, g); o.frequency.exponentialRampToValueAtTime(f0 * .7, t0 + .42);
+    const l = osc('sine', 15, t0, .5, ac.createGain()), lg = l.context.createGain(); l.disconnect(); l.connect(lg); lg.connect(o.frequency);
+    lg.gain.setValueAtTime(f0 * .3, t0); lg.gain.exponentialRampToValueAtTime(1, t0 + .45);
+    env(g, t0, .008, clamp(imp / 1500, .08, .45) * vol, .42);
+  },
+  squeak(p = 1) {
+    if (!live()) return; const t0 = ac.currentTime; if (t0 - lastSq < .08) return; lastSq = t0;
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 7; bp.frequency.value = 1300 * p; const g = ac.createGain(); bp.connect(g).connect(sfxBus);
+    const o = osc('sawtooth', 900 * p, t0, .16, bp); o.frequency.linearRampToValueAtTime(1500 * p, t0 + .05); o.frequency.linearRampToValueAtTime(1050 * p, t0 + .14);
+    env(g, t0, .01, .12, .13);
+  },
+  wheeze() {
+    if (!live()) return; const t0 = ac.currentTime, bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2.5;
+    bp.frequency.setValueAtTime(300, t0); bp.frequency.exponentialRampToValueAtTime(1500, t0 + .4); const g = ac.createGain(); bp.connect(g).connect(sfxBus);
+    noise(t0, .45, bp); env(g, t0, .08, .3, .35);
+    const g2 = ac.createGain(); g2.connect(sfxBus); const o = osc('triangle', 95, t0, .45, g2); o.frequency.linearRampToValueAtTime(150, t0 + .4); env(g2, t0, .05, .07, .38);
+  },
+  hiss(n) { if (ac) hissGain.gain.setTargetAtTime(muted ? 0 : Math.min(.1, n * .04), ac.currentTime, .1); },
+  honk() {
+    if (!live()) return; const t0 = ac.currentTime, bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 950; bp.Q.value = 1.8; const g = ac.createGain(); bp.connect(g).connect(sfxBus);
+    for (const f of [310, 317]) { const o = osc('sawtooth', f, t0, .3, bp); o.frequency.exponentialRampToValueAtTime(f * .88, t0 + .28); }
+    env(g, t0, .02, .45, .26);
+  },
+  thud() {
+    if (!live()) return; const t0 = ac.currentTime, g = ac.createGain(); g.connect(sfxBus); const o = osc('sine', 90, t0, .5, g); o.frequency.exponentialRampToValueAtTime(30, t0 + .45); env(g, t0, .01, .9, .45);
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 250; const g2 = ac.createGain(); lp.connect(g2).connect(sfxBus); noise(t0, .4, lp); env(g2, t0, .01, .6, .35);
+  },
+  chomp() {
+    if (!live()) return; const t0 = ac.currentTime;
+    for (let i = 0; i < 3; i++) { const g = ac.createGain(); g.connect(sfxBus); osc('square', 170 - i * 20, t0 + i * .11, .07, g); env(g, t0 + i * .11, .005, .12, .06); }
+  },
+  patch() {
+    if (!live()) return; const t0 = ac.currentTime, g = ac.createGain(); g.connect(sfxBus); const o = osc('sine', 500, t0, .2, g); o.frequency.exponentialRampToValueAtTime(1400, t0 + .12); env(g, t0, .005, .25, .16);
+  },
+  fanfare() { if (!live()) return; const t0 = ac.currentTime; [60, 64, 67, 72, 76, 79, 84].forEach((m, i) => note(m, t0 + i * .07, .18, .9)); },
+};
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+function note(m, t0, dur, vol = 1, bus = musBus) {
+  const f = mtof(m), g = ac.createGain(), lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2800; lp.connect(g).connect(bus);
+  const a = osc('square', f, t0, dur, lp), b = osc('triangle', f * 2, t0, dur, lp);
+  const vib = osc('sine', 6.2, t0, dur, ac.createGain()); vib.disconnect(); const vg = ac.createGain(); vg.gain.value = f * .008; vib.connect(vg); vg.connect(a.frequency); vg.connect(b.frequency);
+  g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.22 * vol, t0 + .012); g.gain.setValueAtTime(.18 * vol, t0 + dur * .6); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+}
+function plink(m, t0, vol) { const g = ac.createGain(); g.connect(musBus); osc('sine', mtof(m), t0, .4, g); env(g, t0, .004, .25 * vol, .35); }
+// "The Inflatable Waltz": original fairground calliope tune, 3/4, six eighths a bar
+const MEL = [[64, 67, 72, 0, 71, 72], [74, 72, 71, 0, 67, 0], [65, 69, 72, 0, 69, 65], [64, 0, 67, 0, 0, 0], [64, 67, 72, 0, 74, 76], [77, 76, 74, 0, 71, 0], [72, 71, 69, 0, 67, 66], [67, 0, 0, 0, 0, 0],
+  [76, 74, 72, 0, 67, 0], [69, 71, 72, 0, 77, 0], [76, 74, 72, 0, 64, 0], [65, 67, 69, 0, 71, 0], [72, 76, 79, 0, 76, 72], [69, 72, 77, 0, 74, 71], [72, 0, 67, 0, 64, 0], [60, 0, 0, 0, 0, 0]];
+const CH = { C: [48, 64, 67], G: [43, 62, 65], F: [41, 60, 69] }, PROG = 'CGFCCGFGCFCGCFCC';
+function music() {
+  if (!ac) return; if (muted || ac.state !== 'running') { musT = Math.max(musT, ac.currentTime + .1); return; }
+  const e = 60 / ((party ? 200 : 160) * 2);
+  while (musT < ac.currentTime + .25) {
+    const bar = (musStep / 6 | 0) % 16, pos = musStep % 6, m = MEL[bar][pos], ch = CH[PROG[bar]];
+    if (m) { let len = 1; while (pos + len < 6 && !MEL[bar][pos + len]) len++; note(m, musT, e * len * .92); if (party) plink(m + 12, musT, .7); }
+    if (pos === 0) { const g = ac.createGain(); g.connect(musBus); osc('triangle', mtof(ch[0]), musT, e * 1.6, g); env(g, musT, .01, .5, e * 1.5); }
+    if (pos === 2 || pos === 4) for (const c of ch.slice(1)) note(c - 12, musT, e * .8, .45);
+    musT += e; musStep++;
+  }
+}
+
+// ---------- loop ----------
+let last = performance.now();
+function frame(now) { const dt = Math.min(.033, (now - last) / 1000); last = now; step(dt); draw(); requestAnimationFrame(frame); }
+requestAnimationFrame(frame); draw();
+window.BOUNCY = { step, draw, drop, startBite, get state() { return { air, party, leaks: leaks.length, residents: residents.map(r => ({ type: r.type, x: Math.round(r.x), y: Math.round(r.y), vy: Math.round(r.vy) })), floorMin: Math.max(...d) }; }, setPump, setParty: p => { party = p; } };
+</script>
+</body>
+</html>
