@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Karaoke Booth — Sing Badly, Be Judged Worse</title>
+<link rel="stylesheet" href="../fa-omp/dist/fa-omp.css">
+<style>
+  :root {
+    --pink: #ff3fb4; --cyan: #33f0ff; --yellow: #ffe94a; --violet: #9b5cff;
+    --bg: #0b0614; --panel: #150b26;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: #f2e9ff;
+    font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+    background:
+      radial-gradient(circle at 20% 0%, #3a0f4a 0, transparent 45%),
+      radial-gradient(circle at 85% 10%, #0f2f4a 0, transparent 40%),
+      repeating-linear-gradient(45deg, #0e0819 0 14px, #120a20 14px 28px);
+    display: flex; flex-direction: column; align-items: center;
+  }
+  header { text-align: center; padding: 14px 10px 0; }
+  h1 {
+    margin: 0; font-size: clamp(1.6rem, 4vw, 2.6rem); letter-spacing: .08em;
+    color: #fff; text-transform: uppercase;
+    text-shadow: 0 0 4px #fff, 0 0 12px var(--pink), 0 0 26px var(--pink), 0 0 44px var(--pink);
+    animation: flicker 7s infinite;
+  }
+  @keyframes flicker { 0%,93%,97%,100% { opacity: 1 } 95% { opacity: .55 } 96% { opacity: .9 } }
+  header p { margin: 4px 0 0; color: var(--cyan); text-shadow: 0 0 8px var(--cyan); font-size: .95rem; }
+
+  .booth { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 18px; padding: 16px; width: min(1100px, 100%); }
+  @media (max-width: 780px) { .booth { grid-template-columns: 1fr; } }
+
+  .songbook {
+    background: var(--panel); border: 2px solid var(--violet); border-radius: 14px; padding: 12px;
+    box-shadow: 0 0 14px #9b5cff66, inset 0 0 20px #0008;
+  }
+  .songbook h2 { margin: 0 0 8px; font-size: 1rem; letter-spacing: .2em; color: var(--yellow); text-shadow: 0 0 8px #ffe94a88; text-transform: uppercase; }
+  .song {
+    display: block; width: 100%; text-align: left; margin: 0 0 8px; padding: 9px 10px;
+    background: #1e1135; color: inherit; border: 1px solid #ffffff22; border-radius: 10px;
+    font: inherit; cursor: pointer; transition: transform .1s, box-shadow .2s;
+  }
+  .song:hover, .song:focus-visible { transform: translateX(3px); box-shadow: 0 0 10px var(--cyan); outline: none; }
+  .song.playing { border-color: var(--pink); box-shadow: 0 0 14px var(--pink); }
+  .song b { display: block; color: #fff; }
+  .song small { color: #cbb6ff; }
+  .song .tag { float: right; font-size: .7rem; color: var(--cyan); border: 1px solid var(--cyan); border-radius: 6px; padding: 0 4px; margin-left: 4px; }
+  .controls { display: flex; gap: 8px; margin-top: 10px; }
+  .controls button {
+    flex: 1; padding: 8px; border-radius: 10px; font: inherit; cursor: pointer;
+    background: #2a1445; color: #fff; border: 1px solid var(--pink);
+  }
+  .controls button:hover { box-shadow: 0 0 10px var(--pink); }
+  .fine { font-size: .75rem; color: #a995cc; margin: 10px 0 0; line-height: 1.35; }
+
+  .stage { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .screen {
+    position: relative; overflow: hidden; border-radius: 18px; min-height: 330px;
+    background: radial-gradient(ellipse at 50% 40%, #1a0838 0, #07020f 75%);
+    border: 3px solid var(--cyan);
+    box-shadow: 0 0 18px var(--cyan), 0 0 50px #33f0ff44, inset 0 0 60px #000;
+    display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 22px 18px 40px;
+  }
+  .screen::after { /* scanlines */
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(0deg, #ffffff07 0 1px, transparent 1px 3px);
+  }
+  .now-title { position: absolute; top: 10px; left: 16px; right: 16px; display: flex; justify-content: space-between; font-size: .85rem; color: var(--cyan); text-shadow: 0 0 6px var(--cyan); }
+  .lyrics { width: 100%; text-align: center; position: relative; }
+  .line { font-size: clamp(1.2rem, 3.2vw, 2.1rem); font-weight: bold; min-height: 1.6em; margin: 6px 0; letter-spacing: .02em; }
+  .line.next { font-size: clamp(.95rem, 2.2vw, 1.35rem); opacity: .45; font-weight: normal; }
+  .w { color: #fff; transition: color .08s; position: relative; }
+  .w.sung { color: var(--pink); text-shadow: 0 0 10px var(--pink); }
+  .w.now { color: var(--yellow); text-shadow: 0 0 12px var(--yellow); }
+  .ball {
+    position: absolute; width: 16px; height: 16px; border-radius: 50%; left: 0; top: 0;
+    background: radial-gradient(circle at 35% 35%, #fff, var(--yellow) 45%, #c79a00);
+    box-shadow: 0 0 12px var(--yellow); opacity: 0; pointer-events: none; transform: translate(-50%, -50%);
+  }
+  .big { font-size: clamp(1.4rem, 4vw, 2.6rem); color: var(--yellow); text-shadow: 0 0 14px var(--yellow); }
+  .hint { color: #cbb6ff; font-size: 1rem; margin-top: 8px; }
+  .progress { position: absolute; left: 18px; right: 18px; bottom: 14px; height: 6px; background: #ffffff18; border-radius: 3px; overflow: hidden; }
+  .progress i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--pink), var(--cyan)); box-shadow: 0 0 8px var(--pink); }
+  .eq { position: absolute; right: 16px; bottom: 26px; display: flex; gap: 3px; align-items: flex-end; height: 28px; }
+  .eq span { width: 5px; background: var(--cyan); box-shadow: 0 0 6px var(--cyan); height: 3px; border-radius: 2px; }
+
+  .panel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 560px) { .panel { grid-template-columns: 1fr; } }
+  .judge {
+    background: var(--panel); border: 2px solid #ffffff22; border-radius: 14px; padding: 10px; text-align: center;
+    position: relative; min-height: 190px;
+  }
+  .judge.active { border-color: var(--yellow); box-shadow: 0 0 14px #ffe94a88; }
+  .judge .face { font-size: 2.6rem; height: 56px; display: flex; align-items: center; justify-content: center; }
+  .judge .face .semi { font-family: Georgia, serif; font-weight: bold; font-size: 3rem; color: var(--cyan); text-shadow: 0 0 10px var(--cyan); }
+  .judge .face .ghost { width: 44px; height: 52px; background: #f4f0ff; border-radius: 22px 22px 6px 6px; position: relative; opacity: .8; animation: float 3s ease-in-out infinite; box-shadow: 0 0 14px #fff8; }
+  .judge .face .ghost::before { content: "• •"; position: absolute; top: 14px; left: 0; right: 0; color: #222; font-size: .9rem; letter-spacing: .2em; }
+  @keyframes float { 50% { transform: translateY(-6px) } }
+  .judge h3 { margin: 4px 0 2px; font-size: .95rem; }
+  .judge .role { font-size: .75rem; color: #a995cc; }
+  .card {
+    margin: 10px auto 0; width: 92px; height: 62px; border-radius: 8px; background: #fffbe8; color: #222;
+    display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.5rem;
+    transform: rotateX(90deg); transition: transform .35s; font-family: Georgia, serif;
+  }
+  .card.up { transform: rotateX(0); }
+  .card.bite1 { clip-path: polygon(0 0, 100% 0, 100% 38%, 86% 30%, 80% 48%, 100% 60%, 100% 100%, 0 100%); }
+  .card.bite2 { clip-path: polygon(0 0, 60% 0, 50% 18%, 66% 30%, 54% 50%, 70% 66%, 56% 100%, 0 100%); }
+  .card.bite3 { clip-path: polygon(0 0, 18% 0, 26% 30%, 12% 50%, 24% 80%, 10% 100%, 0 100%); }
+  .card.gone { transform: scale(0); }
+  .quip { font-size: .8rem; color: #e8dcff; min-height: 2.4em; margin-top: 6px; font-style: italic; }
+  .verdict { text-align: center; font-size: 1.15rem; min-height: 1.6em; color: var(--yellow); text-shadow: 0 0 8px #ffe94a88; }
+  #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+  footer { padding: 6px 12px 22px; font-size: .85rem; color: #a995cc; text-align: center; }
+  footer a { color: var(--cyan); }
+  .shake { animation: shake .25s; }
+  @keyframes shake { 25% { transform: translateX(-4px) rotate(-3deg) } 75% { transform: translateX(4px) rotate(3deg) } }
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<header>
+  <h1>Karaoke Booth</h1>
+  <p>Gallery XLI · Original hits from the museum's own back catalogue · No microphone required (or permitted)</p>
+</header>
+
+<main class="booth">
+  <aside class="songbook">
+    <h2>Songbook</h2>
+    <div id="songs"></div>
+    <div class="controls">
+      <button id="stop" title="Stop the song"><span aria-hidden="true">&#9632;</span> Stop</button>
+      <button id="mute" title="Mute / unmute" aria-pressed="false"><span aria-hidden="true">&#128266;</span> Sound on</button>
+    </div>
+    <p class="fine">Completely silent until you pick a song. We don't use your microphone: the judges can't hear you either, and that's never stopped them before. Sing anyway.</p>
+  </aside>
+
+  <section class="stage">
+    <div class="screen" id="screen">
+      <div class="now-title"><span id="nowTitle">&#9834; INSERT SONG &#9834;</span><span id="nowStyle"></span></div>
+      <div class="lyrics" id="lyrics">
+        <div class="big">Pick a song, superstar</div>
+        <div class="hint">The bouncing ball will tell you when to sing. Probably.</div>
+      </div>
+      <div class="ball" id="ball"></div>
+      <div class="eq" id="eq"></div>
+      <div class="progress"><i id="prog"></i></div>
+    </div>
+
+    <div class="panel">
+      <div class="judge" id="j0">
+        <div class="face"><span class="fa-omp fa-omp-claude-goose" aria-hidden="true"></span></div>
+        <h3>Gerald</h3><div class="role">Goose. Head judge. Honks the score.</div>
+        <div class="card" id="c0">?</div><div class="quip" id="q0"></div>
+      </div>
+      <div class="judge" id="j1">
+        <div class="face"><span class="semi">;</span></div>
+        <h3>Bloop</h3><div class="role">Semicolon. Eats the scorecard.</div>
+        <div class="card" id="c1">?</div><div class="quip" id="q1"></div>
+      </div>
+      <div class="judge" id="j2">
+        <div class="face"><span class="ghost"></span></div>
+        <h3>The Polite Ghost</h3><div class="role">Haunts the booth. Only gives 10s.</div>
+        <div class="card" id="c2">?</div><div class="quip" id="q2"></div>
+      </div>
+    </div>
+    <div class="verdict" id="verdict"></div>
+  </section>
+</main>
+
+<footer>An exhibit of The Sandbox Museum of Questionable Software. <a href="../../index.html">Back to the lobby</a> (please leave the booth as you found it: slightly sticky).</footer>
+
+<script>
+"use strict";
+/* ================================================================
+   SONGS. Lyrics are tokens: one beat each by default.
+   "word:2" = two beats, "_" = a rest beat, "mor-" joins the next token.
+   Every line is padded out to a whole bar.
+   ================================================================ */
+const SONGS = [
+  {
+    id: "semicolon", title: "Semicolon Blues", artist: "Bloop & The Dangling Clauses",
+    style: "blues shuffle", bpm: 92, bpb: 4, intro: 2, outro: 2, swing: true,
+    chords: ["E7","E7","E7","E7","A7","A7","E7","E7","B7","A7","E7","B7"],
+    lyrics: [
+      "Well I woke up this mor- ning:2",
+      "and my line had no end:2 _",
+      "Yes I woke up this mor- ning:2",
+      "and my line had no end:2 _",
+      "Some- bo- dy for- got me, lord:2",
+      "now the com- pi- ler's my friend:2",
+      "I ate a curl- y brack- et:2",
+      "and I ate a com- ma too:2",
+      "Yes I ate a curl- y brack- et",
+      "and I ate a com- ma too:2",
+      "I'm a se- mi- co- lon, ba- by",
+      "and I'm hun- gry af- ter you:2",
+    ],
+  },
+  {
+    id: "pond", title: "Ballad of the Pond", artist: "Gerald (feat. a Rock)",
+    style: "power ballad", bpm: 74, bpb: 4, intro: 2, outro: 2, keyChangeBar: 22,
+    chords: ["C","G","Am","F"],
+    lyrics: [
+      "Out be- hind the mu- se- um:2",
+      "there's a pond where no one goes:2",
+      "Ge- rald guards it in the moon- light",
+      "and he honks at what he knows:2",
+      "Oh the pond:2 the pond:2",
+      "it is wet and it is wide:2",
+      "Ge- rald stands up on a rock:2",
+      "and he honks with so much pride:2",
+      "HONK:4 _ _ _ _",
+      "HONK:4 (key\u00A0change!):4",
+      "Oh the pond:2 the pond:2",
+      "it is wet and it is wide:2",
+      "Ge- rald stands up on a rock:2",
+      "and he honks with so much pride:2",
+    ],
+  },
+  {
+    id: "platform", title: "Platform ½", artist: "Dusty & The Clackety Four",
+    style: "synth-pop", bpm: 118, bpb: 4, intro: 4, outro: 2,
+    chords: ["Am","F","C","G"],
+    lyrics: [
+      "Clack- e- ty clack- e- ty clack:2",
+      "Ding! goes the bell on the plat- form",
+      "Stand be- hind the yel- low half- line",
+      "mind the gap be- tween the floor:2",
+      "Plat- form one- and- a- half:2 _",
+      "half a plat- form, half a ride:2",
+      "Dus- ty's driv- ing in a cir- cle",
+      "wav- ing all four arms out- side",
+      "Next stop:2 no- where:4",
+      "Next stop:2 here a- gain:3",
+    ],
+  },
+  {
+    id: "marshmallow", title: "One Marshmallow", artist: "The Damp Biscuit House Band",
+    style: "polka", bpm: 176, bpb: 4, intro: 2, outro: 1, polka: true,
+    chords: ["G","D7","D7","G","G","C","D7","G"],
+    lyrics: [
+      "One marsh- mal- low in my co- coa",
+      "one marsh- mal- low, that is all:2",
+      "Two would be a scan- dal, dar- ling",
+      "three would make the cei- ling fall:2",
+      "Oom- pah oom- pah Damp Bis- cuit:2",
+      "dunk it, dunk it, let it sink:2",
+      "Bloop is hid- ing in the su- gar",
+      "one marsh- mal- low, have a drink",
+      "HEY!:2 _ _ HEY!:2 _ _",
+      "One marsh- mal- low in my co- coa",
+      "one marsh- mal- low, that is all:2",
+    ],
+  },
+  {
+    id: "cloakroom", title: "Hook Number Something", artist: "The Cloakroom Attendant (a waltz)",
+    style: "waltz", bpm: 132, bpb: 3, intro: 4, outro: 2,
+    chords: ["D","D","G","A7","D","Bm","G","A7"],
+    lyrics: [
+      "Hang up your coat:3",
+      "take a brass tick- et:2",
+      "Num- ber thir- teen:3",
+      "or was it num- ber:2",
+      "some- thing?:5",
+      "_ _ _ _ _ _",
+      "Twelve lit- tle hooks:3",
+      "wait in a row:3",
+      "Bloop's on the end:3",
+      "where did my hat go:2",
+      "Ring:2 the po- lite bell",
+      "ding:6",
+    ],
+  },
+];
+
+/* ---------- build song timelines ---------- */
+for (const s of SONGS) {
+  s.lines = [];
+  let beat = s.intro * s.bpb;
+  for (const raw of s.lyrics) {
+    const line = { start: beat, tokens: [] };
+    for (const tok of raw.split(/ +/)) {
+      if (!tok) continue;
+      let text = tok, dur = 1;
+      const m = tok.match(/^(.*):([\d.]+)$/);
+      if (m) { text = m[1]; dur = parseFloat(m[2]); }
+      if (text !== "_") line.tokens.push({ text, start: beat, dur });
+      beat += dur;
+    }
+    beat = Math.ceil((beat - 1e-9) / s.bpb) * s.bpb;   // pad to bar
+    line.end = beat;
+    // each word lasts until the next shown word (for the ball)
+    line.tokens.forEach((t, i) => { t.until = i + 1 < line.tokens.length ? line.tokens[i + 1].start : t.start + t.dur; });
+    s.lines.push(line);
+  }
+  s.totalBeats = beat + s.outro * s.bpb;
+}
+
+/* ================================================================
+   AUDIO
+   ================================================================ */
+let ctx = null, master = null, musicBus = null, reverb = null, muted = false;
+const NOTE = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 };
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+
+function ensureAudio() {
+  if (ctx) { if (ctx.state === "suspended") ctx.resume(); return; }
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  master = ctx.createGain(); master.gain.value = muted ? 0 : 0.8;
+  const comp = ctx.createDynamicsCompressor();
+  master.connect(comp); comp.connect(ctx.destination);
+  musicBus = ctx.createGain(); musicBus.connect(master);
+  // a home-made reverb: decaying noise impulse
+  reverb = ctx.createConvolver();
+  const len = ctx.sampleRate * 2.2, ir = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+  reverb.buffer = ir;
+  const wet = ctx.createGain(); wet.gain.value = 0.28; reverb.connect(wet); wet.connect(master);
+}
+
+function parseChord(name, transpose = 0) {
+  const m = name.match(/^([A-G])([#b]?)(m7|maj7|m|7)?$/);
+  let root = 48 + NOTE[m[1]] + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0) + transpose;
+  const q = m[3] || "";
+  const third = q.startsWith("m") && q !== "maj7" ? 3 : 4;
+  const notes = [root, root + third, root + 7];
+  if (q === "7" || q === "m7") notes.push(root + 10);
+  if (q === "maj7") notes.push(root + 11);
+  return { root, notes, minor: third === 3 };
+}
+
+function tone(freq, t, dur, { type = "sine", gain = 0.2, attack = 0.005, release = 0.08, dest = musicBus, cutoff = 0, detune = 0, wet = 0, glideTo = 0 } = {}) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t); o.detune.value = detune;
+  if (glideTo) o.frequency.exponentialRampToValueAtTime(glideTo, t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(gain, t + attack);
+  g.gain.setValueAtTime(gain, t + Math.max(attack, dur - release));
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  let node = o;
+  if (cutoff) { const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = cutoff; o.connect(f); node = f; }
+  node.connect(g); g.connect(dest);
+  if (wet) { const w = ctx.createGain(); w.gain.value = wet; g.connect(w); w.connect(reverb); }
+  o.start(t); o.stop(t + dur + 0.05);
+  return o;
+}
+
+let noiseBuf = null;
+function noise(t, dur, { gain = 0.2, freq = 4000, type = "highpass", q = 0.7, dest = musicBus, wet = 0 } = {}) {
+  if (!noiseBuf) { noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  s.buffer = noiseBuf; f.type = type; f.frequency.value = freq; f.Q.value = q;
+  g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f); f.connect(g); g.connect(dest);
+  if (wet) { const w = ctx.createGain(); w.gain.value = wet; g.connect(w); w.connect(reverb); }
+  s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
+}
+function kick(t, g = 0.9) { const o = ctx.createOscillator(), a = ctx.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.14); a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(0.0001, t + 0.3); o.connect(a); a.connect(musicBus); o.start(t); o.stop(t + 0.32); }
+function snare(t, g = 0.35, wet = 0.2) { noise(t, 0.18, { gain: g, freq: 1800, type: "bandpass", q: 0.6, wet }); tone(190, t, 0.08, { type: "triangle", gain: g * 0.5 }); }
+function hat(t, g = 0.08, dur = 0.04) { noise(t, dur, { gain: g, freq: 7500 }); }
+function clap(t, g = 0.3) { for (let i = 0; i < 3; i++) noise(t + i * 0.011, 0.09, { gain: g, freq: 1300, type: "bandpass", q: 1.2, wet: 0.15 }); }
+function chordStab(notes, t, dur, opts) { notes.forEach(n => tone(mtof(n), t, dur, opts)); }
+
+/* ---------- per-style backing parts: (song, t, beatInBar, bar, chord, spb, absBeat) ---------- */
+const STYLES = {
+  "blues shuffle"(s, t, b, bar, ch, spb) {
+    const sw = spb * 2 / 3;                    // swung second eighth
+    const r = ch.root - 12, box = [0, 4, 7, 9, 10, 9, 7, 4];
+    tone(mtof(r + box[b * 2]), t, sw * 0.95, { type: "sawtooth", gain: 0.16, cutoff: 700 });
+    tone(mtof(r + box[b * 2 + 1]), t + sw, (spb - sw) * 0.95, { type: "sawtooth", gain: 0.13, cutoff: 700 });
+    hat(t, 0.07); hat(t + sw, 0.05);
+    if (b === 0 || b === 2) kick(t, 0.7);
+    if (b === 1 || b === 3) { snare(t, 0.25, 0.15); chordStab(ch.notes.map(n => n + 12), t + sw, spb * 0.3, { type: "square", gain: 0.035, cutoff: 1800, wet: 0.2 }); }
+  },
+  "power ballad"(s, t, b, bar, ch, spb) {
+    if (b === 0) {
+      chordStab(ch.notes, t, spb * s.bpb, { type: "sawtooth", gain: 0.05, attack: 0.4, release: 0.6, cutoff: 1400, detune: 6, wet: 0.5 });
+      chordStab(ch.notes, t, spb * s.bpb, { type: "sawtooth", gain: 0.05, attack: 0.4, release: 0.6, cutoff: 1400, detune: -6 });
+      tone(mtof(ch.root - 12), t, spb * s.bpb, { type: "triangle", gain: 0.3, release: 0.4 });
+    }
+    // piano-ish arpeggio in eighths
+    const arp = [0, 1, 2, 1, 2, 3 % ch.notes.length, 2, 1].map(i => ch.notes[i % ch.notes.length] + 12);
+    for (let k = 0; k < 2; k++) tone(mtof(arp[(b * 2 + k) % 8]), t + k * spb / 2, spb * 0.9, { type: "triangle", gain: 0.07, release: 0.4, wet: 0.4 });
+    if (b === 0) kick(t, 0.9);
+    if (b === 2) { kick(t, 0.7); kick(t + spb / 2, 0.6); }
+    if (b === 1 || b === 3) snare(t, 0.45, 0.8);   // huge 80s snare
+  },
+  "synth-pop"(s, t, b, bar, ch, spb) {
+    kick(t, 0.85);
+    hat(t + spb / 2, 0.09);
+    if (b === 1 || b === 3) clap(t, 0.28);
+    for (let k = 0; k < 2; k++) tone(mtof(ch.root - 12 + (k ? 12 : 0)), t + k * spb / 2, spb * 0.45, { type: "sawtooth", gain: 0.13, cutoff: 900 });
+    for (let k = 0; k < 4; k++) {
+      const n = ch.notes[(b * 4 + k) % ch.notes.length] + 24;
+      tone(mtof(n), t + k * spb / 4, spb / 4 * 0.8, { type: "square", gain: 0.03, cutoff: 3000, wet: 0.25 });
+    }
+    if (b === 0) chordStab(ch.notes.map(n => n + 12), t, spb * 3.8, { type: "sawtooth", gain: 0.025, attack: 0.05, release: 0.5, cutoff: 2200, wet: 0.3 });
+  },
+  polka(s, t, b, bar, ch, spb) {
+    if (b % 2 === 0) {   // OOM
+      const bassNote = ch.root - 12 + ((b === 2) ? 7 : 0) - ((b === 2) ? 12 : 0);
+      tone(mtof(bassNote), t, spb * 0.7, { type: "triangle", gain: 0.35, release: 0.1 });
+      tone(mtof(bassNote), t, spb * 0.5, { type: "sawtooth", gain: 0.05, cutoff: 500 });
+      kick(t, 0.4);
+    } else {             // PAH (accordion: two detuned squares)
+      chordStab(ch.notes.map(n => n + 12), t, spb * 0.45, { type: "square", gain: 0.035, cutoff: 2400, detune: 8 });
+      chordStab(ch.notes.map(n => n + 12), t, spb * 0.45, { type: "square", gain: 0.03, cutoff: 2400, detune: -8 });
+      noise(t, 0.07, { gain: 0.1, freq: 6000 });  // tambourine-ish
+      snare(t, 0.12, 0);
+    }
+  },
+  waltz(s, t, b, bar, ch, spb) {
+    if (b === 0) {
+      tone(mtof(ch.root - 12), t, spb * 1.4, { type: "triangle", gain: 0.32, release: 0.3, wet: 0.2 });
+      tone(mtof(ch.notes[(bar % 2) + 1] + 24), t, spb * 2.6, { type: "sine", gain: 0.05, attack: 0.002, release: 1.5, wet: 0.6 }); // music-box chime
+    } else {
+      chordStab(ch.notes, t, spb * 0.6, { type: "triangle", gain: 0.06, release: 0.2, wet: 0.3 });
+      hat(t, 0.03, 0.06);
+    }
+  },
+};
+
+/* a soft "guide vocal" (kazoo-ish) for each word, so you know the tune */
+function guideNote(s, tok, t, ch, spb) {
+  if (!s.melody) s.melody = { last: 0, seed: s.id.length * 7 };
+  const rnd = () => (s.melody.seed = (s.melody.seed * 9301 + 49297) % 233280) / 233280;
+  const pool = ch.notes.concat(ch.notes.map(n => n + 12)).map(n => n + 12);
+  let idx = Math.max(0, Math.min(pool.length - 1, s.melody.last + Math.round(rnd() * 4 - 2)));
+  if (tok.dur >= 2) idx = Math.min(idx, 3);       // long notes land somewhere comfy
+  s.melody.last = idx;
+  const f = mtof(pool[idx]), d = Math.max(0.12, tok.dur * spb * 0.9);
+  const o = tone(f, t, d, { type: "sawtooth", gain: 0.045, attack: 0.03, release: 0.08, cutoff: 1500, wet: 0.25 });
+  const lfo = ctx.createOscillator(), lg = ctx.createGain();
+  lfo.frequency.value = 5.5; lg.gain.value = 9; lfo.connect(lg); lg.connect(o.detune);
+  lfo.start(t); lfo.stop(t + d + 0.05);
+}
+
+/* ================================================================
+   PLAYBACK
+   ================================================================ */
+let cur = null;   // { song, t0, spb, nextBeat, timer, lineIdx, done }
+
+function chordFor(s, bar) {
+  const rel = Math.max(0, bar - s.intro);
+  const trans = s.keyChangeBar && bar >= s.keyChangeBar ? 1 : 0;
+  return parseChord(s.chords[rel % s.chords.length], trans);
+}
+
+function startSong(s) {
+  ensureAudio();
+  stopSong(true);
+  resetJudges();
+  const spb = 60 / s.bpm;
+  const tokensByBeat = new Map();
+  for (const l of s.lines) for (const t of l.tokens) if (!/^\(/.test(t.text)) tokensByBeat.set(t.start, t);
+  s.melody = null;
+  cur = { song: s, spb, t0: ctx.currentTime + 0.25, nextBeat: 0, lineIdx: -2, done: false, tokensByBeat };
+  cur.timer = setInterval(schedule, 25);
+  schedule();
+  document.querySelectorAll(".song").forEach(b => b.classList.toggle("playing", b.dataset.id === s.id));
+  document.getElementById("nowTitle").textContent = "♪ " + s.title + " — " + s.artist;
+  document.getElementById("nowStyle").textContent = s.style + " · " + s.bpm + " bpm";
+  requestAnimationFrame(draw);
+}
+
+function schedule() {
+  if (!cur) return;
+  const { song: s, spb, t0 } = cur;
+  const horizon = ctx.currentTime + 0.15;
+  while (cur.nextBeat < s.totalBeats && t0 + cur.nextBeat * spb < horizon) {
+    const n = cur.nextBeat, t = t0 + n * spb, bar = Math.floor(n / s.bpb), b = n % s.bpb;
+    const ch = chordFor(s, bar);
+    const lastBar = Math.floor((s.totalBeats - 1) / s.bpb);
+    if (bar === lastBar) {
+      if (b === 0) {   // the big finish
+        const tonic = parseChord(s.chords[0], s.keyChangeBar ? 1 : 0);
+        chordStab(tonic.notes.concat(tonic.notes.map(x => x + 12)), t, spb * s.bpb, { type: "sawtooth", gain: 0.04, cutoff: 2000, release: 0.8, wet: 0.5 });
+        tone(mtof(tonic.root - 12), t, spb * s.bpb, { type: "triangle", gain: 0.35, release: 0.8 });
+        kick(t, 1); noise(t, 1.6, { gain: 0.18, freq: 5000, wet: 0.4 });
+      }
+    } else {
+      STYLES[s.style](s, t, b, bar, ch, spb, n);
+      if (bar < s.intro && bar === s.intro - 1) tone(b === s.bpb - 1 ? 1760 : 1320, t, 0.05, { type: "sine", gain: 0.06 }); // count-in beeps
+    }
+    // guide vocal on word starts (including half-beat-free tokens)
+    const tok = cur.tokensByBeat.get(n);
+    if (tok) guideNote(s, tok, t, ch, spb);
+    cur.nextBeat++;
+  }
+  if (cur.nextBeat >= s.totalBeats && !cur.done && ctx.currentTime > t0 + s.totalBeats * spb) {
+    cur.done = true; clearInterval(cur.timer);
+    finale(s);
+  }
+}
+
+function stopSong(silent) {
+  if (cur) { clearInterval(cur.timer); cur = null; }
+  if (ctx && musicBus) {   // cut any already-scheduled notes
+    musicBus.disconnect(); musicBus = ctx.createGain(); musicBus.connect(master);
+  }
+  document.querySelectorAll(".song").forEach(b => b.classList.remove("playing"));
+  ball.style.opacity = 0;
+  if (!silent) {
+    lyricsEl.innerHTML = '<div class="big">Song stopped</div><div class="hint">The judges are pretending they didn\'t notice.</div>';
+    document.getElementById("nowTitle").textContent = "♪ INSERT SONG ♪";
+    document.getElementById("nowStyle").textContent = "";
+    prog.style.width = "0";
+  }
+}
+
+/* ================================================================
+   SCREEN
+   ================================================================ */
+const lyricsEl = document.getElementById("lyrics"), ball = document.getElementById("ball"), prog = document.getElementById("prog");
+const screen = document.getElementById("screen"), eq = document.getElementById("eq");
+for (let i = 0; i < 9; i++) eq.appendChild(document.createElement("span"));
+
+function lineHTML(line, cls) {
+  let html = "";
+  line.tokens.forEach((t, i) => {
+    const joins = t.text.endsWith("-");
+    const txt = joins ? t.text.slice(0, -1) : t.text;
+    html += `<span class="w" data-i="${i}">${txt.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</span>` + (joins ? "" : " ");
+  });
+  return `<div class="line ${cls}">${html}</div>`;
+}
+
+function draw() {
+  if (!cur) return;
+  const s = cur.song, pos = (ctx.currentTime - cur.t0) / cur.spb;   // in beats
+  prog.style.width = Math.min(100, Math.max(0, pos / s.totalBeats * 100)) + "%";
+  // equalizer wiggle on the beat
+  const beatFrac = pos - Math.floor(pos);
+  [...eq.children].forEach((e, i) => { e.style.height = (4 + Math.abs(Math.sin(i * 1.7 + Math.floor(pos) * 2.3)) * 24 * (1 - beatFrac * 0.7)) + "px"; });
+
+  let li = s.lines.findIndex(l => pos < l.end);
+  if (li === -1) li = s.lines.length;
+  if (li !== cur.lineIdx) {
+    cur.lineIdx = li;
+    if (li < s.lines.length && pos >= 0) {
+      lyricsEl.innerHTML = lineHTML(s.lines[li], "cur") + (s.lines[li + 1] ? lineHTML(s.lines[li + 1], "next") : '<div class="line next">&nbsp;</div>');
+    } else if (li >= s.lines.length) {
+      lyricsEl.innerHTML = '<div class="big">★ Big finish! ★</div><div class="hint">Hold that last note. Hold it. Holdddd it.</div>';
+      ball.style.opacity = 0;
+    }
+  }
+  const first = s.lines[0];
+  if (pos < first.start) {
+    const left = Math.ceil(first.start - pos);
+    lyricsEl.innerHTML = `<div class="big">${left <= s.bpb ? left : "♫"}</div><div class="hint">${left <= s.bpb ? "get ready…" : "intro — sway gently"}</div>` + lineHTML(first, "next");
+    cur.lineIdx = -1;
+    ball.style.opacity = 0;
+  } else if (li < s.lines.length) {
+    const line = s.lines[li], words = lyricsEl.querySelectorAll(".line.cur .w");
+    let active = -1;
+    line.tokens.forEach((t, i) => {
+      const w = words[i]; if (!w) return;
+      const state = pos >= t.until ? "sung" : pos >= t.start ? "now" : "";
+      if (state === "now") active = i;
+      w.className = "w" + (state ? " " + state : "");
+    });
+    // bouncing ball: hops from the current word to the next
+    const scr = screen.getBoundingClientRect();
+    const centre = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2 - scr.left, y: r.top - scr.top }; };
+    let from, to, p;
+    if (active >= 0) {
+      const t = line.tokens[active];
+      from = centre(words[active]);
+      to = words[active + 1] ? centre(words[active + 1]) : from;
+      p = Math.min(1, (pos - t.start) / Math.max(0.01, t.until - t.start));
+      if (!words[active + 1]) p = Math.min(p, 0.5) ;
+    } else if (words[0] && pos < line.tokens[0]?.start) {
+      from = to = centre(words[0]); p = (pos % 1);
+    } else { ball.style.opacity = 0.0; }
+    if (from) {
+      ball.style.opacity = 1;
+      const x = from.x + (to.x - from.x) * p, y = from.y - 6 - Math.sin(Math.PI * p) * 26;
+      ball.style.left = x + "px"; ball.style.top = y + "px";
+    }
+  }
+  if (!cur.done) requestAnimationFrame(draw);
+}
+
+/* ================================================================
+   THE JUDGES (entirely made up, legally binding)
+   ================================================================ */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let finaleRun = 0;
+
+function honk(t, pitch = 1) {
+  const o = tone(330 * pitch, t, 0.35, { type: "sawtooth", gain: 0.18, attack: 0.02, glideTo: 260 * pitch, dest: master, cutoff: 1600 });
+  tone(332 * pitch, t, 0.35, { type: "square", gain: 0.06, attack: 0.02, glideTo: 255 * pitch, dest: master, cutoff: 900 });
+  return o;
+}
+function crunch(t) { for (let i = 0; i < 5; i++) noise(t + i * 0.06 + Math.random() * 0.02, 0.05, { gain: 0.3, freq: 2500 + Math.random() * 2000, type: "bandpass", q: 2, dest: master }); }
+function ghostOoo(t) {
+  const o = tone(523, t, 1.4, { type: "sine", gain: 0.08, attack: 0.3, release: 0.6, dest: master, wet: 0.8, glideTo: 392 });
+  const l = ctx.createOscillator(), g = ctx.createGain(); l.frequency.value = 6; g.gain.value = 25; l.connect(g); g.connect(o.detune); l.start(t); l.stop(t + 1.5);
+}
+function applause(dur = 3.2) {
+  const t0 = ctx.currentTime;
+  for (let i = 0; i < dur * 70; i++) {
+    const t = t0 + Math.random() * dur, fade = 1 - (t - t0) / dur;
+    noise(t, 0.04 + Math.random() * 0.04, { gain: 0.25 * fade + 0.03, freq: 900 + Math.random() * 1800, type: "bandpass", q: 1.5, dest: master, wet: 0.2 });
+  }
+  // a couple of "woooo!"s
+  [0.3, 1.1, 1.9].forEach((d, i) => tone(900 + i * 150, t0 + d, 0.6, { type: "sine", gain: 0.05, attack: 0.1, dest: master, glideTo: 1500 + i * 100, wet: 0.4 }));
+  // and someone whistling through their fingers
+  tone(2200, t0 + 0.6, 0.5, { type: "sine", gain: 0.05, attack: 0.03, glideTo: 2900, dest: master });
+}
+
+function resetJudges() {
+  finaleRun++;
+  for (let i = 0; i < 3; i++) {
+    const c = document.getElementById("c" + i); c.className = "card"; c.textContent = "?";
+    document.getElementById("q" + i).textContent = "";
+    document.getElementById("j" + i).classList.remove("active");
+  }
+  document.getElementById("verdict").textContent = "";
+}
+
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+async function finale(s) {
+  const run = finaleRun;
+  ball.style.opacity = 0;
+  lyricsEl.innerHTML = `<div class="big">✨ Thank you, ${s.title === "Ballad of the Pond" ? "pond" : "museum"}! ✨</div><div class="hint">The judges are conferring. Someone is eating something.</div>`;
+  document.querySelectorAll(".song").forEach(b => b.classList.remove("playing"));
+  applause(); confetti();
+  await sleep(1600); if (run !== finaleRun) return;
+
+  // Gerald
+  const j0 = document.getElementById("j0"), c0 = document.getElementById("c0");
+  j0.classList.add("active");
+  const honks = 1 + Math.floor(Math.random() * 4);
+  for (let i = 0; i < honks; i++) { honk(ctx.currentTime + 0.02, 1 + i * 0.12); j0.querySelector(".face").classList.add("shake"); await sleep(380); j0.querySelector(".face").classList.remove("shake"); }
+  if (run !== finaleRun) return;
+  const gScore = pick(["HONK", honks + "/10", honks * 2.5 + "", "11", "½", "pond/10"]);
+  c0.textContent = gScore; c0.classList.add("up");
+  document.getElementById("q0").textContent = pick([
+    `${honks} honk${honks > 1 ? "s" : ""}. That's a good number of honks.`,
+    "Honked once for pitch, again for vibes.", "He has turned to face the pond. High praise.",
+    "Honk. (Translation: 'adequate, but needed more pond.')",
+  ]);
+  await sleep(1400); if (run !== finaleRun) return;
+  j0.classList.remove("active");
+
+  // Bloop
+  const j1 = document.getElementById("j1"), c1 = document.getElementById("c1");
+  j1.classList.add("active");
+  const bScore = pick(["9", "8", "10", "7¾", ";"]);
+  c1.textContent = bScore; c1.classList.add("up");
+  await sleep(700);
+  for (const bite of ["bite1", "bite2", "bite3", "gone"]) { if (run !== finaleRun) return; crunch(ctx.currentTime + 0.01); c1.classList.add(bite); await sleep(420); }
+  document.getElementById("q1").textContent = pick([
+    `Scorecard eaten. Tasted like a ${bScore}.`, "Ate the card. Then the pen. Then looked at Gerald.",
+    "Card consumed. Score is now inside Bloop; ask nicely.", "Chomp; (no further comment;)",
+  ]);
+  await sleep(900); if (run !== finaleRun) return;
+  j1.classList.remove("active");
+
+  // Polite Ghost
+  const j2 = document.getElementById("j2"), c2 = document.getElementById("c2");
+  j2.classList.add("active");
+  ghostOoo(ctx.currentTime + 0.02);
+  await sleep(900); if (run !== finaleRun) return;
+  c2.textContent = "10"; c2.classList.add("up");
+  document.getElementById("q2").textContent = pick([
+    "“Ooooh, lovely. Ten.”", "“Ten. I'd clap, but, you know. Hands.”",
+    "“Oh, a ten, dear. Always a ten.”", "“Ten! Do mind the draught on your way out.”",
+  ]);
+  await sleep(1300); if (run !== finaleRun) return;
+  j2.classList.remove("active");
+
+  const total = pick([
+    "27½ out of one biscuit", "a solid HONK-and-ten", "∞ minus a semicolon", "Platinum (one copy, sold to Gerald)",
+    "41 galleries out of 40", "seventeen-ish", "‘yes’",
+  ]);
+  document.getElementById("verdict").innerHTML = `FINAL SCORE: <b>${total}</b>. The booth is very proud of you.`;
+  applause(2); confetti(90);
+  lyricsEl.innerHTML = `<div class="big">${total}</div><div class="hint">Pick another song. Gerald insists.</div>`;
+}
+
+/* ---------- confetti ---------- */
+const cv = document.getElementById("confetti"), cx = cv.getContext("2d");
+let bits = [], confettiOn = false;
+function confetti(n = 160) {
+  cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ["#ff3fb4", "#33f0ff", "#ffe94a", "#9b5cff", "#7dff7a", "#fff"];
+  for (let i = 0; i < n; i++) bits.push({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * 0.5, vx: Math.random() * 2 - 1, vy: 2 + Math.random() * 3, r: Math.random() * 6, vr: Math.random() * 0.3 - 0.15, c: pick(cols), w: 5 + Math.random() * 6, semi: Math.random() < 0.08 });
+  if (!confettiOn) { confettiOn = true; requestAnimationFrame(fall); }
+}
+function fall() {
+  cx.clearRect(0, 0, cv.width, cv.height);
+  bits = bits.filter(b => b.y < cv.height + 20);
+  for (const b of bits) {
+    b.x += b.vx + Math.sin(b.y / 40); b.y += b.vy; b.r += b.vr;
+    cx.save(); cx.translate(b.x, b.y); cx.rotate(b.r); cx.fillStyle = b.c;
+    if (b.semi) { cx.font = "bold 18px Georgia"; cx.fillText(";", 0, 0); }   // a few Bloops sneak in
+    else cx.fillRect(-b.w / 2, -2, b.w, 4);
+    cx.restore();
+  }
+  if (bits.length) requestAnimationFrame(fall); else { confettiOn = false; cx.clearRect(0, 0, cv.width, cv.height); }
+}
+
+/* ---------- UI wiring ---------- */
+const songsEl = document.getElementById("songs");
+SONGS.forEach((s, i) => {
+  const b = document.createElement("button");
+  b.className = "song"; b.dataset.id = s.id;
+  b.innerHTML = `<span class="tag">${s.style}</span><b>${i + 1}. ${s.title}</b><small>${s.artist}</small>`;
+  b.addEventListener("click", () => startSong(s));
+  songsEl.appendChild(b);
+});
+document.getElementById("stop").addEventListener("click", () => { resetJudges(); stopSong(false); });
+const muteBtn = document.getElementById("mute");
+muteBtn.addEventListener("click", () => {
+  muted = !muted;
+  muteBtn.setAttribute("aria-pressed", muted);
+  muteBtn.innerHTML = muted ? '<span aria-hidden="true">&#128263;</span> Muted' : '<span aria-hidden="true">&#128266;</span> Sound on';
+  if (master) master.gain.setTargetAtTime(muted ? 0 : 0.8, ctx.currentTime, 0.02);
+});
+// Booth rule #7: there is no lamp in here. There was a lamp once. It sang one (1) power ballad, flickered on the high note, and we don't talk about it.
+</script>
+</body>
+</html>
