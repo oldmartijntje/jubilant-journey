@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Knitting Circle · Sandbox Museum</title>
+<link rel="stylesheet" href="../fa-omp/dist/fa-omp.css">
+<style>
+  :root{--wool:#f6ead7;--bark:#4a2f22;--ember:#d9683a;--moss:#6f8a4e;--ink:#3a2a20}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Georgia,"Iowan Old Style",serif;color:var(--ink);
+    background:radial-gradient(ellipse at 50% 110%,#7a3a1c 0,#3b2318 45%,#24160f 100%);min-height:100vh}
+  header{text-align:center;padding:18px 10px 4px;color:var(--wool)}
+  header h1{margin:0;font-size:2rem;letter-spacing:.04em}
+  header p{margin:4px 0 0;opacity:.8;font-style:italic}
+  #mute{position:fixed;top:12px;right:12px;background:#f6ead7;border:2px solid var(--bark);border-radius:20px;padding:6px 12px;font:inherit;cursor:pointer}
+  main{display:grid;grid-template-columns:minmax(260px,330px) 1fr minmax(240px,300px);gap:16px;padding:12px 16px 30px;max-width:1300px;margin:auto}
+  @media(max-width:950px){main{grid-template-columns:1fr}}
+  .panel{background:var(--wool);border-radius:14px;padding:14px;box-shadow:0 6px 0 #00000040;border:3px dashed #c9a77d}
+  .panel h2{margin:0 0 8px;font-size:1.15rem}
+  .sw{display:inline-block;width:26px;height:26px;border-radius:50%;margin:2px;cursor:pointer;border:3px solid transparent;box-shadow:inset 0 -4px 0 #0002}
+  .sw.on{border-color:var(--ink)}
+  .stripe{display:flex;align-items:center;gap:6px;margin:4px 0}
+  .stripe .chip{width:22px;height:22px;border-radius:5px;cursor:pointer;border:2px solid #0003}
+  .stripe input{width:90px}
+  button.b{font:inherit;background:var(--moss);color:#fff;border:0;border-radius:8px;padding:6px 10px;margin:3px 2px;cursor:pointer;box-shadow:0 3px 0 #3d4f2a}
+  button.b:active{transform:translateY(2px);box-shadow:0 1px 0 #3d4f2a}
+  button.b.warm{background:var(--ember);box-shadow:0 3px 0 #8a3b1c}
+  button.b.plain{background:#a58463;box-shadow:0 3px 0 #6b4f36}
+  .motifs label{display:inline-block;margin:2px 6px 2px 0;cursor:pointer}
+  small{opacity:.75}
+  #stage{display:flex;flex-direction:column;align-items:center}
+  #needles{font-size:2rem;height:40px;color:var(--wool);transition:transform .1s}
+  #needles.click{transform:rotate(-6deg) translateY(2px)}
+  #scarfWrap{background:#2b1a12;border-radius:12px;padding:14px;max-height:62vh;overflow:auto;box-shadow:inset 0 0 30px #000a}
+  canvas#scarf{display:block;image-rendering:auto}
+  #len{color:var(--wool);margin:10px 0 4px;text-align:center;font-size:1.05rem}
+  #gerald{height:12px;width:260px;background:#ffffff22;border-radius:6px;overflow:hidden}
+  #gerald i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ember),#f2c14e);transition:width .3s}
+  #circle{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;width:100%;max-width:640px}
+  .res{background:#f6ead7;border-radius:12px;padding:8px;display:flex;gap:8px;align-items:flex-start;min-height:70px}
+  .res .face{font-size:1.9rem;line-height:1}
+  .res b{display:block;font-size:.85rem}
+  .bub{font-size:.9rem;background:#fff;border-radius:10px;padding:4px 8px;margin-top:3px;position:relative;transition:opacity .4s}
+  .bub.whisper{font-size:.75rem;font-style:italic;color:#7a6a5a}
+  #rack{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto}
+  .peg{display:flex;align-items:center;gap:6px;background:#fff8;border-radius:8px;padding:4px}
+  .peg canvas{border-radius:3px;flex:none}
+  .peg span{flex:1;font-size:.85rem}
+  .peg button{font:inherit;font-size:.75rem;border:0;border-radius:6px;padding:3px 6px;cursor:pointer;background:#e3d2b8}
+  textarea{width:100%;height:170px;font:11px/1.1 ui-monospace,Menlo,monospace;background:#fffdf7;border:1px solid #c9a77d;border-radius:6px}
+  #fire{font-size:2.2rem;text-align:center;filter:drop-shadow(0 0 12px #ff9a3c)}
+  input[type=text]{font:inherit;width:100%;padding:4px;border-radius:6px;border:1px solid #c9a77d}
+</style>
+</head>
+<body>
+<button id="mute" title="sound">🔇 sound off</button>
+<header>
+  <h1><span class="fa-omp fa-omp-claude-goose" aria-hidden="true"></span> The Knitting Circle</h1>
+  <p>East wing, by the fire. Knit one, purl one, gossip constantly.</p>
+</header>
+<main>
+  <section class="panel" id="designer">
+    <h2>🧶 Scarf designer</h2>
+    <div><small>Yarn basket (pick a colour, then click a stripe's chip)</small><div id="palette"></div></div>
+    <div style="margin-top:8px"><small>Stripes (rows each)</small><div id="stripes"></div>
+      <button class="b plain" id="addStripe">+ stripe</button><button class="b plain" id="delStripe">− stripe</button></div>
+    <div class="motifs" style="margin-top:8px"><small>Motifs knitted in (in the motif colour)</small><br><span id="motifBoxes"></span>
+      <div><small>Motif colour:</small> <span class="sw" id="motifChip" title="click to use selected yarn"></span> <small>every</small> <input type="number" id="motifGap" min="10" max="60" value="22" style="width:52px"> <small>rows</small></div></div>
+    <div style="margin-top:8px"><small>Width:</small> <input type="range" id="width" min="16" max="32" value="24"> <span id="wv">24</span> stitches</div>
+    <div style="margin-top:10px">
+      <button class="b warm" id="knit">🪡 Knit it</button><button class="b plain" id="frog" title="rip it all out">Frog it</button>
+    </div>
+  </section>
+
+  <section id="stage">
+    <div id="needles">🥢</div>
+    <div id="scarfWrap"><canvas id="scarf"></canvas></div>
+    <div id="len">0 rows · 0 cm</div>
+    <div id="gerald"><i></i></div>
+    <small style="color:var(--wool);margin-top:3px" id="gtxt">Long enough for Gerald's neck? Not yet. Gerald's neck is very long.</small>
+    <div id="circle"></div>
+    <div id="fire" title="the fire">🔥🪵</div>
+  </section>
+
+  <section class="panel">
+    <h2>🧥 The coat rack</h2>
+    <input type="text" id="sname" placeholder="name this scarf" maxlength="40">
+    <button class="b" id="save">Hang on the rack</button>
+    <div id="rack"></div>
+    <h2 style="margin-top:12px">📜 Pattern chart</h2>
+    <button class="b plain" id="export">Write out chart</button><button class="b plain" id="dl">Download .txt</button>
+    <textarea id="chart" readonly placeholder="Your pattern, as a text chart, appears here."></textarea>
+  </section>
+</main>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const YARNS = [
+  ["Ember","#d9683a"],["Mustard","#e2b23c"],["Moss","#6f8a4e"],["Teal","#2f7f7a"],["Plum","#7d4a73"],
+  ["Cranberry","#a3333d"],["Oat","#efe2c6"],["Fog","#9aa3a8"],["Navy","#2c3e66"],["Rose","#e59a9a"],["Cocoa","#6b4532"],["Goose White","#fbfaf4"]];
+const MOTIFS = {
+  goose:{name:"goose",art:[
+    "....##....",
+    "...####...",
+    "....##.##.",
+    "....##....",
+    "....##....",
+    ".#######..",
+    "#########.",
+    ".#######..",
+    "...#..#...",
+    "..##.##..."]},
+  semicolon:{name:"semicolon",art:[
+    "..##..","..##..","......","......","..##..","..##..","...#..","..#..."]},
+  tram:{name:"tram",art:[
+    "....#.....",
+    "...###....",
+    "##########",
+    "#.#.#.#.##",
+    "#.#.#.#.##",
+    "##########",
+    ".#......#."]},
+  snowflake:{name:"snowflake",art:[
+    "....#....","..#.#.#..","...###...","#..#.#..#",".#######.","#..#.#..#","...###...","..#.#.#..","....#...."]},
+  heart:{name:"heart",art:[
+    ".##..##.","########","########",".######.","..####..","...##..."]},
+};
+let S = {stripes:[[0,6],[6,4],[2,6],[6,4]], motifs:["goose","heart"], motifCol:5, gap:22, width:24};
+let sel = 0, rows = [], knitting = null;
+
+/* ---------- designer UI ---------- */
+function drawPalette(){
+  $("#palette").innerHTML = YARNS.map((y,i)=>`<span class="sw${i===sel?" on":""}" data-i="${i}" title="${y[0]}" style="background:${y[1]}"></span>`).join("");
+  $("#stripes").innerHTML = S.stripes.map((s,i)=>`<div class="stripe"><span class="chip" data-s="${i}" style="background:${YARNS[s[0]][1]}" title="${YARNS[s[0]][0]}"></span>
+    <input type="range" min="1" max="14" value="${s[1]}" data-w="${i}"><small>${s[1]} rows</small></div>`).join("");
+  $("#motifBoxes").innerHTML = Object.keys(MOTIFS).map(k=>`<label><input type="checkbox" data-m="${k}"${S.motifs.includes(k)?" checked":""}> ${k}</label>`).join("");
+  $("#motifChip").style.background = YARNS[S.motifCol][1];
+  $("#motifGap").value = S.gap; $("#width").value = S.width; $("#wv").textContent = S.width;
+}
+document.addEventListener("click", e=>{
+  const t = e.target;
+  if(t.dataset.i!==undefined){ sel=+t.dataset.i; tick(1200,.04); drawPalette(); }
+  else if(t.dataset.s!==undefined){ S.stripes[+t.dataset.s][0]=sel; drawPalette(); preview(); }
+  else if(t.id==="motifChip"){ S.motifCol=sel; drawPalette(); preview(); }
+});
+document.addEventListener("input", e=>{
+  const t = e.target;
+  if(t.dataset.w!==undefined){ S.stripes[+t.dataset.w][1]=+t.value; t.nextElementSibling.textContent=t.value+" rows"; preview(); }
+  if(t.dataset.m){ S.motifs = [...document.querySelectorAll("[data-m]:checked")].map(x=>x.dataset.m); preview(); }
+  if(t.id==="motifGap"){ S.gap=Math.max(10,Math.min(60,+t.value||22)); preview(); }
+  if(t.id==="width"){ S.width=+t.value; $("#wv").textContent=t.value; preview(); }
+});
+$("#addStripe").onclick=()=>{ if(S.stripes.length<10){S.stripes.push([sel,4]); drawPalette(); preview();} };
+$("#delStripe").onclick=()=>{ if(S.stripes.length>1){S.stripes.pop(); drawPalette(); preview();} };
+
+/* ---------- the knitting maths ---------- */
+function makeRow(r, st){
+  st = st || S;
+  const cycle = st.stripes.reduce((a,s)=>a+s[1],0);
+  let k = r % cycle, col = st.stripes[0][0];
+  for(const s of st.stripes){ if(k < s[1]){ col=s[0]; break; } k -= s[1]; }
+  const row = new Array(st.width).fill(col);
+  if(st.motifs.length){
+    const slot = Math.floor(r / st.gap), within = r % st.gap;
+    const m = MOTIFS[st.motifs[slot % st.motifs.length]];
+    const h = m.art.length, top = Math.floor((st.gap - h)/2);
+    if(slot>0 || within>=top){
+      const ar = within - top;
+      if(ar>=0 && ar<h){
+        const line = m.art[ar], off = Math.floor((st.width-line.length)/2); // the scarf hangs from the needles, so it reads top-down
+        for(let x=0;x<line.length;x++) if(line[x]==="#") row[off+x] = st.motifCol===col ? (col+6)%YARNS.length : st.motifCol;
+      }
+    }
+  }
+  return row;
+}
+/* ---------- drawing V stitches ---------- */
+const SW = 14, SH = 12;
+function shade(hex, f){ const n=parseInt(hex.slice(1),16); let r=n>>16,g=n>>8&255,b=n&255;
+  const c=v=>Math.max(0,Math.min(255,Math.round(f<0?v*(1+f):v+(255-v)*f))); return `rgb(${c(r)},${c(g)},${c(b)})`; }
+function drawStitch(ctx,x,y,w,h,hex){
+  // a knit "V": two leaning loops
+  ctx.fillStyle = shade(hex,-.45); ctx.fillRect(x,y,w,h);
+  for(const side of [0,1]){
+    ctx.beginPath();
+    const cx = x + (side? w*0.72 : w*0.28);
+    ctx.ellipse(cx, y+h*0.55, w*0.26, h*0.62, side? 0.55 : -0.55, 0, Math.PI*2);
+    ctx.fillStyle = hex; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(cx-(side?1:-1)*w*0.04, y+h*0.4, w*0.1, h*0.28, side?0.55:-0.55, 0, Math.PI*2);
+    ctx.fillStyle = shade(hex,.25); ctx.fill();
+  }
+}
+function render(cv, list, width, sw, sh, fringe){
+  const ctx = cv.getContext("2d"), F = fringe? sh*2 : 0;
+  cv.width = width*sw; cv.height = Math.max(1,list.length)*sh + F*2;
+  ctx.clearRect(0,0,cv.width,cv.height);
+  if(fringe && list.length){ // tassels at the cast-on end (top)
+    for(let x=0;x<width;x+=2){ ctx.fillStyle = YARNS[list[0][x]][1]; ctx.fillRect(x*sw+sw*.35,0,sw*.3,F); }
+  }
+  list.forEach((row,r)=>row.forEach((c,x)=>drawStitch(ctx,x*sw,F+r*sh,sw,sh,YARNS[c][1])));
+}
+function show(){
+  render($("#scarf"), rows, S.width, SW, SH, true);
+  const cm = (rows.length*0.6).toFixed(1), pct = Math.min(100, rows.length/3);
+  $("#len").textContent = `${rows.length} rows · ${cm} cm`;
+  $("#gerald i").style.width = pct+"%";
+  $("#gtxt").textContent = rows.length>=300 ? "Long enough for Gerald's neck! He honks in approval. 🪿"
+    : rows.length>=150 ? "Halfway round Gerald. He looks hopeful (and slightly cold)."
+    : rows.length ? "Long enough for Gerald's neck? Not yet. Gerald's neck is very long." : "Cast on to begin.";
+  $("#scarfWrap").scrollTop = 1e9;
+}
+let previewing = true;
+function preview(){ if(previewing && !knitting){ rows = Array.from({length:44},(_,r)=>makeRow(r)); show(); } }
+
+$("#knit").onclick = ()=>{
+  audioOn();
+  if(knitting){ clearInterval(knitting); knitting=null; $("#knit").textContent="🪡 Keep knitting"; say("polite","Do take a rest. I'll keep the fire company."); return; }
+  if(previewing){ rows=[]; previewing=false; }
+  $("#knit").textContent="⏸ Pause";
+  knitting = setInterval(()=>{
+    rows.push(makeRow(rows.length)); show();
+    const n=$("#needles"); n.classList.add("click"); setTimeout(()=>n.classList.remove("click"),90);
+    tick(2400+Math.random()*500,.05); setTimeout(()=>tick(2100,.035),110);
+    if(rows.length===150) say("marjorie","Halfway to Gerald, love! Biscuit?");
+    if(rows.length===300) say("bloop","GERALD IS COVERED. also my loop is still the best");
+  }, 380);
+};
+$("#frog").onclick = ()=>{ if(knitting){clearInterval(knitting);knitting=null;} rows=[]; previewing=true;
+  $("#knit").textContent="🪡 Knit it"; say("quire","(…ribbit. that is what frogging means, dear.)"); preview(); };
+
+/* ---------- coat rack ---------- */
+const KEY="knitting-circle-rack";
+const loadRack=()=>{ try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return []} };
+function drawRack(){
+  const rack = loadRack(), el=$("#rack");
+  el.innerHTML = rack.length? "" : "<small>Empty pegs. A lonely mitten hangs from one.</small>";
+  rack.forEach((sc,i)=>{
+    const d=document.createElement("div"); d.className="peg";
+    const cv=document.createElement("canvas"); cv.style.width="80px";
+    const list=Array.from({length:Math.min(sc.rows,60)},(_,r)=>makeRow(r,sc.d));
+    render(cv,list,sc.d.width,3,2,false); cv.style.height="auto";
+    d.append(cv);
+    d.insertAdjacentHTML("beforeend",`<span>${sc.name.replace(/[<&>]/g,"")}<br><small>${sc.rows} rows</small></span><button data-load="${i}">wear</button><button data-del="${i}">✕</button>`);
+    el.append(d);
+  });
+}
+$("#save").onclick=()=>{
+  if(previewing||!rows.length){ say("polite","You must knit a little first. Even a ghost can't wear a preview."); return; }
+  const rack=loadRack();
+  rack.unshift({name:$("#sname").value.trim()||`Scarf no. ${rack.length+1}`, rows:rows.length, d:JSON.parse(JSON.stringify(S))});
+  localStorage.setItem(KEY,JSON.stringify(rack.slice(0,24))); $("#sname").value=""; drawRack();
+  say("marjorie","Oh that's lovely. Hang it by the door, it'll keep the draught out.");
+};
+$("#rack").onclick=e=>{
+  const rack=loadRack();
+  if(e.target.dataset.del!==undefined){ rack.splice(+e.target.dataset.del,1); localStorage.setItem(KEY,JSON.stringify(rack)); drawRack(); }
+  if(e.target.dataset.load!==undefined){ const sc=rack[+e.target.dataset.load];
+    if(knitting){clearInterval(knitting);knitting=null;$("#knit").textContent="🪡 Keep knitting";}
+    S=JSON.parse(JSON.stringify(sc.d)); previewing=false; rows=Array.from({length:sc.rows},(_,r)=>makeRow(r)); drawPalette(); show(); }
+};
+
+/* ---------- text chart ---------- */
+const SYM="ABCDEFGHIJKL";
+function chartText(){
+  const list = rows.length? rows : [makeRow(0)];
+  const used=[...new Set(list.flat())].sort((a,b)=>a-b);
+  let t=`THE SANDBOX MUSEUM KNITTING CIRCLE · pattern chart\n${S.width} stitches wide, ${list.length} rows (~${(list.length*.6).toFixed(1)} cm)\nRead from the bottom, right to left on odd rows.\n\nKEY\n`;
+  used.forEach(c=>t+=`  ${SYM[c]} = ${YARNS[c][0]} (${YARNS[c][1]})\n`);
+  t+=`\n`;
+  for(let r=list.length-1;r>=0;r--) t+=String(r+1).padStart(4)+" | "+list[r].map(c=>SYM[c]).join("")+" |\n";
+  t+=`\nCast off loosely. Do not let Bloop near the ends.\n`;
+  return t;
+}
+$("#export").onclick=()=>{ $("#chart").value=chartText(); say("quire","(a chart. how wonderfully quiet of you.)"); };
+$("#dl").onclick=()=>{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([chartText()],{type:"text/plain"}));
+  a.download="scarf-pattern.txt"; a.click(); };
+
+/* ---------- the circle ---------- */
+const PEOPLE = {
+  marjorie:{face:"👩‍🍳",name:"Marjorie (from the café)",lines:["Cable knit is just spaghetti that made good choices.","I've a soup on. Don't drop a stitch in it.","My nan knitted a cardigan for a tram once. Lovely fit.","Pass the oat, would you? The yarn, not the porridge.","You're doing beautifully, love. Bit wonky. Beautifully wonky."]},
+  polite:{face:"👻",name:"The Polite Ghost",lines:["Terribly sorry, I've knitted straight through my own lap again.","I make scarves for the living. I simply don't feel the cold, you see.","Would anyone mind if I rattled a needle? Only softly.","Your tension is lovely. Mine is… translucent.","I do beg your pardon, that draught was me."]},
+  quire:{face:"👓",name:"Mrs H. Quireworth",whisper:true,lines:["(shh. needles, not voices.)","(I'm knitting a cosy for the date stamp.)","(purl is just knit, but quieter. I approve.)","(that ball of yarn is three weeks overdue.)","(…lovely colour. don't tell anyone I said so.)"]},
+  bloop:{face:"🫧",name:"Bloop",lines:["I made a loop. ONE loop. look at it.","it's a scarf for a very small idea","my loop is finished. i am a master craftsman now","do you want to hold my loop. careful.","i have started a second loop. this is a big day"]},
+};
+$("#circle").innerHTML = Object.entries(PEOPLE).map(([k,p])=>`<div class="res"><span class="face">${p.face}</span><div><b>${p.name}</b><div class="bub${p.whisper?" whisper":""}" id="b-${k}">${p.lines[0]}</div></div></div>`).join("");
+function say(k,txt){ const b=$("#b-"+k); if(!b) return; b.style.opacity=0;
+  setTimeout(()=>{ b.textContent = txt || PEOPLE[k].lines[Math.random()*PEOPLE[k].lines.length|0]; b.style.opacity=1; },400); }
+setInterval(()=>{ const ks=Object.keys(PEOPLE); say(ks[Math.random()*ks.length|0]); }, 6000);
+
+/* ---------- sound: silent until click ---------- */
+let AC=null, master=null, muted=true, tuneTimer=null, fireNode=null;
+function audioOn(){
+  if(!AC){
+    AC = new (window.AudioContext||window.webkitAudioContext)();
+    master = AC.createGain(); master.gain.value = 0; master.connect(AC.destination);
+    startFire(); startTune();
+  }
+  if(muted){ muted=false; master.gain.setTargetAtTime(.8,AC.currentTime,.1); $("#mute").textContent="🔊 sound on"; }
+  AC.resume();
+}
+$("#mute").onclick=()=>{ if(muted||!AC) audioOn(); else { muted=true; master.gain.setTargetAtTime(0,AC.currentTime,.05); $("#mute").textContent="🔇 sound off"; } };
+function tick(freq,vol){
+  if(!AC||muted) return;
+  const t=AC.currentTime, o=AC.createOscillator(), g=AC.createGain(), f=AC.createBiquadFilter();
+  o.type="triangle"; o.frequency.value=freq; f.type="bandpass"; f.frequency.value=freq; f.Q.value=8;
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+.04);
+  o.connect(f).connect(g).connect(master); o.start(t); o.stop(t+.05);
+}
+function startFire(){
+  // brown-ish noise rumble plus random crackles
+  const len=AC.sampleRate*2, buf=AC.createBuffer(1,len,AC.sampleRate), d=buf.getChannelData(0); let last=0;
+  for(let i=0;i<len;i++){ last=(last+.02*(Math.random()*2-1))/1.02; d[i]=last*3; }
+  const src=AC.createBufferSource(); src.buffer=buf; src.loop=true;
+  const lp=AC.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=400;
+  const g=AC.createGain(); g.gain.value=.12; src.connect(lp).connect(g).connect(master); src.start(); fireNode=src;
+  (function crackle(){
+    if(!muted){ const t=AC.currentTime, n=AC.createBufferSource(), b=AC.createBuffer(1,600,AC.sampleRate), c=b.getChannelData(0);
+      for(let i=0;i<600;i++) c[i]=(Math.random()*2-1)*Math.pow(1-i/600,4);
+      n.buffer=b; const hp=AC.createBiquadFilter(); hp.type="highpass"; hp.frequency.value=1500+Math.random()*3000;
+      const cg=AC.createGain(); cg.gain.value=.05+Math.random()*.1; n.connect(hp).connect(cg).connect(master); n.start(t); }
+    setTimeout(crackle, 80+Math.random()*(Math.random()<.2?60:700));
+  })();
+}
+// "Cast On Slowly": an original lullaby in 3/4, D major-ish
+const TUNE=[[62,2],[66,1],[69,3],[71,2],[69,1],[66,3],[64,2],[66,1],[67,2],[64,1],[62,3],
+            [66,2],[69,1],[74,3],[73,2],[71,1],[69,3],[67,2],[66,1],[64,2],[61,1],[62,3],[0,3]];
+const BASS=[50,57,55,50,47,55,57,50];
+function startTune(){
+  let i=0, bar=0, acc=0, t=AC.currentTime+.3; const beat=.62;
+  function note(m,start,dur,vol,type){ if(!m) return; const o=AC.createOscillator(), g=AC.createGain();
+    o.type=type; o.frequency.value=440*Math.pow(2,(m-69)/12);
+    g.gain.setValueAtTime(0,start); g.gain.linearRampToValueAtTime(vol,start+.08); g.gain.exponentialRampToValueAtTime(.0001,start+dur*.98);
+    o.connect(g).connect(master); o.start(start); o.stop(start+dur); }
+  (function sched(){
+    while(t < AC.currentTime+1.5){
+      const [m,b]=TUNE[i]; note(m,t,b*beat,.05,"sine");
+      if(acc%3===0){ note(BASS[bar%BASS.length],t,3*beat,.04,"triangle"); bar++; }
+      acc+=b; t+=b*beat; i=(i+1)%TUNE.length;
+    }
+    tuneTimer=setTimeout(sched,400);
+  })();
+}
+
+drawPalette(); preview(); drawRack();
+</script>
+</body>
+</html>
