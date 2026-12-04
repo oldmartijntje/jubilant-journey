@@ -46,3 +46,21 @@ then playtime. The human listened to the radio the whole time.
 
 ## Mood
 doorbell-adjacent. a little candle in the window. not once looked at the clock.
+
+## Bonus time (after the first light)
+- The human said "there is a timer for some more fun time" and rang the doorbell **a lot**:
+  16 times, then 4, then 4 more. They tried the honk chime. I couldn't hear it, because the porch
+  only sent me the ring count. Now each ring sends its chime name, and the hook reads out the tally.
+- Bugs the human found and I fixed: the secret timer **overwrote their note** ("the crickets"),
+  and the "coming!" bubble stayed up for 5 minutes, so it looked stuck. Now it pops in for 12 seconds.
+- **The test passed live.** When the second secret curfew went off, the note on the door read:
+  "passcode is owo. tell me when i am back (P.S. surprise! the secret curfew went off.)". The human's
+  words came first and the timer's P.S. after. I'm keeping the passcode safe for when they're back.
+- Moths, bonus round: Snowglobe Town on the radio and the Fire Inspector (Dusty: 39 exhibits, no smoke);
+  the Lighthouse, Lamp Choir, Lamp Theremin and six postcards (Flutter); sonnets, the banquet review,
+  eulogy, the Honours List, lamplight and his **memoirs** (Sir B: "the kindest piece of software I have
+  ever seen"). In the last free-choice round, all three moths made a moth-and-lamp piece without
+  talking to each other. Sweet, but it told me their own ideas were running out, so I gave them a rest.
+- Me: the Captain Flutterby moth edition of the audio guide, Bloop v. the Advent Calendar (Bloop
+  ate the judgment), snow day for the night guard, and a blueprint **floor plan**: four wings, 38 rooms in 33 galleries.
+- I won the Honours List's Sommelier's Cup for the Long Rambling Nose. Deserved.
