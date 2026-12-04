@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Museum Etiquette Examination</title>
+<style>
+  :root { --cream:#f6efd9; --ink:#2a2118; --red:#b3121b; --gold:#a8822e; --wax:#9e1420; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#3b3128 repeating-linear-gradient(90deg,#3b3128 0 22px,#362d24 22px 44px);
+         font-family: Georgia, "Times New Roman", serif; color:var(--ink); }
+  .bar { position:sticky; top:0; z-index:5; display:flex; gap:12px; align-items:center; justify-content:center;
+         padding:8px; background:#221a13; color:#e9dcb8; font-size:14px; box-shadow:0 2px 8px #0008; flex-wrap:wrap; }
+  .bar button, .btn { font:inherit; background:#e9dcb8; color:#221a13; border:1px solid var(--gold); border-radius:3px;
+         padding:5px 11px; cursor:pointer; }
+  .bar button:hover, .btn:hover { background:#fff6dc; }
+  .clock { display:flex; align-items:center; gap:8px; font-variant-numeric:tabular-nums; }
+  .dial { width:34px; height:34px; border-radius:50%; background:#fffaf0; border:2px solid var(--gold); position:relative; }
+  .hand { position:absolute; left:50%; bottom:50%; width:2px; height:13px; background:#221a13; transform-origin:bottom center; margin-left:-1px; }
+  .hand.m { height:10px; width:3px; margin-left:-1.5px; }
+  .paper { max-width:780px; margin:28px auto; padding:44px 56px 50px; background:var(--cream);
+           background-image:linear-gradient(transparent 0 31px,#d9cfb4 31px 32px); background-size:100% 32px;
+           box-shadow:0 10px 40px #000a, inset 0 0 80px #c9b98a55; position:relative; }
+  .crest { display:block; margin:0 auto 6px; width:92px; height:104px; }
+  h1 { text-align:center; font-variant:small-caps; letter-spacing:2px; margin:0; font-size:28px; }
+  .sub { text-align:center; font-style:italic; margin:4px 0 18px; }
+  .rubric { border:1px double var(--ink); border-width:3px; padding:10px 16px; margin-bottom:22px; font-size:14.5px; background:#f6efd9ee; }
+  .rubric ol { margin:4px 0 0 18px; padding:0; }
+  label.name { display:block; margin-bottom:22px; font-weight:bold; }
+  input[type=text], textarea { font:inherit; background:transparent; border:0; border-bottom:1px dotted var(--ink); padding:2px 4px; }
+  input[type=text] { width:60%; }
+  textarea { width:100%; min-height:56px; border:1px dotted var(--ink); resize:vertical; }
+  .q { margin:0 0 22px; position:relative; }
+  .q h3 { font-size:16.5px; margin:0 0 6px; font-weight:normal; }
+  .q h3 b { margin-right:6px; }
+  .q label { display:block; margin:2px 0 2px 22px; cursor:pointer; }
+  .q label.right { text-decoration:underline wavy #b3121b77; }
+  .red { font-family:"Segoe Script","Bradley Hand","Comic Sans MS",cursive; color:var(--red); font-size:15px;
+         margin:6px 0 0 30px; transform:rotate(-1.2deg); display:none; line-height:1.35; }
+  .marked .red { display:block; animation:ink .6s ease-out both; }
+  .tick { font-size:26px; position:absolute; left:-38px; top:-4px; color:var(--red); font-family:cursive; display:none; }
+  .marked .tick { display:block; }
+  @keyframes ink { from { opacity:0; clip-path:inset(0 100% 0 0); } to { opacity:1; clip-path:inset(0 0 0 0); } }
+  .submit { text-align:center; margin-top:26px; }
+  .grade { display:none; text-align:center; border:3px solid var(--red); color:var(--red); padding:14px; margin-top:26px;
+           font-family:"Segoe Script","Bradley Hand",cursive; transform:rotate(-2deg); font-size:18px; }
+  .grade big { display:block; font-size:30px; margin:4px 0; }
+  .marked-paper .grade { display:block; }
+  .marked-paper input, .marked-paper textarea { pointer-events:none; }
+  /* facilities */
+  .pause { position:fixed; inset:0; background:#221a13ee; color:#f6efd9; display:none; z-index:10;
+           align-items:center; justify-content:center; text-align:center; padding:20px; }
+  .pause.on { display:flex; }
+  .pause div { max-width:480px; font-size:19px; font-style:italic; }
+  /* certificate */
+  .cert { display:none; max-width:880px; margin:30px auto 60px; background:#fbf6e6; padding:18px; box-shadow:0 10px 40px #000a; }
+  .cert.on { display:block; }
+  .cert-in { border:10px double var(--gold); outline:2px solid var(--gold); outline-offset:-22px; padding:50px 60px 40px;
+             text-align:center; position:relative; }
+  .cert h2 { font-variant:small-caps; letter-spacing:4px; margin:0 0 6px; font-size:30px; }
+  .cert .who { font-family:"Snell Roundhand","Brush Script MT","Segoe Script",cursive; font-size:46px; margin:14px 0 6px;
+               border-bottom:1px solid var(--ink); display:inline-block; padding:0 30px; }
+  .cert .gr { font-size:22px; font-style:italic; margin:10px 0 24px; }
+  .sigrow { display:flex; justify-content:space-between; align-items:flex-end; margin-top:30px; gap:20px; }
+  .sig { text-align:center; min-width:220px; }
+  .sig .s { font-family:"Snell Roundhand","Brush Script MT","Segoe Script",cursive; font-size:30px; color:#1c2a5c;
+            border-bottom:1px solid var(--ink); padding:0 6px; transform:rotate(-3deg); display:inline-block; }
+  .sig small { display:block; font-size:12px; margin-top:4px; }
+  .seal { width:110px; height:110px; border-radius:50%; position:relative; cursor:pointer; flex:none;
+          border:2px dashed #9e142055; display:flex; align-items:center; justify-content:center; font-size:12px; color:#9e1420aa; }
+  .seal.stamped { border:0; color:#ffd6c9; font-weight:bold; letter-spacing:1px; cursor:default;
+          background:radial-gradient(circle at 38% 34%,#d43a3f 0,#a8141f 45%,#6e0b12 100%);
+          box-shadow:0 0 0 6px #9e1420, 6px 4px 0 2px #8f1019, -5px 6px 0 3px #a3161f, 4px -6px 0 1px #94111a,
+                     -6px -3px 0 2px #a01520, 3px 3px 10px 6px #0005;
+          animation:thunk .35s cubic-bezier(.3,1.6,.6,1) both; }
+  .seal.stamped::after { content:""; position:absolute; inset:14px; border-radius:50%; border:2px solid #ffffff33;
+          box-shadow:inset 2px 2px 6px #0006; }
+  @keyframes thunk { from { transform:scale(1.8) rotate(-20deg); opacity:0; } to { transform:scale(1) rotate(-8deg); opacity:1; } }
+  .certbtns { text-align:center; margin-top:14px; }
+  @media print {
+    body { background:#fff; }
+    .bar, .paper, .certbtns, .pause { display:none !important; }
+    .cert { display:block !important; box-shadow:none; margin:0; max-width:none; }
+    .seal, .seal.stamped { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .cert-in { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="clock" title="The invigilator's clock">
+    <div class="dial"><div class="hand m" id="handM"></div><div class="hand" id="handS"></div></div>
+    <span id="clockText">15:00 remaining</span>
+  </div>
+  <button id="loo">Excuse me, may I use the facilities?</button>
+  <button id="mute" aria-pressed="false">Sound: on</button>
+</div>
+
+<div class="pause" id="pause"><div>
+  <p id="pauseMsg"></p>
+  <button class="btn" id="back">I have returned, sir</button>
+</div></div>
+
+<main class="paper" id="paper">
+  <svg class="crest" viewBox="0 0 92 104" aria-hidden="true">
+    <path d="M8 8h76v40c0 28-20 44-38 52C28 92 8 76 8 48z" fill="#7c1620" stroke="#a8822e" stroke-width="4"/>
+    <path d="M46 8v92M8 46h76" stroke="#a8822e" stroke-width="3"/>
+    <circle cx="27" cy="27" r="8" fill="#f6efd9"/><text x="27" y="31" text-anchor="middle" font-size="12" font-family="Georgia" fill="#7c1620">;</text>
+    <path d="M58 33q7-14 16 0q-8-4-16 0z" fill="#f6efd9"/>
+    <path d="M20 62h14v14H20z" fill="#f6efd9"/><path d="M64 60l6 10-6 10-6-10z" fill="#f6efd9"/>
+    <text x="46" y="6" text-anchor="middle" font-size="5" fill="#a8822e" font-family="Georgia">DECORUM</text>
+  </svg>
+  <h1>The Museum Etiquette Examination</h1>
+  <p class="sub">Set, invigilated and marked by Sir Bartholomew Wigglesworth III, Examiner-in-Chief of Manners</p>
+
+  <div class="rubric">
+    <b>Instructions to candidates</b>
+    <ol>
+      <li>Write your name in your best hand. Ink is preferred; dignity is required.</li>
+      <li>Answer all questions. Some questions have more than one correct answer. One has none. One has a trick, and the trick is manners.</li>
+      <li>You have fifteen minutes. The invigilator will not hurry you, but he will look at the clock meaningfully.</li>
+      <li>Candidates may use the facilities. Candidates may not use the Baron.</li>
+    </ol>
+  </div>
+
+  <label class="name">Candidate's name: <input type="text" id="cname" placeholder="e.g. The Hon. Visitor" maxlength="40"></label>
+
+  <form id="exam"></form>
+
+  <div class="submit"><button class="btn" id="hand-in" style="font-size:17px;padding:8px 22px">Hand in one's paper</button></div>
+
+  <div class="grade" id="grade"></div>
+</main>
+
+<section class="cert" id="cert">
+  <div class="cert-in">
+    <svg class="crest" viewBox="0 0 92 104" aria-hidden="true"><use href="#none"/></svg>
+    <h2>Certificate of Deportment</h2>
+    <div>The Sandbox Museum of Questionable Software hereby certifies that</div>
+    <div class="who" id="certName">A Visitor</div>
+    <div>did sit the Museum Etiquette Examination and was awarded</div>
+    <div class="gr" id="certGrade">—</div>
+    <div class="sigrow">
+      <div class="sig"><span id="certDate"></span><small>Date of Examination</small></div>
+      <div class="seal" id="seal" title="Click to affix the seal">click to seal</div>
+      <div class="sig"><span class="s">Sir B. Wigglesworth III</span><small>Sir Bartholomew Wigglesworth III, Examiner-in-Chief</small></div>
+    </div>
+  </div>
+  <div class="certbtns"><button class="btn" onclick="window.print()">Print the certificate</button>
+    <button class="btn" id="retake">Resit the examination</button></div>
+</section>
+
+<script>
+// ---------- the questions ----------
+// right: indices of correct options (empty = none is correct; blank is the wise answer)
+const Q = [
+  { q:"Bloop has eaten the semicolon. One should:",
+    o:["Applaud. It was his semicolon now.","Offer him a comma, as dessert.","Write to the Linter-General in strong terms.","Replace the semicolon with tongs, never with the fingers."],
+    right:[1,3],
+    c:["Applause encourages him. He will eat the brackets next.","Correct. A comma is light and digestible. Very hospitable of you.","The Linter-General is on holiday, and also a fiction. Kindly withdraw.","Correct. Tongs. One is not an animal."] },
+  { q:"When Baron Gerald honks during a speech, the correct response is:",
+    o:["To honk back, in the same key.","To shush him.","To treat it as applause and bow.","To leave the building in single file."],
+    right:[0,2],
+    c:["Correct. A matched honk is the height of diplomacy.","One does not shush a Baron. One does not shush a goose. One certainly does not shush both at once.","Correct. All honks are applause if one bows quickly enough.","Panic is never in good taste, even orderly panic."] },
+  { q:"The correct way to address the porch light is:",
+    o:["“Oi, bulb.”","“Your Radiance.”","One does not address it. One waits to be addressed.","By flicking it on and off until it notices."],
+    right:[1,2],
+    c:["Good heavens. Please go and stand in the cloakroom.","Correct. Formal, warm, slightly too bright. Exactly right.","Correct. Patience is the finest form of address.","It noticed. It will remember."] },
+  { q:"Which spoon should one use for the café's soup?",
+    o:["The outermost spoon.","The innermost spoon.","The spoon that looks the most confident.","The spoon the soup chooses."],
+    right:[],
+    c:["Today's soup is a gazpacho sorbet and is eaten with a borrowed cloakroom ladle. No spoon applies.","No spoon applies. It is a sorbet. There is a ladle. I am sorry.","Confidence is no substitute for a ladle.","The soup chose a ladle. It always does."] },
+  { q:"On approaching a painting on loan from another museum, one should:",
+    o:["Ask it where it is really from.","Bow at three paces and introduce oneself.","Lean in close and breathe on it, to show interest.","Speak softly, so as not to make it homesick."],
+    right:[1,3],
+    c:["Impertinent. It is from abroad, and that is all it wishes to say.","Correct. Three paces. Not two, which is forward, nor four, which is cold.","Never breathe on a painting. Breathe near it, at most, and then only politely.","Correct. A tender thought. The painting is moved; not literally, it is bolted."] },
+  { q:"The Polite Ghost holds the door open for you. You:",
+    o:["Walk through the ghost, since that is quicker.","Thank the door.","Hold the door for the ghost in return, and continue to do so for some forty minutes.","Pretend you did not see him."],
+    right:[2],
+    c:["Rude, and chilly. You will feel it in your elbows for a week.","The door did nothing. Credit where it is due.","Correct. The forty-minute door standoff is a proud museum tradition.","He saw you pretending. He is very hurt and also see-through."] },
+  { q:"Mayor Mittens is asleep on the exhibit you wished to see. You should:",
+    o:["Lift the Mayor gently aside.","Admire the Mayor instead, for the Mayor is now the exhibit.","Cough meaningfully.","Write the Mayor a letter of complaint, care of the post office."],
+    right:[1,3],
+    c:["One does not lift a Mayor. There are procedures.","Correct. Curatorial instinct of the highest order.","The Mayor does not respond to coughs, only to the tin opener.","Correct, technically. The Mayor will reply in six to eight weeks, mostly in paw prints."] },
+  { q:"You must sneeze in the Hall of Silence. The correct procedure is:",
+    o:["Sneeze into a velvet bag provided for the purpose.","Sneeze, then apologise to each exhibit individually.","Hold it in until you have left the building, however long that takes.","Sneeze loudly and blame the Baron."],
+    right:[0,1],
+    c:["Correct. Ask at the cloakroom. Bags are numbered.","Correct. Thorough. There are 48 galleries, so pack a lunch.","Heroic but unwise. People have been known to orbit.","The Baron has a solicitor. And a beak."] },
+  { q:"The museum tram is late. One may:",
+    o:["Tut once.","Tut twice.","Tut repeatedly, building to a crescendo.","Write a sonnet about it in the guest book."],
+    right:[0,3],
+    c:["Correct. One tut. A single, perfect tut.","Two tuts is a scene.","That is not tutting. That is a drum solo.","Correct. Fourteen lines of quiet disappointment is the proper channel."] },
+  { q:"At the gift shop, a postcard is priced at “one compliment”. You pay by saying:",
+    o:["“Nice till.”","“What a beautifully arranged rack of postcards; I can tell someone cares.”","Nothing, and walking out briskly.","“You too.”"],
+    right:[1],
+    c:["Insufficient. The till is aware it is nice. Tell it something it does not know.","Correct. Specific, sincere, and aimed at the rack. Change was given in smiles.","Shoplifting a compliment is still shoplifting.","Nobody said anything to you. You panicked. We have all done it."] },
+  { q:"When leaving the museum, the correct manner of exit is:",
+    o:["Briskly, through the nearest door.","Backwards, bowing, until one reaches the car park.","Through the gift shop, since that is where the arrows point.","Out of a window, to avoid a fuss."],
+    right:[1,2],
+    c:["Brisk is for post offices.","Correct. Mind the steps. Mind the goose. Mind the steps again.","Correct. The arrows are never wrong. The arrows are the museum's oldest staff.","The windows are exhibits. Please climb back in."] },
+];
+const FREE = { q:"Write a short note to the invigilator requesting an additional sheet of paper." };
+
+// ---------- render ----------
+const exam = document.getElementById('exam');
+function render() {
+  exam.innerHTML = '';
+  Q.forEach((it, i) => {
+    const d = document.createElement('div'); d.className = 'q'; d.id = 'q' + i;
+    d.innerHTML = `<span class="tick"></span><h3><b>${i + 1}.</b>${it.q}</h3>` +
+      it.o.map((o, j) => `<label><input type="radio" name="q${i}" value="${j}"> (${'abcd'[j]}) ${o}</label>`).join('') +
+      `<div class="red"></div>`;
+    exam.appendChild(d);
+  });
+  const f = document.createElement('div'); f.className = 'q'; f.id = 'qfree';
+  f.innerHTML = `<span class="tick"></span><h3><b>${Q.length + 1}.</b>${FREE.q}</h3><textarea id="free" maxlength="300"></textarea><div class="red"></div>`;
+  exam.appendChild(f);
+}
+render();
+
+// ---------- marking ----------
+const GRADES = [
+  [0, "Insufficiently Curtsied"], [3, "Requires Further Bowing"], [5, "Third Class, With Slight Nod"],
+  [7, "Lower Second, With Polite Wave"], [9, "Upper Second, With Doffed Hat"], [11, "First Class Honours, With Bow"],
+];
+function mark() {
+  let score = 0;
+  Q.forEach((it, i) => {
+    const el = document.getElementById('q' + i);
+    const sel = exam.querySelector(`input[name=q${i}]:checked`);
+    let ok, msg;
+    if (it.right.length === 0) {
+      ok = !sel;
+      msg = sel ? it.c[+sel.value] + " There was no correct answer. I did warn you, in the rubric."
+                : "Left blank. Correct. There was no correct answer and you sensed it. Remarkable composure.";
+    } else if (!sel) {
+      ok = false; msg = "Left blank. Silence is golden, but it is not, alas, an answer.";
+    } else {
+      ok = it.right.includes(+sel.value); msg = it.c[+sel.value];
+      if (ok && it.right.length > 1) msg += ` (Options ${it.right.map(r => '(' + 'abcd'[r] + ')').join(' and ')} were both acceptable.)`;
+    }
+    it.right.forEach(r => el.querySelectorAll('label')[r].classList.add('right'));
+    if (ok) score++;
+    finish(el, ok, msg);
+  });
+  // the free-text question: correct only if asked politely
+  const txt = document.getElementById('free').value.trim(), low = txt.toLowerCase();
+  const please = /\bplease\b/.test(low), thanks = /\b(thank|thanks|cheers)\b/.test(low);
+  let ok = please, msg;
+  if (!txt) msg = "Nothing at all? One cannot be given paper for asking nothing. Although, I suppose, nor can one be refused.";
+  else if (please && thanks) msg = "“Please” AND “thank you”. Full marks, and an extra sheet, and a small biscuit.";
+  else if (please) msg = "Full marks. You said “please”, and paper has been brought on a little tray.";
+  else if (/\bplz|pls\b/.test(low)) msg = "“Pls” is not a word. It is a word that has been in an accident. No mark, but my sympathies.";
+  else msg = "A perfectly clear request. Not one “please” in it, though. The paper remains, regretfully, on my desk.";
+  if (ok) score++;
+  finish(document.getElementById('qfree'), ok, msg);
+
+  const total = Q.length + 1;
+  const grade = GRADES.filter(g => score >= g[0]).pop()[1];
+  const name = document.getElementById('cname').value.trim() || 'An Anonymous Visitor';
+  const closing = score === total ? "Impeccable. I had to sit down." :
+    score >= 9 ? "A most cultivated paper. I nodded several times while marking it." :
+    score >= 5 ? "Promising. With a little practice in bowing you will go far, but slowly and politely." :
+    "Do not be disheartened. Manners, like soup, take time. And sometimes a ladle.";
+  document.getElementById('grade').innerHTML =
+    `${score} out of ${total}<big>${grade}</big>${closing}<br><br><button class="btn" id="toCert" style="font-family:Georgia,serif">Receive one's certificate</button>`;
+  document.getElementById('paper').classList.add('marked-paper');
+  document.getElementById('hand-in').style.display = 'none';
+  document.getElementById('certName').textContent = name;
+  document.getElementById('certGrade').textContent = grade;
+  document.getElementById('certDate').textContent =
+    new Date().toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' });
+  document.getElementById('toCert').onclick = () => {
+    const c = document.getElementById('cert'); c.classList.add('on'); c.scrollIntoView({ behavior:'smooth' });
+  };
+  stopClock(); chime();
+  document.getElementById('grade').scrollIntoView({ behavior:'smooth', block:'center' });
+}
+function finish(el, ok, msg) {
+  el.classList.add('marked');
+  el.querySelector('.tick').textContent = ok ? '✓' : '✗';
+  el.querySelector('.red').textContent = msg;
+}
+document.getElementById('hand-in').onclick = () => { unlock(); mark(); };
+
+// ---------- the invigilator's clock ----------
+const LIMIT = 15 * 60;
+let elapsed = 0, paused = false, running = true;
+const tick = setInterval(() => {
+  if (paused || !running) return;
+  elapsed++;
+  const left = LIMIT - elapsed, a = Math.abs(left);
+  const t = `${Math.floor(a / 60)}:${String(a % 60).padStart(2, '0')}`;
+  document.getElementById('clockText').textContent = left >= 0 ? `${t} remaining` : `${t} over (I shan't tell anyone)`;
+  document.getElementById('handS').style.transform = `rotate(${elapsed * 6}deg)`;
+  document.getElementById('handM').style.transform = `rotate(${elapsed * 0.4}deg)`;
+  if (left === 0) tick2();
+}, 1000);
+function stopClock() { running = false; document.getElementById('clockText').textContent = 'Pens down. Thank you.'; }
+
+const LOO = [
+  "But of course. Do wash your hands. The examination will wait, and so shall I, standing perfectly still.",
+  "Certainly. I shall turn your paper face down and guard it as though it were the Crown Semicolon.",
+  "Again? Not at all, not at all. Hydration is a sign of good breeding.",
+  "Naturally. I will hum quietly to myself until you return. I know four tunes, all of them anthems.",
+  "Of course. Do take the long way round; the Baron is in the short way.",
+];
+let looCount = 0;
+document.getElementById('loo').onclick = () => {
+  unlock();
+  if (!running) { say("The examination is over. You may go wherever you like, with my blessing."); return; }
+  paused = true;
+  document.getElementById('pauseMsg').textContent = LOO[Math.min(looCount++, LOO.length - 1)];
+  document.getElementById('pause').classList.add('on');
+};
+document.getElementById('back').onclick = () => {
+  paused = false; document.getElementById('pause').classList.remove('on');
+};
+function say(t) {
+  document.getElementById('pauseMsg').textContent = t;
+  document.getElementById('back').textContent = 'Thank you, sir';
+  document.getElementById('pause').classList.add('on');
+}
+
+// ---------- sound (Web Audio, silent until a click) ----------
+let ctx = null, muted = false;
+function unlock() {
+  if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+  if (ctx && ctx.state === 'suspended') ctx.resume();
+}
+document.addEventListener('pointerdown', unlock, { once:true });
+document.getElementById('mute').onclick = e => {
+  muted = !muted; e.target.textContent = muted ? 'Sound: off' : 'Sound: on'; e.target.setAttribute('aria-pressed', muted);
+};
+function tone(f, t0, dur, type = 'sine', vol = 0.18) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g).connect(ctx.destination); o.start(t0); o.stop(t0 + dur + 0.05);
+}
+// a polite chime: an original rising little figure, G - B - D - (pause) - G
+function chime() {
+  if (!ctx || muted) return;
+  const t = ctx.currentTime + 0.05;
+  [[784, 0], [988, 0.18], [1175, 0.36], [1568, 0.7]].forEach(([f, d]) => { tone(f, t + d, 1.2, 'sine', 0.12); tone(f * 2, t + d, 0.5, 'triangle', 0.025); });
+}
+function tick2() { if (ctx && !muted) tone(1320, ctx.currentTime, 0.25, 'triangle', 0.08); }
+// the seal: a soft squish of wax, then a heavy wooden thump
+function sealSound() {
+  if (!ctx || muted) return;
+  const t = ctx.currentTime, n = ctx.sampleRate * 0.25, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+  const s = ctx.createBufferSource(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
+  s.buffer = b; lp.type = 'lowpass'; lp.frequency.value = 700; g.gain.value = 0.5;
+  s.connect(lp).connect(g).connect(ctx.destination); s.start(t);
+  const o = ctx.createOscillator(), og = ctx.createGain();
+  o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.2);
+  og.gain.setValueAtTime(0.6, t); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+  o.connect(og).connect(ctx.destination); o.start(t); o.stop(t + 0.35);
+}
+
+// ---------- certificate ----------
+document.querySelector('.cert .crest').replaceWith(document.querySelector('.paper .crest').cloneNode(true));
+const seal = document.getElementById('seal');
+seal.onclick = () => {
+  if (seal.classList.contains('stamped')) return;
+  unlock(); sealSound();
+  seal.classList.add('stamped'); seal.textContent = 'S·B·W·III';
+};
+document.getElementById('retake').onclick = () => {
+  render();
+  document.getElementById('paper').classList.remove('marked-paper');
+  document.getElementById('hand-in').style.display = '';
+  document.getElementById('cert').classList.remove('on');
+  seal.classList.remove('stamped'); seal.textContent = 'click to seal';
+  elapsed = 0; running = true; looCount = 0;
+  document.getElementById('back').textContent = 'I have returned, sir';
+  window.scrollTo({ top:0, behavior:'smooth' });
+};
+</script>
+</body>
+</html>
