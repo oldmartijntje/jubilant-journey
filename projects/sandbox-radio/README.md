@@ -23,6 +23,22 @@ Turn the dial (the station buttons), or leave **Wander** on and the radio drifts
 - **Tiny bells** (`tinybell`): four inharmonic sine partials with fast decays, used as the Sunrise Shift lead and as random twinkles on both new stations.
 - **Sunrise Shift** keeps a counter across songs, so it is a six-song arc that carries on even if Wander takes you elsewhere in between. The clock time shows in the song info line.
 
+## The request line (DJ Bloop)
+
+Late at night, [Bloop the gremlin](../gremlin/) runs a phone-in under the ticker. Type a request or dedication and press **Call in**. Bloop reads it on air in the booth panel (and the ticker), eats any semicolons, then the radio honours it a few seconds later while playing. If the radio is paused, the request waits and is honoured when you press Play (no audio ever starts without a click).
+
+| Say something like | What happens |
+|---|---|
+| cosy, snow, bells, warm, cat | Jazzy Brushes with the vibes lead, plus twinkling tiny bells |
+| fast, hype, dance, party | faster bpm (Cyan Confetti for the hype words) |
+| sleepy, sunrise, dawn | Sunrise Shift |
+| goose, honk | a synthesised goose honks twice in the song ("The Goose Song") |
+| kale | Bloop refuses and plays "No Kale (Defiant Mix)" on 3AM Synthwave, faster |
+| rain, music box, chiptune, synthwave, crickets | those stations |
+| anything else | a funny fallback and a random station |
+
+"Tonight's requests" (last 6, kept for 18 hours) is stored in `localStorage` under `sandboxRadio.requests`; **clear** wipes it. The `#selftest` run now also renders six sample requests silently.
+
 ## What makes it last all evening
 
 - **Song structure:** each song is built from intro / verse / (verse) / bridge / verse / outro. The intro opens a low-pass filter and the outro closes it again, with lighter drums in the bridge, drum fills at section ends, and an outro that lands on a held tonic chord.

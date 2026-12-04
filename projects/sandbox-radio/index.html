@@ -71,6 +71,21 @@
   input[type=range] { width:100%; accent-color:#ffb454; }
   .msg { display:none; margin-top:12px; padding:10px 12px; background:#3a1e1e; border:1px solid #a55; border-radius:8px; font-size:.85rem; }
   footer { margin-top:12px; font-size:.7rem; color:#a98a62; text-align:center; }
+  .booth { margin-top:12px; background:#150f08; border:1px solid #2a1d10; border-radius:10px; padding:10px 12px; }
+  .boothhead { display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline; font-size:.78rem; color:#c9a8ff; }
+  .boothhead small { color:#a98a62; font-size:.68rem; }
+  .onair { margin-left:auto; font-size:.62rem; letter-spacing:.18em; padding:1px 7px; border-radius:4px; color:#6a4a4a; border:1px solid #3a2a2a; }
+  .onair.live { color:#fff; background:#c0302a; border-color:#ff6b6b; box-shadow:0 0 10px #ff4d4d; }
+  #reqform { display:flex; gap:8px; margin-top:8px; }
+  #reqtext { flex:1; min-width:0; font:inherit; font-size:.82rem; color:#e9d3b0; background:#0b0805; border:1px solid #3a2a16; border-radius:7px; padding:7px 9px; }
+  #reqform button { padding:6px 12px; font-size:.78rem; background:linear-gradient(#d7b8ff,#9a6ee0); box-shadow:0 3px 0 #5a3a99; }
+  .bloop { margin-top:8px; min-height:2.6em; font-size:.8rem; line-height:1.4; color:#c9f0a8; }
+  .bloop b { color:#c9a8ff; }
+  .tonight { margin-top:6px; font-size:.7rem; color:#a98a62; }
+  .tonight button { display:inline; padding:0 6px; margin-left:6px; font-size:.62rem; background:none; color:#a98a62; box-shadow:none; border:1px solid #3a2a16; border-radius:5px; }
+  .tonight ul { list-style:none; margin:4px 0 0; padding:0; }
+  .tonight li { padding:1px 0; color:#d9bf99; overflow-wrap:anywhere; }
+  .tonight li i { font-style:normal; color:#8a7a5a; }
   #selftest { white-space:pre-wrap; font-size:.7rem; }
   @media (max-width:640px){ .body { grid-template-columns:1fr; } .side { flex-direction:row; flex-wrap:wrap; } .side > * { flex:1 1 120px; } .grille{display:none;} }
   @media (prefers-reduced-motion: reduce){ .ticker span { animation:none; padding-left:12px; white-space:normal; } .needle { transition:none; } }
@@ -98,6 +113,15 @@
       <div class="song" id="song">(radio is warming up its tubes)</div>
       <div class="meta" id="meta"></div>
       <div class="ticker" aria-live="polite"><span id="ticker">Welcome to Sandbox Radio. Eight stations, zero real musicians. Press play. Nothing in here is real, including the traffic.</span></div>
+      <section class="booth" aria-label="Request line with DJ Bloop">
+        <div class="boothhead"><b>&#128222; request line</b><small>late night with DJ Bloop (unpaid, unrepentant)</small><span class="onair" id="onair">ON AIR</span></div>
+        <form id="reqform" autocomplete="off">
+          <input id="reqtext" type="text" maxlength="80" placeholder="a request or dedication, e.g. something cosy with bells for my cat" aria-label="Your request or dedication">
+          <button type="submit">Call in</button>
+        </form>
+        <div class="bloop" id="bloop" aria-live="polite"><b>DJ Bloop:</b> phones are open. I will read anything. I will honour most of it. No kale.</div>
+        <div class="tonight">tonight's requests<button type="button" id="reqclear">clear</button><ul id="reqlist"></ul></div>
+      </section>
       <div class="msg" id="msg" role="alert"></div>
       <div id="selftest"></div>
     </div>
@@ -386,6 +410,7 @@
       S.chordInst = dp < 0.5 ? 'sawpad' : 'airpad'; S.bassInst = dp < 0.7 ? 'synthbass' : 'sub'; S.bassStyle = dp < 0.7 ? S.bassStyle : 'soft';
       S.kit = dp < 0.4 ? 'gated' : dp < 0.8 ? 'heartbeat' : 'ticks'; S.hasLead = true; S.chordStyle = 'pad';
     }
+    if (req) applyReq(S);
     S.themes = { A: makeTheme(r, spb, dens, S.scale.length, st.grid), B: makeTheme(r, spb, dens * 0.9, S.scale.length, st.grid) };
     S.themes.A2 = S.themes.A.slice();
     for (var q = 4 * spb; q < 8 * spb; q++) if (S.themes.A2[q] && r() < 0.5) S.themes.A2[q] = { deg: S.themes.A2[q].deg + pick(r, [-1, 1, 2]), len: S.themes.A2[q].len };
@@ -413,6 +438,7 @@
     form.forEach(function (s, si) { for (var b = 0; b < s.bars; b++) S.barMap.push({ si: si, b: b }); });
     S.totalBars = S.barMap.length;
     S.wander = 2 + Math.floor(r() * 3);
+    if (S.honk) S.honkAt = [Math.floor(S.totalBars * 0.25), Math.floor(S.totalBars * 0.62)];
     return S;
   }
   function songSeconds(S) { return S.totalBars * S.spb * 15 / S.bpm; }
@@ -567,6 +593,18 @@
       vibrato(a, t, Math.min(0.3, dur), 5.5, 12, t + dur + 0.4); vibrato(b, t, Math.min(0.3, dur), 5.5, 12, t + dur + 0.4);
       var bg = G(0.5); a.connect(flt); b.connect(bg); bg.connect(flt);
       adsr(g, t, 0.01, 0.045 * v, 0.4, 0.8, t + dur, 0.07); flt.connect(g); o.del = Math.max(o.del || 0, 0.35); out(g, o);
+    },
+    honk: function (t, m, dur, v, o) { // a goose, politely
+      var f = mtof(m), g = G(0.0001), bp = F('bandpass', 500, 2.5), nz = F('lowpass', 2200, 0.7);
+      bp.frequency.setValueAtTime(520, t); bp.frequency.linearRampToValueAtTime(1250, t + dur * 0.35); bp.frequency.linearRampToValueAtTime(800, t + dur);
+      [0, 7].forEach(function (dt) {
+        var os = O('sawtooth', f, t, t + dur + 0.05, dt);
+        os.frequency.setValueAtTime(f * 0.78, t); os.frequency.linearRampToValueAtTime(f, t + 0.07); os.frequency.linearRampToValueAtTime(f * 0.86, t + dur);
+        os.connect(bp);
+      });
+      bp.connect(nz); nz.connect(g);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.5 * v, t + 0.03); g.gain.setValueAtTime(0.5 * v, t + dur * 0.7); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+      o.rev = Math.max(o.rev || 0, 0.25); out(g, o);
     },
     tinybell: function (t, m, dur, v, o) {
       var f = mtof(m), g = ctx.createGain(), w = wob(t), parts = [[1, 0.07, 0.9], [2.76, 0.03, 0.3], [5.4, 0.014, 0.1], [8.93, 0.005, 0.04]];
@@ -919,6 +957,13 @@
         INST[S.leadInst](tt, mm, sd * n.len * (n.hold ? 1.4 : 0.92), rr(r, 0.8, 1), { rev: st.rev * 0.8, del: st.del, pan: 0.12 });
       }
     }
+    // request line extras: twinkling bells and a goose
+    if (S.reqBells && s % 2 === 0 && r() < 0.2) INST.tinybell(t, degToMidi(S, Math.floor(rr(r, 0, 9)), S.baseKey + 24), 0.3, rr(r, 0.5, 0.9), { pan: rr(r, -0.7, 0.7), bus: drumBus });
+    if (S.honkAt && S.honkAt.indexOf(bar) >= 0) {
+      var hm = voiced[0] + 12;
+      if (s === 0) INST.honk(tt, hm, sd * 3, 0.9, { pan: -0.2 });
+      if (s === 4) INST.honk(tt, hm + 2, sd * 6, 1, { pan: 0.2 });
+    }
     // textures
     if (st.events) EVENTS[st.events](S, s, t, r);
     var p = crackleOn ? 0.55 : st.crackle;
@@ -946,6 +991,7 @@
   function nextSong(t, forceStation, cut) {
     if (cut && song) cutBuses(t);
     var st = station;
+    if (req && req.st && !forceStation) forceStation = req.st;
     if (forceStation) st = forceStation;
     else if (wander && songsHere >= (song ? song.wander : 99)) {
       var others = STATIONS.filter(function (x) { return x !== station; });
@@ -989,7 +1035,7 @@
     if (S === null || !document.body) return;
     $('song').textContent = S.title;
     var sectionsTxt = S.sections.map(function (x) { return x.name; }).join(' / ');
-    $('meta').textContent = S.artist + '  ·  ' + NOTE[S.baseKey % 12] + ' ' + S.mode + '  ·  ' + S.bpm + ' bpm' + (S.spb === 12 ? '  ·  3/4' : '') + (S.clock ? '  ·  ' + S.clock : '');
+    $('meta').textContent = S.artist + '  ·  ' + NOTE[S.baseKey % 12] + ' ' + S.mode + '  ·  ' + S.bpm + ' bpm' + (S.spb === 12 ? '  ·  3/4' : '') + (S.clock ? '  ·  ' + S.clock : '') + (S.dedic ? '  ·  request: ' + S.dedic : '');
     $('meta').title = sectionsTxt;
     var ann = announce(mulberry(Date.now() & 0xffffff), S.st, changed ? null : prevSong);
     if (changed && prevSong) ann = 'the dial drifts... you are now on ' + S.st.name.toUpperCase() + ' ' + S.st.freq.toFixed(1) + ', hosted by ' + S.st.dj;
@@ -1014,6 +1060,111 @@
     if (!playing) { $('ticker').textContent = st.name + ' (' + st.dj + ') is ready. press play.'; return; }
     nextTime = ctx.currentTime + 0.08; nextSong(nextTime, st, true);
   }
+
+  // ---------- request line: DJ Bloop ----------
+  var req = null, reqTimer = 0, REQ_KEY = 'sandboxRadio.requests';
+  var HOARD = ['README.md', 'museum.mjs', 'state.json', 'index.html', 'notes/', 'a file called final_FINAL_v2'];
+  var rp = function (a) { return pick(Math.random, a); };
+  function stById(id) { return STATIONS.filter(function (x) { return x.id === id; })[0]; }
+  function interpret(text) {
+    var q = text.toLowerCase(), m = { tags: [] };
+    var has = function (re) { return re.test(q); };
+    if (has(/goose|geese|honk|gerald/)) { m.honk = true; m.tags.push('honk'); }
+    if (has(/\bkale\b/)) { m.kale = true; m.st = stById('neon'); m.bpmMul = 1.15; m.title = 'No Kale (Defiant Mix)'; m.tags.push('refused'); return m; }
+    var hype = has(/hype|danc|party|confetti|disco|upbeat|bounc|energ|\bpop\b/), fast = has(/fast|quick|speed|hurry|zoom|rush/),
+        slow = has(/slow|calm|relax|unwind/), cosy = has(/\b(cosy|cozy|snow\w*|bells?|warm|cats?|kitten|blanket|winter|christmas|fireplace|hugs?)\b/);
+    if (has(/sleep|sunrise|dawn|morning|tired|nap|yawn|\bbed\b|wake/)) m.st = stById('dawn');
+    else if (has(/music box|lullab|waltz|baby/)) m.st = stById('box');
+    else if (cosy) { m.st = stById('jazz'); m.vibes = true; }
+    else if (has(/rain|window|lo-?fi|study/)) m.st = stById('rain');
+    else if (has(/cricket|porch|moth|dusty|quiet/)) m.st = stById('porch');
+    else if (has(/chip|8.?bit|arcade|video ?game|retro game/)) m.st = stById('chip');
+    else if (has(/synth|neon|3 ?am|night drive|retro/)) m.st = stById('neon');
+    else if (hype) m.st = stById('pop');
+    if (cosy || has(/bell|chime|ding|twinkl/)) { m.bells = true; m.tags.push('bells'); }
+    if (hype) m.bpmMul = 1.12;
+    if (fast) m.bpmMul = (m.bpmMul || 1) * 1.3;
+    if (slow && !fast) m.bpmMul = 0.8;
+    if (m.bpmMul) m.tags.push(m.bpmMul > 1 ? 'faster' : 'slower');
+    if (m.honk && !m.st && !m.bells && !m.bpmMul) m.title = 'The Goose Song';
+    m.cosy = cosy; m.fast = fast || hype; m.slow = slow && !fast; m.sleepy = !!(m.st && m.st.dawn);
+    if (!m.st && !m.honk && !m.bells && !m.bpmMul) {
+      m.unknown = true; m.tags.push('?');
+      var others = STATIONS.filter(function (x) { return x !== station; }); m.st = pick(Math.random, others);
+    }
+    return m;
+  }
+  function applyReq(S) {
+    var R = req; req = null;
+    if (R.bpmMul) S.bpm = clamp(Math.round(S.bpm * R.bpmMul), 52, 188);
+    if (R.vibes) { S.leadInst = 'vibes'; S.hasLead = true; }
+    if (R.bells) S.reqBells = true;
+    if (R.honk) S.honk = true;
+    if (R.title) S.title = R.title;
+    if (R.text) S.dedic = R.text;
+  }
+  function bloopLine(m, text, semis) {
+    var bits = [];
+    if (semis) bits.push('*munch* ate ' + semis + ' semicolon' + (semis > 1 ? 's' : '') + ' out of that. delicious, thank you.');
+    if (m.kale) bits.push(rp(['KALE?! I will not. I physically cannot. Playing something defiant, at volume.', 'you said the K word on MY air. no. here is a song with its arms crossed.']));
+    else if (m.unknown) bits.push(rp(['I did not understand a single word and I ate it anyway. Here is a random thing. Dedicated to whoever lost "' + rp(HOARD) + '" (me).', 'that request was written in a language only ducks speak. I pressed a button at random. Enjoy the button.', 'hmm. no. yes? no. spinning a mystery station, nobody check my work.']));
+    else {
+      if (m.sleepy) bits.push(rp(['shh. sunrise it is. I am not crying, a semicolon went down the wrong way.', 'sleepy hours. dimming the lights I do not have access to.']));
+      else if (m.cosy) bits.push(rp(['aww, cosy. I tucked README.md in with a blanket for this one. Bells incoming.', 'snow and bells, copy that. I am wearing a tiny scarf. Do not ask whose.']));
+      else if (m.fast) bits.push(rp(['FASTER. fine. I fed the metronome three semicolons and it got ideas.', 'hype request received. I am standing on the mixing desk. This is not allowed.']));
+      else if (m.slow) bits.push('slowing down. I was going fast on purpose but fine, FINE.');
+      else if (m.bells) bits.push('bells! shiny! I mean, professionally: bells.');
+      if (m.honk) bits.push(rp(['a goose request. Baron Gerald has been notified. Brace for honk.', 'honk incoming. I hoarded the volume knob so nobody can stop it.']));
+    }
+    if (Math.random() < 0.5) bits.push('(also I pocketed ' + rp(HOARD) + '. do not check.)');
+    return bits.join(' ');
+  }
+  function bloopSay(html, on) {
+    var el = $('bloop'); el.textContent = ''; var b = document.createElement('b'); b.textContent = 'DJ Bloop: '; el.appendChild(b); el.appendChild(document.createTextNode(html));
+    var oa = $('onair'); oa.classList.add('live'); clearTimeout(bloopSay.t); bloopSay.t = setTimeout(function () { oa.classList.remove('live'); }, on || 4500);
+  }
+  function loadReqs() {
+    try {
+      var a = JSON.parse(localStorage.getItem(REQ_KEY) || '[]'), cut = Date.now() - 18 * 3600e3;
+      return Array.isArray(a) ? a.filter(function (x) { return x && typeof x.text === 'string' && x.t > cut; }).slice(-6) : [];
+    } catch (e) { return []; }
+  }
+  function saveReqs(a) { try { localStorage.setItem(REQ_KEY, JSON.stringify(a)); } catch (e) {} }
+  function renderReqs() {
+    var ul = $('reqlist'), a = loadReqs().reverse(); ul.textContent = '';
+    if (!a.length) { var e = document.createElement('li'); e.textContent = 'nobody has called yet. the phone is being smug about it.'; ul.appendChild(e); return; }
+    a.forEach(function (x) {
+      var li = document.createElement('li'); li.textContent = '"' + x.text + '" ';
+      var i = document.createElement('i'); i.textContent = x.tag ? '→ ' + x.tag : ''; li.appendChild(i); ul.appendChild(li);
+    });
+  }
+  function callIn(raw) {
+    var all = raw.replace(/\s+/g, ' ').trim().slice(0, 80), semis = (all.match(/;/g) || []).length, text = all.replace(/;/g, '').trim();
+    if (!all) { bloopSay('...dead air. my favourite. type something, caller.'); return; }
+    if (!text) { bloopSay('you sent me only semicolons. DINNER. thank you. (no song though, sorry, I am chewing.)'); return; }
+    var m = interpret(text); m.text = text;
+    var what = [];
+    if (m.st) what.push(m.st.name);
+    m.tags.forEach(function (t) { if (t !== '?') what.push(t); });
+    if (m.title && !m.kale) what.push('the goose song');
+    var tag = m.unknown ? 'mystery pick: ' + m.st.name : what.join(' + ');
+    req = m;
+    var line = bloopLine(m, text, semis);
+    if (playing) line += ' Honouring it in a moment...'; else line += ' (the radio is asleep: press Play and I will honour it.)';
+    bloopSay('"' + text + '"... ' + line + ' ' + (what.length && !m.unknown ? '[' + what.join(' + ') + ']' : ''));
+    $('ticker').textContent = 'DJ BLOOP reads your request on air: "' + text + '"   //   ' + (tag || 'coming right up');
+    var tk = $('ticker'); tk.style.animation = 'none'; void tk.offsetWidth; tk.style.animation = '';
+    var a = loadReqs(); a.push({ t: Date.now(), text: text, tag: tag }); saveReqs(a.slice(-6)); renderReqs();
+    if (!playing && m.st) { station = m.st; stationMarks(m.st); needleTo(m.st); }
+    clearTimeout(reqTimer);
+    if (playing) reqTimer = setTimeout(function () {
+      if (!playing || !req) return;
+      nextTime = ctx.currentTime + 0.08; nextSong(nextTime, req.st || station, true);
+    }, 3500);
+  }
+  $('reqform').addEventListener('submit', function (e) { e.preventDefault(); callIn($('reqtext').value); $('reqtext').value = ''; });
+  $('reqclear').addEventListener('click', function () { saveReqs([]); renderReqs(); bloopSay('wiped the list. I kept the juicy ones in my head.', 2500); });
+  renderReqs();
 
   // ---------- visualiser ----------
   var cv = $('viz'), c2 = cv.getContext('2d'), buf = null;
@@ -1063,7 +1214,7 @@
       var go = function () {
         setPlaying(true);
         nextTime = ctx.currentTime + 0.08;
-        if (!song || song.st !== station) nextSong(nextTime, station);
+        if (!song || song.st !== station || req) nextSong(nextTime, station);
         loop();
       };
       if (ctx.state === 'suspended') ctx.resume().then(go, go); else go();
@@ -1088,12 +1239,16 @@
   stationMarks(station); needleTo(station);
 
   // ---------- self-test (open with #selftest): renders one song per station offline, silently ----------
+  var REQ_TESTS = ['something cosy with bells for my cat', 'make it FASTER', 'play the goose song', 'I want kale; kale; kale', 'sleepy sunrise please', 'blorp zibble wumpus'];
   function selftest() {
     var res = [], i = 0, OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     function done() { $('selftest').textContent = JSON.stringify(res, null, 1); document.title = 'SELFTEST DONE'; }
     function next() {
-      if (i >= STATIONS.length * 2) return done();
-      var st = STATIONS[i % STATIONS.length]; i++;
+      var nB = STATIONS.length * 2, phrase = null, im = null;
+      if (i >= nB + REQ_TESTS.length) return done();
+      var st = STATIONS[i % STATIONS.length];
+      if (i >= nB) { phrase = REQ_TESTS[i - nB]; im = interpret(phrase); im.text = phrase; req = im; if (im.st) st = im.st; }
+      i++;
       try {
         song = null; bed = null;
         var S = makeSong(st, null), secs = songSeconds(S) + 0.5, sr = 16000;
@@ -1106,7 +1261,9 @@
             var ws = 0; for (var k = w; k < w + win; k++) { ws += L[k] * L[k]; peak = Math.max(peak, Math.abs(L[k])); }
             sum += ws; var rms = Math.sqrt(ws / win); wins.push(+rms.toFixed(3)); if (rms < 0.002) silent++;
           }
-          res.push({ st: st.id, title: S.title, bpm: S.bpm, spb: S.spb, mode: S.mode, inst: [S.chordInst, S.leadInst, S.bassInst, S.hasLead], form: S.sections.map(function (x) { return x.name + x.bars; }).join(','),
+          var hp = 0;
+          if (S.honkAt) { var h0 = Math.floor((0.05 + S.honkAt[0] * S.spb * 15 / S.bpm) * sr); for (var k2 = h0; k2 < Math.min(L.length, h0 + sr); k2++) hp = Math.max(hp, Math.abs(L[k2])); }
+          res.push({ req: phrase, tags: im && im.tags.join(','), honkPeak: S.honkAt ? +hp.toFixed(3) : undefined, bells: S.reqBells || undefined, st: st.id, title: S.title, bpm: S.bpm, spb: S.spb, mode: S.mode, inst: [S.chordInst, S.leadInst, S.bassInst, S.hasLead], form: S.sections.map(function (x) { return x.name + x.bars; }).join(','),
             secs: +secs.toFixed(1), rms: +Math.sqrt(sum / L.length).toFixed(4), peak: +peak.toFixed(3), silentWins: silent, renderMs: Math.round(performance.now() - t0), wins: wins.join(' ') });
           next();
         }, function (e) { res.push({ st: st.id, err: String(e) }); next(); });
