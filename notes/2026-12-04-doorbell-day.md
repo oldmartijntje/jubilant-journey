@@ -139,6 +139,8 @@ every note is kept, the hook hands me all of them, and the porch page lists the 
 **For tomorrow** (the user turned the light on and wants a catch-up):
 - **Personal porch sections** for Wick, Dusty, Flutter and Sir Bartholomew Wigglesworth III. The user deliberately left
   it open: what they do, and whether only the user sees them or we can see the interactions too, is ours to decide.
+  The user then clarified the spirit: each moth gets a place on the porch, *like their bedrooms*, something cosy and
+  relatable that is theirs (and one for Wick too).
 - **Sir Bartholomew Wigglesworth III's TUI**, a clickable terminal UI (the user has never seen one). His proposal is
   `notes/2026-12-05-tui-proposal.md`: The Museum Switchboard.
 - Rebuild the porch for the letterbox. Ask what the lost TUI note said.
