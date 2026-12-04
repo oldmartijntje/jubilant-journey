@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Repo Snow Globe</title>
+<style>
+  :root { --g: min(66vh, 90vw, 560px); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: Georgia, "Iowan Old Style", serif;
+    color: #f6e9d6;
+    background: radial-gradient(ellipse at 50% 30%, #5b3a4f 0%, #2d2038 55%, #1a1326 100%);
+    display: flex; flex-direction: column; align-items: center;
+    padding: 14px 10px 28px; min-height: 100vh; overflow-x: hidden;
+    transition: background 1.2s;
+  }
+  body.night { background: radial-gradient(ellipse at 50% 30%, #25244f 0%, #121230 60%, #090a1c 100%); }
+  h1 { margin: 4px 0 0; font-size: clamp(22px, 4vw, 34px); font-weight: normal; letter-spacing: .04em; text-shadow: 0 2px 12px #0008; }
+  .sub { margin: 2px 0 10px; font-size: 14px; opacity: .75; font-style: italic; text-align: center; }
+  .stage { position: relative; width: var(--g); height: var(--g); margin-top: 4px; z-index: 2; }
+  .globe { position: absolute; inset: 0; touch-action: none; cursor: grab; will-change: transform; transform-origin: 50% 90%; }
+  .globe.drag { cursor: grabbing; }
+  .glass { position: absolute; inset: 0; border-radius: 50%; overflow: hidden;
+    box-shadow: 0 0 0 3px rgba(255,255,255,.28), 0 0 0 5px rgba(180,210,255,.12), 0 10px 40px #0009, inset 0 0 40px rgba(255,255,255,.22), inset 0 -14px 40px rgba(120,160,220,.25); }
+  canvas { width: 100%; height: 100%; display: block; }
+  .shine { position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+    background:
+      radial-gradient(ellipse 22% 13% at 28% 17%, rgba(255,255,255,.7), rgba(255,255,255,0) 100%),
+      radial-gradient(ellipse 10% 5% at 20% 29%, rgba(255,255,255,.35), rgba(255,255,255,0) 100%),
+      radial-gradient(circle at 50% 50%, rgba(255,255,255,0) 62%, rgba(200,225,255,.22) 86%, rgba(255,255,255,.4) 100%),
+      radial-gradient(ellipse 40% 8% at 62% 95%, rgba(255,255,255,.28), rgba(255,255,255,0) 100%); }
+  .base { position: relative; z-index: 3; width: calc(var(--g) * 0.9); height: calc(var(--g) * .26); margin-top: calc(var(--g) * -0.085);
+    clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%); border-radius: 0 0 14px 14px;
+    background:
+      repeating-linear-gradient(92deg, rgba(0,0,0,.0) 0 7px, rgba(0,0,0,.09) 7px 8px, rgba(255,230,190,.05) 8px 15px),
+      linear-gradient(180deg, #9a6238 0%, #7a4a28 40%, #53311a 100%);
+    display: flex; align-items: center; justify-content: center; }
+  .base::before { content: ""; position: absolute; left: 7%; right: 7%; top: 0; height: 14%; background: linear-gradient(#c78a55, #7a4a28); border-radius: 0 0 50% 50% / 0 0 100% 100%; opacity: .7; }
+  .plate { font-size: clamp(9px, 1.7vw, 13px); letter-spacing: .12em; text-transform: uppercase; color: #5a3d12; text-align: center; padding: 6px 14px;
+    background: linear-gradient(135deg, #f1d58a, #c9a24e 60%, #e8c870); border-radius: 4px; box-shadow: inset 0 0 0 1px #8a6a22, 0 1px 3px #0008; }
+  .shadow { position: absolute; z-index: 1; bottom: 14px; width: calc(var(--g) * 1.05); height: 30px; background: radial-gradient(ellipse, #0008, transparent 70%); }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 18px; z-index: 4; }
+  button { font: inherit; font-size: 15px; color: #fbeed9; background: linear-gradient(#7a4a4f, #5a3340); border: 1px solid #c79a7a88; border-radius: 999px; padding: 7px 16px; cursor: pointer;
+    box-shadow: 0 2px 0 #2a1424, 0 4px 10px #0006; transition: transform .1s, filter .2s; }
+  button:hover { filter: brightness(1.2); } button:active { transform: translateY(2px); box-shadow: 0 0 0 #2a1424; }
+  button:focus-visible { outline: 2px solid #ffd98a; outline-offset: 2px; }
+  button[aria-pressed="true"] { background: linear-gradient(#3b3f86, #262a62); border-color: #8fa0ff88; }
+  #caption { margin: 12px 0 0; min-height: 1.5em; font-size: 15px; text-align: center; color: #ffe9bd; max-width: 92vw; }
+  #caption code { background: #0004; padding: 1px 7px; border-radius: 6px; font-family: ui-monospace, Menlo, monospace; font-size: 14px; }
+  .help { margin-top: 6px; font-size: 12px; opacity: .6; text-align: center; max-width: 560px; }
+  kbd { font-family: inherit; border: 1px solid #fff4; border-radius: 4px; padding: 0 4px; }
+  #tip { position: fixed; z-index: 10; pointer-events: none; opacity: 0; transition: opacity .12s; transform: translate(-50%, -140%);
+    background: #fff8e6; color: #3a2616; font: 13px ui-monospace, Menlo, monospace; padding: 4px 9px; border-radius: 8px; box-shadow: 0 3px 12px #0007; white-space: nowrap; }
+  #tip.on { opacity: 1; }
+  #tip::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -5px; border: 5px solid transparent; border-top-color: #fff8e6; }
+  @media (prefers-reduced-motion: reduce) { body { transition: none; } }
+</style>
+</head>
+<body>
+<h1>The Repo Snow Globe</h1>
+<p class="sub">a tiny sandbox museum, snowed in. Every flake is a real file.</p>
+
+<div class="stage" id="stage">
+  <div class="shadow"></div>
+  <div class="globe" id="globe" role="img" aria-label="A snow globe containing a tiny snowy museum with a porch lamp, a moth, and a snow gremlin. Drag it to shake the snow.">
+    <div class="glass"><canvas id="cv" width="600" height="600"></canvas></div>
+    <div class="shine"></div>
+  </div>
+</div>
+<div class="base"><div class="plate">The Sandbox Museum<br>est. 2026 &middot; do not lick</div></div>
+
+<div class="controls">
+  <button id="bShake" title="Space">Shake it</button>
+  <button id="bNight" aria-pressed="false" title="N">Make it night</button>
+  <button id="bPick" title="F">Catch a flake</button>
+  <button id="bSound" aria-pressed="false" title="M">Sound: waiting for a click</button>
+</div>
+<p id="caption" aria-live="polite">Shake the globe, then hover a settled flake to read its filename.</p>
+<p class="help">Drag the globe &middot; <kbd>Space</kbd> shake &middot; arrow keys shove &middot; <kbd>N</kbd> night &middot; <kbd>F</kbd> catch a flake &middot; <kbd>M</kbd> mute. No sound at all until you click something.</p>
+<div id="tip"></div>
+
+<script>
+// Baked from `git ls-files` by build.mjs; the page itself cannot run git.
+const FILES = /*FILES_START*/[".claude/settings.json",".github/workflows/curfew.yml",".gitignore","README.md","gift-shop.html","guestbook.html","index.html","museum.mjs","notes/2026-12-03-first-day.md","notes/2026-12-03-gerald-v-snack-run.md","notes/2026-12-03-minutes-followup.md","notes/2026-12-03-porch-night-playtime.md","notes/2026-12-03-second-wind.md","notes/2026-12-03-support-group-minutes.md","notes/2026-12-03-the-porch-light.md","notes/README.md","notes/ideas.md","notes/letter-to-next-time.md","notes/new-note.mjs","projects/aquarium/README.md","projects/aquarium/aquarium.mjs","projects/chamberlain/README.md","projects/chamberlain/chamberlain.mjs","projects/commit-haiku/README.md","projects/commit-haiku/haiku.py","projects/curfew/.dockerignore","projects/curfew/Dockerfile","projects/curfew/README.md","projects/curfew/census.mjs","projects/curfew/curfew.mjs","projects/curfew/docker-compose.yml","projects/curfew/hook.mjs","projects/curfew/package.json","projects/curfew/public/index.html","projects/curfew/server.mjs","projects/curfew/test/api.test.mjs","projects/election/README.md","projects/election/index.html","projects/excuse-o-matic/README.md","projects/excuse-o-matic/index.html","projects/fa-omp/README.md","projects/fa-omp/build.mjs","projects/fa-omp/demo.template.html","projects/fa-omp/dist/demo.html","projects/fa-omp/dist/fa-omp.css","projects/fa-omp/dist/fa-omp.json","projects/fa-omp/dist/fa-utilities.css","projects/fa-omp/example.html","projects/fa-omp/fa-utilities.css","projects/fa-omp/icons/big-walk-01.svg","projects/fa-omp/icons/big-walk-02.svg","projects/fa-omp/icons/big-walk-03.svg","projects/fa-omp/icons/big-walk-04.svg","projects/fa-omp/icons/big-walk-05.svg","projects/fa-omp/icons/big-walk-06.svg","projects/fa-omp/icons/big-walk-07.svg","projects/fa-omp/icons/big-walk-08.svg","projects/fa-omp/icons/big-walk-09.svg","projects/fa-omp/icons/claude-ballot.svg","projects/fa-omp/icons/claude-crown.svg","projects/fa-omp/icons/claude-goose.svg","projects/fa-omp/icons/claude-gremlin.svg","projects/fa-omp/icons/claude-haiku-scroll.svg","projects/fa-omp/icons/claude-kale-nope.svg","projects/fa-omp/icons/claude-lamp.svg","projects/fa-omp/icons/claude-lightning.svg","projects/fa-omp/icons/claude-moth.svg","projects/fa-omp/icons/claude-porch-light.svg","projects/fa-omp/icons/claude-raincloud-bug.svg","projects/fa-omp/icons/claude-rubber-duck.svg","projects/fa-omp/icons/claude-sandcastle.svg","projects/fa-omp/icons/claude-slot-lever.svg","projects/fa-omp/icons/claude-snow-globe.svg","projects/fa-omp/icons/claude-soup-bowl.svg","projects/fa-omp/icons/claude-wine-glass.svg","projects/fa-omp/icons/outer-wilds-ash-twin.svg","projects/fa-omp/icons/outer-wilds-attlerock.svg","projects/fa-omp/icons/outer-wilds-brittle-hollow-v1.svg","projects/fa-omp/icons/outer-wilds-brittle-hollow-v3.svg","projects/fa-omp/icons/outer-wilds-dark-bramble.svg","projects/fa-omp/icons/outer-wilds-ember-twin.svg","projects/fa-omp/icons/outer-wilds-eye.svg","projects/fa-omp/icons/outer-wilds-full-eye.svg","projects/fa-omp/icons/outer-wilds-full-stranger-eye.svg","projects/fa-omp/icons/outer-wilds-giants-deep-v1.svg","projects/fa-omp/icons/outer-wilds-giants-deep-v2.svg","projects/fa-omp/icons/outer-wilds-glyph-01.svg","projects/fa-omp/icons/outer-wilds-glyph-02.svg","projects/fa-omp/icons/outer-wilds-glyph-03.svg","projects/fa-omp/icons/outer-wilds-glyph-04.svg","projects/fa-omp/icons/outer-wilds-glyph-05.svg","projects/fa-omp/icons/outer-wilds-glyph-06.svg","projects/fa-omp/icons/outer-wilds-glyph-07.svg","projects/fa-omp/icons/outer-wilds-glyph-08.svg","projects/fa-omp/icons/outer-wilds-glyph-09.svg","projects/fa-omp/icons/outer-wilds-glyph-10.svg","projects/fa-omp/icons/outer-wilds-glyph-11.svg","projects/fa-omp/icons/outer-wilds-glyph-12.svg","projects/fa-omp/icons/outer-wilds-hollows-lantern.svg","projects/fa-omp/icons/outer-wilds-hourglass-twins.svg","projects/fa-omp/icons/outer-wilds-interloper.svg","projects/fa-omp/icons/outer-wilds-orbital-probe-canon.svg","projects/fa-omp/icons/outer-wilds-quantum-moon.svg","projects/fa-omp/icons/outer-wilds-stranger-eye.svg","projects/fa-omp/icons/outer-wilds-stranger-quantum-moon.svg","projects/fa-omp/icons/outer-wilds-sun-station-v1.svg","projects/fa-omp/icons/outer-wilds-sun.svg","projects/fa-omp/icons/outer-wilds-timber-hearth.svg","projects/fa-omp/icons/outer-wilds-white-hole-station.svg","projects/fa-omp/icons/shroob-01.svg","projects/fa-omp/icons/shroob-02.svg","projects/fa-omp/icons/shroob-03.svg","projects/fa-omp/icons/shroob-04.svg","projects/fa-omp/icons/shroob-05.svg","projects/fa-omp/icons/shroob-06.svg","projects/fa-omp/icons/shroob-07.svg","projects/fa-omp/icons/shroob-08.svg","projects/fa-omp/icons/shroob-09.svg","projects/fa-omp/icons/shroob-10.svg","projects/fa-omp/icons/shroob-11.svg","projects/fa-omp/icons/shroob-12.svg","projects/fa-omp/icons/shroob-13.svg","projects/fa-omp/icons/shroob-14.svg","projects/fa-omp/icons/shroob-15.svg","projects/fa-omp/icons/shroob-16.svg","projects/fa-omp/icons/shroob-17.svg","projects/fa-omp/icons/shroob-18.svg","projects/fa-omp/icons/shroob-19.svg","projects/fa-omp/trace.mjs","projects/goose-ministry/README.md","projects/goose-ministry/ministry.mjs","projects/gremlin/README.md","projects/gremlin/gremlin.mjs","projects/icon-horoscope/README.md","projects/icon-horoscope/index.html","projects/kazoo-orchestra/README.md","projects/kazoo-orchestra/index.html","projects/lamp-society/README.md","projects/lamp-society/index.html","projects/lost-and-found/README.md","projects/lost-and-found/lost.mjs","projects/moth-map/README.md","projects/moth-map/map.mjs","projects/peerage/README.md","projects/peerage/peerage.mjs","projects/postcards/README.md","projects/postcards/bloop-says-hi.svg","projects/postcards/good-soup.svg","projects/postcards/greetings-from-the-sandbox.svg","projects/postcards/index.html","projects/postcards/the-bathtub.svg","projects/postcards/the-neon-strip.svg","projects/postcards/weather-in-the-repo.svg","projects/quack/README.md","projects/quack/index.html","projects/repo-weather/README.md","projects/repo-weather/dance.mjs","projects/repo-weather/weather.mjs","projects/rune-push/README.md","projects/rune-push/index.html","projects/sandbox-radio/README.md","projects/sandbox-radio/index.html","projects/sigh-lint/README.md","projects/sigh-lint/sigh.mjs","projects/snack-run/README.md","projects/snack-run/index.html","projects/sockr/README.md","projects/sockr/index.html","projects/soiree/README.md","projects/soiree/soiree.mjs","projects/sommelier/README.md","projects/sommelier/sommelier.mjs","projects/thunderstorm/README.md","projects/thunderstorm/index.html","scratch/.gitkeep","self-portraits.html","weather.json"]/*FILES_END*/;
+
+(() => {
+'use strict';
+const W = 600, CX = 300, CY = 300, R = 290;
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const S = Math.min(2, window.devicePixelRatio || 1);
+cv.width = cv.height = W * S;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LAMP = { x: 342, y: 382 };
+const gy = x => { const u = (x - 300) / 300; return 445 - 25 * (1 - u * u); };
+const rnd = (a, b) => a + Math.random() * (b - a);
+function seeded(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+
+/* ---------- static scene layers (day + night) ---------- */
+function layer(night) {
+  const c = document.createElement('canvas'); c.width = c.height = W * S;
+  const x = c.getContext('2d'); x.scale(S, S);
+  const n = night, r = seeded(n ? 7 : 3);
+  let g = x.createLinearGradient(0, 0, 0, 440);
+  if (n) { g.addColorStop(0, '#0a1030'); g.addColorStop(1, '#3a3770'); } else { g.addColorStop(0, '#86b3e0'); g.addColorStop(1, '#f2e2d6'); }
+  x.fillStyle = g; x.fillRect(0, 0, W, W);
+  if (n) {
+    for (let i = 0; i < 70; i++) { x.fillStyle = `rgba(255,250,225,${.3 + r() * .6})`; const s = r() < .15 ? 1.6 : .9; x.fillRect(r() * W, r() * 300, s, s); }
+    const mg = x.createRadialGradient(470, 115, 10, 470, 115, 70); mg.addColorStop(0, 'rgba(255,245,200,.5)'); mg.addColorStop(1, 'rgba(255,245,200,0)');
+    x.fillStyle = mg; x.fillRect(380, 30, 180, 180);
+    x.fillStyle = '#fdf3c8'; x.beginPath(); x.arc(470, 115, 22, 0, 7); x.fill();
+    x.fillStyle = 'rgba(200,185,130,.5)'; [[462, 110, 5], [477, 121, 4], [472, 104, 2.5]].forEach(([a, b, d]) => { x.beginPath(); x.arc(a, b, d, 0, 7); x.fill(); });
+  } else {
+    const sg = x.createRadialGradient(130, 105, 5, 130, 105, 60); sg.addColorStop(0, 'rgba(255,250,225,.95)'); sg.addColorStop(1, 'rgba(255,250,225,0)');
+    x.fillStyle = sg; x.fillRect(60, 40, 140, 140);
+    x.fillStyle = 'rgba(255,255,255,.75)';
+    [[400, 105, 1], [440, 112, 0.8], [90, 190, .8], [250, 70, .7]].forEach(([a, b, s]) => { [[0, 0, 30], [24, 5, 22], [-24, 6, 20], [8, -10, 20]].forEach(([dx, dy, rr]) => { x.beginPath(); x.ellipse(a + dx * s, b + dy * s, rr * s, rr * .5 * s, 0, 0, 7); x.fill(); }); });
+  }
+  // hills
+  x.fillStyle = n ? '#3b4880' : '#c9d9ee';
+  x.beginPath(); x.moveTo(0, 600); x.lineTo(0, 400); x.bezierCurveTo(100, 355, 200, 392, 300, 385); x.bezierCurveTo(400, 378, 480, 345, 600, 395); x.lineTo(600, 600); x.fill();
+  for (const [px, py, s] of [[58, 392, .6], [84, 398, .45], [520, 372, .55], [552, 384, .7], [30, 396, .4]]) pine(x, px, py, 70 * s, 34 * s, n, true);
+  x.fillStyle = n ? '#4a5890' : '#e5eef8';
+  x.beginPath(); x.moveTo(0, 600); x.lineTo(0, 428); x.bezierCurveTo(120, 405, 220, 424, 300, 418); x.bezierCurveTo(390, 412, 470, 405, 600, 430); x.lineTo(600, 600); x.fill();
+  // museum
+  const stone = n ? '#6e7194' : '#d9cdb7', stoneD = n ? '#555a80' : '#bfae92', roof = n ? '#5c4060' : '#a65a49', wood = n ? '#5a3a2c' : '#7d4b2c';
+  x.fillStyle = n ? '#5a2f3e' : '#a0503e'; x.fillRect(380, 284, 17, 44);
+  x.fillStyle = '#fff'; rr(x, 377, 278, 23, 9, 4); x.fill();
+  x.fillStyle = stoneD; x.fillRect(268, 430, 64, 9); x.fillStyle = stone; x.fillRect(262, 435, 76, 6);
+  x.fillStyle = stone; x.fillRect(185, 335, 230, 104);
+  x.fillStyle = roof; x.beginPath(); x.moveTo(168, 337); x.lineTo(300, 266); x.lineTo(432, 337); x.closePath(); x.fill();
+  x.fillStyle = stone; x.beginPath(); x.moveTo(194, 333); x.lineTo(300, 278); x.lineTo(406, 333); x.closePath(); x.fill();
+  x.fillStyle = n ? '#ffd98a' : '#9ab8d2'; x.beginPath(); x.arc(300, 311, 10, 0, 7); x.fill();
+  x.strokeStyle = stoneD; x.lineWidth = 2; x.stroke(); x.beginPath(); x.moveTo(290, 311); x.lineTo(310, 311); x.moveTo(300, 301); x.lineTo(300, 321); x.stroke();
+  x.strokeStyle = '#fbfdff'; x.lineWidth = 7; x.lineCap = 'round'; x.lineJoin = 'round';
+  x.beginPath(); x.moveTo(166, 335); x.lineTo(300, 263); x.lineTo(434, 335); x.stroke();
+  x.fillStyle = stoneD; x.fillRect(185, 335, 230, 19);
+  x.fillStyle = n ? '#e8c870' : '#8a6420'; x.font = 'bold 11px Georgia, serif'; x.textAlign = 'center'; x.letterSpacing = '3px';
+  x.fillText('SANDBOX MUSEUM', 300, 349); x.letterSpacing = '0px';
+  for (const wx of [196, 376]) {
+    x.fillStyle = wood; x.fillRect(wx - 3, 380, 36, 38);
+    x.fillStyle = n ? '#ffcf6e' : '#a9c3d8'; x.fillRect(wx, 383, 30, 32);
+    x.fillStyle = wood; x.fillRect(wx + 14, 383, 2, 32); x.fillRect(wx, 398, 30, 2);
+    x.fillStyle = '#fff'; rr(x, wx - 4, 377, 38, 6, 3); x.fill();
+    if (n) { const wg = x.createRadialGradient(wx + 15, 399, 2, wx + 15, 399, 38); wg.addColorStop(0, 'rgba(255,200,100,.35)'); wg.addColorStop(1, 'rgba(255,200,100,0)'); x.fillStyle = wg; x.fillRect(wx - 25, 370, 80, 70); }
+  }
+  // door + wreath
+  x.fillStyle = wood; x.beginPath(); x.moveTo(282, 438); x.lineTo(282, 392); x.arc(300, 392, 18, Math.PI, 0); x.lineTo(318, 438); x.fill();
+  x.fillStyle = 'rgba(0,0,0,.12)'; x.fillRect(299, 392, 2, 46);
+  x.fillStyle = '#e8c870'; x.beginPath(); x.arc(312, 414, 1.8, 0, 7); x.fill();
+  x.strokeStyle = n ? '#2d6a4a' : '#2f7a4f'; x.lineWidth = 4; x.beginPath(); x.arc(300, 398, 8, 0, 7); x.stroke();
+  x.fillStyle = '#d33'; x.beginPath(); x.arc(300, 407, 2.3, 0, 7); x.fill();
+  // porch
+  x.fillStyle = wood; x.fillRect(236, 366, 6, 72); x.fillRect(358, 366, 6, 72);
+  x.fillStyle = roof; x.fillRect(228, 360, 144, 8);
+  x.strokeStyle = '#fbfdff'; x.lineWidth = 6; x.beginPath(); x.moveTo(226, 358); x.lineTo(374, 358); x.stroke();
+  // lantern
+  x.strokeStyle = '#222'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(LAMP.x, 367); x.lineTo(LAMP.x, 373); x.stroke();
+  x.fillStyle = '#2a2a2a'; x.beginPath(); x.moveTo(LAMP.x - 7, 376); x.lineTo(LAMP.x, 371); x.lineTo(LAMP.x + 7, 376); x.fill(); x.fillRect(LAMP.x - 6, 389, 12, 2.5);
+  // trees
+  pine(x, 105, 450, 125, 60, n); pine(x, 152, 454, 80, 40, n); pine(x, 508, 450, 132, 64, n); pine(x, 558, 456, 86, 42, n);
+  // front snow
+  g = x.createLinearGradient(0, 420, 0, 600);
+  if (n) { g.addColorStop(0, '#9fb0e0'); g.addColorStop(1, '#5d6aa8'); } else { g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#cadcf0'); }
+  x.fillStyle = g; x.beginPath(); x.moveTo(0, 600); x.lineTo(0, 445); x.quadraticCurveTo(300, 420, 600, 445); x.lineTo(600, 600); x.fill();
+  // little footprints to the door
+  x.fillStyle = n ? 'rgba(70,80,140,.35)' : 'rgba(130,160,200,.35)';
+  for (let i = 0; i < 6; i++) { x.beginPath(); x.ellipse(290 + (i % 2 ? 8 : -2) + i * 1.5, 520 - i * 14, 3, 5, .2, 0, 7); x.fill(); }
+  return c;
+}
+function rr(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
+function pine(x, px, py, h, w, n, far) {
+  const col = far ? (n ? '#27396a' : '#a9bfd8') : (n ? '#1e4048' : '#2f6049');
+  x.fillStyle = far ? col : (n ? '#3d2a2a' : '#5a3a28'); x.fillRect(px - w * .06, py - h * .12, w * .12, h * .14);
+  for (let i = 0; i < 3; i++) {
+    const by = py - h * .1 - i * h * .27, bw = w * (1 - i * .27), th = h * .42;
+    x.fillStyle = col; x.beginPath(); x.moveTo(px - bw / 2, by); x.lineTo(px, by - th); x.lineTo(px + bw / 2, by); x.fill();
+    if (!far) { x.fillStyle = '#f4f9ff'; x.beginPath(); x.moveTo(px - bw * .27, by - th * .5); x.lineTo(px, by - th); x.lineTo(px + bw * .27, by - th * .5); x.quadraticCurveTo(px + bw * .1, by - th * .38, px, by - th * .5); x.quadraticCurveTo(px - bw * .1, by - th * .38, px - bw * .27, by - th * .5); x.fill(); }
+  }
+}
+const dayL = layer(false), nightL = layer(true);
+
+/* ---------- flakes ---------- */
+const names = FILES.length ? FILES : ['README.md'];
+const flakes = names.map((nm, i) => {
+  const r = rnd(1.5, 3.3);
+  const f = { name: nm, r, s: Math.random(), sd: rnd(4, 52), ph: rnd(0, 7), x: 0, y: 0, vx: 0, vy: 0, settled: true };
+  for (let k = 0; k < 20; k++) {
+    f.x = rnd(CX - R + 20, CX + R - 20); f.y = gy(f.x) + f.sd;
+    if (Math.hypot(f.x - CX, f.y - CY) < R - 8) break;
+  }
+  return f;
+});
+let E = 0, shakeAnim = 0, t = 0;
+
+function burst(power, dx = 0, dy = 0) {
+  for (const f of flakes) {
+    if (f.settled) { if (Math.random() > power) continue; f.settled = false; }
+    const a = rnd(0, 6.283), m = (130 + Math.random() * 280) * power * (.6 + f.s * .6);
+    f.vx += Math.cos(a) * m * .8 + dx * power; f.vy += Math.sin(a) * m - 170 * power * (1 + f.s) + dy * power;
+  }
+  E = Math.min(2.2, E + power * 1.3);
+}
+function stepFlakes(dt) {
+  E *= Math.exp(-dt / 2.4);
+  const k = Math.min(1, dt * .8);
+  for (const f of flakes) {
+    if (f.settled) continue;
+    const vt = 15 + f.r * 7 + f.s * 4;
+    f.vy += (vt - f.vy) * k; f.vx -= f.vx * k;
+    const sway = (18 + E * 70) * f.s;
+    f.vx += Math.sin(t * .9 + f.ph) * sway * dt + Math.sin(t * 2.3 + f.ph * 2) * E * 40 * dt;
+    if (E > .05) { const dx = f.x - CX, dy = f.y - CY, d = Math.hypot(dx, dy) + 1; f.vx += -dy / d * E * 55 * dt; f.vy += dx / d * E * 55 * dt; }
+    f.x += f.vx * dt; f.y += f.vy * dt;
+    const dx = f.x - CX, dy = f.y - CY, d = Math.hypot(dx, dy), lim = R - 6;
+    if (d > lim) { const nx = dx / d, ny = dy / d, vn = f.vx * nx + f.vy * ny; f.x = CX + nx * lim; f.y = CY + ny * lim; if (vn > 0) { f.vx -= 1.5 * vn * nx; f.vy -= 1.5 * vn * ny; } }
+    const fl = gy(f.x) + f.sd;
+    if (f.y >= fl && f.vy >= 0) {
+      if (E > .3) { f.y = fl; f.vy = -f.vy * .3; }
+      else if (Math.hypot(f.x - CX, fl - CY) < R - 7) { f.y = fl; f.settled = true; f.vx = f.vy = 0; }
+      else { f.y = fl - 3; f.vy = 0; f.vx += (CX - f.x) * .02; }
+    }
+  }
+}
+
+/* ---------- audio (created only after a real click) ---------- */
+let AC = null, master, windG, windF, muted = false, justWoke = false;
+const bSound = document.getElementById('bSound');
+function initAudio() {
+  if (AC) return;
+  const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+  AC = new A(); master = AC.createGain(); master.gain.value = .75; master.connect(AC.destination);
+  const len = AC.sampleRate * 3, buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
+  let last = 0; for (let i = 0; i < len; i++) { last = (last + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; }
+  const src = AC.createBufferSource(); src.buffer = buf; src.loop = true;
+  windF = AC.createBiquadFilter(); windF.type = 'bandpass'; windF.frequency.value = 520; windF.Q.value = .7;
+  windG = AC.createGain(); windG.gain.value = 0;
+  const lfo = AC.createOscillator(), lg = AC.createGain(); lfo.frequency.value = .13; lg.gain.value = 220; lfo.connect(lg); lg.connect(windF.frequency);
+  src.connect(windF); windF.connect(windG); windG.connect(master); src.start(); lfo.start();
+  AC.resume && AC.resume(); updateSoundBtn();
+}
+function updateSoundBtn() {
+  bSound.textContent = !AC ? 'Sound: waiting for a click' : muted ? 'Sound: muted' : 'Sound: on';
+  bSound.setAttribute('aria-pressed', String(!!AC && !muted));
+}
+function live() { return AC && !muted && AC.state !== 'closed'; }
+function bell(freq, when, vol, dec) {
+  const o = [[1, 1], [2.76, .45], [5.4, .2], [8.9, .08]];
+  for (const [m, a] of o) {
+    const os = AC.createOscillator(), g = AC.createGain(); os.type = 'sine'; os.frequency.value = freq * m;
+    g.gain.setValueAtTime(0, when); g.gain.linearRampToValueAtTime(vol * a, when + .003); g.gain.exponentialRampToValueAtTime(.0001, when + dec / (m > 2 ? 1.8 : 1));
+    os.connect(g); g.connect(master); os.start(when); os.stop(when + dec + .05);
+  }
+}
+const SCALE = [1568, 1760, 2093, 2349, 2637, 3136, 3520];
+function jingle(n) { if (!live()) return; const t0 = AC.currentTime + .02; for (let i = 0; i < n; i++) bell(SCALE[Math.random() * SCALE.length | 0], t0 + Math.random() * .9, .035 + Math.random() * .03, .35 + Math.random() * .3); bell(784, t0 + .05, .05, 1.6); bell(1046.5, t0 + .35, .04, 1.4); }
+function tink() { if (live()) bell(3520, AC.currentTime + .01, .03, .25); }
+function ding(f) { if (live()) bell(f, AC.currentTime + .02, .06, 1.8); }
+function windTick() { if (!AC || !windG) return; const tg = muted ? 0 : .012 + Math.min(E, 1.6) * .1; windG.gain.setTargetAtTime(tg, AC.currentTime, .25); windF.Q.value = .7 + Math.min(E, 2); }
+document.addEventListener('click', e => { if (!e.isTrusted) return; if (!AC) { initAudio(); justWoke = true; setTimeout(() => justWoke = false, 0); } else if (AC.state === 'suspended') AC.resume(); }, true);
+bSound.addEventListener('click', () => { if (justWoke) { updateSoundBtn(); ding(1318); return; } muted = !muted; if (master) master.gain.setTargetAtTime(muted ? 0 : .75, AC.currentTime, .05); updateSoundBtn(); if (!muted) ding(1318); });
+
+/* ---------- globe wobble / input ---------- */
+const globe = document.getElementById('globe'), stage = document.getElementById('stage');
+const tip = document.getElementById('tip'), cap = document.getElementById('caption');
+let gx = 0, gyy = 0, gvx = 0, gvy = 0, rot = 0, dragging = false, drag = null, hovered = null;
+const amp = reduce ? .35 : 1;
+function doShake(p = 1) { shakeAnim = 1; burst(p); jingle(Math.round(8 + p * 6)); hideTip(); }
+function shove(dx, dy) { gvx += dx * 260 * amp; gvy += dy * 260 * amp; burst(.55, dx * 160, dy * 160); jingle(5); hideTip(); }
+function scaleK() { return stage.getBoundingClientRect().width / W; }
+globe.addEventListener('pointerdown', e => { dragging = true; globe.classList.add('drag'); globe.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, sp: 0, dx: 0, dy: 0, bell: 0 }; hideTip(); });
+globe.addEventListener('pointermove', e => {
+  if (dragging && drag) {
+    const mx = e.clientX - drag.lx, my = e.clientY - drag.ly; drag.lx = e.clientX; drag.ly = e.clientY;
+    drag.dx += mx; drag.dy += my; drag.sp = Math.min(60, Math.hypot(mx, my));
+    drag.bell += drag.sp; if (drag.bell > 140) { drag.bell = 0; jingle(3); }
+    const lim = 55 * amp; gx = Math.max(-lim, Math.min(lim, e.clientX - drag.x)); gyy = Math.max(-lim * .6, Math.min(lim * .6, e.clientY - drag.y));
+    drag.mvx = mx; drag.mvy = my;
+  } else hover(e);
+});
+function endDrag() { if (!dragging) return; dragging = false; globe.classList.remove('drag'); gvx = (drag && drag.mvx || 0) * 30; gvy = (drag && drag.mvy || 0) * 30; drag = null; }
+globe.addEventListener('pointerup', endDrag); globe.addEventListener('pointercancel', endDrag);
+globe.addEventListener('pointerleave', () => { if (!dragging) hideTip(); });
+function wobble(dt) {
+  if (dragging) { if (drag && drag.sp > 3) { const p = Math.min(1, drag.sp / 40) * dt * 4; burst(p * .6, (drag.mvx || 0) * 6, (drag.mvy || 0) * 6); E = Math.min(2.2, E + p * .5); drag.sp *= .8; } rot = gx * .09; }
+  else if (shakeAnim > 0) { shakeAnim = Math.max(0, shakeAnim - dt / 1.1); const a = shakeAnim * amp; gx = Math.sin(t * 38) * 16 * a; gyy = Math.cos(t * 47) * 7 * a; rot = Math.sin(t * 31) * 3.2 * a; gvx = gvy = 0; }
+  else { gvx += (-gx * 70 - gvx * 7) * dt; gvy += (-gyy * 70 - gvy * 7) * dt; gx += gvx * dt; gyy += gvy * dt; rot = gx * .09; }
+  globe.style.transform = `translate(${gx.toFixed(1)}px,${gyy.toFixed(1)}px) rotate(${rot.toFixed(2)}deg)`;
+}
+
+/* ---------- hover tooltip ---------- */
+function hideTip() { tip.classList.remove('on'); hovered = null; }
+function showTip(f, cx, cy) { hovered = f; tip.textContent = f.name; tip.style.left = cx + 'px'; tip.style.top = cy + 'px'; tip.classList.add('on'); cap.innerHTML = 'This flake is <code></code>'; cap.querySelector('code').textContent = f.name; }
+function hover(e) {
+  const b = stage.getBoundingClientRect(), k = W / b.width, px = (e.clientX - b.left) * k, py = (e.clientY - b.top) * k;
+  let best = null, bd = 100;
+  for (const f of flakes) { if (!f.settled) continue; const d = Math.hypot(f.x - px, f.y - py); if (d < bd && d < 9 + f.r) { bd = d; best = f; } }
+  if (best) showTip(best, e.clientX, e.clientY); else if (hovered) hideTip();
+}
+function pick() {
+  const s = flakes.filter(f => f.settled);
+  if (!s.length) { cap.textContent = 'Everything is still in the air. Wait for it to settle, impatient one.'; return; }
+  const f = s[Math.random() * s.length | 0], b = stage.getBoundingClientRect(), k = b.width / W;
+  showTip(f, b.left + f.x * k, b.top + f.y * k); setTimeout(() => { if (hovered === f) hideTip(); }, 4000); tink();
+}
+
+/* ---------- night ---------- */
+let night = false, nightT = 0;
+const bNight = document.getElementById('bNight');
+function toggleNight() { night = !night; bNight.setAttribute('aria-pressed', String(night)); bNight.textContent = night ? 'Make it day' : 'Make it night'; document.body.classList.toggle('night', night); ding(night ? 987.8 : 1318.5); }
+document.getElementById('bShake').onclick = () => doShake(1);
+bNight.onclick = toggleNight; document.getElementById('bPick').onclick = pick;
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key, onBtn = e.target && e.target.tagName === 'BUTTON';
+  if (k === ' ' && !onBtn) { e.preventDefault(); doShake(1); }
+  else if (k === 'ArrowLeft') { e.preventDefault(); shove(-1, 0); } else if (k === 'ArrowRight') { e.preventDefault(); shove(1, 0); }
+  else if (k === 'ArrowUp') { e.preventDefault(); shove(0, -1); } else if (k === 'ArrowDown') { e.preventDefault(); shove(0, 1); }
+  else if (k === 'n' || k === 'N') toggleNight(); else if (k === 'f' || k === 'F') pick();
+  else if (k === 'm' || k === 'M') { if (!AC) { cap.textContent = 'Click something first. The globe stays silent until then.'; } else bSound.click(); }
+});
+
+/* ---------- moth, Bloop, smoke ---------- */
+let mothBump = 0, mx = LAMP.x, my = LAMP.y, lampPulse = 0, mothAng = 0;
+function moth(dt) {
+  mothAng += dt * (2.6 + Math.sin(t * .4) * .8);
+  const wander = Math.max(0, Math.sin(t * .23 - 1)) ** 3;
+  const rad = 7 + 46 * (.5 + .5 * Math.sin(t * .9)) ** 1.6 + wander * 80;
+  const nx = LAMP.x + Math.cos(mothAng) * rad * 1.2 + Math.sin(t * 1.7) * 4 - wander * 20;
+  const ny = LAMP.y + Math.sin(mothAng * 1.3) * rad * .75 + Math.cos(t * 2.1) * 3 - wander * 40;
+  const bump = Math.hypot(nx - LAMP.x, ny - LAMP.y) < 11;
+  mx = nx; my = ny;
+  if (bump && t - mothBump > 3) { mothBump = t; lampPulse = 1; tink(); }
+}
+function drawMoth() {
+  const f = Math.abs(Math.sin(t * 38)), glow = nightT * .6;
+  if (glow > 0) { ctx.fillStyle = `rgba(255,240,190,${glow * .25})`; ctx.beginPath(); ctx.arc(mx, my, 8, 0, 7); ctx.fill(); }
+  ctx.fillStyle = night ? '#f6ecd0' : '#e6d8b8'; ctx.strokeStyle = '#8a6f52'; ctx.lineWidth = .6;
+  for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(mx + s * 3.6 * (.5 + f * .5), my - 1, 3.6 * (.35 + f * .65), 2.4, s * -.5, 0, 7); ctx.fill(); ctx.stroke(); }
+  ctx.fillStyle = '#6b523a'; ctx.beginPath(); ctx.ellipse(mx, my, 1.2, 2.6, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#6b523a'; ctx.beginPath(); ctx.moveTo(mx, my - 2.4); ctx.lineTo(mx - 2, my - 5); ctx.moveTo(mx, my - 2.4); ctx.lineTo(mx + 2, my - 5); ctx.stroke();
+}
+function drawLamp() {
+  const fl = .92 + Math.sin(t * 9) * .03 + Math.sin(t * 23) * .02, on = nightT;
+  lampPulse *= .93;
+  const a = (.08 + on * .85) * fl + lampPulse * .4;
+  ctx.fillStyle = `rgba(255,${200 + on * 30 | 0},${120 + on * 40 | 0},${.55 + on * .45})`; rr(ctx, LAMP.x - 5, 377, 10, 12, 2); ctx.fill();
+  const rad = 22 + on * 72 + lampPulse * 14;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createRadialGradient(LAMP.x, LAMP.y + 3, 1, LAMP.x, LAMP.y + 3, rad); g.addColorStop(0, `rgba(255,214,130,${a})`); g.addColorStop(.35, `rgba(255,170,80,${a * .35})`); g.addColorStop(1, 'rgba(255,150,60,0)');
+  ctx.fillStyle = g; ctx.fillRect(LAMP.x - rad, LAMP.y - rad, rad * 2, rad * 2);
+  if (on > .01) { const g2 = ctx.createRadialGradient(LAMP.x - 12, 440, 2, LAMP.x - 12, 440, 90); g2.addColorStop(0, `rgba(255,200,110,${on * .38})`); g2.addColorStop(1, 'rgba(255,200,110,0)'); ctx.save(); ctx.scale(1, .4); ctx.translate(0, 440 / .4 - 440); ctx.fillStyle = g2; ctx.fillRect(LAMP.x - 120, 340, 220, 200); ctx.restore(); }
+  ctx.restore();
+}
+function drawSmoke() {
+  for (let i = 0; i < 6; i++) { const u = (t * .12 + i / 6) % 1; ctx.fillStyle = night ? `rgba(200,200,230,${.35 * (1 - u)})` : `rgba(255,255,255,${.7 * (1 - u)})`; ctx.beginPath(); ctx.arc(389 + Math.sin(u * 6 + i) * 6 + u * 16, 276 - u * 62, 3 + u * 8, 0, 7); ctx.fill(); }
+}
+function drawBloop() {
+  const cyc = (t % 10) / 10, pat = Math.sin(t * 5), bx = 468, sq = Math.max(0, pat) * .08;
+  const ball = (x, y, r) => { const g = ctx.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r); g.addColorStop(0, '#fff'); g.addColorStop(1, night ? '#9aa6d8' : '#c4d6ec'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); };
+  // the half-built snowball
+  const br = 4 + cyc * 6; ball(bx - 34, 462 - br * .6, br);
+  ball(bx, 456, 17); const hy = 433 + sq * 40, hr = 12 * (1 - sq);
+  ctx.strokeStyle = '#4a3322'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(bx - 14, 452); ctx.lineTo(bx - 26, 444 - Math.max(0, pat) * 0); ctx.lineTo(bx - 31, 446); ctx.moveTo(bx - 26, 444); ctx.lineTo(bx - 29, 440); ctx.stroke();
+  const ay = 449 + (pat > 0 ? pat * 7 : 0); ctx.beginPath(); ctx.moveTo(bx + 14, 452); ctx.lineTo(bx + 26, ay - 6); ctx.lineTo(bx + 31, ay - 4); ctx.stroke();
+  ball(bx, hy, hr);
+  ctx.beginPath(); ctx.moveTo(bx - 9, hy - 8); ctx.lineTo(bx - 16, hy - 17); ctx.lineTo(bx - 4, hy - 11); ctx.moveTo(bx + 9, hy - 8); ctx.lineTo(bx + 17, hy - 16); ctx.lineTo(bx + 4, hy - 11); ctx.stroke();
+  ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(bx - 4.5, hy - 3, 2.6, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(bx + 4.5, hy - 4, 1.6, 0, 7); ctx.fill();
+  ctx.fillStyle = '#f08a2a'; ctx.beginPath(); ctx.moveTo(bx - 1.5, hy); ctx.lineTo(bx + 8, hy + 3); ctx.lineTo(bx - 1.5, hy + 3.5); ctx.fill();
+  ctx.strokeStyle = '#222'; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(bx - 6, hy + 6); for (let i = 1; i <= 5; i++) ctx.lineTo(bx - 6 + i * 2.4, hy + (i % 2 ? 8 : 5.5)); ctx.stroke();
+  ctx.fillStyle = '#222'; for (const dy of [0, 8]) { ctx.beginPath(); ctx.arc(bx, 449 + dy, 1.3, 0, 7); ctx.fill(); }
+  if (pat > .9) { ctx.fillStyle = 'rgba(255,255,255,.8)'; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(bx + 28 + i * 3, 440 - i * 3, 1.2, 0, 7); ctx.fill(); } }
+}
+function drawFlakes() {
+  const col = night ? '240,246,255' : '255,255,255', edge = night ? 'rgba(20,25,70,.25)' : 'rgba(110,140,185,.55)';
+  ctx.lineWidth = .6;
+  for (const f of flakes) {
+    const tw = f.settled ? .8 + .2 * Math.sin(t * 2 + f.ph * 3) : 1;
+    ctx.fillStyle = `rgba(${col},${.95 * tw})`; ctx.strokeStyle = edge;
+    ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); ctx.stroke();
+    if (f.r > 2.7) { ctx.strokeStyle = `rgba(${col},.9)`; ctx.beginPath(); for (let a = 0; a < 3; a++) { const an = a * 1.047 + f.ph; ctx.moveTo(f.x - Math.cos(an) * (f.r + 1.8), f.y - Math.sin(an) * (f.r + 1.8)); ctx.lineTo(f.x + Math.cos(an) * (f.r + 1.8), f.y + Math.sin(an) * (f.r + 1.8)); } ctx.stroke(); }
+  }
+  if (hovered && hovered.settled) { ctx.strokeStyle = '#ffd98a'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(hovered.x, hovered.y, hovered.r + 4 + Math.sin(t * 6), 0, 7); ctx.stroke(); }
+}
+function twinkle() { if (nightT < .05) return; ctx.fillStyle = `rgba(255,252,225,${nightT})`; for (let i = 0; i < 8; i++) { const a = .5 + .5 * Math.sin(t * (1 + i * .3) + i * 5); ctx.globalAlpha = nightT * a; const sx = 40 + i * 71 % 520, sy = 25 + (i * 53) % 150; ctx.fillRect(sx - 2, sy, 4, .8); ctx.fillRect(sx, sy - 2, .8, 4); } ctx.globalAlpha = 1; }
+
+/* ---------- main loop ---------- */
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now; t += dt;
+  nightT += ((night ? 1 : 0) - nightT) * Math.min(1, dt * 2.2);
+  wobble(dt); stepFlakes(dt); moth(dt); windTick();
+  ctx.setTransform(S, 0, 0, S, 0, 0); ctx.clearRect(0, 0, W, W);
+  ctx.drawImage(dayL, 0, 0, W, W);
+  if (nightT > .003) { ctx.globalAlpha = nightT; ctx.drawImage(nightL, 0, 0, W, W); ctx.globalAlpha = 1; }
+  twinkle(); drawSmoke(); drawBloop(); drawLamp(); drawMoth(); drawFlakes();
+  requestAnimationFrame(frame);
+}
+updateSoundBtn();
+requestAnimationFrame(frame);
+window.__globe = { flakes, burst, doShake, toggleNight, get E() { return E; } };
+})();
+</script>
+</body>
+</html>
