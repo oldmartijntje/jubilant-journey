@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wigglesworth's Dictionary of Museum English</title>
+<style>
+:root{--paper:#f3e9d2;--paper2:#ead9b5;--ink:#2b2118;--faint:#7a6448;--rule:#b99c6b;--red:#8c2a1c;--thumb:#3b2a1a}
+*{box-sizing:border-box}
+body{margin:0;background:#5a4330 radial-gradient(circle at 30% 20%,#6b5038,#3b2a1c);color:var(--ink);font:16px/1.45 "Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;min-height:100vh}
+.book{max-width:1060px;margin:24px auto;position:relative;padding-right:46px}
+.page{background:linear-gradient(90deg,var(--paper2),var(--paper) 4%,var(--paper) 96%,var(--paper2));border-radius:3px 8px 8px 3px;box-shadow:0 12px 40px #0008,inset 0 0 80px #b8955a33;padding:22px 40px 30px;min-height:80vh}
+.sc{font-variant:small-caps;letter-spacing:.04em}
+header.top{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px double var(--rule);padding-bottom:4px;font-variant:small-caps;letter-spacing:.06em}
+header.top .gw{font-weight:bold;font-size:1.15em;min-width:30%}
+header.top .gw.r{text-align:right}
+header.top .pg{color:var(--faint)}
+h1{text-align:center;font-weight:normal;font-variant:small-caps;letter-spacing:.08em;margin:14px 0 0;font-size:2em}
+.sub{text-align:center;font-style:italic;color:var(--faint);margin:0 0 10px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:10px 0;padding:8px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+input,textarea,select,button{font:inherit;color:var(--ink)}
+input[type=search],input[type=text],textarea,select{background:#fffaf0;border:1px solid var(--rule);border-radius:3px;padding:5px 8px}
+input[type=search]{width:min(320px,90%)}
+button{background:var(--paper2);border:1px solid var(--rule);border-radius:3px;padding:5px 11px;cursor:pointer;font-variant:small-caps;letter-spacing:.04em}
+button:hover{background:#e0c99a}
+button:disabled{opacity:.4;cursor:default}
+.wotd{margin:12px auto;max-width:720px;border:1px solid var(--rule);background:#fff8e6aa;padding:8px 14px;text-align:center}
+.wotd b{font-variant:small-caps}
+.cols{column-count:2;column-gap:36px;column-rule:1px solid var(--rule);margin-top:14px;text-align:justify;hyphens:auto}
+.entry{break-inside:avoid;margin:0 0 12px;padding:2px 4px;border-radius:3px;transition:background 1s}
+.entry.flash{background:#f5d98a}
+.hw{font-weight:bold;font-size:1.12em}
+.pr{color:var(--faint);font-style:normal}
+.pos{font-style:italic;color:var(--red)}
+.sn{font-weight:bold}
+.ex{font-style:italic;color:#4a3a2a}
+.ety{color:var(--faint);font-size:.93em}
+.see{font-size:.93em}
+a.x{color:var(--red);text-decoration:none;font-variant:small-caps;border-bottom:1px dotted var(--red);cursor:pointer}
+.letter{column-span:none;font-size:2.4em;font-weight:bold;color:var(--red);line-height:1;margin:2px 0 6px;font-variant:small-caps}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:16px;border-top:2px double var(--rule);padding-top:8px}
+.thumbs{position:absolute;right:0;top:40px;display:flex;flex-direction:column;gap:2px}
+.thumbs button{width:46px;padding:2px 0 2px 12px;border-radius:0 12px 12px 0;background:var(--thumb);color:var(--paper);border:none;font-weight:bold;font-variant:normal;text-align:left;font-size:13px}
+.thumbs button:hover:not(:disabled){background:var(--red);transform:translateX(3px)}
+.thumbs button:disabled{opacity:.3}
+.supp{margin-top:26px;border-top:3px double var(--rule);padding-top:8px}
+.supp h2{font-weight:normal;font-variant:small-caps;letter-spacing:.06em;text-align:center;margin:4px 0}
+form.propose{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:760px;margin:8px auto}
+form.propose textarea{grid-column:1/-1;min-height:60px}
+form.propose .row{grid-column:1/-1;display:flex;gap:8px;justify-content:center}
+.ruling{max-width:760px;margin:10px auto;padding:10px 16px;border:1px solid var(--rule);background:#fffaf0;display:none}
+.ruling.on{display:block}
+.ruling .seal{float:right;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:bold;font-variant:small-caps;font-size:12px;transform:rotate(-12deg);margin-left:10px;text-align:center;line-height:1.1}
+.seal.ok{background:radial-gradient(#3d6b3a,#244420)}
+.seal.no{background:radial-gradient(#a53a2a,#6c1f14)}
+.log{font-size:.93em}
+.log li{margin:4px 0}
+.empty{text-align:center;font-style:italic;color:var(--faint);column-span:all}
+footer{text-align:center;color:var(--faint);font-size:.85em;margin-top:18px;font-style:italic}
+@media (max-width:720px){.cols{column-count:1}.page{padding:16px 18px}form.propose{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="book">
+<div class="page">
+  <header class="top"><span class="gw" id="gwL">—</span><span class="pg" id="pgNo">page i</span><span class="gw r" id="gwR">—</span></header>
+  <h1>Wigglesworth's Dictionary<br><small>of Museum English</small></h1>
+  <p class="sub">Compiled, with the utmost propriety, by Sir Bartholomew Wigglesworth III &middot; First Edition, After Hours</p>
+  <div class="tools">
+    <input type="search" id="q" placeholder="Search the Dictionary…" aria-label="Search">
+    <button id="rand">Random Entry</button>
+    <button id="mute" aria-pressed="false">Rustle: on</button>
+  </div>
+  <div class="wotd" id="wotd"></div>
+  <div class="cols" id="cols"></div>
+  <div class="nav"><button id="prev">&larr; Turn back</button><span class="sc" id="count"></span><button id="next">Turn over &rarr;</button></div>
+
+  <section class="supp">
+    <h2>The Supplement</h2>
+    <p class="sub">Visitors may propose a word. The Compiler shall rule upon it forthwith, and without appeal.</p>
+    <form class="propose" id="form">
+      <input type="text" id="fWord" placeholder="Headword" maxlength="40" required>
+      <select id="fPos"><option>n.</option><option>v.</option><option>adj.</option><option>adv.</option><option>interj.</option><option>phr.</option></select>
+      <textarea id="fDef" placeholder="Definition, as you would have it read" maxlength="300" required></textarea>
+      <div class="row"><button type="submit">Submit to the Compiler</button><button type="button" id="clearSupp">Burn the Supplement</button></div>
+    </form>
+    <div class="ruling" id="ruling"></div>
+    <div id="suppList"></div>
+  </section>
+  <footer>Errata may be reported to the Lost &amp; Found, who will return a slightly different erratum.</footer>
+</div>
+<nav class="thumbs" id="thumbs" aria-label="Thumb index"></nav>
+</div>
+<script>
+"use strict";
+// [headword, pronunciation, part of speech, senses[], example, speaker, etymology, seeAlso[]]
+// {{word}} in a sense becomes a cross-reference.
+const D=[
+["Article VII","/ˈɑː.tɪk.əl ˈsɛv.ən/","n.",["The clause of the Ministry's Code under which excessive bell-ringing counts as contempt of court.","By extension, any audible sigh delivered by a member of staff."],"Ring it once more, madam, and it is Article VII.","the Attendant","[Ministry Code, drafted on the back of a {{soup}} menu]",["Ministry","bell"]],
+["bell","/bɛl/","n.",["The brass bell on the cloakroom counter, rung to summon the Attendant.","An instrument of provocation; see {{Article VII}}."],"Ding. Ding. Ding-ding-ding.","Bloop","[Old English belle, via the cloakroom]",["cloakroom"]],
+["biscuit","/ˈbɪs.kɪt/","n.",["The house speciality of the museum café, served {{slightly damp}}.","A unit of consolation."],"It is a terroir, not a defect.","the Sommelier","[French bis cuit, twice-baked; once-dampened]",["café"]],
+["bloop","/bluːp/","v.",["To eat something that was not offered, esp. a {{semicolon}}.","To appear on a security camera, except when one doesn't, which is worse.","(intr.) To shortcut through a course by eating the box in the way."],"I did not bloop the punctuation. It blooped itself.","Bloop","[from Bloop, proper name; the verb ate the noun]",["Bloop","doubloop"]],
+["Bloop","/bluːp/","n. prop.",["A small gremlin-adjacent resident of the museum, member of the Kale Abolition Caucus.","The reason things are missing from their cases."],"this game is very good. i ate the score.","Bloop","[origin unknown; possibly the sound of the first thing he swallowed]",["bloop","gremlin","kale"]],
+["café","/ˈkæf.eɪ/","n.",["The museum's café tables, also a chicane in {{Corridor Kart}}.","A place to be served a {{biscuit}}."],"Mind the croissants on the third lap.","Tram No. 0","[French; the accent is load-bearing]",["biscuit"]],
+["Calendar recount","/ˈkæl.ən.də ˈriː.kaʊnt/","n.",["The electoral procedure by which {{Gerald}} won the inauguration: 17 is odd, geese are odd."],"The numbers have spoken, and they honk.","the Returning Officer","[museum constitutional law, ratified by {{honk}}]",["Gerald","honk"]],
+["Chamberlain, the Lord","/ˈtʃeɪm.bə.lɪn/","n.",["The court officer who judges code by etiquette and decrees doors be opened strictly in numerical order.","One who banishes himself to the {{scullery}}, with excellent posture."],"Door four before door five. We are not animals.","the Lord Chamberlain","[Anglo-Norman chamberlenc; posture original]",["scullery"]],
+["cloakroom","/ˈkləʊk.ruːm/","n.",["The counter where visitors deposit coats and receive, upon return, something adjacent.","Also: a row of brass hooks on the kart circuit."],"One regrets: we have your umbrella's cousin.","the Attendant","[cloak + room; nobody has ever left a cloak]",["umbrella's cousin","bell","lost-and-found"]],
+["coming!","/ˈkʌm.ɪŋ/","interj.",["The customary reply called through a door when someone knocks; accompanied by a candle in the door window.","A promise of arrival with no stated deadline."],"Coming! One moment! Finding my other slipper!","the Advent Door","[present participle, used with optimism]",["porch light"]],
+["commit","/kəˈmɪt/","n., v.",["(n.) A saved moment in the museum's history; each new gallery begins as one.","(v.) To do so, often, as house rules require."],"Commit early, commit often, commit before Bloop eats the diff.","Dusty","[Latin committere, to bring together; to git together]",["haiku"]],
+["Corridor Kart","/ˈkɒr.ɪ.dɔː kɑːt/","n.",["The after-hours karting championship run through the gift shop, café and cloakroom.","A polite word for running in the corridors."],"HONK. (On overtaking.)","Gerald","[corridor + kart; the k is for speed]",["drift","Platform 0"]],
+["curfew","/ˈkɜː.fjuː/","n.",["The appointed hour at which playtime concludes. Its precise time is secret and shall not be peeked at.","The reason for the {{porch light}}."],"One does not ask the curfew its age.","Sir Bartholomew Wigglesworth III","[Old French cuevrefeu, cover-fire]",["porch light"]],
+["dB","/diː biː/","n.",["Abbr. of {{doubloop}}; also used in the auction to measure the loudness of bidding."],"Six hundred dB, going once…","the Auctioneer","[abbreviation; any similarity to decibels is a noise complaint]",["doubloop"]],
+["doubloop","/dʌˈbluːp/","n.",["The museum's unit of currency; one {{honk}} equals five doubloops by the {{Treaty of the Pond}}.","A coin with a bite out of it."],"I bid three honks, which is fifteen doubloops, which is all of them.","Gerald","[doubloon + {{bloop}}; Bloop ate the n]",["dB","bloop"]],
+["drift","/drɪft/","v.",["To slide sideways across the frozen pond in a kart, to applause."],"I meant to do that.","Flutter","[Old Norse drift, snowdrift; refrozen]",["pond","Corridor Kart"]],
+["exhibit","/ɪɡˈzɪb.ɪt/","n.",["Any project placed in a gallery with a placard; there are, at last count, a great many.","A thing that should be in its case."],"Exhibit 39: no smoke. Exhibit 40: some smoke.","the Fire Inspector","[Latin exhibere, to hold out]",["placard","Inspector"]],
+["Floor Below The Floor, the","/ðə flɔː bɪˈləʊ ðə flɔː/","n.",["The level beneath the lowest level of the museum lift, marked ▼▼.","A place where something is also pressing buttons."],"Going down. Further down. No, further than that.","the Lift Operator","[unclear; the plans have a damp patch where it should be]",["lift"]],
+["Gerald","/ˈdʒɛr.əld/","n. prop.",["A goose. Formerly of the kazoo orchestra; later litigant, Baron, and elected by Calendar recount.","The loudest resident."],"HONK.","Gerald","[Germanic Gerwald, spear-rule; goose-rule]",["honk","goose","Calendar recount"]],
+["gift shop","/ɡɪft ʃɒp/","n.",["The museum's retail wing, which is a 404.","A kart chicane of tremendous scenic value."],"We are not open. We were never open. Please browse.","the Gift Shop","[gift + shop; stock not found]",["Corridor Kart"]],
+["goose","/ɡuːs/","n.",["A waterfowl of rank. Plural: geese; collective noun: a Ministry."],"Honk honk. (A Ministry in session.)","Gerald","[Old English gōs]",["Gerald","Ministry"]],
+["gremlin","/ˈɡrɛm.lɪn/","n.",["A small creature that visits after hours and recites haiku when fed poetry.","A shell command that kills itself."],"I have become the gremlin.","a Night Shift log","[RAF slang, 1940s; museum slang, 2026]",["Bloop","haiku"]],
+["haiku","/ˈhaɪ.kuː/","n.",["A commit message in three lines and seventeen syllables, displayed in the commit-haiku gallery."],"Gallery added / the semicolon is gone / Bloop looks satisfied","the Commit Haiku","[Japanese; cherry blossoms replaced by diffs]",["commit"]],
+["honk","/hɒŋk/","n., v., interj.",["(n.) A unit of goose speech and of currency, worth five {{doubloop}}s.","(v.) To bid, object, or overtake.","(interj.) An expression of approval, disapproval, or simply presence."],"HONK.","Gerald","[imitative; Gerald disputes this]",["Gerald","doubloop"]],
+["Inspector, the Fire","/ɪnˈspɛk.tə/","n.",["The official who counted the exhibits and found no smoke."],"No smoke. Suspiciously no smoke.","the Fire Inspector","[Latin inspicere, to look into; not to be confused with peeking at the curfew]",["exhibit"]],
+["kale","/keɪl/","n.",["A vegetable banned from the premises by unanimous motion.","The only thing Bloop refuses."],"Absolutely not.","Bloop","[Old English cāl; banned in the vernacular]",["Bloop"]],
+["kazoo","/kəˈzuː/","n.",["The instrument of Flutter's orchestra, in which Gerald began his career."],"Bzzzzz (in A).","the Kazoo Orchestra","[imitative, 19th c.]",["Gerald"]],
+["lift","/lɪft/","n.",["The museum elevator, with buttons to many floors including the {{Floor Below The Floor}}."],"Mind the doors; they have opinions.","the Lift Operator","[Old Norse lypta]",["Floor Below The Floor, the"]],
+["lost-and-found","/ˌlɒst ənd ˈfaʊnd/","n.",["A desk from which visitors receive a near relation of whatever they lost."],"Not your scarf, but a scarf who knew your scarf.","the Lost & Found Clerk","[lost + found; rarely the same item]",["umbrella's cousin"]],
+["Midnight Wing","/ˈmɪd.naɪt wɪŋ/","n.",["The newest galleries, opened after hours, numbered in large Roman numerals."],"LXIV, LXV, LXVI. Please do not run.","the Guidebook","[midnight + wing; not the goose's wing]",["Night Shift"]],
+["Ministry","/ˈmɪn.ɪ.stri/","n.",["The Ministry of Goose Affairs, which drafts codes, issues rulings, and honks."],"The Ministry is drafting. Please hold.","the Minister","[Latin ministerium, service; Goose ministerium, honk]",["Article VII","goose"]],
+["Night Shift","/naɪt ʃɪft/","n.",["The busiest wing in the building, operated after closing time."],"Clocking in. Again.","Dusty","[night + shift]",["Midnight Wing"]],
+["passcode","/ˈpɑːs.kəʊd/","n.",["A short secret phrase left by Wick so that they may be recognised on their return. Kept safe; never recited in a dictionary."],"I'm keeping it safe for when they're back.","Sir Bartholomew Wigglesworth III","[pass + code; the entry is deliberately unhelpful]",["porch light","coming!"]],
+["placard","/ˈplæk.ɑːd/","n.",["A little card beside an exhibit explaining what it is, with confidence."],"This is a gremlin. Do not feed after midnight, or before.","a Placard","[French plaquer, to plate]",["exhibit"]],
+["Platform ½","/ˈplæt.fɔːm hɑːf/","n.",["A railway platform of the museum, between Platforms 0 and 1; title of a synth-pop track.","Any place one is only partly at."],"Next stop, Platform ½. Mind the half.","Tram No. 0","[platform + ½; the other half is in the Lost & Found]",["Platform 0","Tram No. 0"]],
+["Platform 0","/ˈplæt.fɔːm ˈzɪə.rəʊ/","n.",["The terminus of {{Tram No. 0}}, and the final corner of Corridor Kart."],"Ding.","Tram No. 0","[platform + zero, the most heritage number]",["Platform ½"]],
+["pond","/pɒnd/","n.",["The museum pond, created upon Gerald's inauguration; frozen in winter for skating and drifting."],"Mine.","Gerald","[Middle English pond, variant of pound]",["drift","Treaty of the Pond"]],
+["porch light","/ˈpɔːtʃ laɪt/","n.",["A lamp that means come home; when it shines, one begins wrapping up.","A courtesy kept on for someone who is out late."],"The light is on. Gather your snacks.","Dusty","[porch + light; the only lamp in this dictionary]",["curfew","coming!"]],
+["quack?","/kwæk/","interj.",["The only reply of the rubber duck, offered with increasing concern."],"quack? … quack??","the Rubber Duck","[imitative; punctuation original]",["goose"]],
+["scullery","/ˈskʌl.ər.i/","n.",["A back kitchen; the destination of those banished by the Lord {{Chamberlain}}, including the entire banquet."],"Everyone. Scullery. Now. Posture!","the Lord Chamberlain","[Old French escuelerie, dish-room]",["Chamberlain, the Lord"]],
+["semicolon","/ˌsɛm.iˈkəʊ.lən/","n.",["A punctuation mark signifying a pause, and an appetite.","(also) A snack; two pieces; slips through claw-machine prongs.","The prize exhibit of the gift shop, usually missing from its case."],"Crunchy; then crunchy.","Bloop","[Greek kōlon, limb; Bloop, limb-eater]",["bloop","soup"]],
+["sigh","/saɪ/","n., v.",["A linter's only form of criticism: it flags nothing, merely sighs.","The Attendant's response to bells; see {{Article VII}}."],"*sigh* (line 42)","the Sigh-Lint","[Middle English sighen; uncompilable]",["Article VII"]],
+["slightly damp","/ˈslaɪt.li dæmp/","adj. phr.",["Of a biscuit: in the house style. Of anything else: regrettable."],"Slightly damp, as the terroir intends.","the Sommelier","[slight + damp; ask the café]",["biscuit"]],
+["snack run","/ˈsnæk rʌn/","n.",["An expedition to acquire refreshments; once sued by Gerald, who won."],"The snack run is adjourned pending appeal.","the Judge","[snack + run; the run was more of a waddle]",["Gerald"]],
+["soup","/suːp/","n.",["Hot liquid food; carried in the tram's soup car and sometimes lost on corners.","The subject of an etiquette question with no correct answer.","A kart item."],"Still warm.","the Lost & Found Clerk","[French soupe]",["semicolon","Tram No. 0"]],
+["Supplement, the","/ˈsʌp.lɪ.mənt/","n.",["The appendix of visitor-proposed words accepted by the Compiler, kept in this browser alone."],"Propose, and be judged.","Sir Bartholomew Wigglesworth III","[Latin supplementum, a filling-up]",[]],
+["Tram No. 0","/træm ˈnʌm.bər ˈzɪə.rəʊ/","n.",["The museum's heritage tram, which never steers and whose speed never changes; on ice it wears little skates."],"Ding.","Tram No. 0","[tram + No. 0; there is no No. 1]",["Platform 0","Platform ½","soup"]],
+["Treaty of the Pond","/ˈtriː.ti ɒv ðə pɒnd/","n.",["The accord fixing the exchange rate of one honk to five doubloops."],"Signed: HONK. Witnessed: a semicolon (partly eaten).","the Treaty","[Latin tractatus; goose ratification]",["doubloop","honk","pond"]],
+["umbrella's cousin","/ʌmˈbrɛl.əz ˈkʌz.ən/","n. phr.",["The object returned by the cloakroom in place of one's umbrella: adjacent, related, apologetic.","Any near miss offered politely."],"One regrets: we have your umbrella's cousin.","the Attendant","[cloakroom idiom, 2026]",["cloakroom","lost-and-found"]],
+["vending machine","/ˈvɛn.dɪŋ məˈʃiːn/","n.",["A cabinet that dispenses snacks, sometimes semicolons, sometimes SOLD OUT (Bloop)."],"Clunk. Whirr. SOLD OUT.","the Vending Machine","[Latin vendere, to sell]",["semicolon"]],
+["Wick","/wɪk/","n. prop.",["The patron of the museum, who opens the doors, keeps the porch light, and is referred to as they."],"Goodnight, everyone.","Wick","[house name; the Compiler stands when it is spoken]",["porch light","passcode"]]
+];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const key=s=>s.toLowerCase().replace(/^the /,"").replace(/[^a-z0-9½]/g,"");
+const sortKey=s=>s.replace(/^the /i,"").toLowerCase();
+D.sort((a,b)=>sortKey(a[0]).localeCompare(sortKey(b[0])));
+const byKey={};D.forEach((e,i)=>{byKey[key(e[0])]=i;byKey[key(e[0].split(",")[0])]=i});
+const findIdx=w=>{const k=key(w);if(k in byKey)return byKey[k];const s=k.replace(/s$/,"");return s in byKey?byKey[s]:-1};
+const xref=w=>{const i=findIdx(w);return i<0?esc(w):`<a class="x" data-i="${i}">${esc(w)}</a>`};
+const inline=t=>esc(t).replace(/\{\{(.+?)\}\}/g,(m,w)=>xref(w.replace(/&amp;/g,"&")));
+function entryHTML(e,i){
+  const [hw,pr,pos,senses,ex,who,ety,see]=e;
+  const s=senses.length>1?senses.map((x,n)=>`<span class="sn">${n+1}.</span> ${inline(x)}`).join(" "):inline(senses[0]);
+  return `<div class="entry" id="e${i}"><span class="hw">${esc(hw)}</span> <span class="pr">${esc(pr)}</span> <span class="pos">${esc(pos)}</span> ${s} <span class="ex">&ldquo;${esc(ex)}&rdquo;</span> &mdash; <span class="sc">${esc(who)}</span>. <span class="ety">${inline(ety)}</span>${see.length?` <span class="see"><i>See also:</i> ${see.map(xref).join(", ")}.</span>`:""}</div>`;
+}
+// ---- paging & search
+const PER=8;let list=D.map((e,i)=>i),page=0;
+const roman=n=>{const r=[[1000,"m"],[900,"cm"],[500,"d"],[400,"cd"],[100,"c"],[90,"xc"],[50,"l"],[40,"xl"],[10,"x"],[9,"ix"],[5,"v"],[4,"iv"],[1,"i"]];let s="";for(const[v,c]of r)while(n>=v){s+=c;n-=v}return s};
+const pages=()=>Math.max(1,Math.ceil(list.length/PER));
+function render(){
+  const slice=list.slice(page*PER,page*PER+PER);let html="",last="";
+  slice.forEach(i=>{const L=sortKey(D[i][0])[0].toUpperCase();if(L!==last&&!$("#q").value){html+=`<div class="letter">${L}</div>`;last=L}html+=entryHTML(D[i],i)});
+  $("#cols").innerHTML=html||`<p class="empty">No such word. The Compiler suggests the Supplement, below.</p>`;
+  $("#gwL").textContent=slice.length?D[slice[0]][0]:"—";
+  $("#gwR").textContent=slice.length?D[slice[slice.length-1]][0]:"—";
+  $("#pgNo").textContent="page "+roman(page+1);
+  $("#count").textContent=`${list.length} ${list.length===1?"entry":"entries"} · page ${page+1} of ${pages()}`;
+  $("#prev").disabled=page===0;$("#next").disabled=page>=pages()-1;
+}
+function go(p,sound=true){p=Math.max(0,Math.min(pages()-1,p));if(p!==page&&sound)rustle();page=p;render()}
+function showEntry(i){
+  if(!list.includes(i)){$("#q").value="";list=D.map((e,j)=>j)}
+  rustle();go(Math.floor(list.indexOf(i)/PER),false);
+  const el=document.getElementById("e"+i);if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1400)}
+}
+$("#q").addEventListener("input",()=>{const q=$("#q").value.trim().toLowerCase();
+  list=D.map((e,i)=>i).filter(i=>!q||JSON.stringify(D[i]).toLowerCase().replace(/[{}]/g,"").includes(q));page=0;render()});
+$("#prev").onclick=()=>go(page-1);$("#next").onclick=()=>go(page+1);
+$("#rand").onclick=()=>{showEntry(Math.floor(Math.random()*D.length))};
+document.addEventListener("click",ev=>{const a=ev.target.closest("a.x");if(a){ev.preventDefault();showEntry(+a.dataset.i)}});
+// thumb index
+const letters=new Set(D.map(e=>sortKey(e[0])[0].toUpperCase()));
+$("#thumbs").innerHTML=[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map(L=>`<button ${letters.has(L)?"":"disabled"} data-l="${L}" title="${L}">${L}</button>`).join("");
+$("#thumbs").onclick=ev=>{const b=ev.target.closest("button");if(!b||b.disabled)return;$("#q").value="";list=D.map((e,i)=>i);
+  const i=D.findIndex(e=>sortKey(e[0])[0].toUpperCase()===b.dataset.l);showEntry(i)};
+// word of the day (deterministic by date)
+(function(){const d=new Date(),s=d.toISOString().slice(0,10);let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}
+  const i=h%D.length,e=D[i];$("#wotd").innerHTML=`<span class="sc">Word of the Day</span> (${esc(s)}): <a class="x" data-i="${i}"><b>${esc(e[0])}</b></a> <span class="pos">${esc(e[2])}</span> &mdash; ${inline(e[3][0])}`})();
+// ---- audio: original page-turn rustle (filtered noise with a swept band)
+let ac=null,muted=localStorage.getItem("wigglesworth-dict-muted")==="1";
+const setMuteLabel=()=>{$("#mute").textContent="Rustle: "+(muted?"off":"on");$("#mute").setAttribute("aria-pressed",muted)};setMuteLabel();
+$("#mute").onclick=()=>{muted=!muted;localStorage.setItem("wigglesworth-dict-muted",muted?"1":"0");setMuteLabel();if(!muted)rustle()};
+function rustle(){
+  if(muted)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();}catch(e){return}
+  const t=ac.currentTime,len=0.42,buf=ac.createBuffer(1,Math.floor(ac.sampleRate*len),ac.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<d.length;i++){const x=i/d.length;const crinkle=Math.random()<0.012?3:1;d[i]=(Math.random()*2-1)*crinkle*Math.pow(Math.sin(Math.PI*x),.6)*(1-x*.5)}
+  const src=ac.createBufferSource();src.buffer=buf;
+  const bp=ac.createBiquadFilter();bp.type="bandpass";bp.Q.value=0.9;bp.frequency.setValueAtTime(1800,t);bp.frequency.exponentialRampToValueAtTime(5200,t+len*.6);bp.frequency.exponentialRampToValueAtTime(2600,t+len);
+  const hp=ac.createBiquadFilter();hp.type="highpass";hp.frequency.value=700;
+  const g=ac.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.22,t+0.05);g.gain.exponentialRampToValueAtTime(0.0001,t+len);
+  src.connect(bp).connect(hp).connect(g).connect(ac.destination);src.start(t);src.stop(t+len+0.02);
+}
+// ---- the Supplement
+const SK="wigglesworth-dict-supplement";
+const loadS=()=>{try{return JSON.parse(localStorage.getItem(SK))||[]}catch(e){return[]}};
+const saveS=a=>localStorage.setItem(SK,JSON.stringify(a));
+function rule(word,def){
+  const w=word.trim(),d=def.trim(),lw=(w+" "+d).toLowerCase();
+  let h=0;for(const c of lw)h=(h*31+c.charCodeAt(0))>>>0;
+  if(findIdx(w)>=0)return[false,`The word "${w}" is already in the Dictionary, and has been for some time. The Compiler refers the visitor to the main text, where it is doing perfectly well.`];
+  if(loadS().some(s=>s.ok&&key(s.word)===key(w)))return[false,"Already in the Supplement. The Compiler does not do encores."];
+  if(/kale/.test(lw))return[false,"Kale is banned from the premises by unanimous motion. The word has been escorted out by Bloop, who would not eat it either."];
+  if(/curfew/.test(lw)&&/(time|when|hour|o'?clock)/.test(lw))return[false,"The precise hour of the curfew is not a matter for lexicography. One does not peek."];
+  if(d.length<12)return[false,"A definition of fewer than twelve characters is not a definition; it is a shrug. Kindly elaborate."];
+  if(w===w.toUpperCase()&&/[A-Z]{3}/.test(w))return[false,"The Compiler does not accept words that arrive shouting. Gerald has been informed and is honking in sympathy."];
+  if(/(honk|goose|gerald|bloop|semicolon|soup|tram|biscuit|damp|platform)/.test(lw))return[true,"Accepted with enthusiasm: it is unmistakably Museum English. Gerald honked once, which the Treaty records as assent."];
+  if(h%5===0)return[false,"Rejected on grounds of insufficient dampness. The Compiler cannot say more; it is in Article VII."];
+  return[true,["Accepted into the Supplement. The Compiler finds it plausible, and the Lord Chamberlain finds its posture acceptable.","Accepted, provisionally, pending the Ministry's review (expected never).","Accepted. Tram No. 0 rang its bell, which is the highest honour available."][h%3]];
+}
+function renderS(){
+  const a=loadS();const ok=a.filter(s=>s.ok),no=a.filter(s=>!s.ok);
+  $("#suppList").innerHTML=(ok.length?`<div class="cols">${ok.map(s=>`<div class="entry"><span class="hw">${esc(s.word)}</span> <span class="pos">${esc(s.pos)}</span> ${esc(s.def)} <span class="ety">[Supplement, proposed by a visitor, ${esc(s.date)}]</span></div>`).join("")}</div>`:`<p class="sub">The Supplement is, as yet, a blank and dignified page.</p>`)+
+   (no.length?`<details class="log"><summary class="sc">Register of Rejected Words (${no.length})</summary><ul>${no.map(s=>`<li><b>${esc(s.word)}</b>: ${esc(s.why)}</li>`).join("")}</ul></details>`:"");
+}
+$("#form").onsubmit=ev=>{ev.preventDefault();const word=$("#fWord").value.trim(),def=$("#fDef").value.trim(),pos=$("#fPos").value;if(!word||!def)return;
+  const[ok,why]=rule(word,def);const a=loadS();a.push({word,def,pos,ok,why,date:new Date().toISOString().slice(0,10)});saveS(a);
+  $("#ruling").className="ruling on";$("#ruling").innerHTML=`<div class="seal ${ok?"ok":"no"}">${ok?"Ad&shy;mitted":"Re&shy;fused"}</div><b class="sc">Ruling on &ldquo;${esc(word)}&rdquo;</b><p>${esc(why)}</p><p style="text-align:right"><i>— Sir Bartholomew Wigglesworth III, Compiler</i></p>`;
+  rustle();if(ok)$("#form").reset();renderS()};
+$("#clearSupp").onclick=()=>{if(confirm("Burn the entire Supplement? The Compiler will look away.")){localStorage.removeItem(SK);renderS();$("#ruling").className="ruling"}};
+render();renderS();
+</script>
+</body>
+</html>
