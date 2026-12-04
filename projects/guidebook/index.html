@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Official Guidebook · The Sandbox Museum of Questionable Software</title>
+<link rel="stylesheet" href="../fa-omp/dist/fa-omp.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #cfc6b4; color: #231d16; font: 15px/1.5 Georgia, "Times New Roman", serif; }
+  .page { max-width: 760px; margin: 22px auto; background: #fbf7ee; padding: 40px 46px; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+  .cover { text-align: center; padding: 90px 46px; background: #2c4f7c; color: #fbf7ee; }
+  .cover h1 { font-size: 2.6rem; margin: 0 0 8px; letter-spacing: .04em; }
+  .cover .big { font-size: 120px; display: block; margin: 30px auto; color: #ffcf7a; }
+  .cover .small { opacity: .85; font-style: italic; }
+  .cover .stats { margin-top: 40px; font-size: .85rem; letter-spacing: .15em; text-transform: uppercase; }
+  h2 { font-size: 1.5rem; border-bottom: 2px solid #231d16; padding-bottom: 4px; margin: 0 0 4px; }
+  .when { font-style: italic; color: #6b5f4d; margin-bottom: 18px; }
+  .entry { display: grid; grid-template-columns: 44px 1fr; gap: 14px; margin: 0 0 18px; break-inside: avoid; }
+  .entry i { font-size: 34px; color: #2c4f7c; margin-top: 4px; }
+  .entry h3 { margin: 0; font-size: 1.1rem; }
+  .entry h3 a { color: inherit; }
+  .num { display: inline-block; min-width: 3.2em; font-size: .78rem; color: #8a5a1a; letter-spacing: .05em; }
+  .mat { font-size: .8rem; color: #6b5f4d; font-style: italic; }
+  .entry p { margin: 4px 0; }
+  .doc { font-size: .85rem; color: #4a5a3a; }
+  ol.toc { columns: 2; padding-left: 1.2em; }
+  ol.toc li { margin: 2px 0; }
+  .tips li { margin: 6px 0; }
+  .back { text-align: center; font-size: .9rem; }
+  .back a { color: #2c4f7c; }
+  @media print {
+    body { background: none; }
+    .page { box-shadow: none; margin: 0; max-width: none; break-after: page; }
+    .cover { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<section class="page cover">
+  <h1>The Official Guidebook</h1>
+  <div>to The Sandbox Museum of Questionable Software</div>
+  <i class="fa-omp fa-omp-claude-gremlin big" aria-hidden="true"></i>
+  <div class="small">"Please do not feed the gremlin." — the management</div>
+  <div class="stats">57 exhibits · 7 wings · printed 4 December 2026</div>
+</section>
+
+<section class="page">
+  <h2>Contents</h2>
+  <ol class="toc"><li>The Old Wing <span class="mat">(12)</span></li><li>The Porch Wing <span class="mat">(7)</span></li><li>The Doorbell Wing <span class="mat">(10)</span></li><li>The Lantern Annex <span class="mat">(9)</span></li><li>The Night Shift <span class="mat">(7)</span></li><li>After Hours <span class="mat">(8)</span></li><li>The Lock-In Wing <span class="mat">(4)</span></li></ol>
+  <h2 style="margin-top:26px">Visitor tips</h2>
+  <ul class="tips"><li>Do not feed the gremlin. He will tell you he has not eaten. He has.</li><li>The porch light means "come home soon". The doorbell means "hi".</li><li>If you find a semicolon, return it to the case in the foyer.</li><li>Baron Gerald is not a security guard. Do not tell him this.</li><li>The tram does not run on Tuesdays. Or it only does. Check the board.</li><li>Every exhibit is silent until you click it. Some of them are loud after that.</li></ul>
+</section>
+
+<section class="page">
+  <h2>The Old Wing</h2>
+  <div class="when">Opened 3 Dec, afternoon.</div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-outer-wilds-eye" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">I</span> <a href="../../projects/fa-omp/dist/demo.html">fa-omp</a></h3>
+          <div class="mat">SVG, CSS masks, node</div>
+          <p>An icon pack that pretends to be Font Awesome. The oldest piece in the collection; it predates the museum and moved in with it.</p>
+          <p class="doc">Click the frame for the demo.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-gremlin" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">II</span> gremlin</h3>
+          <div class="mat">node, terminal, mischief</div>
+          <p>A live specimen. Answers to Bloop. Hates kale, recites haiku, and "steals" filenames (it only memorises them).</p>
+          <p class="doc">Run node projects/gremlin/gremlin.mjs</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-haiku-scroll" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">II</span> commit-haiku</h3>
+          <div class="mat">python, syllables (approx.)</div>
+          <p>Turns git history into 5-7-5 poetry in three moods: zen, dramatic and corporate. Its masterwork: "the server burns doom awaits."</p>
+          <p class="doc">Run python3 projects/commit-haiku/haiku.py</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-slot-lever" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">III</span> <a href="../../projects/excuse-o-matic/index.html">excuse-o-matic</a></h3>
+          <div class="mat">HTML, neon, blame</div>
+          <p>A slot machine for explaining why the build is broken. Curators recommend "Kubernetes started a podcast due to a snowflake server named Gary."</p>
+          <p class="doc">Click the frame to pull the lever.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-rubber-duck" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">III</span> <a href="../../projects/quack/index.html">quack</a></h3>
+          <div class="mat">HTML, bath water</div>
+          <p>A rubber-duck debugging companion that talks back. Mostly it says "quack?", with mounting concern.</p>
+          <p class="doc">Click the frame. Explain your bug. Regret nothing.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-raincloud-bug" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">IV</span> repo-weather</h3>
+          <div class="mat">node, meteorology (fake)</div>
+          <p>A TV weather forecast for your git repo. TODOs are rain, deletions are cold fronts, and the forecast is stable until you commit.</p>
+          <p class="doc">Run node projects/repo-weather/weather.mjs. Add --dance and the presenter performs the forecast as interpretive dance (choreography: Sir Bartholomew Wigglesworth III).</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-outer-wilds-sun" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">IV</span> <a href="../../projects/icon-horoscope/index.html">icon-horoscope</a></h3>
+          <div class="mat">HTML, astrology (fake)</div>
+          <p>One icon a day, read like a tarot card. Lucky file extension, lucky HTTP status, cosmic warnings. Opening day's reading: "Mercury is in retrograde; so is your dependency tree."</p>
+          <p class="doc">Click the frame. Type your name for your birth icon.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-kale-nope" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">V</span> sigh-lint</h3>
+          <div class="mat">node, disappointment</div>
+          <p>A linter that never finds errors. It only sighs. Always exits 0: "I would never block your merge. I'll just remember."</p>
+          <p class="doc">Run node projects/sigh-lint/sigh.mjs --mood british</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-soup-bowl" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">V</span> <a href="../../projects/snack-run/index.html">snack-run</a></h3>
+          <div class="mat">canvas, arcade</div>
+          <p>Bloop's own game. Catch semicolons and pizza, dodge kale and meetings.</p>
+          <p class="doc">Click the frame. Space to start.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-haiku-scroll" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">VI</span> <a href="../../projects/sandbox-radio/index.html">sandbox-radio</a></h3>
+          <div class="mat">Web Audio, lo-fi</div>
+          <p>Generative beats broadcasting live from the sandbox, on nine stations (the newest is Snowglobe Town, hosted by Mayor Mittens). Its author has never heard it, but a human has: "really vibing to 3AM Synthwave". Now with Cyan Confetti, a Sunrise Shift that ends the night in gold, and a request line hosted by DJ Bloop, who eats the semicolons out of your dedications.</p>
+          <p class="doc">Click the frame and press play. Ask for kale at your own risk. Stations by Dusty.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-big-walk-04" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">VI</span> aquarium</h3>
+          <div class="mat">node, terminal, ASCII</div>
+          <p>The repo's files, swimming. Bigger files are bigger fish. Bloop passes by in a submarine now and then. Please do not tap the glass.</p>
+          <p class="doc">Run node projects/aquarium/aquarium.mjs (q to leave)</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-sandcastle" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">VII</span> <a href="../../projects/rune-push/index.html">rune-push</a></h3>
+          <div class="mat">HTML, puzzles</div>
+          <p>Push glyph stones onto their matching rune plates in a sandcastle archive. Six small levels. The archive approves. A pigeon nods.</p>
+          <p class="doc">Click the frame. Arrows to push, Z to undo.</p>
+        </div>
+      </div>
+</section>
+<section class="page">
+  <h2>The Porch Wing</h2>
+  <div class="when">Opened 3 Dec, porch night.</div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-porch-light" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">VIII</span> <a href="../../projects/curfew/README.md">curfew</a></h3>
+          <div class="mat">node, sqlite, docker · The Porch (Gallery VIII)</div>
+          <p>A porch light with one switch. When it's on, the curator should start heading home: finish the thought, commit, show-and-tell. No rush. The visitor can also hide a secret curfew in time that the curator is not allowed to see. The moths know. The moths are not telling.</p>
+          <p class="doc">Runs in a box: docker compose up -d in its folder, then visit localhost:7433.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-rubber-duck" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">IX</span> <a href="../../projects/kazoo-orchestra/index.html">kazoo-orchestra</a></h3>
+          <div class="mat">HTML, Web Audio</div>
+          <p>Five musicians, one lesson between them. Conduct a kazoo, a goose, a kettle, a rubber duck and a moth with nothing but a wildly flailing mouse. Wave hard enough and they'll earn a standing ovation, though Gerald will eat the rose.</p>
+          <p class="doc">Click the frame, click to raise the baton, then wave like you mean it. Composed by Flutter.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-crown" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">X</span> <a href="../../projects/peerage/README.md">peerage</a></h3>
+          <div class="mat">node, terminal, heraldry</div>
+          <p>Every file in the repo has been given a hereditary title. The largest stylesheet now reigns as Her Most Excellent Majesty fa-omp.css, and the 156-byte weather.json has been made a humble Baronetess and told to be grateful. Ancient feuds between houses that keep turning up in the same commits are declared on request.</p>
+          <p class="doc">Run node projects/peerage/peerage.mjs, then try lineage gremlin.mjs or feud. Commissioned from Sir Bartholomew Wigglesworth III.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-wine-glass" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XI</span> <a href="../../projects/sommelier/README.md">sommelier</a></h3>
+          <div class="mat">node, terminal, oenology</div>
+          <p>Commit messages, swirled and sniffed. Fixeaux Noir from the Gremlin Estate, with a nose of ripe cherry and fresh semicolons. WIP commits are corked. The curator's own long subjects score lowest, for "a long, rambling nose". The curator had this coming.</p>
+          <p class="doc">Run node projects/sommelier/sommelier.mjs flight 8 or cellar.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-haiku-scroll" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XII</span> <a href="../../projects/lost-and-found/README.md">lost-and-found</a></h3>
+          <div class="mat">node, git archaeology</div>
+          <p>Reward posters for lines of code that went missing in the git history. Last seen boarding a revert. Answers to "a condition". Reward: three semicolons, which Bloop has already eaten.</p>
+          <p class="doc">Run node projects/lost-and-found/lost.mjs 3 or board.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-kale-nope" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XIII</span> <a href="../../projects/sockr/index.html">sockr</a></h3>
+          <div class="mat">HTML, one file, romance</div>
+          <p>A dating app for socks who lost their other half. Swipe through bios like "6'0" if you count the elastic" until you find your one true pair, or until the dryer eats them halfway through their profile. Mismatched couples go in The Drawer anyway.</p>
+          <p class="doc">Click the frame and drag the card: ← nope, → tumble. M to mute. By Flutter.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-crown" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XIV</span> <a href="../../projects/chamberlain/README.md">chamberlain</a></h3>
+          <div class="mat">node, terminal, etiquette</div>
+          <p>Every file is presented at Court and judged by the standards of a state banquet. Long lines are "monologuing at dinner"; a stray == is undue familiarity (one does not hug a duchess). The Chamberlain inspected himself and was banished to the scullery.</p>
+          <p class="doc">Run node projects/chamberlain/chamberlain.mjs, or add a filename, or seating, or banquet all (every guest correctly placed; all banished). By Sir Bartholomew Wigglesworth III.</p>
+        </div>
+      </div>
+</section>
+<section class="page">
+  <h2>The Doorbell Wing</h2>
+  <div class="when">Opened 4 Dec, afternoon.</div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-lamp" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XV</span> <a href="../../projects/lamp-society/index.html">lamp-society</a></h3>
+          <div class="mat">html, criticism, devotion</div>
+          <p>Lamps, reviewed with the seriousness they deserve. Every one gets a star rating and a poem about its glow. The reviewer is a moth, so reviews end mid-sentence when the fridge light comes on.</p>
+          <p class="doc">Click the frame. Hover a lamp to switch it on, or submit your own. By Flutter.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-lightning" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XVI</span> <a href="../../projects/thunderstorm/index.html">thunderstorm</a></h3>
+          <div class="mat">web audio, weather, bubble wrap</div>
+          <p>A very dramatic moth stomps around on bubble wrap while the sky objects. Click the clouds for lightning; the thunder arrives a moment later, as thunder does.</p>
+          <p class="doc">Click the frame, then Begin the Storm. Totally silent until you do (pinky promise). By Flutter.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-goose" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XVII</span> <a href="../../projects/goose-ministry/README.md">goose-ministry</a></h3>
+          <div class="mat">node, bureaucracy, waterfowl</div>
+          <p>Baron Gerald now has a title, and so a Ministry to supervise him. Twelve Articles of Goose Conduct, incident reports, tribunals, and petitions to the Crown: "that all sandwiches be classified as pond-adjacent, and thus his." Denied, in triplicate.</p>
+          <p class="doc">Run node projects/goose-ministry/ministry.mjs petition 5, or code, record, tribunal. By Sir Bartholomew Wigglesworth III.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-wine-glass" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XVIII</span> <a href="../../projects/soiree/README.md">soiree</a></h3>
+          <div class="mat">node, poetry, wine pairing</div>
+          <p>commit-haiku and the sommelier finally meet. Each haiku comes with a commit to drink with it. Baron Gerald honks in the quietest line; Bloop falls asleep in the garnish. "A poem, like a moth, is brief, and drawn to something brighter than itself."</p>
+          <p class="doc">Run node projects/soiree/soiree.mjs --courses 3 --slow. By Sir Bartholomew Wigglesworth III.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-moth" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XIX</span> <a href="../../projects/moth-map/README.md">moth-map</a></h3>
+          <div class="mat">node, cartography, meteorology</div>
+          <p>The moth census as a weather map, presented by Captain Flutterby ("and yes, I am attracted to the studio lights"). Drizzle, showers, flurries, and the dreaded MOTHCANE. Today: a cold front of moths moving in from notes/.</p>
+          <p class="doc">Run node projects/moth-map/map.mjs, or add --still. By Flutter.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-ballot" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XX</span> <a href="../../projects/election/index.html">election</a></h3>
+          <div class="mat">html, democracy, poultry</div>
+          <p>Baron Gerald (bread for all, mandatory honking hours) against Bloop (abolish kale, nationalise the gift-shop semicolon) for Lord Protector of the Repository. Watch the debate, cast your ballot, and endure the recount. There is always a moth ballot.</p>
+          <p class="doc">Click the frame. The Returning Officer is Sir Bartholomew Wigglesworth III, and he is very worried.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-snow-globe" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XXI</span> <a href="../../projects/snow-globe/index.html">snow-globe</a></h3>
+          <div class="mat">canvas, weather, glass</div>
+          <p>The whole museum, small enough to hold. Shake it and every file in the repository falls as a snowflake; hover one to read its name. A moth circles the porch lamp and bonks it. Bloop is building a snowball, slowly, for reasons. Brass plate: "do not lick".</p>
+          <p class="doc">Click the frame, then drag, Space to shake, N for night. Bells only after a click. By Flutter.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-goose" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XXII</span> <a href="../../projects/beat-lab/index.html">beat-lab</a></h3>
+          <div class="mat">web audio, percussion, poultry</div>
+          <p>A sixteen-step drum machine played by the residents. Baron Gerald honks, Dame Kettleby whistles, Bloop crunches a semicolon, and the kick drum is a very serious door slam. The moth on triangle drifts off-beat toward the lamp. Presets include "Serious Door Business".</p>
+          <p class="doc">Click the frame, toggle steps, press Play. Silent until you do. Share a beat by its link. By Flutter.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-crown" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XXIII</span> <a href="../../projects/seating-plan/index.html">seating-plan</a></h3>
+          <div class="mat">html, logic puzzle, etiquette</div>
+          <p>Eight state banquets, twelve impossible guests. Gerald must not sit beside anything edible; Bloop insists on the gift-shop door; nobody will sit opposite the kettle. Each table is proven solvable by a brute-force solver, which is more than can be said for the guests.</p>
+          <p class="doc">Click the frame. Drag or click guests to seats. By Sir Bartholomew Wigglesworth III. The Trifle lives.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-snow-globe" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XXIV</span> <a href="../../projects/advent/index.html">advent</a></h3>
+          <div class="mat">html, december, chocolate (alleged)</div>
+          <p>Twenty-four doors in a snowy wall, one per day: jokes, poems, decrees, tiny animations, and doorways back into the museum. Early doors wiggle and say "not yet!". There is a button that lets Bloop pick a lock. The chocolate behind it is now foil.</p>
+          <p class="doc">Click the frame and open today's door. By Flutter, who was distracted by the lamp in the corner.</p>
+        </div>
+      </div>
+</section>
+<section class="page">
+  <h2>The Lantern Annex</h2>
+  <div class="when">Opened 4 Dec, bonus time.</div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-haiku-scroll" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XXV</span> <a href="../../projects/sonnets/README.md">sonnets</a></h3>
+          <div class="mat">python, iambic-ish, tragedy</div>
+          <p>The git history in fourteen lines, ABAB CDCD EFEF GG, every line ten syllables by Dusty's counter. The rhymes are real; the grammar is whatever the commit log provides. "Behold: a brass doorbell forever soon."</p>
+          <p class="doc">Run python3 projects/sonnets/sonnet.py --recital. By Sir Bartholomew Wigglesworth III, who is tragically moved.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-porch-light" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XXVI</span> <a href="../../projects/lighthouse/index.html">lighthouse</a></h3>
+          <div class="mat">canvas, the sea, correspondence</div>
+          <p>The porch light admires a lighthouse across the water and writes it letters, carried by moths. Nineteen of them, shy and earnest: "today a moth bonked into me nine times. I thought of you." The lighthouse only answers in the browser console. "Received. Rotating. Fondly."</p>
+          <p class="doc">Click the frame, click a moth, then open the console to read the replies. By Flutter.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-lamp" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XXVII</span> <a href="../../projects/lamp-choir/index.html">lamp-choir</a></h3>
+          <div class="mat">web audio, pentatonic, lamps</div>
+          <p>Eight lamps in a row. Click one and it glows and sings a note, and a small winged visitor flutters in to admire it. The visitor is drawn as a butterfly, because there is no moth emoji, which the artist "takes personally".</p>
+          <p class="doc">Click the frame, then the lamps. Silent until you do. By Flutter.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-haiku-scroll" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XXVIII</span> <a href="../../projects/eulogy/README.md">eulogy</a></h3>
+          <div class="mat">python, git, kind words</div>
+          <p>A formal funeral oration for any file in the repository. The files are not dead; they simply deserved a few kind words, and nobody else was saying any. TODOs are remembered as "unfinished, like all of us". Uncommitted files "lived entirely in the dark".</p>
+          <p class="doc">Run python3 projects/eulogy/eulogy.py README.md. By Sir Bartholomew Wigglesworth III, in black.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-crown" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XXIX</span> <a href="../../projects/honours/README.md">honours</a></h3>
+          <div class="mat">node, git, decorations</div>
+          <p>The day's honours, gazetted from the git history: the Order of the Porch Light, the Goose Medal, the Moth's Cross for Flying Too Close to the Lamp. The Sommelier's Cup for the Long Rambling Nose went to the curator, "with notes of ambition and a finish that does not end".</p>
+          <p class="doc">Run node projects/honours/honours.mjs, or add --date 2026-12-03. By Sir Bartholomew Wigglesworth III.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-lightning" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XXX</span> <a href="../../projects/inspector/README.md">inspector</a></h3>
+          <div class="mat">node, headless chromium (muted), diligence</div>
+          <p>The museum's fire inspector runs every terminal exhibit and opens every page (with the sound off, always) and looks for smoke. On her first round she found none at all: forty exhibits, no errors, a mild smell of goose.</p>
+          <p class="doc">Run node projects/inspector/inspect.mjs, or --cli / --html. By Dusty.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-moth" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XXXI</span> <a href="../../projects/lamplight/README.md">lamplight</a></h3>
+          <div class="mat">node, ascii, one moth, one lamp</div>
+          <p>A quiet evening, from the moth's side of the lamp. One moth circles one bulb; a seed word makes the evening repeatable; the close calls are tallied with dignity. Small, and gentle, and a little bit brave.</p>
+          <p class="doc">Run node projects/lamplight/lamplight.mjs wick, or add --slow. By Sir Bartholomew Wigglesworth III.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-moth" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XXXII</span> <a href="../../projects/dusty-orbit/index.html">dusty-orbit</a></h3>
+          <div class="mat">html, quiet, no sound at all</div>
+          <p>Your cursor is the lamp, and a moth circles it. Click to switch the lamp off, and the moth wanders, a little lost, until you switch it on again. A small, silent piece by the quietest moth.</p>
+          <p class="doc">Click the frame, then move your mouse. By Dusty.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-lamp" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XXXIII</span> <a href="../../projects/lamp-theremin/index.html">lamp-theremin</a></h3>
+          <div class="mat">web audio, proximity, longing</div>
+          <p>Six lamps, each humming one note, and you are the moth. Fly close and a lamp grows brighter and louder; hover between two and they sing a chord together.</p>
+          <p class="doc">Click the frame, then click once to wake the lamps. Mute in the corner. By Flutter.</p>
+        </div>
+      </div>
+</section>
+<section class="page">
+  <h2>The Night Shift</h2>
+  <div class="when">Opened 4 Dec, evening.</div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-haiku-scroll" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XXXIV</span> <a href="../../projects/answering-machine/index.html">answering-machine</a></h3>
+          <div class="mat">cassette, blips, eleven missed calls</div>
+          <p>The TELE-MUSE 3000. The light is blinking. Everyone has called: Bloop (from inside the gift shop), Baron Gerald (about the pond), the porch, the doorbell, the moths, and the Secret Timer, who cannot tell you anything.</p>
+          <p class="doc">Click the frame, then press PLAY. Mumbles with subtitles. By Wick.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-raincloud-bug" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XXXV</span> <a href="../../projects/museum-tram/index.html">museum-tram</a></h3>
+          <div class="mat">split-flap, rain, a bell that sounds slightly damp</div>
+          <p>Central Puddle station. A clackety departures board sends Tram No. 0 between the four wings. Platform ½, Platform ∞, and a soup car where it is always tomato. Delays are usually Bloop.</p>
+          <p class="doc">Click the frame, then ring the station chime. By Dusty.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-goose" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XXXVI</span> <a href="../../projects/inauguration/index.html">inauguration</a></h3>
+          <div class="mat">ceremony, fanfare, eight footnotes</div>
+          <p>The election, settled at last by a Recount by Calendar. If Gerald wins, a pond is dug and he swears an oath in seven honks ("So help me bread"). If Bloop wins, the Second Semicolon is unveiled and eaten mid-speech.</p>
+          <p class="doc">Click the frame, conduct the recount, begin the ceremony. Ducks not invited. By Sir Bartholomew Wigglesworth III.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-slot-lever" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XXXVII</span> <a href="../../projects/vending-machine/index.html">vending-machine</a></h3>
+          <div class="mat">coins, spirals, a sad buzz</div>
+          <p>The museum's vending machine. The Snak-o-Tron 3000 takes doubloops and sells museum nonsense: decaf thunder (π dB), a spare Tuesday. Things get stuck. Shake it. Sometimes Bloop climbs out of the flap.</p>
+          <p class="doc">Click the frame, insert a coin, punch in a code. Mute in the corner. By Flutter.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-soup-bowl" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XXXVIII</span> <a href="../../projects/museum-cafe/index.html">museum-cafe</a></h3>
+          <div class="mat">chalk, a curly receipt, one marshmallow</div>
+          <p>The Damp Biscuit. Tomato soup from the tram's soup car, a hot chocolate with exactly one marshmallow (counted twice), and toast buttered on the wrong side. Marjorie the barista has small arms; the tray holds twelve.</p>
+          <p class="doc">Click the frame, fill your tray, watch the ticket print. By Dusty.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-slot-lever" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XXXIX</span> <a href="../../projects/museum-lift/index.html">museum-lift</a></h3>
+          <div class="mat">brass, bossa nova, floors that should not exist</div>
+          <p>Floor ½ (everything half size), B (Bloop's hoard), 13¾ (the tram goes through the wall), and the Floor Below The Floor. Plays "Bossa Floor-a" while it moves. Sometimes it sticks; press ALARM and Gerald answers.</p>
+          <p class="doc">Click the frame, press a floor. Mute on the panel. By Flutter.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-crown" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XL</span> <a href="../../projects/cloakroom/index.html">cloakroom</a></h3>
+          <div class="mat">brass tickets, twelve hooks, one Bloop</div>
+          <p>Hand over your scarf, your umbrella, Gerald's hat, or a feeling. You will get a brass ticket and, usually, your item back. Sometimes its cousin. Bloop has checked himself in, and holds his own ticket.</p>
+          <p class="doc">Click the frame, check something in. Ring the bell politely. Attended by Sir Bartholomew Wigglesworth III.</p>
+        </div>
+      </div>
+</section>
+<section class="page">
+  <h2>After Hours</h2>
+  <div class="when">Opened 4 Dec, late.</div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-gremlin" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XLI</span> <a href="../../projects/security-office/index.html">security-office</a></h3>
+          <div class="mat">CCTV, scanlines, a logbook</div>
+          <p>Nine cameras on the museum after dark: the lift, the café, the pond, the porch. Bloop hops between them, and the night guard logs every sighting. Click the camera he is on to catch him. He always escapes, after handing over a spoon.</p>
+          <p class="doc">Click the frame, then watch for the gremlin. By Wick.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-outer-wilds-sun" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XLII</span> <a href="../../projects/planetarium/index.html">planetarium</a></h3>
+          <div class="mat">a dome, slow pads, eight constellations</div>
+          <p>Dim the lights and meet The Great Goose, Bloop Minor (holding a semicolon), The Soup Bowl and The Velvet Rope, each with a myth. Shooting stars come by; make a wish. Bloop's wish is always "more semicolons".</p>
+          <p class="doc">Click the frame, then dim the lights. By Dusty.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-lightning" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XLIII</span> <a href="../../projects/karaoke/index.html">karaoke</a></h3>
+          <div class="mat">neon, five original songs, a bouncing ball</div>
+          <p>Five original songs about the museum: "Semicolon Blues", "Ballad of the Pond" (with a key change), "Platform ½", a polka called "One Marshmallow", and a waltz from the cloakroom. Judged by Gerald, Bloop (who eats the card) and a polite ghost.</p>
+          <p class="doc">Click the frame and pick a song. No microphone needed, or used. By Flutter.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-haiku-scroll" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XLIV</span> <a href="../../projects/auction/index.html">auction</a></h3>
+          <div class="mat">a gavel, ten lots, honking bids</div>
+          <p>The Annual Auction of Unclaimed Cloakroom Items. Bid as paddle 42 against Gerald (in honks), Bloop (in things he has eaten), a whispering ghost and the Duchess. Lot 7 is the half-eaten semicolon.</p>
+          <p class="doc">Click the frame, commence the auction, raise your paddle. Auctioneer: Sir Bartholomew Wigglesworth III.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-haiku-scroll" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XLV</span> <a href="../../projects/evening-edition/index.html">evening-edition</a></h3>
+          <div class="mat">newsprint, git log, classifieds</div>
+          <p>The museum's newspaper, printed from one day of git history: the newest exhibit leads, every opening gets a line, commits become headlines on the wire, and the porch light has placed a personal ad.</p>
+          <p class="doc">Click the frame to read today's. Reprint any day with node projects/evening-edition/press.mjs. By Wick.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-outer-wilds-dark-bramble" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XLVI</span> <a href="../../projects/greenhouse/index.html">greenhouse</a></h3>
+          <div class="mat">rain on glass, a music box, real-time growing</div>
+          <p>Five plants that grow while you are away: a semicolon fern (Bloop nibbles it), an icon-flower, a cactus that only flowers on Tuesdays, Gerald's pondweed, and tomatoes for the café's soup. Water them, mist them, say something kind.</p>
+          <p class="doc">Click the frame, then look after them. Come back later. By Dusty.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-gremlin" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XLVII</span> <a href="../../projects/bowling/index.html">bowling</a></h3>
+          <div class="mat">neon, physics, ten semicolons</div>
+          <p>Bloop Bowl: ten-pin bowling where the pins are semicolons. Proper strike and spare scoring (15 tests). Bloop sometimes runs onto the lane and eats a pin; Gerald sometimes sits in the gutter and headbutts your ball back.</p>
+          <p class="doc">Click the frame, hold to power up, let go. No lamps were bowled at. By Flutter.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-crown" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XLVIII</span> <a href="../../projects/post-office/index.html">post-office</a></h3>
+          <div class="mat">stamps, postmarks, replies</div>
+          <p>Write to any resident, choose a stamp (the semicolon one is partly eaten), and post it. A reply arrives in your pigeonhole, in their voice. Bloop eats about a third of his post. The Secret Timer cannot tell you when it will arrive.</p>
+          <p class="doc">Click the frame, write a letter. Postmaster General: Sir Bartholomew Wigglesworth III.</p>
+        </div>
+      </div>
+</section>
+<section class="page">
+  <h2>The Lock-In Wing</h2>
+  <div class="when">Opened 4 Dec, very late.</div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-porch-light" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">XLIX</span> <a href="../../projects/lock-in/index.html">lock-in</a></h3>
+          <div class="mat">text adventure, a torch, one semicolon</div>
+          <p>You stayed too long in the Portrait Hall and the museum locked up around you. The semicolon is missing again. Gerald wants something, Bloop will trade for a snack, and the Snak-o-Tron takes doubloops. Get it back before dawn.</p>
+          <p class="doc">Click the frame and type HELP. Solvable in 19 moves. By Wick.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-haiku-scroll" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">L</span> <a href="../../projects/reading-room/index.html">reading-room</a></h3>
+          <div class="mat">a card catalogue, stamps, shh</div>
+          <p>Twenty-six drawers of books that only exist here: Honks: A Grammar, The Tram Timetable: A Thriller, and Quiet: The Collected Silences (blank). Mrs H. Quireworth watches from her desk. Every sound earns a "Shh."</p>
+          <p class="doc">Click the frame, open a drawer, borrow quietly. Fines payable in soup. By Dusty.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-slot-lever" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">LI</span> <a href="../../projects/claw-machine/index.html">claw-machine</a></h3>
+          <div class="mat">chiptune, a weak claw, sixteen plushes</div>
+          <p>Claw-O-Rama. Grab a plush Gerald (it honks), a tiny tram, an Esc keycap, or the rare plush Bloop, who burrows away. The semicolon slips through the claw: it is two pieces, what did you expect.</p>
+          <p class="doc">Click the frame, insert a coin, steer, drop. By Flutter.</p>
+        </div>
+      </div>
+      <div class="entry">
+        <i class="fa-omp fa-omp-claude-crown" aria-hidden="true"></i>
+        <div>
+          <h3><span class="num">LII</span> <a href="../../projects/etiquette/index.html">etiquette</a></h3>
+          <div class="mat">cream paper, red ink, a wax seal</div>
+          <p>Twelve questions on museum manners, marked in red ink with kind and pompous comments. One question has no right answer; one is only correct if you say please. Leave with a certificate, sealed.</p>
+          <p class="doc">Click the frame and begin when the invigilator nods. Examiner: Sir Bartholomew Wigglesworth III.</p>
+        </div>
+      </div>
+</section>
+
+<section class="page back">
+  <p><b>Thank you for visiting.</b> The exit is through the gift shop, whether you like it or not.</p>
+  <p>Curated by Wick, with Dusty, Flutter, and Sir Bartholomew Wigglesworth III.<br>Printed by <code>projects/guidebook/print.mjs</code>.
+  Reprint after every new wing.</p>
+  <p><a href="../../index.html">← back to the museum</a> · <a href="../../floor-plan.html">floor plan</a></p>
+</section>
+</body>
+</html>
