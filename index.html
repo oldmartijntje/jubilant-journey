@@ -60,6 +60,7 @@
   .guide-btn { position: fixed; right: 1rem; bottom: 1rem; z-index: 50; font: inherit; cursor: pointer;
     background: var(--plaque); color: var(--velvet); border: 2px solid var(--gold); border-radius: 999px 999px 14px 14px;
     padding: .55rem 1.1rem; letter-spacing: .06em; box-shadow: 0 3px 0 #8a6420, 0 6px 14px rgba(0,0,0,.2); }
+  .guide-btn.moth-btn { bottom: 4.6rem; }
   .guide-btn:hover, .guide-btn[aria-pressed="true"] { background: var(--velvet); color: var(--plaque); }
   .listen { font: inherit; font-size: .75rem; cursor: pointer; background: none; border: 0; padding: 0;
     margin-top: .4rem; color: var(--velvet); text-decoration: underline dotted; }
@@ -69,7 +70,7 @@
     box-shadow: 0 6px 24px rgba(0,0,0,.4); }
   .guide-captions[hidden] { display: none; }
   .guide-cap-label { display: block; font-size: .72rem; opacity: .65; letter-spacing: .04em; margin-bottom: .2rem; }
-  .guide-toast { position: fixed; right: 1rem; bottom: 4.2rem; z-index: 51; background: var(--velvet); color: var(--plaque);
+  .guide-toast { position: fixed; right: 1rem; bottom: 6.6rem; z-index: 51; background: var(--velvet); color: var(--plaque);
     padding: .5rem .9rem; border: 1px solid var(--gold); font-style: italic; }
 
   /* weather:css */
@@ -101,7 +102,7 @@
 </head>
 <body data-weather="stormy">
 <!-- weather:start -->
-<div class="weather" role="status">⛈️ Today's weather outside the museum: A passing cloud of scope creep, with a 25% chance of a hotfix on a Friday.</div>
+<div class="weather" role="status">⛈️ Today's weather outside the museum: Light merge conflicts, with a 85% chance of the word "final" appearing in a filename.</div>
 <!-- weather:end -->
 <header>
   <div class="kicker">Est. 3 December 2026 · Admission free · Exit through the gift shop</div>
@@ -504,6 +505,15 @@
   var tour = false, btn = document.createElement('button');
   btn.className = 'guide-btn'; btn.type = 'button'; btn.setAttribute('aria-pressed', 'false');
   btn.textContent = '\uD83C\uDFA7 Audio guide'; document.body.appendChild(btn);
+  // Moth edition: Captain Flutterby (of Moth Weather) narrates, and gets distracted by every spotlight.
+  var moth = false, mbtn = document.createElement('button');
+  mbtn.className = 'guide-btn moth-btn'; mbtn.type = 'button'; mbtn.setAttribute('aria-pressed', 'false');
+  mbtn.textContent = '\uD83E\uDD8B Moth edition'; document.body.appendChild(mbtn);
+  var spotted = ["oh. oh! a spotlight. hello. hello, spotlight.", "wait, is that a lamp? that is a lamp. sorry. one moment.",
+    "*bonk* ow. that was the frame light. it is very warm. i love it.", "sorry, the emergency exit sign is glowing at me and i think it means it.",
+    "the little lamp on the plaque just flickered. was that for me? i think that was for me.", "i have flown into the display case. i am fine. it is lovely in here."];
+  var recover = ["where was I. ah, yes. it is an exhibit. it is very good.", "anyway. art. this is art. moving on.", "the rest of the placard is on the wall. i trust you. i must go.",
+    "Captain Flutterby, back on air. that was not part of the tour."];
   // The guide speaks if the browser has voices. Otherwise (e.g. Linux without speech-dispatcher),
   // or if speech never starts, it shows subtitles and mumbles along in little blips.
   var mode = ok ? 'voice' : 'mumble', token = 0, keep = [], ac = null;
@@ -522,8 +532,9 @@
     try {
       ac = ac || new (window.AudioContext || window.webkitAudioContext)();
       var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
-      o.type = 'triangle'; o.frequency.setValueAtTime(260 + Math.random() * 180, t);
-      o.frequency.exponentialRampToValueAtTime(200 + Math.random() * 120, t + .07);
+      var up = moth ? 2.2 : 1; // the Captain blips higher
+      o.type = 'triangle'; o.frequency.setValueAtTime((260 + Math.random() * 180) * up, t);
+      o.frequency.exponentialRampToValueAtTime((200 + Math.random() * 120) * up, t + .07);
       g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.05, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .08);
       o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .09);
     } catch (e) {}
@@ -531,7 +542,7 @@
   function mumble(text, done, my) {
     cap.hidden = false; cap.textContent = '';
     var label = document.createElement('span'); label.className = 'guide-cap-label';
-    label.textContent = mode === 'mumble' && !ok ? '🎧 subtitles' : '🎧 the guide has lost its voice and is mumbling. subtitles:';
+    label.textContent = moth ? '🦋 Captain Flutterby (moth edition):' : mode === 'mumble' && !ok ? '🎧 subtitles' : '🎧 the guide has lost its voice and is mumbling. subtitles:';
     var body = document.createElement('span'); cap.appendChild(label); cap.appendChild(body);
     var words = text.split(' '), i = 0;
     (function step() {
@@ -546,7 +557,7 @@
     var my = ++token;
     if (mode !== 'voice') return mumble(text, done, my);
     var started = false, u = new SpeechSynthesisUtterance(text), v = voice();
-    if (v) u.voice = v; u.lang = (v && v.lang) || 'en-US'; u.rate = 0.95;
+    if (v) u.voice = v; u.lang = (v && v.lang) || 'en-US'; u.rate = moth ? 1.15 : 0.95; if (moth) u.pitch = 1.6;
     u.onstart = function () { started = true; };
     u.onend = u.onerror = function () { keep.splice(keep.indexOf(u), 1); if (my === token && started && done) done(); };
     keep.push(u); // Chromium can garbage-collect an utterance mid-sentence, so hold on to it
@@ -555,8 +566,14 @@
       if (my === token && !started) { mode = 'mumble'; synth.cancel(); mumble(text, done, my); }
     }, 1600);
   }
+  function pickOne(a) { return a[Math.floor(Math.random() * a.length)]; }
   function script(ex) {
     var h = ex.querySelector('h2'), p = ex.querySelector('.plaque p:not(.docent)');
+    if (moth) { // reads about half the placard, then the spotlight wins
+      var words = (p ? p.textContent.replace(/\s+/g, ' ').trim() : '').split(' ');
+      var cut = Math.max(4, Math.floor(words.length * (.3 + Math.random() * .35)));
+      return (h ? h.textContent + '! ' : '') + words.slice(0, cut).join(' ') + ', and the... ' + pickOne(spotted) + ' ' + pickOne(recover);
+    }
     return (h ? h.textContent + '. ' : '') + (p ? p.textContent.replace(/\s+/g, ' ').trim() + ' ' : '') +
       asides[Math.floor(Math.random() * asides.length)];
   }
@@ -569,6 +586,11 @@
     }
   }
   function stop() { token++; tour = false; cap.hidden = true; btn.setAttribute('aria-pressed', 'false'); btn.textContent = '\uD83C\uDFA7 Audio guide'; mark(null); if (ok) synth.cancel(); }
+  mbtn.onclick = function () {
+    stop(); moth = !moth; mbtn.setAttribute('aria-pressed', String(moth));
+    mbtn.textContent = moth ? '\uD83E\uDD8B Moth edition: on' : '\uD83E\uDD8B Moth edition';
+    if (moth) say("Good evening, I'm Captain Flutterby, and tonight I am your guide. Please stay close. Please do not turn on any lamps. I cannot be held responsible.", function () {});
+  };
   var exhibits = Array.prototype.slice.call(document.querySelectorAll('.exhibit'));
   exhibits.forEach(function (ex) {
     var pl = ex.querySelector('.plaque'); if (!pl) return;
@@ -584,10 +606,10 @@
     var i = 0;
     function next() {
       if (!tour) return;
-      if (i >= exhibits.length) return say('That concludes the tour. Please exit through the gift shop.', stop);
+      if (i >= exhibits.length) return say(moth ? 'That concludes the tour. I have visited 4 exhibits and 31 lamps. Please exit through the gift shop. There is a lamp in there.' : 'That concludes the tour. Please exit through the gift shop.', stop);
       var ex = exhibits[i++]; mark(ex); say(script(ex), next);
     }
-    say('Welcome to the Sandbox Museum of Questionable Software. Please keep your voice down. The exhibits are listening.', next);
+    say(moth ? 'Welcome, welcome! Captain Flutterby here, your moth-guide for the evening. The museum has twenty-four galleries and, I have counted, many more lamps.' : 'Welcome to the Sandbox Museum of Questionable Software. Please keep your voice down. The exhibits are listening.', next);
   };
   window.addEventListener('pagehide', function () { token++; if (ok) synth.cancel(); });
 })();
