@@ -102,7 +102,7 @@
 </head>
 <body data-weather="stormy">
 <!-- weather:start -->
-<div class="weather" role="status">⛈️ Today's weather outside the museum: A localized outbreak of console.log, with a 85% chance of somebody discovering the README exists.</div>
+<div class="weather" role="status">⛈️ Today's weather outside the museum: Gusty force-pushes, with a 5% chance of the word "final" appearing in a filename.</div>
 <!-- weather:end -->
 <header>
   <div class="kicker">Est. 3 December 2026 · Admission free · Exit through the gift shop</div>
@@ -774,6 +774,23 @@
     dark.remove(); sign.remove();
     document.querySelectorAll('.night-whisper').forEach(function (n) { n.remove(); });
   };
+})();
+</script>
+<script>
+// The passcode. If you know it, you know it. (Type it anywhere on the page.)
+(function () {
+  var typed = '';
+  document.addEventListener('keydown', function (e) {
+    if (e.target.closest && e.target.closest('input, textarea')) return;
+    typed = (typed + (e.key || '')).slice(-3).toLowerCase();
+    if (typed !== 'owo') return;
+    typed = '';
+    var lines = ['Bloop pops out of a display case: "owo? what\'s this?"', 'The moths look up from the lamp, all at once: owo', 'Sir Bartholomew Wigglesworth III adjusts his monocle: "Passcode accepted. One is delighted."', 'Dusty, quietly: "welcome back <3"', 'Flutter: "OWO!!! (it is a lamp face) (it has always been a lamp face)"'];
+    var t = document.createElement('div'); t.className = 'night-whisper on';
+    t.style.cssText = 'left:50%;top:40%;transform:translateX(-50%);font-size:1.3rem;text-align:center;max-width:90vw;z-index:60';
+    t.textContent = lines[Math.floor(Math.random() * lines.length)];
+    document.body.appendChild(t); setTimeout(function () { t.remove(); }, 4200);
+  });
 })();
 </script>
 </body>
