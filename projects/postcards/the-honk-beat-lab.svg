@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400" font-family="Georgia, serif"><title>The Honk Beat Lab</title><rect width="600" height="400" fill="#f3ead8"/><rect x="10" y="10" width="580" height="380" fill="none" stroke="#b8892f" stroke-width="4"/>
+<rect x="22" y="22" width="556" height="356" fill="#d9f0e6"/>
+<text x="300" y="62" text-anchor="middle" font-size="34" font-weight="bold" font-style="italic" fill="#7a1f2b">The Honk Beat Lab</text>
+<rect x="60" y="250" width="480" height="40" rx="6" fill="#2b2118"/>
+<g fill="#fbf7ee"><rect x="75" y="256" width="40" height="28"/><rect x="125" y="256" width="40" height="28"/><rect x="175" y="256" width="40" height="28"/><rect x="225" y="256" width="40" height="28"/></g>
+<circle cx="340" cy="270" r="14" fill="#e8c26a"/><circle cx="395" cy="270" r="14" fill="#e8c26a"/><circle cx="450" cy="270" r="14" fill="#7a1f2b"/><circle cx="505" cy="270" r="9" fill="#7b3fa0"/>
+<path d="M250 130q-5-45 35-45t30 40l-6 26 40 18-4 40q-10 20-60 20-50 0-56-30z" fill="#fbf7ee" stroke="#2b2118" stroke-width="4" stroke-linejoin="round"/>
+<path d="M280 98q-45 5-45-5" fill="none"/>
+<path d="M310 148l60 12-10 22-52-8z" fill="#e8a33a" stroke="#2b2118" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="288" cy="116" r="5" fill="#2b2118"/>
+<path d="M265 95a30 30 0 0 1 50 0" fill="none" stroke="#2b2118" stroke-width="8"/><rect x="255" y="92" width="14" height="26" rx="6" fill="#7b3fa0"/><rect x="311" y="92" width="14" height="26" rx="6" fill="#7b3fa0"/>
+<text x="420" y="130" font-size="34" font-weight="bold" fill="#7a1f2b" transform="rotate(-10 420 130)">HONK!</text>
+<text x="450" y="185" font-size="22" font-weight="bold" fill="#7b3fa0" transform="rotate(8 450 185)">honk honk</text>
+<text x="105" y="170" font-size="26" fill="#7a1f2b">♪</text><text x="150" y="130" font-size="34" fill="#7b3fa0">♫</text><text x="90" y="215" font-size="22" fill="#b8892f">♪</text>
+<text x="300" y="335" text-anchor="middle" font-size="20" font-style="italic" fill="#2b2118">120 BPM (Beaks Per Minute)</text>
+<text x="300" y="368" text-anchor="middle" font-size="15" font-style="italic" fill="#2b2118">sound check: honk. sound check: honk.</text></svg>

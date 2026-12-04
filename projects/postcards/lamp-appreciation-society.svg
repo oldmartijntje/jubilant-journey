@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400" font-family="Georgia, serif"><title>Wish you were here: the Lamp Appreciation Society</title><rect width="600" height="400" fill="#f3ead8"/><rect x="10" y="10" width="580" height="380" fill="none" stroke="#b8892f" stroke-width="4"/>
+<rect x="22" y="22" width="556" height="356" fill="#2b2140"/>
+<text x="300" y="58" text-anchor="middle" font-size="30" font-weight="bold" font-style="italic" fill="#ffe58a">Wish you were here</text>
+<text x="300" y="82" text-anchor="middle" font-size="17" font-style="italic" fill="#f3ead8">the Lamp Appreciation Society</text>
+<g><circle cx="150" cy="200" r="60" fill="#ffe58a" opacity=".25"/><path d="M125 170l50 0 15 50h-80z" fill="#e8c26a" stroke="#2b2118" stroke-width="3"/><rect x="144" y="220" width="12" height="55" fill="#b8892f"/><rect x="120" y="275" width="60" height="10" rx="4" fill="#b8892f"/></g>
+<g><circle cx="300" cy="190" r="70" fill="#ffe58a" opacity=".3"/><path d="M270 150h60l20 60h-100z" fill="#e65c7a" stroke="#2b2118" stroke-width="3"/><rect x="292" y="210" width="16" height="65" fill="#b8892f"/><rect x="265" y="275" width="70" height="10" rx="4" fill="#b8892f"/></g>
+<g><circle cx="450" cy="200" r="60" fill="#ffe58a" opacity=".25"/><path d="M425 170l50 0 15 50h-80z" fill="#7bc4a8" stroke="#2b2118" stroke-width="3"/><rect x="444" y="220" width="12" height="55" fill="#b8892f"/><rect x="420" y="275" width="60" height="10" rx="4" fill="#b8892f"/></g>
+<g fill="#f3ead8" stroke="#2b2118" stroke-width="2"><path d="M345 110q10-20 25-5-5 15-25 5zM355 112q-12-18-26-2 6 14 26 2z"/><ellipse cx="350" cy="116" rx="3" ry="9" fill="#2b2118"/></g>
+<text x="300" y="320" text-anchor="middle" font-size="18" font-style="italic" fill="#f3ead8">members: 3 lamps, 1 moth (very enthusiastic)</text>
+<text x="300" y="352" text-anchor="middle" font-size="15" font-style="italic" fill="#ffe58a">meetings are held at dusk. snacks: warm glow.</text></svg>

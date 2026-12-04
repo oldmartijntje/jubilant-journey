@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400" font-family="Georgia, serif"><title>Greetings from the Lighthouse</title><rect width="600" height="400" fill="#f3ead8"/><rect x="10" y="10" width="580" height="380" fill="none" stroke="#b8892f" stroke-width="4"/>
+<rect x="22" y="22" width="556" height="356" fill="#1f2d4a"/>
+<polygon points="300,120 600,40 600,200" fill="#ffe58a" opacity=".25"/><polygon points="300,120 0,60 0,190" fill="#ffe58a" opacity=".2"/>
+<circle cx="80" cy="70" r="2" fill="#fff"/><circle cx="150" cy="40" r="2" fill="#fff"/><circle cx="480" cy="80" r="2" fill="#fff"/><circle cx="540" cy="140" r="2" fill="#fff"/>
+<path d="M22 320q40-20 80 0t80 0t80 0t80 0t80 0t80 0t76 0v58H22z" fill="#2c5a7a"/>
+<path d="M270 330l12-170h36l12 170z" fill="#fbf7ee" stroke="#2b2118" stroke-width="3"/>
+<path d="M276 270h48l3-30h-54zM284 200h32l3-30h-38z" fill="#7a1f2b"/>
+<rect x="268" y="148" width="64" height="14" fill="#2b2118"/><rect x="280" y="120" width="40" height="28" fill="#ffe58a" stroke="#2b2118" stroke-width="3"/>
+<path d="M276 120l24-26 24 26z" fill="#7a1f2b" stroke="#2b2118" stroke-width="3" stroke-linejoin="round"/>
+<text x="300" y="62" text-anchor="middle" font-size="32" font-weight="bold" font-style="italic" fill="#ffe58a">Greetings from the Lighthouse</text>
+<text x="470" y="260" text-anchor="middle" font-size="15" font-style="italic" fill="#ffe58a" transform="rotate(-12 470 260)">come in! (letters inside)</text>
+<text x="60" y="230" font-size="16" font-style="italic" fill="#ffe58a" transform="rotate(8 60 230)">it is only a lamp</text>
+<text x="300" y="368" text-anchor="middle" font-size="18" font-style="italic" fill="#f3ead8">dear moths: I wrote you a letter in light</text></svg>
