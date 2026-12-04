@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Greenhouse — Sandbox Museum of Questionable Software</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../fa-omp/dist/fa-omp.css">
+<style>
+  body { margin: 0; background: #1d2925; color: #efe8d6; font-family: Georgia, "Iowan Old Style", serif; }
+  header { display: flex; align-items: baseline; gap: 14px; padding: 14px 22px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 26px; }
+  header small { opacity: .75; font-style: italic; }
+  header .sp { flex: 1; }
+  button { font: inherit; cursor: pointer; }
+  .pill { background: #3a4b44; color: #efe8d6; border: 1px solid #6b8378; border-radius: 999px; padding: 5px 14px; }
+  .wrap { display: grid; grid-template-columns: minmax(700px, 1fr) 330px; gap: 18px; padding: 0 22px 22px; max-width: 1300px; margin: auto; }
+  @media (max-width: 1080px) { .wrap { grid-template-columns: 1fr; } }
+  .scene { position: relative; height: 640px; overflow: hidden; border-radius: 0 0 10px 10px;
+    clip-path: polygon(0 18%, 50% 0, 100% 18%, 100% 100%, 0 100%);
+    background: radial-gradient(ellipse 30% 14% at 20% 92%, #24382f, transparent),
+                radial-gradient(ellipse 35% 16% at 75% 94%, #22352d, transparent),
+                linear-gradient(#7f9894, #4d6762 55%, #2f443e); }
+  canvas#rain { position: absolute; inset: 0; z-index: 1; }
+  .fog { position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: linear-gradient(rgba(230,240,238,.08), rgba(230,240,238,.2) 50%, rgba(230,240,238,.42)),
+                radial-gradient(circle, rgba(255,255,255,.35) 1px, transparent 1.6px) 0 0 / 11px 13px; }
+  svg.frame { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+  .row { position: absolute; left: 3%; right: 3%; height: 230px; z-index: 4; display: flex; justify-content: space-around; align-items: flex-end; padding-bottom: 14px; pointer-events: none; }
+  .row.top { top: 150px; } .row.bottom { top: 395px; }
+  .plank { position: absolute; left: 0; right: 0; bottom: 0; height: 16px; border-radius: 3px;
+    background: linear-gradient(#a8784a, #7a5232); box-shadow: 0 6px 10px rgba(0,0,0,.4); }
+  .plant { position: relative; width: 140px; height: 200px; padding: 0; border: 0; background: none; pointer-events: auto; border-radius: 10px; }
+  .plant svg { display: block; overflow: visible; }
+  .plant.sel { background: radial-gradient(ellipse 60% 20% at 50% 96%, rgba(255,240,180,.45), transparent); }
+  .plant:focus-visible { outline: 2px dashed #f6e7a8; }
+  .plant .plaque { position: absolute; bottom: -15px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 10px;
+    background: linear-gradient(#e8cf86, #b8934a); color: #3b2c14; padding: 1px 6px; border-radius: 2px; }
+  .plant.thirsty .art { transform: rotate(5deg) scaleY(.93); filter: saturate(.5); }
+  .art { transform-origin: 70px 150px; transition: transform .6s, filter .6s; }
+  .bloom { position: absolute; left: 58px; top: 43px; font-size: 24px; color: #4a2c5a; }
+  .sway { animation: sway 4s ease-in-out infinite alternate; }
+  @keyframes sway { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+  .sign { pointer-events: auto; align-self: center; background: #c9a678; color: #3b2a16; padding: 8px 10px; font-size: 12px; text-align: center; border-radius: 4px; box-shadow: 0 3px 6px rgba(0,0,0,.4); transform: rotate(-2deg); max-width: 150px; }
+  #fx { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+  .drop { position: absolute; width: 4px; height: 7px; border-radius: 50%; background: #9fd3ea; }
+  .bubble { position: absolute; max-width: 220px; background: #fffaf0; color: #2b2a24; padding: 8px 11px; border-radius: 12px; font-size: 13px; box-shadow: 0 4px 12px rgba(0,0,0,.35); }
+  .goose { position: absolute; bottom: 30px; font-size: 54px; color: rgba(20,30,26,.6); z-index: 0; filter: blur(1px); }
+  .panel { background: #f3ecdc; color: #2f2a22; border-radius: 10px; padding: 16px 18px; align-self: start; }
+  .panel h2 { margin: 0; } .latin { font-style: italic; opacity: .7; margin: 2px 0 8px; } .desc { font-size: 14px; }
+  .meter { margin: 8px 0; font-size: 13px; } .bar { height: 9px; background: #ddd2b8; border-radius: 5px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: #6f9b55; } .bar.w i { background: #5c9ac0; }
+  .chips { font-size: 12px; min-height: 18px; color: #6b4f2a; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0; }
+  .actions button, form button { background: #6a5233; color: #f7eedb; border: 0; border-radius: 6px; padding: 7px; }
+  .actions button:disabled { opacity: .4; cursor: default; }
+  form { display: flex; gap: 6px; } form input { flex: 1; font: inherit; padding: 6px; border: 1px solid #b9a77f; border-radius: 6px; }
+  .log { font-size: 12px; margin: 10px 0 0; padding-left: 16px; max-height: 170px; overflow: auto; }
+  dialog { background: #f3ecdc; color: #2f2a22; border: 0; border-radius: 12px; max-width: 440px; font-family: inherit; }
+  dialog::backdrop { background: rgba(10,20,16,.6); }
+  .hint { font-size: 12px; opacity: .7; margin-top: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>The Greenhouse</h1><small>Conservatory of Questionable Horticulture. Things grow here (slowly, on real clocks).</small>
+  <span class="sp"></span>
+  <button class="pill" id="weather">Rain: gentle</button>
+  <button class="pill" id="mute">Sound: click anywhere</button>
+  <a class="pill" href="../../index.html" style="text-decoration:none">Back to the museum</a>
+</header>
+<div class="wrap">
+  <div class="scene" id="scene">
+    <div class="goose" id="goose" style="left:-80px"><i class="fa-omp fa-omp-claude-goose"></i></div>
+    <canvas id="rain"></canvas>
+    <div class="fog"></div>
+    <svg class="frame" viewBox="0 0 1000 640" preserveAspectRatio="none">
+      <g stroke="#e9efe9" stroke-width="5" fill="none" vector-effect="non-scaling-stroke">
+        <polyline points="0,115 500,0 1000,115" vector-effect="non-scaling-stroke"/>
+        <line x1="0" y1="115" x2="1000" y2="115" vector-effect="non-scaling-stroke"/>
+        <line x1="166" y1="77" x2="166" y2="640" vector-effect="non-scaling-stroke"/>
+        <line x1="333" y1="38" x2="333" y2="640" vector-effect="non-scaling-stroke"/>
+        <line x1="500" y1="0" x2="500" y2="640" vector-effect="non-scaling-stroke"/>
+        <line x1="666" y1="38" x2="666" y2="640" vector-effect="non-scaling-stroke"/>
+        <line x1="833" y1="77" x2="833" y2="640" vector-effect="non-scaling-stroke"/>
+      </g>
+    </svg>
+    <div class="row top" id="rowTop"><div class="plank"></div></div>
+    <div class="row bottom" id="rowBottom"><div class="plank"></div>
+      <div class="sign">PLEASE DO NOT FEED THE PLANTS TO GERALD<br><br>Tomatoes sent to the café: <b id="sent">0</b></div>
+    </div>
+    <div id="fx"></div>
+  </div>
+  <aside class="panel">
+    <h2 id="pName"></h2><div class="latin" id="pLatin"></div><div class="desc" id="pDesc"></div>
+    <div class="meter"><span id="pStage"></span><div class="bar"><i id="pProg"></i></div><span id="pEta"></span></div>
+    <div class="meter">Moisture<div class="bar w"><i id="pWater"></i></div></div>
+    <div class="chips" id="pChips"></div>
+    <div class="actions">
+      <button id="aWater">Water</button><button id="aMist">Mist</button>
+      <button id="aRepot">Repot</button><button id="aPick">Pick for café</button>
+    </div>
+    <form id="talk"><input id="say" maxlength="120" placeholder="Say something nice…" aria-label="Say something to the plant"><button>Say it</button></form>
+    <ol class="log" id="log" reversed></ol>
+    <div class="hint">Plants grow over real time, even while you are away. Small pots stop at stage 4 of 5; repot to reach the last stage.</div>
+  </aside>
+</div>
+<dialog id="away"><h3>While you were away…</h3><ul id="awayList"></ul><button class="pill" style="background:#6a5233" onclick="this.closest('dialog').close()">Lovely, thank you</button></dialog>
+
+<script>
+const $ = s => document.querySelector(s);
+const SPEED = Math.max(1, +new URLSearchParams(location.search).get('speed') || 1);
+const KEY = 'sandbox-greenhouse-v1';
+const GLAZES = ['#c46a43', '#8fae8b', '#3f5f9a', '#d2a33a', '#7a4a6b', '#e8dcc0'];
+const PLANTS = [
+  { id: 'fern', row: 'top', name: 'Semicolon Fern', latin: 'Punctuatia semicolonis', thirst: 150, mist: 2,
+    desc: 'Every frond unfurls into tiny semicolons. Bloop treats it as a salad bar.',
+    stages: ['Spore, pondering', 'Fiddlehead', 'Young frond', 'Leafy fern', 'Grand Semicolon Fern'], dur: [4, 10, 20, 40],
+    talk: ['The fern unfurls a tiny ";" at you. It means "and also, thank you".', 'The fern rustles. Several semicolons blush.'] },
+  { id: 'flower', row: 'top', name: 'Icon-Flower', latin: 'Fontawesomia omp', thirst: 120, mist: 1.5,
+    desc: 'Blooms into a real icon from the house pack: fa-omp-outer-wilds-dark-bramble. Smells faintly of SVG.',
+    stages: ['Seed', 'Sprout', 'Stem', 'Bud', 'In bloom'], dur: [5, 12, 25, 50],
+    talk: ['The Icon-Flower renders itself a little crisper, just for you.', 'A leaf turns toward you at exactly 1em.'] },
+  { id: 'cactus', row: 'top', name: 'Tuesday Cactus', latin: 'Cactus dies-martis', thirst: 1440, mist: 1,
+    desc: 'Grows like any cactus. Blooms only on Tuesdays. Has opinions about Wednesdays.',
+    stages: ['Seed', 'Nub', 'Stubby', 'Armed', 'Ready (for Tuesday)'], dur: [8, 20, 40, 60],
+    talk: ['The cactus appreciates this. It will not say so until Tuesday.', 'The cactus stands a fraction of a millimetre taller.'] },
+  { id: 'pondweed', row: 'bottom', name: "Gerald's Pondweed", latin: 'Elodea anserina geraldii', thirst: 300, mist: 1.2, jar: true,
+    desc: 'Grown in a jar for Gerald the goose, who was told it is decorative. Gerald disagrees.',
+    stages: ['Sprig', 'Wisp', 'Tangle', 'Lush tangle', 'Gerald-grade pondweed'], dur: [3, 8, 15, 30],
+    talk: ['blub. (The pondweed says thank you. Gerald, somewhere, honks.)', 'A single happy bubble rises.'] },
+  { id: 'tomato', row: 'bottom', name: 'Soup Tomato', latin: 'Solanum minestronii', thirst: 100, mist: 1.3,
+    desc: "Grown for the museum café's soup, which is questionable in the good way.",
+    stages: ['Seed', 'Seedling', 'Vine', 'Green tomatoes', 'Ripe for soup'], dur: [5, 12, 25, 45],
+    talk: ['The tomato vows to become an excellent soup.', 'The tomato plant goes a shade redder. Flattery works.'] },
+];
+const fresh = () => ({ lastTick: Date.now(), sent: 0, sel: 0, log: [{ t: Date.now(), text: 'The greenhouse opens. Five pots, five seeds, one Bloop.' }],
+  plants: PLANTS.map(() => ({ stage: 0, prog: 0, water: 60, pot: 1, glaze: 0, mist: 0, chat: 0, nibbles: 0, regrow: 0, rootbound: false })) });
+let S; try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch { S = fresh(); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+const log = text => { S.log.unshift({ t: Date.now(), text }); S.log.length = Math.min(S.log.length, 30); };
+const isTuesday = () => new Date().getDay() === 2;
+
+// ---------- growth over real time ----------
+function rate(p, d) { let r = p.water > 15 ? 1 : 0.25; if (p.mist > 0) r *= d.mist; if (p.chat > 0) r *= 1.25; return r; }
+function step(dt, offline, ev) {
+  S.plants.forEach((p, i) => {
+    const d = PLANTS[i], was = p.water > 15;
+    p.water = Math.max(0, p.water - 100 / d.thirst * dt);
+    if (was && p.water <= 15) ev.push({ i, type: 'thirsty' });
+    const r = rate(p, d);
+    p.mist = Math.max(0, p.mist - dt); p.chat = Math.max(0, p.chat - dt);
+    const cap = p.pot >= 2 ? 4 : 3;
+    if (p.stage < 4) {
+      p.prog += r * dt;
+      while (p.stage < 4 && p.prog >= d.dur[p.stage]) {
+        if (p.stage >= cap) { p.prog = d.dur[p.stage]; if (!p.rootbound) { p.rootbound = true; ev.push({ i, type: 'rootbound' }); } break; }
+        p.prog -= d.dur[p.stage]; p.stage++; ev.push({ i, type: 'grew' });
+      }
+      if (p.stage === 4) p.prog = 0;
+    }
+    if (d.id === 'fern') {
+      if (offline && p.stage >= 2 && p.nibbles < 6 && Math.random() < dt / 80) { p.nibbles++; ev.push({ i, type: 'nibble' }); }
+      if (p.nibbles > 0 && p.water > 15 && (p.regrow += dt) >= 25) { p.nibbles--; p.regrow = 0; }
+    }
+  });
+}
+function simulate(minutes, offline) {
+  const ev = []; minutes = Math.min(minutes, 14 * 1440);
+  while (minutes > 0) { const d = Math.min(1, minutes); step(d, offline, ev); minutes -= d; }
+  return ev;
+}
+const fmtDur = m => m < 60 ? Math.round(m) + ' min' : m < 2880 ? Math.floor(m / 60) + ' h ' + Math.round(m % 60) + ' min' : Math.floor(m / 1440) + ' days';
+function awaySummary(realMs) {
+  const before = S.plants.map(p => p.stage);
+  const ev = simulate(realMs / 60000 * SPEED, true);
+  const items = [];
+  S.plants.forEach((p, i) => {
+    const d = PLANTS[i];
+    if (p.stage > before[i]) items.push(`The ${d.name} grew from ${d.stages[before[i]]} to ${d.stages[p.stage]}.`);
+    if (ev.some(e => e.i === i && e.type === 'thirsty')) items.push(`The ${d.name} got thirsty.`);
+    if (p.rootbound && p.pot < 2) items.push(`The ${d.name} is root-bound and would like a bigger pot.`);
+  });
+  const n = ev.filter(e => e.type === 'nibble').length;
+  if (n) items.push(`Bloop nibbled ${n} semicolon${n > 1 ? 's' : ''} off the fern. He left a tiny apology: ";"`);
+  if (S.plants[2].stage === 4) items.push(isTuesday() ? "It's Tuesday. The cactus is blooming. Nobody make a fuss." : 'The cactus is waiting for Tuesday.');
+  if (!items.length) items.push('Everything dozed quietly. The rain kept the glass company.');
+  $('#awayList').innerHTML = `<li><i>You were away for ${fmtDur(realMs / 60000)}.</i></li>` + items.map(t => `<li>${t}</li>`).join('');
+  log('Welcome back. ' + items.length + ' things happened while you were away.');
+  $('#away').showModal();
+}
+
+// ---------- drawing ----------
+function pot(p) {
+  const big = p.pot >= 2, c = GLAZES[p.glaze % GLAZES.length];
+  return big ? `<rect x="20" y="148" width="100" height="13" rx="3" fill="${c}"/><path d="M25 161H115L104 198H36Z" fill="${c}"/><path d="M25 161H115L104 198H36Z" fill="url(#shade)"/>`
+             : `<rect x="33" y="148" width="74" height="12" rx="3" fill="${c}"/><path d="M37 160H103L96 198H44Z" fill="${c}"/><path d="M37 160H103L96 198H44Z" fill="url(#shade)"/>`;
+}
+const seed = '<ellipse cx="70" cy="148" rx="12" ry="5" fill="#4a3426"/><circle cx="70" cy="144" r="3" fill="#7fb35a"/>';
+function leaf(x, y, ang, len, c = '#5f9a45') { return `<path d="M0 0Q${len / 2} ${-len / 4} ${len} 0Q${len / 2} ${len / 4} 0 0Z" fill="${c}" transform="translate(${x} ${y}) rotate(${ang})"/>`; }
+function drawFern(p) {
+  if (p.stage === 0) return seed;
+  if (p.stage === 1) return '<path d="M70 150C70 135 72 126 80 122C88 118 88 108 80 107C74 106 73 113 77 114" stroke="#5f9a45" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+  const n = [0, 0, 3, 5, 7][p.stage], L = [0, 0, 52, 78, 100][p.stage];
+  const missing = new Set([5, 6, 13, 14, 21, 22, 9, 10, 28, 29, 17, 18].slice(0, p.nibbles * 2));
+  let g = '', idx = 0;
+  for (let i = 0; i < n; i++) {
+    const a = -1.1 + 2.2 * i / (n - 1), len = L * (1 - .18 * Math.abs(a));
+    const B = [70, 150], T = [70 + Math.sin(a) * len, 150 - Math.cos(a) * len * .95], C = [70 + Math.sin(a * .4) * len * .55, 150 - len * .75];
+    g += `<path d="M70 150Q${C[0]} ${C[1]} ${T[0]} ${T[1]}" stroke="#4f8a3c" stroke-width="2.2" fill="none"/>`;
+    const m = Math.round(len / 10);
+    for (let k = 1; k <= m; k++) {
+      const t = k / (m + .6), u = 1 - t;
+      const x = u * u * B[0] + 2 * u * t * C[0] + t * t * T[0], y = u * u * B[1] + 2 * u * t * C[1] + t * t * T[1];
+      const ang = Math.atan2(2 * u * (C[1] - B[1]) + 2 * t * (T[1] - C[1]), 2 * u * (C[0] - B[0]) + 2 * t * (T[0] - C[0])) * 180 / Math.PI;
+      for (const side of [-1, 1]) {
+        if (missing.has(++idx)) continue;
+        g += `<text transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(ang + 90 + side * 60).toFixed(0)})" text-anchor="middle" font-family="monospace" font-weight="bold" font-size="${(15 * (1 - t * .5)).toFixed(1)}" fill="#3f7d2f">;</text>`;
+      }
+    }
+  }
+  return g;
+}
+function drawFlower(p) {
+  const s = p.stage; if (s === 0) return seed;
+  const h = [0, 18, 50, 85, 95][s];
+  let g = `<path d="M70 150Q66 ${150 - h / 2} 70 ${150 - h}" stroke="#4f8a3c" stroke-width="3" fill="none"/>`;
+  g += leaf(70, 150 - h * .3, -150, 20) + leaf(70, 150 - h * .4, -30, 20);
+  if (s >= 3) g += leaf(70, 150 - h * .6, -160, 16) + leaf(70, 150 - h * .65, -20, 16);
+  if (s === 3) g += `<ellipse cx="70" cy="${150 - h - 6}" rx="7" ry="11" fill="#6aa04e"/><path d="M66 ${150 - h - 14}q4 -6 8 0" fill="#e8a1c0"/>`;
+  if (s === 4) { for (let k = 0; k < 8; k++) g += `<ellipse cx="70" cy="37" rx="9" ry="17" fill="${k % 2 ? '#e8a1c0' : '#f2c6d8'}" transform="rotate(${k * 45} 70 55)"/>`; g += '<circle cx="70" cy="55" r="15" fill="#f7e3a1"/>'; }
+  return g;
+}
+function drawCactus(p) {
+  const s = p.stage; if (s === 0) return seed;
+  const H = [0, 14, 34, 58, 76][s], w = s === 1 ? 18 : 30, top = 150 - H;
+  let g = `<rect x="${70 - w / 2}" y="${top}" width="${w}" height="${H + 4}" rx="${w / 2}" fill="#5d9a5a"/>`;
+  if (s >= 2) g += `<path d="M64 ${top + 8}V150M76 ${top + 8}V150" stroke="#7bb874" stroke-width="2"/>`;
+  if (s >= 3) g += '<rect x="42" y="100" width="12" height="28" rx="6" fill="#5d9a5a"/><rect x="48" y="118" width="12" height="9" fill="#5d9a5a"/>';
+  if (s >= 4) g += '<rect x="86" y="88" width="12" height="26" rx="6" fill="#5d9a5a"/><rect x="80" y="104" width="12" height="9" fill="#5d9a5a"/>';
+  for (let y = top + 8; y < 146; y += 9) g += `<path d="M${70 - w / 2 - 2} ${y}h4M${70 + w / 2 - 2} ${y}h4" stroke="#e8f0d8" stroke-width="1"/>`;
+  if (s === 4) g += isTuesday() ? [0, 60, 120, 180, 240, 300].map(a => `<ellipse cx="70" cy="${top - 10}" rx="5" ry="10" fill="#f06fa0" transform="rotate(${a} 70 ${top - 2})"/>`).join('') + `<circle cx="70" cy="${top - 2}" r="4" fill="#ffd34d"/>`
+                                : `<ellipse cx="70" cy="${top - 3}" rx="5" ry="7" fill="#b9c98a"/>`;
+  return g;
+}
+function drawTomato(p) {
+  const s = p.stage; if (s === 0) return seed;
+  const h = [0, 20, 50, 85, 105][s];
+  let g = s >= 2 ? '<rect x="92" y="40" width="3" height="110" fill="#8a6a44"/>' : '';
+  let pts = '70,150', y = 150, x = 70;
+  while (y > 150 - h) { y -= 15; x = x === 70 ? 75 : 70; pts += ` ${x},${Math.max(y, 150 - h)}`; g += leaf(x, y + 4, x === 75 ? -20 : -160, 18, '#4f8a3c'); }
+  g = `<polyline points="${pts}" stroke="#4f8a3c" stroke-width="3" fill="none"/>` + g;
+  const fr = [[60, 95], [82, 80], [58, 70], [80, 112]];
+  if (s === 3) g += fr.slice(0, 3).map(([a, b]) => `<circle cx="${a}" cy="${b}" r="5" fill="#8cbf55"/>`).join('');
+  if (s === 4) g += fr.map(([a, b]) => `<circle cx="${a}" cy="${b}" r="7.5" fill="#d8402c"/><circle cx="${a - 2}" cy="${b - 3}" r="2" fill="#f7a08f"/><path d="M${a - 3} ${b - 7}l3 2 3-2" stroke="#3f7d2f" stroke-width="2" fill="none"/>`).join('');
+  return g;
+}
+function drawPondweed(p) {
+  const big = p.pot >= 2, x0 = big ? 26 : 38, x1 = big ? 114 : 102, top = big ? 62 : 92;
+  const waterTop = 196 - (196 - top - 10) * Math.max(.15, p.water / 100);
+  const H = (186 - top) * [.12, .35, .55, .75, .92][p.stage], n = [1, 2, 3, 5, 7][p.stage];
+  let g = `<rect x="${x0}" y="${top}" width="${x1 - x0}" height="${198 - top}" rx="8" fill="rgba(200,230,230,.18)" stroke="rgba(255,255,255,.6)" stroke-width="2"/>`;
+  g += `<rect x="${x0 + 2}" y="${waterTop}" width="${x1 - x0 - 4}" height="${196 - waterTop}" rx="6" fill="rgba(80,150,140,.4)"/><rect x="${x0 + 2}" y="184" width="${x1 - x0 - 4}" height="12" rx="5" fill="#8b7d6b"/>`;
+  for (let i = 0; i < n; i++) {
+    const x = x0 + 12 + (x1 - x0 - 24) * (n === 1 ? .5 : i / (n - 1)), h = H * (.8 + .2 * ((i * 7) % 3) / 2);
+    g += `<g class="sway" style="transform-origin:${x}px 186px;animation-delay:-${i * .7}s"><path d="M${x} 186C${x - 8} ${186 - h / 3} ${x + 8} ${186 - h * 2 / 3} ${x} ${186 - h}" stroke="#3f8a4a" stroke-width="2.5" fill="none"/>`;
+    for (let k = 1; k < h / 10; k++) g += leaf(x, 186 - k * 10, k % 2 ? -40 : -140, 8, '#56a35c');
+    g += '</g>';
+  }
+  g += `<rect x="${x0 + 6}" y="${top + 4}" width="5" height="${190 - top}" rx="2" fill="rgba(255,255,255,.3)"/><rect x="${(x0 + x1) / 2 - 24}" y="164" width="48" height="13" fill="#f3ecdc"/><text x="70" y="174" text-anchor="middle" font-size="9" fill="#3b2c14">GERALD'S</text>`;
+  return g;
+}
+const ART = { fern: drawFern, flower: drawFlower, cactus: drawCactus, tomato: drawTomato, pondweed: drawPondweed };
+const keys = [];
+function renderPlants() {
+  S.plants.forEach((p, i) => {
+    const d = PLANTS[i], el = document.getElementById('plant-' + i);
+    const k = [p.stage, p.pot, p.glaze, p.nibbles, d.jar ? Math.round(p.water / 10) : 0, isTuesday()].join();
+    el.classList.toggle('sel', S.sel === i); el.classList.toggle('thirsty', p.water <= 15 && !d.jar);
+    if (keys[i] === k) return; keys[i] = k;
+    const art = d.jar ? drawPondweed(p) : ART[d.id](p) + pot(p);
+    el.innerHTML = `<svg width="140" height="200" viewBox="0 0 140 200"><g class="art">${art}</g></svg>` +
+      (d.id === 'flower' && p.stage === 4 ? '<i class="bloom fa-omp fa-omp-outer-wilds-dark-bramble"></i>' : '') + `<span class="plaque">${d.name}</span>`;
+  });
+}
+function renderPanel() {
+  const i = S.sel, p = S.plants[i], d = PLANTS[i];
+  $('#pName').textContent = d.name; $('#pLatin').textContent = d.latin; $('#pDesc').textContent = d.desc;
+  $('#pStage').textContent = `Stage ${p.stage + 1} of 5: ${d.stages[p.stage]}`;
+  $('#pProg').style.width = (p.stage === 4 ? 100 : 100 * p.prog / d.dur[p.stage]) + '%';
+  $('#pEta').textContent = p.stage === 4 ? (d.id === 'cactus' && !isTuesday() ? 'Fully grown. Blooms on Tuesdays.' : 'Fully grown.')
+    : p.rootbound && p.pot < 2 ? 'Root-bound: waiting for a bigger pot.' : `Next stage in about ${fmtDur(Math.max(1, (d.dur[p.stage] - p.prog) / rate(p, d) / SPEED))}.`;
+  $('#pWater').style.width = p.water + '%';
+  const chips = [];
+  if (p.water <= 15) chips.push('Thirsty'); if (p.mist > 0) chips.push(`Misted (${Math.ceil(p.mist)} min)`);
+  if (p.chat > 0) chips.push(`Chatted to (${Math.ceil(p.chat)} min)`); if (p.nibbles) chips.push(`Nibbled by Bloop x${p.nibbles}`);
+  $('#pChips').textContent = chips.join(' · ');
+  $('#aPick').disabled = !(d.id === 'tomato' && p.stage === 4);
+  $('#aWater').textContent = d.jar ? 'Top up jar' : 'Water';
+  $('#sent').textContent = S.sent;
+  $('#log').innerHTML = S.log.slice(0, 12).map(l => `<li>${l.text}</li>`).join('');
+}
+function render() { renderPlants(); renderPanel(); }
+
+// ---------- actions ----------
+const sel = () => S.plants[S.sel], def = () => PLANTS[S.sel];
+function plantRect() { const s = $('#scene').getBoundingClientRect(), r = document.getElementById('plant-' + S.sel).getBoundingClientRect(); return { x: r.left - s.left, y: r.top - s.top }; }
+function bubble(text) {
+  const { x, y } = plantRect(), b = document.createElement('div'); b.className = 'bubble'; b.textContent = text;
+  b.style.left = Math.max(4, x - 30) + 'px'; b.style.top = Math.max(60, y - 30) + 'px'; $('#fx').append(b);
+  b.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], 300);
+  setTimeout(() => b.animate([{ opacity: 1 }, { opacity: 0 }], 400).onfinish = () => b.remove(), 5500);
+}
+function pour() {
+  const { x, y } = plantRect(), can = document.createElement('div');
+  can.innerHTML = '<svg width="80" height="56" viewBox="0 0 80 56"><path d="M24 14h40v34H24z" fill="#7c9aa8"/><path d="M24 22L4 8" stroke="#7c9aa8" stroke-width="6"/><path d="M64 18q16 4 0 24" stroke="#5d7a87" stroke-width="5" fill="none"/></svg>';
+  can.style.cssText = `position:absolute;left:${x + 90}px;top:${y + 20}px;transform-origin:30px 30px`;
+  $('#fx').append(can);
+  can.animate([{ opacity: 0, transform: 'translate(30px,-20px)' }, { opacity: 1, transform: 'none', offset: .2 }, { transform: 'rotate(-35deg)', offset: .35 }, { transform: 'rotate(-35deg)', offset: .85 }, { opacity: 0, transform: 'none' }], 2200).onfinish = () => can.remove();
+  for (let k = 0; k < 22; k++) setTimeout(() => {
+    const dr = document.createElement('div'); dr.className = 'drop'; dr.style.left = (x + 88 + Math.random() * 10) + 'px'; dr.style.top = (y + 28) + 'px'; $('#fx').append(dr);
+    dr.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${-14 - Math.random() * 12}px,${110}px)`, opacity: .2 }], 600).onfinish = () => dr.remove();
+  }, 800 + k * 50);
+  sfx('pour');
+}
+$('#aWater').onclick = () => {
+  const p = sel(), d = def();
+  if (d.id === 'cactus' && p.water > 40) { bubble('The cactus would like you to know it is fine. It is a cactus.'); return; }
+  pour(); p.water = Math.min(100, p.water + 45);
+  log(d.jar ? "You topped up Gerald's jar." : `You watered the ${d.name}.`); save(); render();
+};
+$('#aMist').onclick = () => {
+  const p = sel(), d = def(), { x, y } = plantRect(); sfx('mist');
+  for (let k = 0; k < 26; k++) { const m = document.createElement('div'); m.style.cssText = `position:absolute;left:${x + 120}px;top:${y + 70}px;width:6px;height:6px;border-radius:50%;background:rgba(235,245,250,.8);filter:blur(1px)`; $('#fx').append(m);
+    m.animate([{ transform: 'none', opacity: .9 }, { transform: `translate(${-60 - Math.random() * 70}px,${(Math.random() - .5) * 80}px) scale(2.5)`, opacity: 0 }], 900 + Math.random() * 500).onfinish = () => m.remove(); }
+  p.mist = 20; log(d.id === 'cactus' ? 'You misted the cactus. It tolerated this.' : d.jar ? 'You misted the jar. The pondweed is underwater, but appreciates the gesture.' : `You misted the ${d.name}. It glistens.`);
+  save(); render();
+};
+$('#aRepot').onclick = () => {
+  const p = sel(), d = def(), el = document.getElementById('plant-' + S.sel); sfx('repot');
+  el.animate([{ transform: 'none' }, { transform: 'translateY(-28px)' }, { transform: 'none' }], 600);
+  if (p.pot < 2) { p.pot = 2; p.rootbound = false; log(d.jar ? `Gerald's pondweed moved into a roomier jar.` : `You repotted the ${d.name} into a bigger pot. Its roots sigh with relief.`); }
+  else { p.glaze++; log(`The ${d.name} got a fancy new ${d.jar ? 'jar' : 'glaze'}. Purely cosmetic. It feels fabulous.`); }
+  setTimeout(() => { save(); render(); }, 300);
+};
+$('#aPick').onclick = () => {
+  const p = sel(); p.stage = 3; p.prog = 0; S.sent += 4;
+  try { localStorage.setItem('museum-cafe-greenhouse-tomatoes', S.sent); } catch {}
+  log('4 tomatoes sent to the café. The chef promises soup that is "questionable, in the good way".'); sfx('chime'); save(); render();
+};
+const KIND = /lov|nice|beaut|good|great|thank|proud|pretty|gorgeous|wonder|best|sweet|splendid|brilliant|cute|happy|adore|amazing|kind|grow/i;
+const MEAN = /ugly|hate|stupid|bad|dumb|boring|compost|die/i;
+$('#talk').onsubmit = e => {
+  e.preventDefault(); const t = $('#say').value.trim(); if (!t) return; $('#say').value = '';
+  const p = sel(), d = def(); let reply;
+  if (d.id === 'fern' && /bloop/i.test(t)) reply = 'At the word "Bloop", the fern hides three semicolons behind its back.';
+  else if (MEAN.test(t)) reply = `The ${d.name} pretends it did not hear that.`;
+  else { p.chat = 30; reply = KIND.test(t) ? d.talk[Math.floor(Math.random() * d.talk.length)] : `The ${d.name} listens politely. It likes being talked to.`; }
+  bubble(reply); log(`You: "${t.replace(/[<>&]/g, '')}" ${reply}`); sfx('chime'); save(); render();
+};
+$('#weather').onclick = () => { rainLevel = (rainLevel + 1) % 3; $('#weather').textContent = 'Rain: ' + ['stopped', 'gentle', 'pouring'][rainLevel]; if (rainG) rainG.gain.value = rainLevel * .12; };
+
+// ---------- rain on the glass ----------
+const cv = $('#rain'), cx = cv.getContext('2d'); let rainLevel = 1, W = 0, H = 640;
+const streaks = Array.from({ length: 160 }, () => ({ x: Math.random(), y: Math.random() * 640, v: 500 + Math.random() * 300, l: 10 + Math.random() * 14 }));
+const beads = Array.from({ length: 220 }, () => ({ x: Math.random(), y: Math.random() * 640, r: .8 + Math.random() * 2 }));
+let runners = [], lastT = 0;
+function frame(t) {
+  const dt = Math.min(.05, (t - lastT) / 1000); lastT = t;
+  if (cv.width !== cv.clientWidth) { W = cv.width = cv.clientWidth; cv.height = H; }
+  cx.clearRect(0, 0, W, H);
+  cx.strokeStyle = 'rgba(215,230,235,.22)'; cx.lineWidth = 1; cx.beginPath();
+  streaks.slice(0, rainLevel * 80).forEach(s => { s.y += s.v * dt; if (s.y > H) { s.y = -20; s.x = Math.random(); } cx.moveTo(s.x * W, s.y); cx.lineTo(s.x * W - 3, s.y - s.l); });
+  cx.stroke();
+  cx.fillStyle = 'rgba(225,240,245,.35)';
+  beads.slice(0, 60 + rainLevel * 80).forEach(b => { cx.beginPath(); cx.arc(b.x * W, b.y, b.r, 0, 7); cx.fill(); });
+  if (rainLevel && Math.random() < .02 * rainLevel) runners.push({ x: Math.random() * W, y: Math.random() * H * .5, v: 20 + Math.random() * 40, r: 2 + Math.random() * 1.5 });
+  runners = runners.filter(r => r.y < H);
+  runners.forEach(r => { r.y += r.v * dt; r.x += (Math.random() - .5) * .6; const g = cx.createLinearGradient(0, r.y - 40, 0, r.y);
+    g.addColorStop(0, 'rgba(225,240,245,0)'); g.addColorStop(1, 'rgba(225,240,245,.4)'); cx.strokeStyle = g; cx.lineWidth = r.r; cx.beginPath(); cx.moveTo(r.x, r.y - 40); cx.lineTo(r.x, r.y); cx.stroke();
+    cx.fillStyle = 'rgba(235,248,252,.6)'; cx.beginPath(); cx.arc(r.x, r.y, r.r * 1.2, 0, 7); cx.fill(); });
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+function goose() { $('#goose').animate([{ left: '-80px' }, { left: '110%' }], 26000); sfx('honk'); setTimeout(goose, 120000 + Math.random() * 120000); }
+setTimeout(goose, 15000);
+
+// ---------- sound: soft rain + music box (silent until a click) ----------
+let AC = null, master, rainG, muted = localStorage.getItem(KEY + '-muted') === '1';
+function noiseBuf(sec) { const b = AC.createBuffer(1, AC.sampleRate * sec, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
+function initAudio() {
+  if (AC) return; AC = new (window.AudioContext || window.webkitAudioContext)();
+  master = AC.createGain(); master.gain.value = muted ? 0 : .9; master.connect(AC.destination);
+  const n = AC.createBufferSource(); n.buffer = noiseBuf(3); n.loop = true; const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1000;
+  rainG = AC.createGain(); rainG.gain.value = rainLevel * .12; n.connect(lp).connect(rainG).connect(master); n.start();
+  const mus = AC.createGain(); mus.gain.value = .08; const dl = AC.createDelay(); dl.delayTime.value = .23; const fb = AC.createGain(); fb.gain.value = .25;
+  mus.connect(master); mus.connect(dl); dl.connect(fb).connect(dl); dl.connect(master);
+  // an original little waltz in C: [beat, midi]
+  const tune = [[0, 72], [1, 76], [2, 79], [3, 81], [4, 79], [5, 76], [6, 77], [7, 81], [8, 84], [9, 83], [10, 79], [12, 76], [13, 79], [14, 84], [15, 86], [16, 84], [17, 81], [18, 79], [19, 77], [20, 74], [21, 72],
+    [0, 60], [3, 57], [6, 53], [9, 55], [12, 60], [15, 53], [18, 55], [21, 48]];
+  let loopStart = AC.currentTime + .5, slow = 1, loops = 0;
+  setInterval(() => {
+    const beat = .6 * slow, len = 27 * beat;
+    if (AC.currentTime > loopStart + len - 1) {
+      tune.forEach(([b, m]) => note(loopStart + len + b * beat * slow * 1.02, m, m < 62 ? .5 : 1, mus));
+      loopStart += len; loops++; slow = loops % 4 === 0 ? 1 : slow * 1.04; // music boxes wind down
+    }
+  }, 250);
+  tune.forEach(([b, m]) => note(loopStart + b * .6, m, m < 62 ? .5 : 1, mus));
+  (function drip() { if (rainLevel) blip(1800 + Math.random() * 1800, .015); setTimeout(drip, 200 + Math.random() * 700); })();
+}
+function note(t, m, v, dest) { const f = 440 * 2 ** ((m - 69) / 12);
+  [[1, 1, 1.8], [2, .25, .5], [4.2, .08, .3]].forEach(([mul, a, dec]) => { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = f * mul;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * a, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + dec); o.connect(g).connect(dest); o.start(t); o.stop(t + dec + .1); }); }
+function blip(f, v) { const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .6, t + .06);
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + .09); o.connect(g).connect(master); o.start(t); o.stop(t + .1); }
+function sfx(kind) {
+  if (!AC) return; const t = AC.currentTime;
+  if (kind === 'chime') { note(t, 84, .12, master); note(t + .12, 88, .12, master); return; }
+  if (kind === 'honk') { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sawtooth'; o.frequency.value = 280; g.gain.setValueAtTime(.02, t); g.gain.exponentialRampToValueAtTime(.0001, t + .35); o.connect(g).connect(master); o.start(t); o.stop(t + .4); return; }
+  if (kind === 'repot') { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(60, t + .2); g.gain.setValueAtTime(.2, t); g.gain.exponentialRampToValueAtTime(.0001, t + .25); o.connect(g).connect(master); o.start(t); o.stop(t + .3); return; }
+  const s = AC.createBufferSource(); s.buffer = noiseBuf(1.5); const f = AC.createBiquadFilter(), g = AC.createGain();
+  f.type = kind === 'mist' ? 'highpass' : 'bandpass'; f.frequency.setValueAtTime(kind === 'mist' ? 3000 : 500, t); if (kind === 'pour') f.frequency.linearRampToValueAtTime(900, t + 1.4);
+  const len = kind === 'mist' ? .15 : 1.4; g.gain.setValueAtTime(0, t + (kind === 'pour' ? .8 : 0)); g.gain.linearRampToValueAtTime(.15, t + (kind === 'pour' ? .9 : .02)); g.gain.linearRampToValueAtTime(0, t + (kind === 'pour' ? 2 : len));
+  s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + 2.1);
+}
+function updMute() { $('#mute').textContent = !AC ? 'Sound: click anywhere' : muted ? 'Sound: muted' : 'Sound: on'; }
+addEventListener('pointerdown', () => { initAudio(); updMute(); }, { once: true });
+$('#mute').onclick = () => { if (!AC) return; muted = !muted; master.gain.value = muted ? 0 : .9; localStorage.setItem(KEY + '-muted', muted ? '1' : '0'); setTimeout(updMute); };
+
+// ---------- Bloop, live ----------
+function bloop() {
+  setTimeout(bloop, 50000 + Math.random() * 60000);
+  const f = S.plants[0]; if (f.stage < 2 || document.hidden) return;
+  const fe = document.getElementById('plant-0').getBoundingClientRect(), sc = $('#scene').getBoundingClientRect();
+  const b = document.createElement('button'); b.innerHTML = '<i class="fa-omp fa-omp-claude-gremlin"></i>'; b.title = 'Bloop! Click to shoo';
+  b.style.cssText = `position:absolute;left:${fe.right - sc.left - 20}px;top:${fe.top - sc.top + 120}px;font-size:30px;color:#3a3150;background:none;border:0;pointer-events:auto`;
+  $('#fx').append(b); b.animate([{ transform: 'translateY(30px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 400);
+  let shooed = false; b.onclick = () => { shooed = true; log('You shooed Bloop away from the fern. He left, chewing nothing, looking innocent.'); b.remove(); render(); };
+  setTimeout(() => { if (shooed) return; if (f.nibbles < 6) { f.nibbles++; log('Bloop nibbled a semicolon off the fern. "An accident; probably."'); }
+    if (AC) { blip(900, .05); setTimeout(() => blip(700, .05), 90); } b.remove(); save(); render(); }, 3500);
+}
+setTimeout(bloop, 30000);
+
+// ---------- boot ----------
+PLANTS.forEach((d, i) => { const b = document.createElement('button'); b.className = 'plant'; b.id = 'plant-' + i; b.setAttribute('aria-label', d.name);
+  b.onclick = () => { S.sel = i; save(); render(); }; $(d.row === 'top' ? '#rowTop' : '#rowBottom').append(b); });
+const away = Date.now() - S.lastTick; S.lastTick = Date.now();
+if (away > 60000) awaySummary(away);
+render(); save();
+setInterval(() => {
+  const now = Date.now(), dt = now - S.lastTick; S.lastTick = now;
+  if (dt > 90000) { awaySummary(dt); render(); save(); return; }
+  simulate(dt / 60000 * SPEED, false).forEach(e => { if (e.type === 'grew') { log(`The ${PLANTS[e.i].name} grew: ${PLANTS[e.i].stages[S.plants[e.i].stage]}!`); sfx('chime'); }
+    if (e.type === 'rootbound') log(`The ${PLANTS[e.i].name} is root-bound. Repot me, please.`); });
+  render(); save();
+}, 1000);
+</script>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="shade" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient></defs></svg>
+</body>
+</html>
