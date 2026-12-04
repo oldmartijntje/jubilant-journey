@@ -29,6 +29,15 @@
     background: radial-gradient(circle at 7px 7px, var(--gold2) 0 6px, var(--gold) 7px, transparent 8px) 0 0 / 120px 14px repeat-x,
                 linear-gradient(transparent 5px, var(--velvet) 5px 9px, transparent 9px);
   }
+  .finder { max-width: 64rem; margin: 1.4rem auto 0; padding: 0 1rem; display: flex; gap: .7rem; flex-wrap: wrap; justify-content: center; align-items: center; }
+  .finder input { font: inherit; padding: .5rem .8rem; min-width: 16rem; border-radius: 999px; border: 2px solid var(--gold); background: rgba(255,255,255,.92); color: #2a2018; }
+  .finder button { font: inherit; padding: .5rem .9rem; border-radius: 999px; border: 2px solid var(--gold); background: var(--velvet); color: #fff3d6; cursor: pointer; }
+  .finder button:focus-visible, .finder input:focus-visible { outline: 3px solid var(--gold2); outline-offset: 2px; }
+  .finder .count { font-size: .85rem; opacity: .85; min-width: 9rem; }
+  .exhibit.hidden { display: none; }
+  .exhibit.picked .frame { animation: picked 1.4s ease-out 2; }
+  @keyframes picked { 0%, 100% { box-shadow: none; } 40% { box-shadow: 0 0 0 6px var(--gold2), 0 0 30px 10px rgba(226,192,106,.7); } }
+  @media (prefers-reduced-motion: reduce) { .exhibit.picked .frame { animation: none; outline: 4px solid var(--gold2); } }
   main { max-width: 64rem; margin: 0 auto; padding: 2rem 1rem 3rem;
     display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 2.2rem 1.8rem; }
   .exhibit { display: flex; flex-direction: column; align-items: center; text-align: center; }
@@ -102,7 +111,7 @@
 </head>
 <body data-weather="stormy">
 <!-- weather:start -->
-<div class="weather" role="status">⛈️ Today's weather outside the museum: A localized outbreak of console.log, with a 45% chance of someone renaming utils.js.</div>
+<div class="weather" role="status">⛈️ Today's weather outside the museum: Drizzle of linter warnings, with a 5% chance of somebody discovering the README exists.</div>
 <!-- weather:end -->
 <header>
   <div class="kicker">Est. 3 December 2026 · Admission free · Exit through the gift shop</div>
@@ -111,6 +120,13 @@
     Please do not touch the exhibits. Actually, please do. That's what they're for.</p>
   <div class="rope" aria-hidden="true"></div>
 </header>
+
+<div class="finder" role="search">
+  <label for="find" class="count" style="min-width:0">🔎</label>
+  <input id="find" type="search" placeholder="Find an exhibit (try: goose, soup, Bloop…)" autocomplete="off">
+  <button id="surprise" type="button">🎲 Surprise me</button>
+  <span class="count" id="findcount" aria-live="polite"></span>
+</div>
 
 <main>
   <article class="exhibit">
@@ -1068,6 +1084,28 @@
     t.textContent = lines[Math.floor(Math.random() * lines.length)];
     document.body.appendChild(t); setTimeout(function () { t.remove(); }, 4200);
   });
+})();
+</script>
+<script>
+// The finder: filter the exhibits as you type, or let the museum pick one for you.
+(function () {
+  var items = Array.prototype.slice.call(document.querySelectorAll('main .exhibit'));
+  var box = document.getElementById('find'), count = document.getElementById('findcount');
+  function show(n) { count.textContent = n === items.length ? items.length + ' exhibits' : n + ' of ' + items.length + ' exhibits'; }
+  box.addEventListener('input', function () {
+    var q = box.value.trim().toLowerCase(), n = 0;
+    items.forEach(function (it) { var hit = !q || it.textContent.toLowerCase().indexOf(q) >= 0; it.classList.toggle('hidden', !hit); if (hit) n++; });
+    count.textContent = n ? (q ? n + ' of ' + items.length + ' exhibits' : items.length + ' exhibits') : 'nothing. Bloop may have eaten it.';
+  });
+  document.getElementById('surprise').addEventListener('click', function () {
+    box.value = ''; items.forEach(function (it) { it.classList.remove('hidden', 'picked'); }); show(items.length);
+    var pick = items[Math.floor(Math.random() * items.length)];
+    pick.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+    void pick.offsetWidth; pick.classList.add('picked');
+    var f = pick.querySelector('a.frame'); if (f) f.focus({ preventScroll: true });
+    var name = pick.querySelector('h2'); count.textContent = 'The museum suggests: ' + (name ? name.textContent : 'this one');
+  });
+  show(items.length);
 })();
 </script>
 </body>
