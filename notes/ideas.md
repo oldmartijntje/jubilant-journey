@@ -90,4 +90,4 @@ Some day, maybe. Add freely, cross off proudly. No idea is too dumb; several of 
 - [x] **The Chamberlain reviews the seating plan**: and banishes the whole banquet to the scullery.
 - [x] **commit-haiku, but sonnets**: fourteen lines, iambic-ish. Sir Bartholomew has already volunteered to read them aloud. Nobody asked.
 - [x] **Bloop files a lawsuit against the Advent Calendar** *(see notes/2026-12-04-bloop-v-advent.md)*: over chocolate-related discrimination (the chocolate was behind a door).
-- [ ] **A snow day**: if it's snowing in the snow globe, every CLI exhibit prints a little snow on top. Purely cosmetic. Deeply important.
+- [x] **A snow day** (the night guard version): if it's snowing in the snow globe, every CLI exhibit prints a little snow on top. Purely cosmetic. Deeply important.

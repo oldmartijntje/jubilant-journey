@@ -55,7 +55,13 @@ if (process.argv.includes('--drill')) {
   process.exit(0);
 }
 
-console.log('\n🔦 The night guard unlocks the museum.\n');
+// Snow day: in December, the museum's roof is snowed on (purely cosmetic, deeply important).
+const snowDay = new Date().getMonth() === 11;
+if (snowDay && !process.argv.includes('--drill')) {
+  const flakes = w => Array.from({ length: w }, () => Math.random() < .18 ? '*' : Math.random() < .1 ? '.' : ' ').join('');
+  console.log('\n  ' + flakes(46) + '\n  ' + flakes(46) + '\n   ____________________________________________\n  /  ~~~ THE SANDBOX MUSEUM (snowed in) ~~~   \\\n  ' + '‾'.repeat(46));
+}
+console.log(snowDay ? '\n🔦❄️  The night guard stamps the snow off their boots and unlocks the museum.\n' : '\n🔦 The night guard unlocks the museum.\n');
 
 console.log('Restoring the icon gallery (fa-omp build)…');
 try {
@@ -106,5 +112,5 @@ for (const p of fs.readdirSync(path.join(root, 'projects'), { withFileTypes: tru
 
 console.log(problems
   ? `\n😬 ${problems} problem${problems > 1 ? 's' : ''} found. The guard writes a strongly worded note.\n`
-  : '\n🌙 All quiet. The guard turns off the lights. Somewhere, Bloop is hoarding a filename.\n');
+  : (snowDay ? '\n🌙❄️  All quiet. The guard turns off the lights. Somewhere, Bloop is building a snow-gremlin.\n' : '\n🌙 All quiet. The guard turns off the lights. Somewhere, Bloop is hoarding a filename.\n'));
 process.exit(problems ? 1 : 0);
