@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Lock-In · a museum text adventure</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: #070806; color: #d7e4c4; font: 16px/1.55 ui-monospace, "Courier New", monospace; display: flex; justify-content: center; }
+  .term { width: min(860px, 100%); display: flex; flex-direction: column; height: 100vh; padding: 18px 20px; }
+  .bar { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: .8rem; color: #8fa27a; border-bottom: 1px solid #2a3322; padding-bottom: 8px; }
+  .bar a { color: #e8c46a; }
+  #out { flex: 1; overflow-y: auto; padding: 14px 0; white-space: pre-wrap; }
+  #out .you { color: #e8c46a; }
+  #out .room { color: #fff; font-weight: bold; margin-top: .6em; }
+  #out .win { color: #ffd98a; border: 1px dashed #ffd98a; padding: 8px 12px; display: inline-block; margin: 8px 0; }
+  #out .dim { color: #7d8c6c; }
+  form { display: flex; gap: 8px; border-top: 1px solid #2a3322; padding-top: 10px; }
+  form span { color: #e8c46a; }
+  input { flex: 1; background: transparent; border: 0; color: #fff; font: inherit; outline: none; caret-color: #e8c46a; }
+  .torch { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), transparent 120px, rgba(0,0,0,.35) 320px); }
+</style>
+</head>
+<body>
+<div class="torch" aria-hidden="true"></div>
+<div class="term">
+  <div class="bar"><span>THE LOCK-IN · a text adventure in the Sandbox Museum</span><span id="status">00:00 · moves 0</span><a href="../../index.html">← leave (by daylight)</a></div>
+  <div id="out" role="log" aria-live="polite"></div>
+  <form id="f"><span>&gt;</span><input id="in" autocomplete="off" spellcheck="false" aria-label="Type a command" autofocus></form>
+</div>
+<script>
+// A tiny parser adventure. Goal: get the semicolon back into its case in the Foyer before the museum opens.
+const ROOMS = {
+  foyer: { name: 'The Foyer', exits: { n: 'shop', e: 'cafe', w: 'cloak', down: 'tram', up: 'portrait', s: 'porch' },
+    desc: s => `Marble floor, a ticket desk, and a glass case on a plinth. The label on the case says ONE (1) SEMICOLON. ${s.won ? 'The semicolon is back inside, looking relieved.' : 'The case is empty.'} Doors lead north (gift shop), east (café) and west (cloakroom). Stairs go down to the tram and up to the Portrait Hall. The front door is south.` },
+  shop: { name: 'The Gift Shop', exits: { s: 'foyer', n: 'security' },
+    desc: s => `Postcards, keyrings of the lift (£13.75), and a shelf labelled SOLD OUT. ${s.bloopHas ? 'Under the counter, two eyes glint. Something is holding something small and curly. It is Bloop.' : 'Bloop is under the counter, contentedly eating a spare Tuesday.'} A door marked STAFF ONLY leads north.` },
+  security: { name: 'The Security Office', exits: { s: 'shop' },
+    desc: () => `Nine little screens, a thermos and a logbook. The night guard is asleep in the chair, snoring in a reassuring rhythm. The logbook is open.` },
+  cafe: { name: 'The Damp Biscuit (café)', exits: { w: 'foyer', e: 'pond' },
+    desc: s => `Chalkboard menu, chairs up on the tables. ${s.items.spoon === 'cafe' ? 'A single spoon lies on the counter; the other eleven are missing.' : 'The counter is spoon-free.'} A note from Marjorie is taped to the till. A back door leads east, toward the sound of water.` },
+  pond: { name: 'The Pond', exits: { w: 'cafe' },
+    desc: s => s.geraldHappy ? `Gerald's pond, newly dug. Gerald floats in the middle wearing his hat, at peace. Something glints on the bottom near the edge${s.items.coin === 'pond' ? '' : ' (well, it did; you have it now)'}.` : `Gerald's pond, newly dug, with lily pads. BARON GERALD stands at the edge, blocking it, honking softly. He looks cold about the head.` },
+  cloak: { name: 'The Cloakroom', exits: { e: 'foyer' },
+    desc: s => `Twelve brass hooks. Hook 7 is swaying for no reason. ${s.items.hat === 'cloak' ? "On the top row (Article V) hangs Gerald's hat." : 'The top row is empty.'} A sign reads: TICKETS, PLEASE. (Nobody is here to ask.)` },
+  tram: { name: 'Tram Platform ½', exits: { up: 'foyer' },
+    desc: () => `Rain on the canopy. Tram No. 0 is asleep at the platform. The departure board reads ALL SERVICES: TOMORROW. Against the wall stands the Snak-o-Tron 3000, humming. Its coin slot accepts doubloops.` },
+  portrait: { name: 'The Portrait Hall', exits: { down: 'foyer' },
+    desc: () => `A gold frame behind a velvet rope. The painting is a horned elf with mint-green hair and a very patient face. She seems to be watching you not touch the rope.` },
+  porch: { name: 'The Front Door', exits: { n: 'foyer' },
+    desc: s => `Locked, of course. Through the glass you can see the porch light ${s.won ? 'switching off as the sky goes pale.' : 'glowing. It looks like it wants you to finish what you are doing and come home.'} North goes back to the foyer.` },
+};
+const ITEMS = {
+  torch: { name: 'a torch', words: ['torch', 'flashlight', 'light'], examine: 'A museum-issue torch. Its beam is slightly too warm, like a porch light.' },
+  hat: { name: "Gerald's hat", words: ['hat', 'bowler'], examine: 'A bowler with a goose-shaped dent. It smells faintly of pond.' },
+  spoon: { name: 'a spoon', words: ['spoon'], examine: 'A café spoon. It has been licked. You can guess by whom.' },
+  coin: { name: 'a doubloop', words: ['coin', 'doubloop', 'money', 'db'], examine: 'One doubloop (dB), the museum currency. Damp.' },
+  tuesday: { name: 'a spare Tuesday', words: ['tuesday', 'snack', 'packet'], examine: 'A small foil packet labelled SPARE TUESDAY. Best before Wednesday.' },
+  semicolon: { name: 'the semicolon', words: ['semicolon', ';'], examine: 'One (1) semicolon. Slightly nibbled on the comma end. Priceless.' },
+};
+const S = { room: 'foyer', moves: 0, items: { torch: 'you', hat: 'cloak', spoon: 'cafe', coin: 'pond', tuesday: 'machine', semicolon: 'bloop' },
+  geraldHappy: false, bloopHas: true, won: false, honks: 0 };
+const out = document.getElementById('out'), input = document.getElementById('in');
+const say = (t, cls) => { const d = document.createElement('div'); if (cls) d.className = cls; d.textContent = t; out.appendChild(d); out.scrollTop = out.scrollHeight; };
+const here = id => S.items[id] === S.room, have = id => S.items[id] === 'you';
+const findItem = w => Object.keys(ITEMS).find(k => ITEMS[k].words.includes(w));
+function clock() { const m = 22 * 60 + S.moves * 9, h = Math.floor(m / 60) % 24, mm = m % 60; return `0${h}`.slice(-2) + ':' + `0${mm}`.slice(-2); }
+function status() { document.getElementById('status').textContent = `${clock()} · moves ${S.moves}${S.won ? ' · SOLVED' : ''}`; }
+function look() {
+  const r = ROOMS[S.room]; say(r.name, 'room'); say(r.desc(S));
+  const loose = Object.keys(ITEMS).filter(here).filter(k => !(k === 'hat' && S.room === 'cloak') && !(k === 'spoon' && S.room === 'cafe') && !(k === 'coin'));
+  if (loose.length) say('You can see: ' + loose.map(k => ITEMS[k].name).join(', ') + '.');
+  say('Exits: ' + Object.keys(r.exits).join(', '), 'dim');
+}
+const DIRS = { n: 'n', north: 'n', s: 's', south: 's', e: 'e', east: 'e', w: 'w', west: 'w', u: 'up', up: 'up', d: 'down', down: 'down' };
+function go(dir) {
+  const next = ROOMS[S.room].exits[dir];
+  if (!next) return say(["You can't go that way.", 'A wall. It is a nice wall.', 'You walk confidently into a display case. Nobody saw.'][S.moves % 3]);
+  S.room = next; look();
+}
+function take(w) {
+  const id = findItem(w); if (!id) return say(`You can't see any "${w}" here.`);
+  if (have(id)) return say('You already have it.');
+  if (id === 'coin') return S.room === 'pond' ? say(S.geraldHappy ? "It's at the bottom of the pond, just out of reach. Something long and spoon-shaped might do it." : 'Gerald steps between you and the pond. HONK.') : say("You can't see that here.");
+  if (id === 'tuesday') return say(S.room === 'tram' ? 'It is behind the glass of the Snak-o-Tron, on spiral B2. Vending machines want money.' : "You can't see that here.");
+  if (id === 'semicolon') return say(S.room === 'shop' && S.bloopHas ? 'You reach under the counter. Bloop growls a small, polite growl and holds the semicolon tighter. He looks hungry. Perhaps a trade?' : "You can't see that here.");
+  if (!here(id)) return say("You can't see that here.");
+  S.items[id] = 'you';
+  say(id === 'hat' ? 'You take Gerald\'s hat off the top hook. A small card falls out: "Property of Baron Gerald. If found, please return. HONK."' : `Taken: ${ITEMS[id].name}.`);
+}
+function give(w) {
+  const id = findItem(w); if (!id || !have(id)) return say("You don't have that.");
+  if (S.room === 'pond' && id === 'hat' && !S.geraldHappy) {
+    S.items.hat = 'gerald'; S.geraldHappy = true;
+    return say('You offer Gerald his hat. He looks at it. He looks at you. He bows his head, and you place it on him. Gerald honks once, softly, and paddles into the middle of the pond, finally at peace. Near the edge, something glints on the bottom.');
+  }
+  if (S.room === 'shop' && id === 'tuesday' && S.bloopHas) {
+    S.items.tuesday = 'bloop'; S.items.semicolon = 'you'; S.bloopHas = false;
+    return say('You slide the spare Tuesday under the counter. A long pause. A crinkle. A crunch. A small claw pushes the semicolon out toward you, slightly nibbled on the comma end. "fair trade," says Bloop, through Tuesday.');
+  }
+  if (S.room === 'shop' && S.bloopHas) return say(`Bloop sniffs ${ITEMS[id].name}. ${id === 'spoon' ? 'He licks it, hands it back.' : id === 'coin' ? 'He bites it. "not a snack," he says, disappointed.' : 'Not interested. Bloop wants a snack.'}`);
+  if (S.room === 'pond') return say('Gerald is not interested. He keeps looking at his bare head, then at you, meaningfully.');
+  say('There is nobody here to give it to. You offer it to the air. The air declines.');
+}
+function use(w) {
+  const id = findItem(w); if (!id || !have(id)) return say("You don't have that.");
+  if (id === 'spoon' && S.room === 'pond') {
+    if (!S.geraldHappy) return say('Gerald steps between you and the water. HONK. (He seems to want something first.)');
+    if (S.items.coin !== 'pond') return say('You fish around. Only pondweed now.');
+    S.items.coin = 'you'; return say('You lean over the edge and fish with the spoon. On the third try you scoop up a damp doubloop. Gerald watches approvingly and does not honk.');
+  }
+  if (id === 'coin' && S.room === 'tram') {
+    S.items.coin = 'machine'; S.items.tuesday = 'you';
+    return say('You feed the doubloop into the Snak-o-Tron and press B2. Whirr... whirr... the spare Tuesday gets STUCK. You shake the machine. THUNK. It drops. You take a spare Tuesday from the flap. The machine displays: "ENJOY YOUR TUESDAY".');
+  }
+  if (id === 'semicolon' && S.room === 'foyer') return win();
+  if (id === 'torch') return say(S.room === 'shop' && S.bloopHas ? 'You shine the torch under the counter. Bloop squints, holding the semicolon tight, and says "rude".' : 'You wave the torch around. Shadows do a little dance.');
+  say('Nothing obvious happens.');
+}
+function win() {
+  if (!have('semicolon')) return say("You don't have the semicolon.");
+  S.items.semicolon = 'case'; S.won = true;
+  say('You open the glass case and place the semicolon on its velvet cushion. It settles in with a tiny sigh. Outside, the sky turns pale. Somewhere, a porch light clicks off.');
+  const rank = S.moves < 30 ? 'Night Guard, First Class' : S.moves < 50 ? 'Trusted Keyholder' : 'Honorary Moth (took the scenic route)';
+  say(`SOLVED AT ${clock()}. The museum opens at dawn, so you nap on a tram bench until then.\nYou solved it in ${S.moves} moves.\nRank: ${rank}.\n\n(Type RESTART to play again.)`, 'win');
+}
+function read() {
+  if (S.room === 'cafe') return say('Marjorie\'s note: "Gone home. If you are Bloop: the spoons are COUNTED. If you are anyone else: Gerald has been in a mood since he lost his hat. Bloop will trade anything for a snack. Goodnight! — M."');
+  if (S.room === 'security') return say('The logbook: "23:10 Bloop seen in gift shop holding the semicolon. 23:40 Gerald left his hat in the cloakroom, now refuses to let anyone near the pond. 00:15 someone dropped a doubloop in the pond. 00:20 the Snak-o-Tron is out of everything except spare Tuesdays."');
+  say('There is nothing to read here. You read the floor. It is marble.');
+}
+const SILLY = {
+  honk: () => { S.honks++; return S.room === 'pond' ? 'Gerald honks back. You have a short, meaningful conversation.' : S.honks > 2 ? 'Somewhere far away, a goose answers. Then another. You have started something.' : 'HONK. Your voice echoes round the museum.'; },
+  dance: () => 'You do a little dance in the dark. A moth on the ceiling applauds.',
+  sing: () => 'You sing a few bars of "Semicolon Blues". From the gift shop, a small voice joins in.',
+  sleep: () => 'You consider sleeping on a bench. It is a tram bench. Dusty would say: "then it would be a bench."',
+  xyzzy: () => 'A hollow voice says: "wrong museum."',
+  owo: () => 'Bloop pops up from somewhere: "owo? what\'s this?" and disappears again.',
+  eat: () => have('semicolon') ? 'Absolutely not. You are not Bloop.' : 'You are not hungry. Bloop is, though.',
+  wait: () => 'Time passes. The porch light keeps glowing. Nobody is rushing you.',
+};
+function hint() {
+  if (S.won) return say('You already won! Type RESTART to play again.');
+  if (!S.geraldHappy) return say(have('hat') ? 'Gerald looks cold about the head.' : 'Somebody lost a hat. Somebody else misses it.');
+  if (S.items.coin === 'pond') return say(have('spoon') ? 'Something glints at the bottom of the pond.' : 'The café has exactly one spoon left.');
+  if (S.items.tuesday === 'machine') return say('Money goes in vending machines. Snacks come out, eventually.');
+  if (S.bloopHas) return say('Bloop will trade anything for a snack.');
+  return say('The semicolon belongs in its case in the foyer.');
+}
+function run(raw) {
+  const line = raw.trim().toLowerCase(); if (!line) return;
+  say('> ' + raw, 'you');
+  const words = line.replace(/[^a-z0-9; ]/g, ' ').split(/\s+/).filter(w => !['the', 'a', 'an', 'to', 'at', 'with', 'into', 'in', 'on'].includes(w));
+  let [v, ...rest] = words; const obj = rest[0] || '';
+  if (v === 'restart') { location.reload(); return; }
+  S.moves++; status();
+  if (DIRS[v]) return go(DIRS[v]);
+  if (v === 'go' || v === 'walk') return DIRS[obj] ? go(DIRS[obj]) : say('Go where? (n, s, e, w, up, down)');
+  if (['l', 'look'].includes(v)) return look();
+  if (['i', 'inv', 'inventory'].includes(v)) { const h = Object.keys(ITEMS).filter(have); return say(h.length ? 'You are carrying: ' + h.map(k => ITEMS[k].name).join(', ') + '.' : 'You are carrying nothing.'); }
+  if (['take', 'get', 'grab', 'pick'].includes(v)) return take(obj === 'up' ? rest[1] || '' : obj);
+  if (['give', 'offer', 'trade'].includes(v)) return give(obj);
+  if (['use', 'insert', 'put', 'place', 'fish'].includes(v)) return use(v === 'fish' ? 'spoon' : obj);
+  if (['x', 'examine', 'inspect'].includes(v)) { const id = findItem(obj); return say(id && (have(id) || here(id)) ? ITEMS[id].examine : obj === 'case' ? 'An empty glass case on a plinth. It misses its semicolon.' : obj === 'bloop' ? 'A gremlin. Mostly ears and appetite.' : obj === 'gerald' ? 'A goose of great dignity and no hat.' : obj === 'painting' ? 'She is lovely. The rope says DO NOT TOUCH, and you don\'t.' : "You don't see anything special."); }
+  if (v === 'read') return read();
+  if (['hint', 'help'].includes(v) && v === 'help') return say('Commands: look, go n/s/e/w/up/down (or just n, s…), take X, give X, use X, examine X, read, inventory, hint, restart. Also: honk, dance, sing, wait.');
+  if (v === 'hint') return hint();
+  if (SILLY[v]) return say(SILLY[v]());
+  say(["I don't know how to do that.", 'The museum does not understand. Neither does Bloop.', 'You try. It doesn\'t work. You feel watched by a moth.'][S.moves % 3]);
+}
+document.getElementById('f').addEventListener('submit', e => { e.preventDefault(); run(input.value); input.value = ''; });
+document.addEventListener('mousemove', e => { document.documentElement.style.setProperty('--x', e.clientX + 'px'); document.documentElement.style.setProperty('--y', e.clientY + 'px'); });
+say('THE LOCK-IN', 'room');
+say('You stayed too long in the Portrait Hall, and the museum locked up around you. Your torch still works. On your way to the foyer you notice something terrible: the semicolon is missing from its case again.\n\nThe museum opens at dawn. Put it back before anyone notices.\n\n(Type HELP for commands, HINT if you get stuck.)');
+look(); status();
+</script>
+</body>
+</html>
