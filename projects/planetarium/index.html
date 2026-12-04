@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Planetarium — Sandbox Museum of Questionable Software</title>
+<link rel="stylesheet" href="../fa-omp/dist/fa-omp.css">
+<style>
+  :root {
+    --ink: #e8e4ff; --dim: #a9a6c8; --gold: #f3d88b; --line: #9fc4ff;
+    --panel: rgba(12, 14, 34, .78); --edge: rgba(159, 196, 255, .25);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #02030a; color: var(--ink);
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif; }
+  canvas#sky { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; cursor: default; }
+  canvas#sky.pointing { cursor: pointer; }
+
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .pill { background: rgba(20, 24, 54, .7); border: 1px solid var(--edge); border-radius: 999px;
+    padding: 6px 14px; font-size: 14px; color: var(--ink); backdrop-filter: blur(4px); }
+  .pill:hover, .pill:focus-visible { border-color: var(--gold); color: var(--gold); outline: none; }
+  .pill[aria-pressed="true"] { border-color: var(--gold); }
+
+  header { position: fixed; left: 18px; top: 14px; pointer-events: none; text-shadow: 0 1px 6px #000; }
+  header h1 { margin: 0; font-size: clamp(20px, 3vw, 30px); font-weight: normal; letter-spacing: .06em; }
+  header p { margin: 2px 0 0; font-style: italic; color: var(--dim); font-size: 14px; }
+  #met { margin-top: 6px; font-size: 13px; color: var(--gold); opacity: .85; }
+
+  #controls { position: fixed; right: 16px; top: 14px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+  /* star chart legend */
+  #legend { position: fixed; right: 16px; top: 62px; width: min(340px, calc(100vw - 32px));
+    max-height: calc(100vh - 170px); overflow: auto; background: var(--panel); border: 1px solid var(--edge);
+    border-radius: 14px; padding: 16px 18px; backdrop-filter: blur(6px); box-shadow: 0 10px 40px rgba(0,0,0,.5);
+    transition: opacity .6s; }
+  #legend h2 { margin: 0 0 2px; font-weight: normal; font-size: 22px; color: var(--gold); display: flex; gap: 10px; align-items: center; }
+  #legend .latin { font-style: italic; color: var(--dim); font-size: 13px; margin: 0 0 10px; }
+  #legend dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 13px; margin: 0 0 12px; }
+  #legend dt { color: var(--dim); }
+  #legend dd { margin: 0; }
+  #legend .myth { font-size: 15px; line-height: 1.55; margin: 0 0 10px; }
+  #legend .pin { font-size: 12px; color: var(--dim); font-style: italic; margin: 6px 0 0; }
+  #legend ul { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  #legend ul button { font-size: 13px; padding: 4px 10px; }
+  #legend ul button.seen::after { content: " ✦"; color: var(--gold); }
+
+  /* wish list */
+  #wishes { position: fixed; left: 16px; top: 110px; width: min(300px, calc(100vw - 32px));
+    max-height: calc(100vh - 230px); overflow: auto; background: var(--panel); border: 1px solid var(--edge);
+    border-radius: 14px; padding: 14px 16px; backdrop-filter: blur(6px); display: none; }
+  #wishes.open { display: block; }
+  #wishes h3 { margin: 0 0 8px; font-weight: normal; color: var(--gold); font-size: 18px; }
+  #wishes ol { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.5; }
+  #wishes li b { color: var(--line); font-weight: normal; }
+  #wishes li.new { animation: glow 2.5s ease-out; }
+  @keyframes glow { from { color: var(--gold); text-shadow: 0 0 10px var(--gold); } to { text-shadow: none; } }
+
+  /* shooting star wish toast */
+  #wishToast { position: fixed; left: 50%; top: 18%; transform: translate(-50%, -10px); opacity: 0; pointer-events: none;
+    background: var(--panel); border: 1px solid var(--gold); border-radius: 14px; padding: 12px 16px;
+    transition: opacity .4s, transform .4s; text-align: center; width: min(420px, calc(100vw - 32px)); }
+  #wishToast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  #wishToast p { margin: 0 0 8px; color: var(--gold); }
+  #wishToast form { display: flex; gap: 6px; }
+  #wishToast input { flex: 1; font: inherit; font-size: 14px; background: rgba(0,0,0,.35); color: var(--ink);
+    border: 1px solid var(--edge); border-radius: 999px; padding: 6px 12px; }
+  #wishToast input:focus { outline: none; border-color: var(--gold); }
+
+  /* narrator caption */
+  #caption { position: fixed; left: 50%; bottom: 13vh; transform: translateX(-50%); width: min(640px, calc(100vw - 40px));
+    text-align: center; font-style: italic; font-size: clamp(15px, 2vw, 19px); color: var(--ink);
+    text-shadow: 0 1px 8px #000, 0 0 2px #000; opacity: 0; transition: opacity 1.2s; pointer-events: none; }
+  #caption.show { opacity: .92; }
+
+  /* house lights intro */
+  #intro { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; padding: 20px;
+    background: radial-gradient(ellipse at 50% 30%, #f7dfae 0%, #c98e52 45%, #5a3a26 100%);
+    color: #2c1a10; transition: opacity 3.2s ease-in, filter 3.2s ease-in; z-index: 10; }
+  #intro.dimming { opacity: 0; filter: brightness(.15); pointer-events: none; }
+  #intro h1 { font-weight: normal; font-size: clamp(30px, 6vw, 56px); margin: 0 0 6px; letter-spacing: .04em; }
+  #intro p { max-width: 520px; margin: 0 auto 10px; font-size: 17px; line-height: 1.5; }
+  #intro small { display: block; margin-top: 16px; opacity: .7; font-style: italic; }
+  #dim { margin-top: 16px; font-size: 19px; padding: 12px 28px; border-radius: 999px; border: 2px solid #2c1a10;
+    background: #2c1a10; color: #f7dfae; box-shadow: 0 6px 20px rgba(0,0,0,.3); }
+  #dim:hover, #dim:focus-visible { background: #0d0a20; color: var(--gold); outline: none; }
+
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  @media (max-width: 720px) {
+    #legend { top: auto; bottom: 10px; max-height: 42vh; }
+    #wishes { top: auto; bottom: 10px; max-height: 40vh; z-index: 2; }
+    #caption { bottom: 46vh; }
+  }
+</style>
+</head>
+<body>
+<canvas id="sky" aria-label="A planetarium dome full of stars. Constellations of museum residents can be chosen from the star chart panel."></canvas>
+
+<header>
+  <h1>The Planetarium</h1>
+  <p>the night sky, as remembered by the museum</p>
+  <div id="met">Constellations met: 0 / 8</div>
+</header>
+
+<div id="controls">
+  <button class="pill" id="labelsBtn" aria-pressed="false">Show names</button>
+  <button class="pill" id="wishBtn" aria-pressed="false">Wish list (1)</button>
+  <button class="pill" id="muteBtn" aria-pressed="false">♪ Sound on</button>
+</div>
+
+<aside id="legend" aria-live="polite"></aside>
+
+<section id="wishes" aria-label="Wish list">
+  <h3>Wishes made under this dome</h3>
+  <ol id="wishList"></ol>
+</section>
+
+<div id="wishToast" role="dialog" aria-label="Make a wish">
+  <p>✦ A shooting star! Make a wish.</p>
+  <form id="wishForm">
+    <input id="wishInput" maxlength="80" placeholder="I wish for… (or leave blank, the star will choose)" autocomplete="off">
+    <button class="pill" type="submit">Wish</button>
+  </form>
+</div>
+
+<div id="caption" aria-live="polite"></div>
+
+<div id="intro">
+  <div>
+    <h1>The Planetarium</h1>
+    <p>Welcome. Please find a seat and lean back. The show is about to begin.</p>
+    <p><em>Gerald, that is two seats. Bloop, the armrests are not snacks.</em></p>
+    <button id="dim">Dim the lights</button>
+    <small>There will be gentle music. You can mute it at any time, top right.</small>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ------------------------------------------------------------------ *
+ *  Constellations. Shapes are in local units (-1..1, y down).         *
+ *  r/a place them on the dome (fraction of the short side, radians).  *
+ * ------------------------------------------------------------------ */
+const CONSTELLATIONS = [
+  { id: 'goose', name: 'The Great Goose', latin: 'Anser Geraldus Maximus', icon: 'claude-goose',
+    r: 0.14, a: -2.2, s: 1.05,
+    pts: [[-1,.2],[-.4,-.05],[.2,-.1],[.45,-.55],[.55,-.95],[.95,-.85],[.35,.3],[-.2,.45],[0,.85]],
+    edges: [[0,1],[1,2],[2,3],[3,4],[4,5],[2,6],[6,7],[7,0],[7,8]],
+    stats: { 'Brightest star': 'Honk (α Anseris)', 'Best seen': 'whenever there is bread', 'Stars': '9, one of them bitten' },
+    myth: 'Long ago, Gerald was promised a pond. The promise was made by a contractor who then went on a very long lunch. Gerald waited by the fountain, then by the vending machine, then by the sky itself, and the sky, feeling awkward, gave him a place among the stars instead. He still asks about the pond. The sky changes the subject.' },
+  { id: 'bloop', name: 'Bloop Minor', latin: 'Gremlinus Semicolonifer', icon: 'claude-gremlin',
+    r: 0.14, a: 0.95, s: 1.0,
+    pts: [[-.75,-.9],[-.5,-.45],[.1,-.45],[.35,-.9],[.15,.55],[-.55,.55],[.55,-.05],[.85,-.35],[.85,.05],[.72,.35]],
+    edges: [[0,1],[1,2],[2,3],[1,5],[2,4],[4,5],[2,6],[8,9]],
+    stats: { 'Brightest star': 'the dot of the semicolon', 'Best seen': 'just after a build breaks', 'Stars': '10 (one is punctuation)' },
+    myth: 'Bloop found a semicolon lying loose at the end of a line of JavaScript, where nobody needed it. Bloop needed it very much. The heavens tried to take it back, as heavens do, but Bloop held on so tightly that Bloop came up with it. There is a larger constellation, Bloop Major, but it is mostly a smudge, and it denies everything.' },
+  { id: 'soup', name: 'The Soup Bowl', latin: 'Patera Tomatica', icon: 'claude-soup-bowl',
+    r: 0.29, a: -1.57, s: 0.95,
+    pts: [[-1,-.2],[1,-.2],[.6,.5],[.3,.75],[-.3,.75],[-.6,.5],[-.3,-.5],[-.15,-.88],[.25,-.5],[.42,-.9]],
+    edges: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[6,7],[8,9]],
+    stats: { 'Brightest star': 'Crouton', 'Best seen': 'cold evenings, near the café', 'Stars': '10, including two of steam' },
+    myth: 'The soup car of the museum tram once took a corner too eagerly, and a whole bowl of tomato soup went up and did not come down. Astronomers agree it is still warm. On clear nights the two steam stars drift a little, and if you listen very carefully, you can hear someone in the café asking where their soup went.' },
+  { id: 'tram', name: 'The Tram', latin: 'Currus Ferreus Lentus', icon: null,
+    r: 0.29, a: -0.52, s: 0.95,
+    pts: [[-1,-.3],[1,-.3],[1,.45],[-1,.45],[0,-.3],[-.25,-.7],[.25,-.95],[-.6,.72],[.6,.72],[-.55,.08],[.05,.08]],
+    edges: [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[9,10]],
+    stats: { 'Brightest star': 'the Pantograph Spark', 'Best seen': 'every twelve minutes, roughly', 'Stars': '11 (two are wheels)' },
+    myth: 'The museum tram runs a loop of the galleries, and once, on the late shift, it simply kept going. Past the cloakroom, past the lift, past the roof. It now runs a very slow route across the sky, stopping at every star to let nobody on. Its timetable is accurate to within one geological era.' },
+  { id: 'duck', name: 'The Rubber Duck', latin: 'Anas Debuggatrix', icon: 'claude-rubber-duck',
+    r: 0.29, a: 0.52, s: 0.9,
+    pts: [[.3,-.85],[.88,-.58],[.38,-.3],[.82,.15],[.42,.62],[-.6,.55],[-.95,-.05],[-.3,0],[-.02,-.58]],
+    edges: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,0]],
+    stats: { 'Brightest star': 'Squeak', 'Best seen': 'when you are explaining a bug out loud', 'Stars': '9, very patient' },
+    myth: 'The Rubber Duck listened to so many bugs being explained that it achieved perfect understanding, and then, out of politeness, floated upward so as not to interrupt. It has never said a word. It does not need to. Look at it while describing your problem and you will usually hear yourself solve it.' },
+  { id: 'rope', name: 'The Velvet Rope', latin: 'Funis Holosericus', icon: null,
+    r: 0.29, a: 1.57, s: 1.0,
+    pts: [[-.85,-.6],[-.85,.8],[.85,-.6],[.85,.8],[-.45,-.12],[0,.05],[.45,-.12],[-1.05,.8],[-.65,.8],[.65,.8],[1.05,.8]],
+    edges: [[0,1],[2,3],[0,4],[4,5],[5,6],[6,2],[7,8],[9,10]],
+    stats: { 'Brightest star': 'Ahem', 'Best seen': 'from a polite distance', 'Stars': '11, do not touch' },
+    myth: 'The Velvet Rope guarded the museum’s most precious exhibit for years without anyone ever learning what it was. When the rope retired, the night sky asked it to guard the space between two stars. Nobody has crossed it since. Nobody is sure what is on the other side. The rope says that is rather the point.' },
+  { id: 'sock', name: 'The Lost Sock', latin: 'Soccus Solitarius', icon: null,
+    r: 0.29, a: 2.62, s: 0.95,
+    pts: [[-.3,-1],[.28,-1],[.28,.25],[.9,.5],[.8,.95],[-.2,.82],[-.32,.4],[-.3,-.75],[.28,-.75]],
+    edges: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,0],[7,8]],
+    stats: { 'Brightest star': 'Heel', 'Best seen': 'on laundry day', 'Stars': '9, no partner' },
+    myth: 'Every lost sock goes somewhere, and this is where. Its partner is still in the Lost and Found downstairs, folded neatly, waiting. Every year they look for each other across the gallery skylight. Sir Clement the curator has filed the paperwork to reunite them. The paperwork is in the dryer.' },
+  { id: 'globe', name: 'The Snow Globe', latin: 'Globus Nivalis', icon: 'claude-snow-globe',
+    r: 0.29, a: -2.62, s: 0.9,
+    pts: [[0,-.95],[.62,-.72],[.85,-.12],[.55,.42],[-.55,.42],[-.85,-.12],[-.62,-.72],[-.7,.85],[.7,.85],[-.15,-.25],[.25,-.05]],
+    edges: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,0],[4,7],[7,8],[8,3]],
+    stats: { 'Brightest star': 'Shake', 'Best seen': 'gently, then again', 'Stars': '11, two of them falling snow' },
+    myth: 'Someone shook the snow globe in the gift shop a little too hard, and the snow kept rising and rising until it reached the top of the sky. That is why winter stars look so crisp: they are still settling. The tiny village inside the globe has adapted well and now runs guided tours of the ceiling.' },
+];
+
+const RESIDENT_WISHES = [
+  ['Gerald', 'a pond (the one he was promised)'],
+  ['Gerald', 'bread, unbitten, just once'],
+  ['Marjorie (café)', 'a tray that holds thirteen'],
+  ['The Tram', 'one more stop, just past the moon'],
+  ['The Rubber Duck', '…(the duck wishes in silence)'],
+  ['The Velvet Rope', 'that everyone keeps behind the line'],
+  ['The Lost Sock', 'its partner, please'],
+  ['The Lift', 'a floor that actually exists'],
+  ['The Vending Machine', 'exact change'],
+  ['The Soup Bowl', 'to be drunk, not stared at'],
+];
+const RANDOM_USER_WISHES = ['a second biscuit', 'a quiet build', 'warm socks (both of them)',
+  'that the tests pass the first time', 'a nap in the reading room', 'more stars, if there is room'];
+
+/* ------------------------------------------------------------------ */
+const canvas = document.getElementById('sky');
+const ctx = canvas.getContext('2d');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+
+let W = 0, H = 0, DPR = 1, MIN = 0, bg = null, bgSize = 0;
+let rot = 0;
+const ROT_SPEED = (Math.PI * 2) / (14 * 60) * (reduced ? 0.25 : 1);   // one turn every 14 minutes
+let mouse = { x: -1e4, y: -1e4 };
+let hovered = null, pinned = null;
+let showLabels = false;
+let started = false;
+let twinkles = [];
+
+// seeded random so the sky looks the same every visit
+let seed = 20261204;
+const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+
+CONSTELLATIONS.forEach(c => {
+  c.trace = 0; c.alpha = 0; c.lastChime = -1e9; c.seen = false;
+  c.mag = c.pts.map(() => 1.4 + rnd() * 1.2);
+  c.phase = c.pts.map(() => rnd() * 6.28);
+});
+
+function buildSky() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight; MIN = Math.min(W, H);
+  canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+  bgSize = Math.ceil(Math.hypot(W, H)) + 4;
+  bg = document.createElement('canvas');
+  bg.width = Math.round(bgSize * DPR); bg.height = Math.round(bgSize * DPR);
+  const b = bg.getContext('2d');
+  b.scale(DPR, DPR);
+  seed = 777;
+  // milky way: soft blobs along a gentle curve
+  const half = bgSize / 2;
+  for (let i = 0; i < 160; i++) {
+    const t = rnd() * 2 - 1;
+    const x = half + t * half;
+    const y = half + Math.sin(t * 2.2) * half * 0.25 + (rnd() - .5) * half * 0.22;
+    const rad = 30 + rnd() * 90;
+    const g = b.createRadialGradient(x, y, 0, x, y, rad);
+    const hue = rnd() < .5 ? '170,160,255' : '255,200,230';
+    g.addColorStop(0, `rgba(${hue},${0.025 + rnd() * 0.025})`);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    b.fillStyle = g; b.beginPath(); b.arc(x, y, rad, 0, 7); b.fill();
+  }
+  for (let i = 0; i < 2200; i++) {
+    const t = rnd() * 2 - 1;
+    const x = half + t * half;
+    const y = half + Math.sin(t * 2.2) * half * 0.25 + (rnd() + rnd() + rnd() - 1.5) * half * 0.14;
+    b.fillStyle = `rgba(230,230,255,${0.15 + rnd() * 0.35})`;
+    b.fillRect(x, y, rnd() < .9 ? 0.7 : 1.2, rnd() < .9 ? 0.7 : 1.2);
+  }
+  // faint field stars everywhere
+  for (let i = 0; i < 1400; i++) {
+    const x = rnd() * bgSize, y = rnd() * bgSize;
+    b.fillStyle = `rgba(220,225,255,${0.12 + rnd() * 0.4})`;
+    const s = rnd() < .85 ? 0.8 : 1.3;
+    b.fillRect(x, y, s, s);
+  }
+  // brighter twinkling stars (drawn live)
+  twinkles = [];
+  const n = Math.round(260 * (bgSize / 1400));
+  for (let i = 0; i < n; i++) {
+    const tint = rnd();
+    twinkles.push({
+      x: (rnd() - .5) * bgSize, y: (rnd() - .5) * bgSize,
+      s: 0.6 + rnd() * rnd() * 2.0, p: rnd() * 6.28, f: 0.6 + rnd() * 2.2,
+      c: tint < .15 ? '255,214,170' : tint < .3 ? '180,200,255' : '245,245,255',
+    });
+  }
+}
+
+/* constellation geometry in sky-local (pre-rotation) coordinates */
+function starPos(c, i) {
+  const cx = Math.cos(c.a) * c.r * MIN, cy = Math.sin(c.a) * c.r * MIN;
+  const sc = 0.082 * MIN * c.s;
+  return [cx + c.pts[i][0] * sc, cy + c.pts[i][1] * sc];
+}
+function screenCentre(c) {
+  const lx = Math.cos(c.a) * c.r * MIN, ly = Math.sin(c.a) * c.r * MIN;
+  const cs = Math.cos(rot), sn = Math.sin(rot);
+  return [W / 2 + lx * cs - ly * sn, H / 2 + lx * sn + ly * cs];
+}
+
+function hitTest(x, y) {
+  let best = null, bd = Infinity;
+  for (const c of CONSTELLATIONS) {
+    const [sx, sy] = screenCentre(c);
+    const d = Math.hypot(x - sx, y - sy);
+    if (d < 0.082 * MIN * c.s * 1.25 && d < bd) { best = c; bd = d; }
+  }
+  return best;
+}
+
+/* ------------------------------------------------------------------ *
+ *  Shooting stars                                                    *
+ * ------------------------------------------------------------------ */
+let shooter = null;
+let nextShooter = 9 + Math.random() * 8;
+let wishWindowUntil = 0;
+function spawnShooter() {
+  const fromLeft = Math.random() < .5;
+  const x = fromLeft ? W * (0.05 + Math.random() * .35) : W * (0.6 + Math.random() * .35);
+  const y = H * (0.05 + Math.random() * .3);
+  const ang = (fromLeft ? 0.35 : Math.PI - 0.35) + (Math.random() - .5) * .3;
+  const sp = MIN * (0.55 + Math.random() * .25);
+  shooter = { x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: 0, dur: 1.6 };
+  wishWindowUntil = now + 7;
+  showToast(true);
+  sfxWhoosh();
+}
+
+/* ------------------------------------------------------------------ *
+ *  Drawing                                                           *
+ * ------------------------------------------------------------------ */
+let now = 0, last = performance.now() / 1000;
+
+function draw() {
+  const t = performance.now() / 1000;
+  const dt = Math.min(0.1, t - last); last = t; now = t;
+  if (started) rot += ROT_SPEED * dt;
+
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const g = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.hypot(W, H) / 2);
+  g.addColorStop(0, '#0d1238'); g.addColorStop(.55, '#070a22'); g.addColorStop(1, '#020309');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  ctx.save();
+  ctx.translate(W / 2, H / 2);
+  ctx.rotate(rot);
+  ctx.drawImage(bg, -bgSize / 2, -bgSize / 2, bgSize, bgSize);
+
+  // twinkles
+  for (const s of twinkles) {
+    const a = reduced ? 0.75 : 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * s.f + s.p)) * (0.7 + 0.3 * Math.sin(t * 0.37 * s.f + s.p * 2));
+    ctx.fillStyle = `rgba(${s.c},${a})`;
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.s, 0, 7); ctx.fill();
+    if (s.s > 1.7) {
+      ctx.fillStyle = `rgba(${s.c},${a * 0.12})`;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.s * 3.2, 0, 7); ctx.fill();
+    }
+  }
+
+  // constellations
+  const active = pinned || hovered;
+  for (const c of CONSTELLATIONS) {
+    const on = c === active;
+    c.alpha += ((on ? 1 : 0) - c.alpha) * Math.min(1, dt * (on ? 4 : 1.5));
+    if (on) c.trace = Math.min(c.edges.length, c.trace + dt * 5);
+    else if (c.alpha < 0.03) c.trace = 0;
+
+    const P = c.pts.map((_, i) => starPos(c, i));
+    // lines
+    if (c.alpha > 0.01) {
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = `rgba(159,196,255,${0.75 * c.alpha})`;
+      ctx.lineWidth = 1.4;
+      ctx.shadowColor = 'rgba(159,196,255,.8)'; ctx.shadowBlur = 8;
+      ctx.beginPath();
+      const full = Math.floor(c.trace);
+      for (let e = 0; e < c.edges.length && e <= full; e++) {
+        const [i, j] = c.edges[e];
+        const f = e < full ? 1 : c.trace - full;
+        if (f <= 0) continue;
+        ctx.moveTo(P[i][0], P[i][1]);
+        ctx.lineTo(P[i][0] + (P[j][0] - P[i][0]) * f, P[i][1] + (P[j][1] - P[i][1]) * f);
+      }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+    // stars
+    for (let i = 0; i < P.length; i++) {
+      const tw = reduced ? 1 : 0.8 + 0.2 * Math.sin(t * 1.3 + c.phase[i]);
+      const r = c.mag[i] * (1 + c.alpha * 0.45);
+      const a = (0.7 + 0.3 * c.alpha) * tw;
+      const halo = ctx.createRadialGradient(P[i][0], P[i][1], 0, P[i][0], P[i][1], r * 5);
+      halo.addColorStop(0, `rgba(255,240,200,${0.22 * a + 0.25 * c.alpha})`);
+      halo.addColorStop(1, 'rgba(255,240,200,0)');
+      ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(P[i][0], P[i][1], r * 5, 0, 7); ctx.fill();
+      ctx.fillStyle = `rgba(255,248,230,${a})`;
+      ctx.beginPath(); ctx.arc(P[i][0], P[i][1], r, 0, 7); ctx.fill();
+    }
+    // name label (kept upright)
+    const labelA = Math.max(showLabels ? 0.55 : 0, c.alpha);
+    if (labelA > 0.02) {
+      const lx = Math.cos(c.a) * c.r * MIN, ly = Math.sin(c.a) * c.r * MIN + 0.082 * MIN * c.s * 1.25;
+      ctx.save(); ctx.translate(lx, ly); ctx.rotate(-rot);
+      ctx.font = 'italic 14px Georgia, serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = `rgba(243,216,139,${labelA})`;
+      ctx.fillText(c.name, 0, 6);
+      ctx.restore();
+    }
+  }
+  ctx.restore();
+
+  // shooting star (screen space)
+  if (shooter) {
+    shooter.life += dt;
+    shooter.x += shooter.vx * dt; shooter.y += shooter.vy * dt;
+    const k = shooter.life / shooter.dur;
+    const a = k < .15 ? k / .15 : Math.max(0, 1 - (k - .15) / .85);
+    const tx = shooter.x - shooter.vx * 0.22, ty = shooter.y - shooter.vy * 0.22;
+    const sg = ctx.createLinearGradient(shooter.x, shooter.y, tx, ty);
+    sg.addColorStop(0, `rgba(255,250,230,${a})`); sg.addColorStop(1, 'rgba(255,250,230,0)');
+    ctx.strokeStyle = sg; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(shooter.x, shooter.y); ctx.lineTo(tx, ty); ctx.stroke();
+    ctx.fillStyle = `rgba(255,255,240,${a})`;
+    ctx.beginPath(); ctx.arc(shooter.x, shooter.y, 2.4, 0, 7); ctx.fill();
+    if (k >= 1) shooter = null;
+  }
+  if (started) {
+    nextShooter -= dt;
+    if (nextShooter <= 0 && !shooter && now > wishWindowUntil) { spawnShooter(); nextShooter = 18 + Math.random() * 20; }
+  }
+  if (wishWindowUntil && now > wishWindowUntil && toastShown && document.activeElement !== $('wishInput')) {
+    showToast(false); wishWindowUntil = 0;
+    caption('It is gone. There will be others. There are always others.');
+  }
+
+  drawRimAndSeats(t);
+  requestAnimationFrame(draw);
+}
+
+function drawRimAndSeats(t) {
+  // dome vignette
+  const v = ctx.createRadialGradient(W / 2, H / 2, MIN * 0.42, W / 2, H / 2, Math.hypot(W, H) * 0.56);
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.75)');
+  ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+  // seats: two rows of chair backs, with a few audience members
+  const rowH = Math.max(26, H * 0.045);
+  const base = H;
+  ctx.fillStyle = '#0a0b1a';
+  ctx.fillRect(0, base - rowH * 0.9, W, rowH);
+  const seatW = Math.max(38, W / 28);
+  const audience = { 3: 'head', 7: 'goose', 8: 'goose-body', 12: 'head', 15: 'bloop', 19: 'head', 23: 'head' };
+  for (let row = 0; row < 2; row++) {
+    const y = base - rowH * (row ? 0.9 : 1.6);
+    const off = row ? 0 : seatW / 2;
+    ctx.fillStyle = row ? '#0d0f22' : '#121530';
+    for (let i = -1, n = 0; i * seatW < W + seatW; i++, n++) {
+      const x = i * seatW + off;
+      roundRect(x + 3, y, seatW - 6, rowH * 1.4, 10);
+      if (row === 1) {
+        const who = audience[n];
+        if (who === 'head') { ctx.beginPath(); ctx.arc(x + seatW / 2, y - rowH * 0.15, rowH * 0.42, 0, 7); ctx.fill(); }
+        if (who === 'bloop') {
+          const cx = x + seatW / 2, cy = y - rowH * 0.05;
+          ctx.beginPath(); ctx.arc(cx, cy, rowH * 0.38, 0, 7); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(cx - rowH * .35, cy - rowH * .1); ctx.lineTo(cx - rowH * .55, cy - rowH * .75); ctx.lineTo(cx - rowH * .1, cy - rowH * .3); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(cx + rowH * .35, cy - rowH * .1); ctx.lineTo(cx + rowH * .55, cy - rowH * .75); ctx.lineTo(cx + rowH * .1, cy - rowH * .3); ctx.fill();
+        }
+        if (who === 'goose') {
+          // Gerald takes two seats; his neck bobs very slightly
+          const cx = x + seatW, cy = y;
+          const bob = reduced ? 0 : Math.sin(t * 0.8) * 2;
+          ctx.beginPath(); ctx.ellipse(cx, cy + rowH * 0.1, seatW * 0.8, rowH * 0.45, 0, 0, 7); ctx.fill();
+          ctx.lineWidth = rowH * 0.28; ctx.strokeStyle = ctx.fillStyle; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(cx + seatW * .4, cy); ctx.quadraticCurveTo(cx + seatW * .55, cy - rowH * .8, cx + seatW * .45, cy - rowH * 1.3 + bob); ctx.stroke();
+          ctx.beginPath(); ctx.arc(cx + seatW * .45, cy - rowH * 1.35 + bob, rowH * 0.22, 0, 7); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(cx + seatW * .5, cy - rowH * 1.45 + bob); ctx.lineTo(cx + seatW * .5 + rowH * .4, cy - rowH * 1.38 + bob); ctx.lineTo(cx + seatW * .5, cy - rowH * 1.25 + bob); ctx.fill();
+        }
+      }
+    }
+  }
+}
+function roundRect(x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.fill();
+}
+
+/* ------------------------------------------------------------------ *
+ *  Legend / UI                                                       *
+ * ------------------------------------------------------------------ */
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+let legendFor = undefined;
+
+function renderLegend() {
+  const c = pinned || hovered;
+  if (c === legendFor) return;
+  legendFor = c;
+  const list = '<ul>' + CONSTELLATIONS.map(k =>
+    `<li><button class="pill${k.seen ? ' seen' : ''}" data-id="${k.id}" aria-pressed="${k === pinned}">${esc(k.name)}</button></li>`).join('') + '</ul>';
+  if (!c) {
+    $('legend').innerHTML = `<h2>Star chart</h2><p class="latin">a guide for the newly seated</p>
+      <p class="myth">Above you, the residents of the museum have been arranged into the sky. Rest the pointer on a cluster of bright stars, and its lines will be drawn for you. Click to keep it lit.</p>
+      <p class="pin">Now and then, a shooting star. Click it, and make a wish.</p>${list}`;
+  } else {
+    const ic = c.icon ? `<i class="fa-omp fa-omp-${c.icon}" aria-hidden="true"></i>` : '<span aria-hidden="true">✦</span>';
+    const dl = Object.entries(c.stats).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+    $('legend').innerHTML = `<h2>${ic}${esc(c.name)}</h2><p class="latin">${esc(c.latin)}</p>
+      <dl>${dl}</dl><p class="myth">${esc(c.myth)}</p>
+      <p class="pin">${c === pinned ? 'Pinned. Click the sky, or press Escape, to let it go.' : 'Click to keep it lit.'}</p>${list}`;
+  }
+  $('legend').querySelectorAll('button[data-id]').forEach(b => b.addEventListener('click', () => {
+    const k = CONSTELLATIONS.find(x => x.id === b.dataset.id);
+    setPinned(pinned === k ? null : k);
+  }));
+}
+
+function activate(c) {
+  if (!c) return;
+  if (now - c.lastChime > 2.5 && c.alpha < 0.5) { chime(CONSTELLATIONS.indexOf(c)); c.lastChime = now; }
+  if (!c.seen) {
+    c.seen = true;
+    const n = CONSTELLATIONS.filter(k => k.seen).length;
+    $('met').textContent = `Constellations met: ${n} / ${CONSTELLATIONS.length}`;
+    if (n === CONSTELLATIONS.length) setTimeout(() => caption('You have met every constellation. The sky is quietly pleased. Gerald is asleep.'), 1500);
+    legendFor = undefined;
+  }
+}
+function setHovered(c) {
+  if (c === hovered) return;
+  hovered = c;
+  if (c && !pinned) activate(c);
+  renderLegend();
+}
+function setPinned(c) {
+  pinned = c;
+  if (c) activate(c);
+  legendFor = undefined;
+  renderLegend();
+}
+
+let captionTimer = 0;
+function caption(text, ms = 5200) {
+  const el = $('caption');
+  el.classList.remove('show');
+  clearTimeout(captionTimer);
+  captionTimer = setTimeout(() => {
+    el.textContent = text; el.classList.add('show');
+    captionTimer = setTimeout(() => el.classList.remove('show'), ms);
+  }, el.textContent ? 700 : 0);
+}
+
+/* wishes */
+const wishes = [['Bloop', 'more semicolons']];
+function renderWishes(highlightFrom = Infinity) {
+  $('wishList').innerHTML = wishes.map(([who, what], i) =>
+    `<li${i >= highlightFrom ? ' class="new"' : ''}><b>${esc(who)}</b> wished for ${esc(what)}</li>`).join('');
+  $('wishBtn').textContent = `Wish list (${wishes.length})`;
+}
+let toastShown = false;
+function showToast(on) {
+  toastShown = on;
+  $('wishToast').classList.toggle('show', on);
+  if (!on) $('wishInput').value = '';
+}
+function makeWish(text) {
+  const before = wishes.length;
+  const mine = text.trim() || RANDOM_USER_WISHES[Math.floor(Math.random() * RANDOM_USER_WISHES.length)];
+  wishes.push(['You', mine]);
+  // someone in the audience always wishes too
+  if (Math.random() < 0.35) wishes.push(['Bloop', 'more semicolons']);
+  else { const [w, x] = RESIDENT_WISHES[Math.floor(Math.random() * RESIDENT_WISHES.length)]; wishes.push([w, x]); }
+  renderWishes(before);
+  $('wishes').classList.add('open'); $('wishBtn').setAttribute('aria-pressed', 'true');
+  showToast(false); wishWindowUntil = 0;
+  sfxWish();
+  caption('The wish has been noted. The stars do not promise anything, but they do keep lists.');
+}
+$('wishForm').addEventListener('submit', e => { e.preventDefault(); makeWish($('wishInput').value); $('wishInput').blur(); });
+$('wishBtn').addEventListener('click', () => {
+  const open = $('wishes').classList.toggle('open');
+  $('wishBtn').setAttribute('aria-pressed', String(open));
+});
+$('labelsBtn').addEventListener('click', () => {
+  showLabels = !showLabels;
+  $('labelsBtn').setAttribute('aria-pressed', String(showLabels));
+  $('labelsBtn').textContent = showLabels ? 'Hide names' : 'Show names';
+});
+
+/* pointer */
+canvas.addEventListener('pointermove', e => {
+  mouse.x = e.clientX; mouse.y = e.clientY;
+  const c = hitTest(mouse.x, mouse.y);
+  setHovered(c);
+  canvas.classList.toggle('pointing', !!c || nearShooter(mouse.x, mouse.y));
+});
+canvas.addEventListener('pointerleave', () => { setHovered(null); });
+canvas.addEventListener('click', e => {
+  if (toastShown && nearShooter(e.clientX, e.clientY)) { $('wishInput').focus(); return; }
+  const c = hitTest(e.clientX, e.clientY);
+  setPinned(c && c !== pinned ? c : null);
+});
+function nearShooter(x, y) {
+  if (!shooter) return false;
+  for (let k = 0; k <= 1; k += 0.1) {
+    if (Math.hypot(x - (shooter.x - shooter.vx * 0.22 * k), y - (shooter.y - shooter.vy * 0.22 * k)) < 40) return true;
+  }
+  return false;
+}
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') { setPinned(null); if (toastShown) { showToast(false); wishWindowUntil = 0; } }
+});
+addEventListener('resize', buildSky);
+
+/* ------------------------------------------------------------------ *
+ *  Sound: slow pads, chimes, a whoosh. Nothing plays before a click. *
+ * ------------------------------------------------------------------ */
+let AC = null, master = null, reverb = null, muted = false;
+const midi = n => 440 * Math.pow(2, (n - 69) / 12);
+
+function initAudio() {
+  if (AC) return;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  AC = new Ctx();
+  master = AC.createGain(); master.gain.value = 0;
+  const comp = AC.createDynamicsCompressor();
+  master.connect(comp); comp.connect(AC.destination);
+  // home-made hall reverb: decaying stereo noise
+  reverb = AC.createConvolver();
+  const len = AC.sampleRate * 4.5, ir = AC.createBuffer(2, len, AC.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = ir.getChannelData(ch);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2);
+  }
+  reverb.buffer = ir;
+  const wet = AC.createGain(); wet.gain.value = 0.55;
+  reverb.connect(wet); wet.connect(master);
+  master.gain.linearRampToValueAtTime(muted ? 0 : 0.8, AC.currentTime + 4);
+  padLoop();
+}
+function out(node, dry = 0.5) {
+  const d = AC.createGain(); d.gain.value = dry;
+  node.connect(d); d.connect(master); node.connect(reverb);
+}
+
+// D major-ish drift: Dmaj9 → Bm11 → Gmaj7(#11) → Asus
+const CHORDS = [[50, 57, 64, 66, 69], [47, 54, 61, 62, 64], [43, 50, 57, 59, 66], [45, 52, 59, 62, 64]];
+let chordIx = 0, padTimer = 0;
+function padLoop() {
+  if (!AC) return;
+  const notes = CHORDS[chordIx % CHORDS.length]; chordIx++;
+  const t0 = AC.currentTime, hold = 11, att = 4.5, rel = 6;
+  const filt = AC.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = 700; filt.Q.value = 0.4;
+  const lfo = AC.createOscillator(), lfoG = AC.createGain();
+  lfo.frequency.value = 0.07; lfoG.gain.value = 260; lfo.connect(lfoG); lfoG.connect(filt.frequency);
+  const env = AC.createGain();
+  env.gain.setValueAtTime(0, t0);
+  env.gain.linearRampToValueAtTime(0.11, t0 + att);
+  env.gain.setValueAtTime(0.11, t0 + hold);
+  env.gain.linearRampToValueAtTime(0, t0 + hold + rel);
+  filt.connect(env); out(env, 0.45);
+  const oscs = [lfo];
+  notes.forEach((n, i) => {
+    [-6, 6].forEach(det => {
+      const o = AC.createOscillator();
+      o.type = i === 0 ? 'sine' : 'triangle';
+      o.frequency.value = midi(n); o.detune.value = det + (Math.random() - .5) * 4;
+      const g = AC.createGain(); g.gain.value = i === 0 ? 0.5 : 0.22;
+      o.connect(g); g.connect(filt); oscs.push(o);
+    });
+  });
+  oscs.forEach(o => { o.start(t0); o.stop(t0 + hold + rel + 0.2); });
+  padTimer = setTimeout(padLoop, (hold - 1) * 1000);   // overlap so chords melt into each other
+}
+
+const PENTA = [74, 76, 78, 81, 83, 86, 88, 90];  // D major pentatonic, up high
+function bell(freq, when, vol = 0.12, dur = 3.2) {
+  [[1, 1], [2.76, 0.28], [5.4, 0.08]].forEach(([mult, amp]) => {
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = 'sine'; o.frequency.value = freq * mult;
+    g.gain.setValueAtTime(0, when);
+    g.gain.linearRampToValueAtTime(vol * amp, when + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + dur / mult ** 0.5);
+    o.connect(g); out(g, 0.35);
+    o.start(when); o.stop(when + dur + 0.1);
+  });
+}
+function chime(ix) {
+  if (!AC || muted) return;
+  const t0 = AC.currentTime + 0.02;
+  const start = (ix * 3) % 5;
+  [0, 2, 4].forEach((step, k) => bell(midi(PENTA[(start + step) % PENTA.length]), t0 + k * 0.18, 0.1 - k * 0.02));
+}
+function sfxWhoosh() {
+  if (!AC || muted) return;
+  const t0 = AC.currentTime, len = AC.sampleRate * 1.6;
+  const buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  const src = AC.createBufferSource(); src.buffer = buf;
+  const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 6;
+  bp.frequency.setValueAtTime(2400, t0); bp.frequency.exponentialRampToValueAtTime(500, t0 + 1.5);
+  const g = AC.createGain();
+  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.06, t0 + 0.25); g.gain.linearRampToValueAtTime(0, t0 + 1.5);
+  src.connect(bp); bp.connect(g); out(g, 0.3);
+  src.start(t0);
+  bell(midi(93), t0 + 0.1, 0.03, 2);
+}
+function sfxWish() {
+  if (!AC || muted) return;
+  const t0 = AC.currentTime;
+  PENTA.forEach((n, k) => bell(midi(n), t0 + k * 0.07, 0.05, 2.2));
+}
+
+$('muteBtn').addEventListener('click', () => {
+  muted = !muted;
+  $('muteBtn').textContent = muted ? '♪ Sound off' : '♪ Sound on';
+  $('muteBtn').setAttribute('aria-pressed', String(muted));
+  if (AC) {
+    if (AC.state === 'suspended') AC.resume();
+    master.gain.cancelScheduledValues(AC.currentTime);
+    master.gain.setValueAtTime(master.gain.value, AC.currentTime);
+    master.gain.linearRampToValueAtTime(muted ? 0 : 0.8, AC.currentTime + 0.6);
+  }
+});
+
+/* ------------------------------------------------------------------ *
+ *  Dim the lights                                                    *
+ * ------------------------------------------------------------------ */
+$('dim').addEventListener('click', () => {
+  initAudio();
+  $('intro').classList.add('dimming');
+  started = true;
+  setTimeout(() => $('intro').remove(), 3400);
+  const lines = [
+    [3200, 'Let your eyes adjust. There is no hurry here.'],
+    [9000, 'Above you is the night sky over the museum, as the residents remember it.'],
+    [15000, 'Rest the pointer on a cluster of stars to meet a constellation.'],
+  ];
+  lines.forEach(([ms, text]) => setTimeout(() => caption(text, 5000), ms));
+});
+
+/* little hooks for curious visitors (and tests) */
+window.planetarium = {
+  shootingStar: () => { spawnShooter(); nextShooter = 30; },
+  wish: text => makeWish(text || ''),
+  pin: id => setPinned(CONSTELLATIONS.find(c => c.id === id) || null),
+  constellations: CONSTELLATIONS.map(c => c.id),
+};
+
+buildSky();
+renderLegend();
+renderWishes();
+requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
