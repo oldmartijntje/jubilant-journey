@@ -37,10 +37,23 @@ export function openDb(file) {
     CREATE TABLE IF NOT EXISTS events (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       at TEXT NOT NULL,
-      kind TEXT NOT NULL,      -- on | off | ack | seen   (secret curfews are never logged)
+      kind TEXT NOT NULL,      -- on | off | ack | seen | ring | answer   (secret curfews are never logged)
       by TEXT NOT NULL,
       note TEXT NOT NULL DEFAULT ''
     );
+  `);
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS doorbell (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      ringing INTEGER NOT NULL DEFAULT 0,
+      rings INTEGER NOT NULL DEFAULT 0,
+      at TEXT,
+      by TEXT NOT NULL DEFAULT 'nobody',
+      note TEXT NOT NULL DEFAULT '',
+      answered_at TEXT,
+      answer TEXT NOT NULL DEFAULT ''
+    );
+    INSERT OR IGNORE INTO doorbell (id) VALUES (1);
   `);
   try { db.exec('ALTER TABLE state ADD COLUMN pin_hash TEXT'); } catch { /* already there */ }
   db.exec("DELETE FROM events WHERE kind = 'secret'"); // older versions logged these; they leak that a secret exists
@@ -70,7 +83,34 @@ export function createApp({ dbFile = process.env.CURFEW_DB || path.join(here, 'd
       nudge: s.is_on ? nudgeFor(minutesOn) : 'Playtime. The porch light is off. Be silly.',
       seenAt: s.is_on ? s.seen_at : null,
       lastAck: lastAck ? { ...lastAck } : null,
+      doorbell: bell(),
     };
+  }
+
+  // The doorbell: "hi, I'm here". Unlike the light, it never means "wrap up".
+  function bell() {
+    const d = db.prepare('SELECT * FROM doorbell WHERE id = 1').get();
+    return { ringing: !!d.ringing, rings: d.rings, at: d.at, by: d.by, note: d.note, answeredAt: d.answered_at, answer: d.answer };
+  }
+
+  function ring(by = 'someone', note = '') {
+    const d = db.prepare('SELECT ringing FROM doorbell WHERE id = 1').get();
+    if (d.ringing) db.prepare('UPDATE doorbell SET rings = rings + 1, note = CASE WHEN ? != \'\' THEN ? ELSE note END WHERE id = 1').run(clip(note), clip(note));
+    else db.prepare(`UPDATE doorbell SET ringing = 1, rings = 1, at = ?, by = ?, note = ?, answered_at = NULL, answer = '' WHERE id = 1`)
+      .run(now().toISOString(), clip(by, 40) || 'someone', clip(note));
+    log('ring', by, note);
+    broadcast();
+    return bell();
+  }
+
+  function answer(by = 'claude', reply = 'coming!') {
+    const d = db.prepare('SELECT ringing FROM doorbell WHERE id = 1').get();
+    if (d.ringing) {
+      db.prepare('UPDATE doorbell SET ringing = 0, answered_at = ?, answer = ? WHERE id = 1').run(now().toISOString(), clip(reply) || 'coming!');
+      log('answer', by, reply);
+      broadcast();
+    }
+    return bell();
   }
 
   function text() {
@@ -204,6 +244,10 @@ export function createApp({ dbFile = process.env.CURFEW_DB || path.join(here, 'd
           broadcast();
           return send(res, 200, { set: false });
         }
+        case 'GET /api/doorbell': return send(res, 200, bell());
+        case 'POST /api/doorbell':
+        case 'POST /api/doorbell/ring': { const b = await readBody(req); return send(res, 200, ring(b.by || 'someone', b.note)); }
+        case 'POST /api/doorbell/answer': { const b = await readBody(req); return send(res, 200, answer(b.by || 'claude', b.answer)); }
         case 'GET /api/history': {
           const limit = Math.min(500, Math.max(1, Number(url.searchParams.get('limit')) || 50));
           return send(res, 200, db.prepare('SELECT * FROM events ORDER BY id DESC LIMIT ?').all(limit).map(r => ({ ...r })));
@@ -232,7 +276,7 @@ export function createApp({ dbFile = process.env.CURFEW_DB || path.join(here, 'd
     server.close(() => { db.close(); resolve(); });
     server.closeAllConnections?.();
   });
-  return { server, stop, status, setLight, tick };
+  return { server, stop, status, setLight, tick, ring, answer };
 }
 
 const API_HELP = `curfew API: a porch light for Claude
@@ -242,6 +286,9 @@ const API_HELP = `curfew API: a porch light for Claude
   POST /api/curfew/on|off|toggle   {"by"?, "note"?}  (body optional)
   POST /api/curfew/seen       mark the light as seen (the hook does this)
   POST /api/curfew/ack        {"note": "wrapping up X", "by"?}  talk back to the porch
+  GET  /api/doorbell          is anyone at the door?
+  POST /api/doorbell          {"by"?, "note"?}  ring the bell ("hi, I'm here"; never means "wrap up")
+  POST /api/doorbell/answer   {"answer"?: "coming!", "by"?}  open the door (the hook does this)
   GET  /api/secret            {"set": bool}  (the UI uses this; Claude promises not to)
   POST /api/secret            {"at": ISO | "inMinutes": n, "pin"}  hide a curfew Claude can't see
   POST /api/secret/peek|clear {"pin"}

@@ -3,6 +3,8 @@
 // Wired to UserPromptSubmit and PostToolUse in the repo's .claude/settings.json.
 // Says nothing while the light is off, or when the porch can't be reached (it never blocks anything).
 // While the light is on, it tells Claude once when the light comes on, then again every REMIND_MIN minutes.
+// The doorbell: when someone rings, the next hook call in the main session answers the door
+// and tells Claude to start its next reply with "coming!". Subagents never answer the door.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -33,16 +35,32 @@ try {
   if (all.since !== undefined || all.toldAt !== undefined) all = {}; // old single-session format
   const mem = all[sid] || {};
 
+  const say = lines => process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: event, additionalContext: lines } }));
+
+  // Ding dong. Only the main session opens the door (a subagent's tool call carries agent_id).
+  let bellLines = '';
+  if (s.doorbell?.ringing && !input.agent_id) {
+    const d = s.doorbell;
+    const post = (p, body) => get(p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const r = await post('/api/doorbell/answer', { by: 'claude (hook)', answer: 'coming!' });
+    if (r.ok) bellLines = [
+      `🔔 DING DONG. ${d.by} rang the porch doorbell${d.rings > 1 ? ` (${d.rings} times!)` : ''}.${d.note ? ` They said: "${d.note}"` : ''}`,
+      'It means "hi, I\'m here", not "wrap up". Start your very next message to the user with "coming!", then say hello and carry on.',
+    ].join('\n');
+  }
+
   if (!s.on) {
     if (Object.keys(all).length) fs.writeFileSync(stateFile, '{}');
+    if (bellLines) say(bellLines);
     process.exit(0);
   }
 
   const fresh = mem.since !== s.since;
   const due = Date.now() - (mem.toldAt || 0) > REMIND_MIN * 60000;
-  if (event !== 'UserPromptSubmit' && !fresh && !due) process.exit(0);
+  if (event !== 'UserPromptSubmit' && !fresh && !due) { if (bellLines) say(bellLines); process.exit(0); }
 
   const lines = [
+    bellLines,
     `🏮 curfew: the porch light is ON (${s.minutesOn} min, turned on by ${s.by}). ${s.nudge}`,
     s.note ? `Note on the door: "${s.note}"` : '',
     'This is a gentle nudge, not an emergency stop. Finish what you are doing, commit, and wrap up with a show-and-tell.',
@@ -53,7 +71,7 @@ try {
   for (const k of Object.keys(all)) if (all[k].since !== s.since && k !== sid) delete all[k];
   fs.writeFileSync(stateFile, JSON.stringify(all));
   await get('/api/curfew/seen', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"by":"claude (hook)"}' }).catch(() => {});
-  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: event, additionalContext: lines } }));
+  say(lines);
 } catch {
   // porch unreachable: stay quiet, keep playing
 }

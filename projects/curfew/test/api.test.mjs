@@ -106,6 +106,30 @@ test('clearing with the right PIN works', async () => {
   assert.equal((await get('/api/curfew')).body.on, false);
 });
 
+test('doorbell: ring, ring again, answer with coming!', async () => {
+  let d = (await get('/api/doorbell')).body;
+  assert.equal(d.ringing, false);
+  d = (await post('/api/doorbell', { by: 'the user', note: 'hiii' })).body;
+  assert.equal(d.ringing, true);
+  assert.equal(d.rings, 1);
+  d = (await post('/api/doorbell', { by: 'the user' })).body;
+  assert.equal(d.rings, 2, 'impatient ringing is counted');
+  assert.equal(d.note, 'hiii', 'an empty second ring keeps the first note');
+  assert.equal((await get('/api/curfew')).body.doorbell.ringing, true, 'status carries the doorbell for the page');
+  d = (await post('/api/doorbell/answer', {})).body;
+  assert.equal(d.ringing, false);
+  assert.equal(d.answer, 'coming!');
+  const kinds = (await get('/api/history?limit=5')).body.map(e => e.kind);
+  assert.ok(kinds.includes('ring') && kinds.includes('answer'));
+});
+
+test('doorbell never touches the light', async () => {
+  const before = (await get('/api/curfew')).body.on;
+  await post('/api/doorbell', { by: 'the user' });
+  await post('/api/doorbell/answer', {});
+  assert.equal((await get('/api/curfew')).body.on, before);
+});
+
 test('serves the porch page and a health check', async () => {
   const r = await fetch(base + '/');
   assert.match(await r.text(), /porch light/);
