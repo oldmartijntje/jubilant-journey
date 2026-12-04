@@ -98,6 +98,18 @@ test('secret curfew flips the light on by itself, then is used up', async () => 
   assert.equal((await get('/api/secret')).body.set, false);
 });
 
+test('the secret timer keeps the note pinned to the door', async () => {
+  await post('/api/curfew', { on: false, by: 'tester' });
+  await post('/api/curfew', { on: false, by: 'tester', note: 'snacks are on the table' });
+  await post('/api/secret', { inMinutes: 5, pin: '1234' });
+  advance(6);
+  app.tick();
+  const s = (await get('/api/curfew')).body;
+  assert.equal(s.on, true);
+  assert.match(s.note, /^snacks are on the table/, 'the human note survives');
+  assert.match(s.note, /secret curfew went off/, 'and the timer adds its P.S.');
+});
+
 test('clearing with the right PIN works', async () => {
   await post('/api/curfew/off');
   await post('/api/secret', { inMinutes: 30, pin: 'abc' });

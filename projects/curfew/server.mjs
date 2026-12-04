@@ -144,7 +144,11 @@ export function createApp({ dbFile = process.env.CURFEW_DB || path.join(here, 'd
 
   function tick() {
     const s = db.prepare('SELECT is_on, scheduled_at FROM state WHERE id = 1').get();
-    if (!s.is_on && s.scheduled_at && new Date(s.scheduled_at) <= now()) setLight(true, 'the secret timer', 'Surprise! The secret curfew went off.');
+    if (!s.is_on && s.scheduled_at && new Date(s.scheduled_at) <= now()) {
+      // Keep whatever the human pinned to the door; the timer only adds its P.S. (it used to overwrite it: the crickets)
+      const pinned = db.prepare('SELECT note FROM state WHERE id = 1').get().note;
+      setLight(true, 'the secret timer', pinned ? `${clip(pinned, 230)} (P.S. surprise! the secret curfew went off.)` : 'Surprise! The secret curfew went off.');
+    }
     else if (s.is_on) broadcast(); // keep the minutes counter fresh for open pages
   }
 
