@@ -44,8 +44,9 @@ try {
     const d = s.doorbell;
     const post = (p, body) => get(p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     const r = await post('/api/doorbell/answer', { by: 'claude (hook)', answer: 'coming!' });
+    const tally = Object.entries((d.chimes || []).reduce((t, c) => (t[c] = (t[c] || 0) + 1, t), {})).map(([c, n]) => n > 1 ? `${c} ×${n}` : c).join(', ');
     if (r.ok) bellLines = [
-      `🔔 DING DONG. ${d.by} rang the porch doorbell${d.rings > 1 ? ` (${d.rings} times!)` : ''}.${d.note ? ` They said: "${d.note}"` : ''}`,
+      `🔔 DING DONG. ${d.by} rang the porch doorbell${d.rings > 1 ? ` (${d.rings} times!)` : ''}.${tally ? ` Chimes: ${tally}.` : ''}${d.note ? ` They said: "${d.note}"` : ''}`,
       'It means "hi, I\'m here", not "wrap up". Start your very next message to the user with "coming!", then say hello and carry on.',
     ].join('\n');
   }

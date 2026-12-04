@@ -55,6 +55,7 @@ export function openDb(file) {
     );
     INSERT OR IGNORE INTO doorbell (id) VALUES (1);
   `);
+  try { db.exec("ALTER TABLE doorbell ADD COLUMN chimes TEXT NOT NULL DEFAULT ''"); } catch { /* already there */ }
   try { db.exec('ALTER TABLE state ADD COLUMN pin_hash TEXT'); } catch { /* already there */ }
   db.exec("DELETE FROM events WHERE kind = 'secret'"); // older versions logged these; they leak that a secret exists
   db.prepare(`INSERT OR IGNORE INTO state (id, is_on, since) VALUES (1, 0, ?)`).run(new Date().toISOString());
@@ -90,14 +91,17 @@ export function createApp({ dbFile = process.env.CURFEW_DB || path.join(here, 'd
   // The doorbell: "hi, I'm here". Unlike the light, it never means "wrap up".
   function bell() {
     const d = db.prepare('SELECT * FROM doorbell WHERE id = 1').get();
-    return { ringing: !!d.ringing, rings: d.rings, at: d.at, by: d.by, note: d.note, answeredAt: d.answered_at, answer: d.answer };
+    return { ringing: !!d.ringing, rings: d.rings, at: d.at, by: d.by, note: d.note, answeredAt: d.answered_at, answer: d.answer,
+      chimes: d.chimes ? d.chimes.split(',') : [] };
   }
 
-  function ring(by = 'someone', note = '') {
-    const d = db.prepare('SELECT ringing FROM doorbell WHERE id = 1').get();
-    if (d.ringing) db.prepare('UPDATE doorbell SET rings = rings + 1, note = CASE WHEN ? != \'\' THEN ? ELSE note END WHERE id = 1').run(clip(note), clip(note));
-    else db.prepare(`UPDATE doorbell SET ringing = 1, rings = 1, at = ?, by = ?, note = ?, answered_at = NULL, answer = '' WHERE id = 1`)
-      .run(now().toISOString(), clip(by, 40) || 'someone', clip(note));
+  function ring(by = 'someone', note = '', chime = '') {
+    const d = db.prepare('SELECT ringing, chimes FROM doorbell WHERE id = 1').get();
+    const c = String(chime || '').replace(/[^a-z0-9 -]/gi, '').slice(0, 20);
+    if (d.ringing) db.prepare('UPDATE doorbell SET rings = rings + 1, chimes = ?, note = CASE WHEN ? != \'\' THEN ? ELSE note END WHERE id = 1')
+      .run(c ? (d.chimes ? d.chimes.split(',') : []).concat(c).slice(-40).join(',') : d.chimes, clip(note), clip(note));
+    else db.prepare(`UPDATE doorbell SET ringing = 1, rings = 1, at = ?, by = ?, note = ?, answered_at = NULL, answer = '', chimes = ? WHERE id = 1`)
+      .run(now().toISOString(), clip(by, 40) || 'someone', clip(note), c);
     log('ring', by, note);
     broadcast();
     return bell();
@@ -250,7 +254,7 @@ export function createApp({ dbFile = process.env.CURFEW_DB || path.join(here, 'd
         }
         case 'GET /api/doorbell': return send(res, 200, bell());
         case 'POST /api/doorbell':
-        case 'POST /api/doorbell/ring': { const b = await readBody(req); return send(res, 200, ring(b.by || 'someone', b.note)); }
+        case 'POST /api/doorbell/ring': { const b = await readBody(req); return send(res, 200, ring(b.by || 'someone', b.note, b.chime)); }
         case 'POST /api/doorbell/answer': { const b = await readBody(req); return send(res, 200, answer(b.by || 'claude', b.answer)); }
         case 'GET /api/history': {
           const limit = Math.min(500, Math.max(1, Number(url.searchParams.get('limit')) || 50));
@@ -291,7 +295,7 @@ const API_HELP = `curfew API: a porch light for Claude
   POST /api/curfew/seen       mark the light as seen (the hook does this)
   POST /api/curfew/ack        {"note": "wrapping up X", "by"?}  talk back to the porch
   GET  /api/doorbell          is anyone at the door?
-  POST /api/doorbell          {"by"?, "note"?}  ring the bell ("hi, I'm here"; never means "wrap up")
+  POST /api/doorbell          {"by"?, "note"?, "chime"?}  ring the bell ("hi, I'm here"; never means "wrap up")
   POST /api/doorbell/answer   {"answer"?: "coming!", "by"?}  open the door (the hook does this)
   GET  /api/secret            {"set": bool}  (the UI uses this; Claude promises not to)
   POST /api/secret            {"at": ISO | "inMinutes": n, "pin"}  hide a curfew Claude can't see

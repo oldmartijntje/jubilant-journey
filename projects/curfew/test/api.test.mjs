@@ -135,6 +135,16 @@ test('doorbell: ring, ring again, answer with coming!', async () => {
   assert.ok(kinds.includes('ring') && kinds.includes('answer'));
 });
 
+test('doorbell remembers which chimes were rung', async () => {
+  await post('/api/doorbell', { by: 'the user', chime: 'one honk' });
+  await post('/api/doorbell', { by: 'the user', chime: 'Westminster' });
+  const d = (await post('/api/doorbell', { by: 'the user', chime: '<script>' })).body;
+  assert.deepEqual(d.chimes, ['one honk', 'Westminster', 'script'], 'chime names are kept, and tidied');
+  await post('/api/doorbell/answer', {});
+  assert.deepEqual((await post('/api/doorbell', { by: 'the user', chime: 'moth tap' })).body.chimes, ['moth tap'], 'a fresh ring starts a fresh tally');
+  await post('/api/doorbell/answer', {});
+});
+
 test('doorbell never touches the light', async () => {
   const before = (await get('/api/curfew')).body.on;
   await post('/api/doorbell', { by: 'the user' });

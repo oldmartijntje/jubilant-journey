@@ -393,7 +393,8 @@ $('saveNote').onclick = async () => {
 async function ring() {
   dingDong();
   const d = $('ding'); d.classList.remove('go'); void d.offsetWidth; d.classList.add('go');
-  try { const b = await api('/api/doorbell', { by: 'the user', note: $('bellNote').value }); $('bellNote').value = ''; renderBell(b); }
+  const names = { dingdong: 'ding dong', westminster: 'Westminster', honk: 'one honk', sparkle: '3AM sparkle', moth: 'moth tap' };
+  try { const b = await api('/api/doorbell', { by: 'the user', note: $('bellNote').value, chime: names[chime] || chime }); $('bellNote').value = ''; renderBell(b); }
   catch (e) { alert(e.message); }
 }
 $('bell').onclick = ring;
