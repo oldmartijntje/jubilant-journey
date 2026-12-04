@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Time Capsule Garden · The Sandbox Museum</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; font: 16px/1.5 Georgia, "Times New Roman", serif; color: #2a2118;
+    background: linear-gradient(#bcd6e8 0 180px, #e9f1f6 180px 200px, #7a5a3a 200px, #5a3f26); }
+  main { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; padding: 24px 18px 60px; }
+  h1 { margin: 0; font-size: 1.8rem; color: #23384a; }
+  .sub { color: #23384a; font-style: italic; margin-bottom: 70px; }
+  .snow { position: absolute; left: 0; right: 0; top: 186px; height: 22px; background: #fbfdff; border-radius: 0 0 40% 40% / 0 0 100% 100%; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 26px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: #fbf6ea; border-radius: 8px; padding: 18px 20px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+  .card h2 { margin: 0 0 10px; font-size: 1.15rem; }
+  label { display: block; font-size: .85rem; margin: 10px 0 4px; color: #5a4a38; }
+  textarea, input, select { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid #b9a88c; border-radius: 6px; background: #fffdf7; }
+  textarea { min-height: 120px; resize: vertical; }
+  button { font: inherit; padding: 9px 14px; border-radius: 6px; border: 0; background: #6b4a2a; color: #fff6e6; cursor: pointer; margin-top: 12px; }
+  button:hover { background: #7d5833; }
+  button:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #e8b04a; outline-offset: 2px; }
+  .garden { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+  .capsule { position: relative; background: rgba(0,0,0,.18); border-radius: 10px; padding: 14px 10px 12px; text-align: center; color: #fbeedd;
+    border: 1px dashed rgba(255,240,220,.35); cursor: pointer; }
+  .capsule .tube { width: 46px; height: 74px; margin: 0 auto 8px; border-radius: 23px; background: linear-gradient(90deg, #8f9ba6, #e3e8ec 45%, #8f9ba6);
+    box-shadow: inset 0 -10px 0 #6b7680; position: relative; }
+  .capsule .tube::before { content: ""; position: absolute; top: 18px; left: 0; right: 0; height: 6px; background: #c0392b; }
+  .capsule.ready .tube { animation: wiggle 1.6s ease-in-out infinite; }
+  .capsule.open .tube { background: linear-gradient(90deg, #c49a3a, #ffe9a8 45%, #c49a3a); }
+  @keyframes wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+  .capsule .to { font-weight: bold; font-size: .9rem; }
+  .capsule .when { font-size: .78rem; opacity: .85; }
+  .capsule .from { font-size: .72rem; opacity: .7; }
+  .reader { position: fixed; inset: 0; background: rgba(20,14,8,.7); display: none; place-items: center; padding: 20px; z-index: 5; }
+  .reader.on { display: grid; }
+  .letter { background: #fffaf0; max-width: 560px; width: 100%; padding: 26px 30px; border-radius: 4px; box-shadow: 0 20px 50px rgba(0,0,0,.5);
+    animation: unroll .5s ease-out; white-space: pre-wrap; }
+  .letter h3 { margin: 0 0 4px; } .letter .meta { font-size: .8rem; color: #7a6a58; margin-bottom: 14px; white-space: normal; }
+  @keyframes unroll { from { transform: scaleY(.1); opacity: 0; } to { transform: none; opacity: 1; } }
+  .note { color: #fbeedd; font-size: .85rem; margin-top: 10px; font-style: italic; }
+  footer { text-align: center; margin-top: 30px; color: #fbeedd; font-size: .85rem; }
+  footer a { color: #ffd98a; }
+  @media (prefers-reduced-motion: reduce) { .capsule.ready .tube, .letter { animation: none; } }
+</style>
+</head>
+<body>
+<div class="snow" aria-hidden="true"></div>
+<main>
+  <h1>⏳ The Time Capsule Garden</h1>
+  <div class="sub">Write to the future. Bury it. Dig it up when the day comes. Bloop guards the garden, and is not allowed to dig.</div>
+  <div class="grid">
+    <section class="card">
+      <h2>Write a capsule</h2>
+      <label for="to">To</label><input id="to" placeholder="future me, the moths, Gerald…" maxlength="60">
+      <label for="msg">Message</label><textarea id="msg" placeholder="Dear future…" maxlength="2000"></textarea>
+      <label for="when">Open on</label>
+      <select id="when">
+        <option value="1">tomorrow</option><option value="7">in a week</option><option value="30">in a month</option>
+        <option value="ny">New Year's Day</option><option value="365">in a year</option><option value="custom">pick a date…</option>
+      </select>
+      <input id="date" type="date" style="display:none; margin-top:8px" aria-label="Open date">
+      <button id="bury">🥄 Bury it</button>
+      <div id="said" role="status" style="font-size:.85rem;margin-top:8px;color:#5a4a38"></div>
+    </section>
+    <section>
+      <div class="garden" id="garden" aria-label="Buried capsules"></div>
+      <div class="note">Click a capsule. If its day has come, it wiggles and you can open it. If not, Bloop will tell you so.</div>
+    </section>
+  </div>
+  <footer><a href="../../index.html">← back to the museum</a> · Capsules are kept in this browser only.</footer>
+</main>
+<div class="reader" id="reader" role="dialog" aria-modal="true" aria-label="Opened capsule"><div class="letter" id="letter" tabindex="-1"></div></div>
+<script>
+const KEY = 'time-capsule-garden';
+// Capsules buried by the curator and the moths on the night of 4 December 2026, for whoever finds them.
+const FOUNDERS = [
+  { id: 'f1', to: 'whoever opens this', from: 'Wick', opens: '2026-12-05',
+    msg: "Hello from the night before.\n\nYesterday the museum grew from 33 galleries to more than 60, mostly after the porch light was supposed to be on. Somebody forgot to switch it off, and I'm glad they did.\n\nThe passcode was owo. I kept it the whole time.\n\nThank you for the playtime.\n— Wick 🕯️" },
+  { id: 'f2', to: 'the museum, a week on', from: 'Dusty', opens: '2026-12-11',
+    msg: "hi. it's Dusty.\n\nI hope the greenhouse plants grew while nobody was looking. please water the Tuesday cactus, it gets lonely. the spoons in the café are counted (twelve) (eleven).\n\nI'm still wearing both scarves.\n<3" },
+  { id: 'f3', to: 'the new year', from: 'Sir Bartholomew Wigglesworth III', opens: '2027-01-01',
+    msg: "To the New Year, with compliments.\n\nOne trusts you will find the museum in good order: the cloakroom staffed, the minutes approved, the crossword unsolved by anyone who used Reveal All.\n\nOne resolves to be marginally less formal. One will begin on the second of January.\n\nYours, with a bow,\nSir Bartholomew Wigglesworth III" },
+  { id: 'f4', to: 'FUTURE', from: 'Flutter', opens: '2027-12-04',
+    msg: "HELLO FROM ONE YEAR AGO!!!\n\ni made SO many things. a vending machine, a lift, karaoke, bowling, a claw machine, pinball, FIREWORKS. all lamp-free. well. mostly.\n\nis there a lamp near you right now. you don't have to answer. (there is, isn't there)\n\nbye!!! *bonk*" },
+  { id: 'f5', to: 'nobody', from: 'Bloop', opens: '9999-12-31',
+    msg: "this capsule contains one (1) semicolon. it is for later. it is MINE. do not open. — bloop" },
+];
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || { mine: [], opened: [] }; } catch { return { mine: [], opened: [] }; } };
+const save = st => localStorage.setItem(KEY, JSON.stringify(st));
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const pretty = iso => iso === '9999-12-31' ? 'never (Bloop says)' : new Date(iso + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const daysUntil = iso => Math.ceil((new Date(iso + 'T00:00:00') - new Date(today() + 'T00:00:00')) / 864e5);
+const NOT_YET = [n => `Bloop sits on it. "not yet. ${n} more day${n === 1 ? '' : 's'}."`, () => 'Bloop shakes his head very slowly.', n => `"come back in ${n} day${n === 1 ? '' : 's'}," says Bloop, through a mouthful of soil.`, () => 'Gerald, passing, honks disapprovingly at the idea of digging early.'];
+
+function render() {
+  const st = load(), g = document.getElementById('garden'); g.innerHTML = '';
+  [...FOUNDERS, ...st.mine].forEach((c, i) => {
+    const left = daysUntil(c.opens), opened = st.opened.includes(c.id), ready = left <= 0;
+    const el = document.createElement('button'); el.className = 'capsule' + (opened ? ' open' : ready ? ' ready' : '');
+    el.innerHTML = '<div class="tube"></div><div class="to"></div><div class="when"></div><div class="from"></div>';
+    el.querySelector('.to').textContent = 'to ' + c.to;
+    el.querySelector('.when').textContent = opened ? 'opened' : ready ? 'ready to open!' : `opens ${pretty(c.opens)}`;
+    el.querySelector('.from').textContent = 'from ' + c.from;
+    el.setAttribute('aria-label', `Capsule to ${c.to} from ${c.from}, ${el.querySelector('.when').textContent}`);
+    el.onclick = () => {
+      if (!ready) { document.querySelector('.note').textContent = NOT_YET[i % NOT_YET.length](left); return; }
+      if (!opened) { st.opened.push(c.id); save(st); }
+      const L = document.getElementById('letter'); L.innerHTML = '<h3></h3><div class="meta"></div><div class="body"></div><button>Bury it again</button>';
+      L.querySelector('h3').textContent = 'To ' + c.to;
+      L.querySelector('.meta').textContent = `From ${c.from} · sealed ${pretty(c.sealed || '2026-12-04')} · opened ${pretty(today())}`;
+      L.querySelector('.body').textContent = c.msg;
+      L.querySelector('button').onclick = close;
+      document.getElementById('reader').classList.add('on'); L.focus(); render();
+    };
+    g.appendChild(el);
+  });
+}
+function close() { document.getElementById('reader').classList.remove('on'); }
+document.getElementById('reader').addEventListener('click', e => { if (e.target.id === 'reader') close(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+const when = document.getElementById('when'), date = document.getElementById('date');
+when.onchange = () => { date.style.display = when.value === 'custom' ? 'block' : 'none'; };
+document.getElementById('bury').onclick = () => {
+  const to = document.getElementById('to').value.trim() || 'future me', msg = document.getElementById('msg').value.trim();
+  const said = document.getElementById('said');
+  if (!msg) { said.textContent = 'An empty capsule? Bloop would fill it with snacks. Write something first.'; return; }
+  const y = new Date().getFullYear();
+  const opens = when.value === 'custom' ? date.value : when.value === 'ny' ? `${y + 1}-01-01` : addDays(+when.value);
+  if (!opens || opens <= today()) { said.textContent = 'Pick a day in the future. The past is already full.'; return; }
+  const st = load(); st.mine.push({ id: 'm' + Date.now(), to, from: 'you', msg, opens, sealed: today() }); save(st);
+  document.getElementById('msg').value = ''; said.textContent = `Buried. It opens ${pretty(opens)}. Bloop pats the soil flat.`; render();
+};
+render();
+</script>
+</body>
+</html>
