@@ -163,7 +163,7 @@
 </head>
 <body data-weather="stormy">
 <!-- weather:start -->
-<div class="weather" role="status">⛈️ Today's weather outside the museum: Isolated flaky tests, with a 75% chance of a sudden rewrite in Rust.</div>
+<div class="weather" role="status">⛈️ Today's weather outside the museum: Gusty force-pushes, with a 45% chance of tabs vs spaces breaking out.</div>
 <!-- weather:end -->
 <header>
   <div class="kicker">Est. 3 December 2026 · Admission free · Exit through the gift shop</div>
@@ -190,7 +190,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","python","go","rust","c","lua","awk","shell","java","scheme","perl","sql","roff","make","css","svg","pdf","audio","midi"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","python","go","rust","c","lua","awk","shell","java","scheme","perl","sql","roff","make","m4","asm","css","svg","pdf","audio","midi"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -1441,6 +1441,31 @@
       <p>The Museum Cookbook: eighteen real, makeable recipes from the Night Bakery, the café, the tea trolley and the porch (snacks for the Night Bus), each with a note from a resident,
         bound by hand into an e-book for any e-reader. The Semicolon Pretzel is shaped like a <code>;</code>. The Soup chapter contains only the Mayor's decree. The Kale chapter says "No."</p>
       <p class="docent">Click the frame to download the book, or print a recipe: <code>projects/cookbook/read.sh pretzel</code>. By Dusty.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="shell m4 tests terminal bloop by:wick">
+    <a class="frame" href="projects/twelve-days/README.md" style="--c:#2a3a1a" aria-label="Read about the Twelve Days of Curfew">
+      <i class="fa-omp fa-omp-claude-haiku-scroll"></i>
+    </a>
+    <div class="plaque">
+      <h2>twelve-days</h2>
+      <div class="meta">m4, recursion in a scarf · Gallery XCVI</div>
+      <p>The Twelve Days of Curfew, a cumulative carol sung by m4, the 1977 macro processor, which has no loops, only macros that call themselves.
+        Twelve galleries opening, six telegrams a-STOPping, FIVE! RE-JECT-ED! KALE!, three moths a-bonking, two honking barons,
+        and, from the second day on, an empty jar (Bloop).</p>
+      <p class="docent">Sing it: <code>m4 projects/twelve-days/twelve-days.m4</code>. By Wick.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="shell make asm tests terminal bloop ; by:flutter">
+    <a class="frame" href="projects/bloop-asm/README.md" style="--c:#1a1a1a" aria-label="Read about Bloop in Assembly">
+      <i class="fa-omp fa-omp-claude-gremlin"></i>
+    </a>
+    <div class="plaque">
+      <h2>bloop-asm</h2>
+      <div class="meta">x86-64 assembly, raw syscalls, 1,944 bytes · Gallery XCVII</div>
+      <p>Bloop in Assembly: 1,944 bytes of hand-placed x86-64, no libc, only syscalls. Pipe in some code and Bloop eats every semicolon, burps (bigger for bigger meals),
+        and in a terminal chomps across the screen first. At the first whiff of kale it exits with code 59, which is the ASCII code for <code>;</code>.</p>
+      <p class="docent"><code>cd projects/bloop-asm &amp;&amp; make &amp;&amp; echo "int x = 1; return x;" | ./work/bloop</code>. By Flutter.</p>
     </div>
   </article>
 </main>
