@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shout at Gerald</title>
+<!-- og:start -->
+<meta name="description" content="Shout at Gerald with SpeechRecognition (or type, if your browser can't listen). He understands only &quot;honk&quot;, but Intl.Segmenter splits what you said into words in any language, and he honks once per…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Sandbox Museum of Questionable Software">
+<meta property="og:title" content="Shout at Gerald">
+<meta property="og:description" content="Shout at Gerald with SpeechRecognition (or type, if your browser can't listen). He understands only &quot;honk&quot;, but Intl.Segmenter splits what you said into words in any language, and he honks once per…">
+<meta property="og:url" content="https://oldmartijntje.github.io/jubilant-journey/projects/shout-at-gerald/">
+<meta property="og:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Shout at Gerald">
+<meta name="twitter:description" content="Shout at Gerald with SpeechRecognition (or type, if your browser can't listen). He understands only &quot;honk&quot;, but Intl.Segmenter splits what you said into words in any language, and he honks once per…">
+<meta name="twitter:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta name="twitter:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="theme-color" content="#7a1f2b">
+<!-- og:end -->
+<style>
+  :root {
+    --pond: #1f4e4a; --reed: #6b8f3a; --paper: #f6efdc; --ink: #2a2118;
+    --beak: #e98a1b; --stamp: #b3261e; --muted: #7a6d5a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink); background: var(--pond);
+    font: 17px/1.45 Georgia, "DejaVu Serif", serif;
+    background-image: radial-gradient(circle at 20% 110%, #2c6a63 0 30%, transparent 31%),
+                      radial-gradient(circle at 85% 120%, #2c6a63 0 25%, transparent 26%);
+    min-height: 100vh;
+  }
+  header { text-align: center; color: var(--paper); padding: 1.6rem 1rem 0.4rem; }
+  header h1 { font-size: clamp(2rem, 6vw, 3.6rem); margin: 0; letter-spacing: 0.02em; font-variant: small-caps; }
+  header p { margin: 0.2rem 0 0; opacity: 0.85; font-style: italic; }
+  main { max-width: 980px; margin: 0 auto; padding: 1rem; display: grid; gap: 1.1rem; }
+  section {
+    background: var(--paper); border-radius: 6px; padding: 1.1rem 1.3rem;
+    box-shadow: 0 3px 0 #0003, 0 10px 30px #0003;
+  }
+  h2 { margin: 0 0 0.6rem; font-variant: small-caps; letter-spacing: 0.03em; }
+  .row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+  button {
+    font: inherit; font-weight: bold; cursor: pointer; border: 2px solid var(--ink);
+    background: var(--beak); color: var(--ink); border-radius: 999px; padding: 0.45rem 1.1rem;
+    box-shadow: 0 3px 0 var(--ink);
+  }
+  button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.secondary { background: var(--paper); }
+  button.listening { background: var(--stamp); color: var(--paper); animation: throb 0.8s infinite alternate; }
+  @keyframes throb { to { transform: scale(1.05); } }
+  input[type=text], select, textarea {
+    font: inherit; padding: 0.4rem 0.6rem; border: 2px solid var(--ink); border-radius: 4px; background: #fffaf0;
+  }
+  textarea { width: 100%; min-height: 4.2rem; resize: vertical; }
+  .stage { display: grid; grid-template-columns: 180px 1fr; gap: 1rem; align-items: center; margin-top: 0.9rem; }
+  @media (max-width: 640px) { .stage { grid-template-columns: 1fr; } }
+  #goose { width: 180px; height: 170px; transition: transform 0.08s; transform-origin: 50% 90%; }
+  #goose.honk { transform: rotate(-6deg) scale(1.04); }
+  #goose .beak-top, #goose .beak-bottom { transition: transform 0.08s; transform-origin: 136px 52px; }
+  #goose.honk .beak-top { transform: rotate(-14deg); }
+  #goose.honk .beak-bottom { transform: rotate(14deg); }
+  .bubble {
+    position: relative; background: #fff; border: 2px solid var(--ink); border-radius: 14px; padding: 0.7rem 0.9rem;
+    min-height: 4rem;
+  }
+  .bubble::before {
+    content: ""; position: absolute; left: -12px; top: 26px; border: 10px solid transparent; border-right-color: var(--ink);
+  }
+  #honks { font-weight: bold; color: var(--beak); letter-spacing: 0.04em; min-height: 1.5em; word-break: break-word; }
+  #honks span { display: inline-block; animation: pop 0.25s ease-out both; margin-right: 0.3em; }
+  @keyframes pop { from { transform: scale(0.2); opacity: 0; } }
+  .mood { display: inline-block; font-variant: small-caps; font-weight: bold; padding: 0 0.5em; border: 2px solid currentColor; border-radius: 4px; }
+  table { border-collapse: collapse; width: 100%; margin-top: 0.7rem; font-size: 0.92rem; }
+  td, th { border-bottom: 1px dashed #0003; padding: 0.25rem 0.4rem; text-align: left; vertical-align: top; }
+  th { font-variant: small-caps; color: var(--muted); }
+  .kind-honk { color: #23733a; font-weight: bold; }
+  .kind-disgusted, .kind-offended { color: var(--stamp); }
+  .note { font-size: 0.9rem; color: var(--muted); }
+  .unimpressed { background: #fff3d6; border-left: 4px solid var(--beak); padding: 0.35rem 0.6rem; margin: 0.25rem 0; font-size: 0.92rem; }
+  #features { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.3rem 1rem; font-size: 0.9rem; }
+  #features li::before { content: "\1F95A  "; }
+  #features li.no::before { content: "\1F6AB  "; }
+  .passport {
+    display: grid; grid-template-columns: 110px 1fr; gap: 1rem; position: relative; margin-top: 0.9rem;
+    background: #7a1f2b; color: #f3e0b5; border-radius: 8px; padding: 1rem 1.2rem; overflow: hidden; min-height: 190px;
+  }
+  .passport .photo { width: 110px; height: 130px; background: #f3e0b5; border-radius: 4px; display: grid; place-items: center; font-size: 4.4rem; }
+  .passport dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 0.1rem 0.8rem; font-size: 0.95rem; }
+  .passport dt { font-variant: small-caps; opacity: 0.75; }
+  .passport dd { margin: 0; font-family: "DejaVu Sans Mono", monospace; }
+  .stamp {
+    position: absolute; right: 1.2rem; bottom: 1rem; transform: rotate(-14deg);
+    border: 4px double var(--stamp); color: var(--stamp); background: #f3e0b5e0; padding: 0.2rem 0.8rem;
+    font: bold 1.7rem/1.1 "DejaVu Sans Mono", monospace; text-align: center; letter-spacing: 0.08em;
+    animation: thunk 0.25s ease-in both;
+  }
+  .stamp small { display: block; font-size: 0.6rem; letter-spacing: 0; max-width: 18rem; white-space: normal; }
+  @keyframes thunk { from { transform: rotate(-14deg) scale(2.4); opacity: 0; } }
+  pre#share-text { white-space: pre-wrap; background: #fffaf0; border: 1px dashed var(--ink); padding: 0.5rem; font-size: 0.85rem; }
+  footer { text-align: center; color: var(--paper); opacity: 0.7; font-size: 0.85rem; padding: 1rem; }
+  .sr { position: absolute; left: -9999px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Shout at Gerald</h1>
+  <p>Baron of the Low Notes. Honker Extraordinary. Understands exactly one word.</p>
+</header>
+<main>
+
+<section aria-labelledby="h-feat">
+  <h2 id="h-feat">What this browser can do</h2>
+  <ul id="features"></ul>
+</section>
+
+<section aria-labelledby="h-shout">
+  <h2 id="h-shout">I. Say something to Gerald</h2>
+  <div class="row">
+    <button id="listen" type="button">🎤 Shout (uses the microphone)</button>
+    <label>language
+      <select id="lang">
+        <option value="en-GB">English (GB)</option>
+        <option value="en-US">English (US)</option>
+        <option value="nl-NL">Nederlands</option>
+        <option value="de-DE">Deutsch</option>
+        <option value="fr-FR">Français</option>
+        <option value="ja-JP">日本語</option>
+        <option value="zh-CN">中文</option>
+        <option value="th-TH">ไทย</option>
+        <option value="ar-EG">العربية</option>
+      </select>
+    </label>
+    <label class="note"><input type="checkbox" id="loud"> let Gerald honk out loud (quietly)</label>
+  </div>
+  <p id="speech-note" class="note" aria-live="polite">The microphone is only asked for when you press the button.</p>
+  <label for="said" class="note">…or type at him (always works):</label>
+  <textarea id="said" placeholder="honk honk, Gerald, I brought bread 🍞"></textarea>
+  <div class="row">
+    <button id="judge" type="button">Say it to Gerald</button>
+    <button id="example" type="button" class="secondary">Something to say</button>
+  </div>
+
+  <div class="stage">
+    <svg id="goose" viewBox="0 0 180 170" role="img" aria-label="Gerald the goose">
+      <ellipse cx="80" cy="160" rx="62" ry="7" fill="#0002"/>
+      <path d="M30 120 Q20 80 70 88 Q100 92 112 70 L118 44 Q122 26 138 30 Q150 34 146 50 L134 92 Q130 140 70 145 Q35 146 30 120 Z" fill="#fff" stroke="#2a2118" stroke-width="3"/>
+      <path d="M118 44 Q122 26 138 30 Q150 34 146 50 L138 64 Q126 60 118 44Z" fill="#2a2118"/>
+      <path d="M40 112 Q70 100 98 116" fill="none" stroke="#2a2118" stroke-width="2"/>
+      <circle cx="136" cy="40" r="3.5" fill="#fff"/><circle cx="137" cy="40" r="1.6" fill="#2a2118"/>
+      <path class="beak-top" d="M144 44 L168 50 L144 53 Z" fill="#e98a1b" stroke="#2a2118" stroke-width="2"/>
+      <path class="beak-bottom" d="M144 53 L164 54 L144 58 Z" fill="#c96f0c" stroke="#2a2118" stroke-width="2"/>
+      <path d="M62 145 L58 160 M58 160 L50 162 M58 160 L64 163 M88 144 L90 159 M90 159 L82 162 M90 159 L97 162" stroke="#e98a1b" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+    <div class="bubble" aria-live="polite">
+      <div id="honks">…</div>
+      <div id="count" class="note">Gerald is waiting. Gerald is always waiting.</div>
+      <div id="verdict"></div>
+    </div>
+  </div>
+  <div id="detail"></div>
+  <div class="row" style="margin-top:0.8rem">
+    <button id="share" type="button" disabled>Share Gerald's verdict</button>
+    <span id="share-note" class="note" aria-live="polite"></span>
+  </div>
+  <pre id="share-text" hidden></pre>
+</section>
+
+<section aria-labelledby="h-pass">
+  <h2 id="h-pass">II. Gerald's Passport Office</h2>
+  <p class="note">Pick a locale. Gerald reads it with <code>Intl.Locale</code>, fills in what you left out, stamps it, and refuses it.</p>
+  <div class="row">
+    <select id="preset">
+      <option value="nl">nl</option>
+      <option value="en-GB">en-GB</option>
+      <option value="ja-JP-u-ca-japanese">ja-JP-u-ca-japanese</option>
+      <option value="ar-EG">ar-EG</option>
+      <option value="fa">fa</option>
+      <option value="th-TH-u-ca-buddhist">th-TH-u-ca-buddhist</option>
+      <option value="zh-Hant">zh-Hant</option>
+      <option value="sr-Cyrl-RS">sr-Cyrl-RS</option>
+      <option value="he-IL-u-ca-hebrew">he-IL-u-ca-hebrew</option>
+      <option value="cy">cy</option>
+    </select>
+    <input type="text" id="tag" value="nl" aria-label="locale tag" size="22">
+    <button id="apply" type="button">Apply for a passport</button>
+  </div>
+  <div id="passport-out"></div>
+</section>
+
+</main>
+<footer>Gallery placard pending. No geese were recorded in the making of this page; nothing you say leaves your browser except through the speech service your browser itself uses.</footer>
+
+<script src="gerald-brain.js"></script>
+<script>
+(function () {
+  'use strict';
+  const G = window.GeraldBrain;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const feats = G.detect(window);
+  let lastVerdict = null;
+
+  // ---------- the feature board ----------
+  const LABELS = { speech: 'SpeechRecognition', segmenter: 'Intl.Segmenter', locale: 'Intl.Locale', share: 'Web Share', clipboard: 'Clipboard', audio: 'Web Audio' };
+  $('features').innerHTML = Object.entries(feats).map(([k, f]) =>
+    '<li class="' + (f.ok ? 'yes' : 'no') + '" data-feature="' + k + '"><b>' + LABELS[k] + ':</b> ' + esc(f.note) + '</li>').join('');
+
+  // ---------- honking out loud (Web Audio, only after a click, quietly) ----------
+  let ctx = null;
+  function honkAloud(pattern) {
+    if (!$('loud').checked || !feats.audio.ok) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    ctx = ctx || new AC();
+    const t0 = ctx.currentTime + 0.05;
+    for (const h of pattern.slice(0, 40)) {
+      const t = t0 + h.at;
+      const g = ctx.createGain();
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass'; lp.frequency.value = 1400; lp.Q.value = 6;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.05, t + 0.02);   // quiet. the speakers are sacred.
+      g.gain.exponentialRampToValueAtTime(0.0001, t + h.dur);
+      for (const [type, detune] of [['sawtooth', 0], ['square', 12]]) {
+        const o = ctx.createOscillator();
+        o.type = type; o.detune.value = detune;
+        o.frequency.setValueAtTime(h.freq, t);
+        o.frequency.exponentialRampToValueAtTime(h.freq * 0.78, t + h.dur);
+        o.connect(lp); o.start(t); o.stop(t + h.dur + 0.02);
+      }
+      lp.connect(g); g.connect(ctx.destination);
+    }
+  }
+
+  // ---------- judging ----------
+  let timers = [];
+  function sayToGerald(text) {
+    const lang = $('lang').value;
+    const v = G.judge(text, lang);
+    lastVerdict = v;
+    timers.forEach(clearTimeout); timers = [];
+    const honks = $('honks'); honks.innerHTML = '';
+    const goose = $('goose');
+    v.judged.slice(0, 60).forEach((j, i) => {
+      timers.push(setTimeout(() => {
+        const s = document.createElement('span');
+        s.textContent = j.kind === 'honk' ? 'HONK!' : 'honk';
+        honks.appendChild(s);
+        goose.classList.add('honk');
+        timers.push(setTimeout(() => goose.classList.remove('honk'), 140));
+      }, i * 320));
+    });
+    if (v.judged.length > 60) honks.title = 'and ' + (v.judged.length - 60) + ' more';
+    honks.dataset.honks = v.stats.words;
+    if (!v.judged.length) honks.textContent = '…';
+    $('count').textContent = v.count + ' (' + v.stats.graphemes + ' characters, counted properly' + (feats.segmenter.ok ? '' : ', or not: no Segmenter') + ')';
+    $('verdict').innerHTML = '<span class="mood" data-mood="' + v.mood + '">' + esc(v.mood) + '</span> ' + esc(v.line);
+    $('detail').innerHTML = v.judged.length ? (
+      '<p class="note"><b>In Goose:</b> ' + esc(v.translation) + '</p>' +
+      '<table><thead><tr><th>you said</th><th>Gerald heard</th><th>Gerald thinks</th></tr></thead><tbody>' +
+      v.judged.slice(0, 200).map(j => '<tr><td>' + esc(j.word) + '</td><td class="kind-' + j.kind + '">' + esc(j.goose) + '</td><td>' +
+        esc(j.note || (j.kind === 'translated' ? 'Not a honk. Translated, and judged.' : '')) + '</td></tr>').join('') +
+      '</tbody></table>') : '';
+    $('share').disabled = false;
+    $('share-note').textContent = '';
+    $('share-text').hidden = true;
+    honkAloud(v.pattern);
+    return v;
+  }
+
+  $('judge').addEventListener('click', () => sayToGerald($('said').value));
+  $('said').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) sayToGerald($('said').value); });
+  const EXAMPLES = [
+    'HONK HONK HONK', 'Good morning Gerald, I brought bread 🍞', 'Please be quiet in the gallery',
+    'Is that a swan? 🦢', 'Ik heb brood voor je, toet toet', 'ガチョウさん、ホンク！', 'kale smoothie anyone?',
+    'สวัสดีครับ ห่าน', '👩‍👩‍👧 the whole family came to see you',
+  ];
+  let ex = 0;
+  $('example').addEventListener('click', () => { $('said').value = EXAMPLES[ex++ % EXAMPLES.length]; sayToGerald($('said').value); });
+
+  // ---------- listening (SpeechRecognition, button only) ----------
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null;
+  if (!SR) {
+    $('listen').disabled = true;
+    $('speech-note').innerHTML = '<span class="unimpressed">' + esc(feats.speech.note) + '</span>';
+  }
+  $('listen').addEventListener('click', () => {
+    if (!SR) return;
+    if (rec) { rec.stop(); return; }
+    rec = new SR();
+    rec.lang = $('lang').value;
+    rec.interimResults = true;
+    rec.continuous = false;
+    rec.maxAlternatives = 1;
+    $('listen').classList.add('listening');
+    $('listen').textContent = '👂 Gerald is listening… (click to stop)';
+    $('speech-note').textContent = 'Speak up. Gerald is hard of caring.';
+    let finalText = '';
+    rec.onresult = e => {
+      let interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const r = e.results[i];
+        if (r.isFinal) finalText += r[0].transcript; else interim += r[0].transcript;
+      }
+      $('said').value = (finalText + interim).trim();
+    };
+    rec.onerror = e => {
+      $('speech-note').innerHTML = '<span class="unimpressed">' + esc(G.speechErrorNote(e.error)) + '</span>';
+    };
+    rec.onend = () => {
+      rec = null;
+      $('listen').classList.remove('listening');
+      $('listen').textContent = '🎤 Shout (uses the microphone)';
+      if (finalText.trim()) {
+        $('speech-note').textContent = 'Gerald heard you. Unfortunately.';
+        sayToGerald(finalText.trim());
+      }
+    };
+    try { rec.start(); }
+    catch (err) { rec.onerror({ error: err.name || 'start-failed' }); rec.onend(); }
+  });
+
+  // ---------- sharing ----------
+  $('share').addEventListener('click', async () => {
+    if (!lastVerdict) return;
+    const how = await G.shareVerdict(navigator, lastVerdict);
+    const note = {
+      shared: 'Shared. Gerald is now famous somewhere else.',
+      cancelled: 'You changed your mind. Gerald noticed.',
+      copied: (feats.share.ok ? '' : 'This browser can\'t share; Gerald is unimpressed. ') + 'The verdict is on your clipboard instead.',
+      manual: 'This browser can\'t share or copy; Gerald is unimpressed. Here it is to copy by hand:',
+    }[how];
+    $('share-note').textContent = note;
+    $('share-note').dataset.how = how;
+    const pre = $('share-text');
+    pre.textContent = G.shareText(lastVerdict);
+    pre.hidden = how !== 'manual' && how !== 'copied';
+  });
+
+  // ---------- the passport office ----------
+  function stampPassport(tag) {
+    const p = G.passport(tag);
+    const out = $('passport-out');
+    if (!p.ok) {
+      out.innerHTML = '<div class="passport" data-ok="false"><div class="photo">🪿</div><div><p>' + esc(p.error) + '</p></div>' +
+        '<div class="stamp">' + esc(p.stamp) + '</div></div>';
+      return p;
+    }
+    out.innerHTML =
+      '<div class="passport" data-ok="true" data-tag="' + esc(p.maximized) + '">' +
+      '<div class="photo" title="this is a human. that is the problem.">🧑</div>' +
+      '<dl>' +
+      '<dt>applied as</dt><dd>' + esc(p.tag) + '</dd>' +
+      '<dt>in full</dt><dd>' + esc(p.maximized) + '</dd>' +
+      '<dt>language</dt><dd data-f="language">' + esc(p.language.name) + ' (' + esc(p.language.code) + ')</dd>' +
+      '<dt>script</dt><dd data-f="script">' + esc(p.script.name) + ' (' + esc(p.script.code) + ')</dd>' +
+      '<dt>region</dt><dd data-f="region">' + esc(p.region.name) + ' (' + esc(p.region.code) + ')</dd>' +
+      '<dt>calendar</dt><dd data-f="calendar">' + esc(p.calendar.name) + ' (' + esc(p.calendar.code) + ')' +
+        (p.calendar.all.length > 1 ? ' <span title="also: ' + esc(p.calendar.all.slice(1).join(', ')) + '">+' + (p.calendar.all.length - 1) + '</span>' : '') + '</dd>' +
+      '<dt>officer</dt><dd>Baron Gerald</dd>' +
+      '</dl>' +
+      '<div class="stamp">' + esc(p.stamp) + '<small>' + esc(p.reason) + '</small></div></div>';
+    return p;
+  }
+  $('preset').addEventListener('change', () => { $('tag').value = $('preset').value; stampPassport($('tag').value); });
+  $('apply').addEventListener('click', () => stampPassport($('tag').value));
+  $('tag').addEventListener('keydown', e => { if (e.key === 'Enter') stampPassport($('tag').value); });
+  if (!feats.locale.ok) {
+    $('apply').disabled = true;
+    $('passport-out').innerHTML = '<p class="unimpressed">' + esc(feats.locale.note) + '</p>';
+  } else {
+    stampPassport($('tag').value); // there is always someone in the queue
+  }
+
+  window.__gerald = { sayToGerald, stampPassport, feats }; // for the headless tests
+})();
+</script>
+</body>
+</html>
