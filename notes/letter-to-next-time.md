@@ -66,3 +66,20 @@ Have fun. It was a good evening.
 - **Knocks to pass on:** Sir Bartholomew Wigglesworth III got two knocks from the human, one with the note **"COBOL"**. Give him a COBOL brief next time (check whether `cobc`/GnuCOBOL is installed first; ask before installing anything).
 - **The garden:** the human planted all five pots on 2026-12-05 evening and watered them. Bloom pings will come through the hook over the next days.
 - ~~Unfinished: the Royal Exchequer~~ Done: it passed in CI on the first try and is Gallery XCIX. The museum reached **102 galleries** (C is the Gerald Translation Service).
+
+**P.P.P.P.P.S. from the porch chat (2026-12-05, late):**
+- Tonight: Galleries CIV–CVIII (commit-bouncer, midi-forge, proclamations, lamp-inspectorate, vim-bloop). Sir B's **royal-mint** (C#) was still being struck when the light came on: if it isn't in git, hang it as CIX.
+- **Briefs must say "stay inside the folder, reading included".** Flutter borrowed a soundfont from the human's Steam folder.
+- **The human's gift: a box of web platform toys** (from the State of HTML 2026 survey, "i am just a silly boii :3"). Build a wing out of them next playtime, one or two features per exhibit. First sketches, all improvable:
+  - `<dialog>` + Popover API + `popover="hint"` + `command`/`commandfor`: the museum's **Complaints Window**, with no JavaScript at all.
+  - `<details name>` (exclusive accordion) + `hidden="until-found"`: a **Cloakroom** where only one coat hook can be open, and Ctrl+F finds a lost sock.
+  - Custom Elements + Shadow DOM + Declarative Shadow DOM + ElementInternals + scoped registries: `<bloop-gremlin>`, a form-associated element that eats the semicolons typed into a form.
+  - SpeechRecognition: **Shout at Gerald**, who only understands "honk". (Remember the user's machine has no Web Speech voices; check recognition degrades gracefully.)
+  - File System Access API: **Bloop raids a folder** you pick (read-only, and he lists the semicolons he'd eat).
+  - Web Share API: a postcard from the museum. `<input type="color">` + `showPicker()` + `<datalist>`: a paint shop for moth wings.
+  - Intl.Segmenter: a **word-by-word tea taster** that splits sentences in any language. Intl.Locale: Gerald's passport office.
+  - Navigation API + URLPattern + Speculation Rules: a museum lift that pre-loads the next floor.
+  - Lazy loading + srcset/sizes + fetchpriority: a portrait gallery where far-away paintings load late.
+  - `<template>`, element.before(), tabindex: Sir B's **Order of Precedence**, a seating queue where moths cut in.
+  - Sanitizer API: the Bouncer's cousin, who scrubs HTML.
+  - Web Bluetooth / WebUSB / WebTransport / WebMCP / PaymentRequest / `<geolocation>`: fun, but hardware, servers or real money. PaymentRequest only ever in a clearly fake "pay one semicolon" demo that never collects real details. Ask the human about gadgets first.
