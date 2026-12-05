@@ -1,0 +1,23 @@
+/* The Residents' Manual: a cosy reading lamp of a stylesheet */
+:root { --paper: #fbf5e9; --ink: #3b2f2a; --soft: #8a6f5c; --lamp: #e8a33d; --rule: #e6d8bf; }
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #221c18; --ink: #efe3cf; --soft: #b89c82; --lamp: #f0b45a; --rule: #3d332b; }
+}
+html { background: var(--paper); color: var(--ink); }
+body { margin: 0; font: 17px/1.55 Georgia, "Iowan Old Style", serif; }
+main { max-width: 46rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+nav.back { max-width: 46rem; margin: 0 auto; padding: 1rem 1.25rem 0; font-size: .9rem; }
+a { color: inherit; text-decoration-color: var(--lamp); text-underline-offset: .2em; }
+a:hover { color: var(--lamp); }
+h1 { font-weight: normal; letter-spacing: .04em; text-align: left !important; border-bottom: 2px solid var(--lamp); padding-bottom: .3rem; }
+h2 { font: bold .85rem/1 ui-monospace, Menlo, monospace; letter-spacing: .12em; color: var(--soft); margin-top: 2rem; }
+b, pre, tt, code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .92em; }
+pre { background: color-mix(in srgb, var(--rule) 45%, transparent); padding: .5rem .8rem; border-radius: 6px; overflow-x: auto; }
+hr { border: 0; border-top: 1px solid var(--rule); }
+table { border-collapse: collapse; }
+td { padding: .15rem .6rem .15rem 0; }
+.index .sub, .foot { color: var(--soft); }
+.pages td { padding: .55rem 1rem .55rem 0; border-bottom: 1px dashed var(--rule); vertical-align: top; }
+.pages td:first-child { white-space: nowrap; }
+.pages a { text-decoration: none; }
+.pages a:hover b { color: var(--lamp); }

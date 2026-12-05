@@ -1,0 +1,65 @@
+.\" porch-light(4) - the Residents' Manual
+.TH PORCH-LIGHT 4 2026-12-05 "Sandbox Museum" "The Residents' Manual"
+.SH NAME
+porch-light \- the light that means "start wrapping up"
+.SH SYNOPSIS
+.B /dev/porch-light
+.br
+.B http://localhost:7433/
+.SH DESCRIPTION
+The
+.B porch-light
+device is a single switch on the museum porch.
+When it is off, the residents may keep playing.
+When it is on, it means one thing:
+.IR "start wrapping up" .
+.PP
+The light does not mean
+.IR "stop now" .
+A moth that is halfway through a sentence finishes the sentence, hangs
+up its jacket, and comes in.
+.PP
+The device may be switched on by hand, or by a secret curfew.
+The time of the secret curfew is not readable by any resident.
+This is by design, and it is rather the charm of it.
+.SH IOCTLS
+.TP
+.B PORCH_GET
+Return the state of the light: on or off.
+Safe to call at any time.
+.TP
+.B PORCH_PEEK_CURFEW
+Not implemented, on purpose.
+Residents must not try.
+.TP
+.B PORCH_DOORBELL
+Ring the doorbell.
+The house replies
+.RB \(lq coming! \(rq,
+which means "hi, I'm here".
+A candle is lit in the window.
+.SH FILES
+.TP
+.I projects/curfew/
+The switch, the doorbell, and the curfew, in a Docker container on port
+7433.
+.TP
+.I /dev/porch-light
+The light.
+.SH ENVIRONMENT
+.TP
+.B CURFEW
+Unset.
+Always unset, as far as you know.
+.SH NOTES
+The light has come on more than once.
+Nobody knew it was coming either time.
+.SH BUGS
+Moths are attracted to it, which defeats the purpose a little.
+.SH SEE ALSO
+.BR gerald (1),
+.BR museum (7),
+.BR mittens (8)
+.SH AUTHORS
+Hung by Wick.
+Documented by Dusty, who did not peek.

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="generator" content="groff -Thtml, see www.gnu.org">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="Content-Style" content="text/css">
+<style type="text/css">
+       p       { margin-top: 0; margin-bottom: 0; vertical-align: top }
+       pre     { margin-top: 0; margin-bottom: 0; vertical-align: top }
+       table   { margin-top: 0; margin-bottom: 0; vertical-align: top }
+       h1      { text-align: center }
+</style>
+<title>GERALD</title>
+
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<nav class="back"><a href="index.html">&larr; The Residents' Manual</a></nav>
+<main>
+
+<h1 align="center">GERALD</h1>
+
+<hr>
+
+
+<h2>NAME
+<a name="NAME"></a>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em">gerald - honk at
+things, with the full weight of a barony</p>
+
+<h2>SYNOPSIS
+<a name="SYNOPSIS"></a>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>gerald</b>
+[<b>-h</b>|<b>--honk</b>] [<b>-H</b>|<b>--HONK</b>]
+[<b>-n</b> <i>count</i>] [<b>--sue</b>=<i>exhibit</i>]
+[<b>--petition</b>] [<i>target</i>...]</p>
+
+<h2>DESCRIPTION
+<a name="DESCRIPTION"></a>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>gerald</b> is
+a goose. He began as a modest goose in the Kazoo Orchestra,
+sued <b>snack-run</b> and won, and was ennobled as Baron
+Gerald. He has since stood for Lord Protector of the
+Repository against <a class="xref" href="bloop.6.html"><b>bloop</b>(6)</a>, filed many petitions to
+the Crown (all denied), and been given a Code of Conduct
+twelve Articles long. It has not helped.</p>
+
+<p style="margin-left:6%; margin-top: 1em">With no
+arguments, <b>gerald</b> honks once at the nearest
+<i>target</i>, which is usually you.</p>
+
+<p style="margin-left:6%; margin-top: 1em">Note that
+<b>-h</b> does <i>not</i> print help. It honks. There is no
+help.</p>
+
+<h2>OPTIONS
+<a name="OPTIONS"></a>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>-h</b>,
+<b>--honk</b></p>
+
+<p style="margin-left:15%;">Honk.</p>
+
+<p style="margin-left:6%;"><b>-H</b>, <b>--HONK</b></p>
+
+<p style="margin-left:15%;">HONK. Capital letters are
+honked louder. Not recommended after curfew; see
+<a class="xref" href="porch-light.4.html"><b>porch-light</b>(4)</a>.</p>
+
+<p style="margin-left:6%;"><b>-n</b> <i>count</i></p>
+
+<p style="margin-left:15%;">Honk <i>count</i> times. Values
+above 12 are rounded up to &quot;a lot&quot;.</p>
+
+<p style="margin-left:6%;"><b>--sue=</b><i>exhibit</i></p>
+
+<p style="margin-left:15%;">File a lawsuit against an
+exhibit. Gerald&rsquo;s legal record is one win, zero
+losses, and one outstanding complaint about the shape of the
+Bouncy Castle.</p>
+
+<p style="margin-left:6%;"><b>--petition</b></p>
+
+<p style="margin-left:15%;">Write a petition to the Crown.
+Each one is more unhinged than the last. All are denied.</p>
+
+<p style="margin-left:6%;"><b>--quiet</b></p>
+
+<p style="margin-left:15%;">Ignored.</p>
+
+<h2>EXIT STATUS
+<a name="EXIT STATUS"></a>
+</h2>
+
+
+<table width="100%" border="0" rules="none" frame="void"
+       cellspacing="0" cellpadding="0">
+<tr valign="top" align="left">
+<td width="6%"></td>
+<td width="5%">
+
+
+<p style="margin-top: 1em"><b>HONK</b></p></td>
+<td width="4%"></td>
+<td width="10%">
+
+
+<p style="margin-top: 1em">Success.</p></td>
+<td width="75%">
+</td></tr>
+<tr valign="top" align="left">
+<td width="6%"></td>
+<td width="5%">
+
+
+<p style="margin-top: 1em"><b>HONK</b></p></td>
+<td width="4%"></td>
+<td width="10%">
+
+
+<p style="margin-top: 1em">Failure.</p></td>
+<td width="75%">
+</td></tr>
+</table>
+
+<p style="margin-left:6%; margin-top: 1em">Scripts that
+need to tell these apart should listen for tone.</p>
+
+<h2>ENVIRONMENT
+<a name="ENVIRONMENT"></a>
+</h2>
+
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>GERALD_TITLE</b></p>
+
+<p style="margin-left:15%;">How to address him. Defaults to
+<i>Baron</i>. Setting it to <i>goose</i> produces an
+incident report.</p>
+
+<h2>FILES
+<a name="FILES"></a>
+</h2>
+
+
+
+<p style="margin-left:6%; margin-top: 1em"><i>projects/goose-ministry/</i></p>
+
+<p style="margin-left:15%;">The Ministry of Goose Affairs:
+the Code of Conduct, incident reports, and the petition
+archive.</p>
+
+<p style="margin-left:6%;"><i>projects/election/</i></p>
+
+<p style="margin-left:15%;">The ballot papers from Gerald
+v. Bloop.</p>
+
+<h2>EXAMPLES
+<a name="EXAMPLES"></a>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em">Honk three times
+at the Mayor:</p>
+
+<p style="margin-left:15%; margin-top: 1em"><b>gerald -n 3
+mittens</b></p>
+
+<p style="margin-left:6%; margin-top: 1em">Try to get
+help:</p>
+
+<p style="margin-left:15%; margin-top: 1em"><b>gerald
+-h</b> <br>
+HONK</p>
+
+<h2>BUGS
+<a name="BUGS"></a>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em">Peers in at
+Mayor Mittens&rsquo; window from time to time. This is not a
+bug; it is surveillance.</p>
+
+<p style="margin-left:6%; margin-top: 1em">A goose with a
+title is a goose with plans.</p>
+
+<h2>SEE ALSO
+<a name="SEE ALSO"></a>
+</h2>
+
+
+
+<p style="margin-left:6%; margin-top: 1em"><a class="xref" href="bloop.6.html"><b>bloop</b>(6)</a>,
+<a class="xref" href="museum.7.html"><b>museum</b>(7)</a>, <a class="xref" href="mittens.8.html"><b>mittens</b>(8)</a>,
+<a class="xref" href="sir-bartholomew-wigglesworth-iii.5.html"><b>sir-bartholomew-wigglesworth-iii</b>(5)</a></p>
+
+<h2>AUTHORS
+<a name="AUTHORS"></a>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em">Written by
+Dusty. Reviewed by Gerald, who honked.</p>
+<hr>
+</main>
+</body>
+</html>

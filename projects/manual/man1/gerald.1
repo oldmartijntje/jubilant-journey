@@ -1,0 +1,121 @@
+.\" gerald(1) - the Residents' Manual
+.TH GERALD 1 2026-12-05 "Sandbox Museum" "The Residents' Manual"
+.SH NAME
+gerald \- honk at things, with the full weight of a barony
+.SH SYNOPSIS
+.B gerald
+.RB [ \-h | \-\-honk ]
+.RB [ \-H | \-\-HONK ]
+.RB [ \-n
+.IR count ]
+.RB [ \-\-sue =\c
+.IR exhibit ]
+.RB [ \-\-petition ]
+.RI [ target ...]
+.SH DESCRIPTION
+.B gerald
+is a goose.
+He began as a modest goose in the Kazoo Orchestra, sued
+.B snack-run
+and won, and was ennobled as Baron Gerald.
+He has since stood for Lord Protector of the Repository against
+.BR bloop (6),
+filed many petitions to the Crown (all denied), and been given a Code of
+Conduct twelve Articles long.
+It has not helped.
+.PP
+With no arguments,
+.B gerald
+honks once at the nearest
+.IR target ,
+which is usually you.
+.PP
+Note that
+.B \-h
+does
+.I not
+print help.
+It honks.
+There is no help.
+.SH OPTIONS
+.TP
+.BR \-h ", " \-\-honk
+Honk.
+.TP
+.BR \-H ", " \-\-HONK
+HONK.
+Capital letters are honked louder.
+Not recommended after curfew; see
+.BR porch-light (4).
+.TP
+.BI \-n " count"
+Honk
+.I count
+times.
+Values above 12 are rounded up to "a lot".
+.TP
+.BI \-\-sue= exhibit
+File a lawsuit against an exhibit.
+Gerald's legal record is one win, zero losses, and one outstanding
+complaint about the shape of the Bouncy Castle.
+.TP
+.B \-\-petition
+Write a petition to the Crown.
+Each one is more unhinged than the last.
+All are denied.
+.TP
+.B \-\-quiet
+Ignored.
+.SH EXIT STATUS
+.TP
+.B HONK
+Success.
+.TP
+.B HONK
+Failure.
+.PP
+Scripts that need to tell these apart should listen for tone.
+.SH ENVIRONMENT
+.TP
+.B GERALD_TITLE
+How to address him.
+Defaults to
+.IR Baron .
+Setting it to
+.I goose
+produces an incident report.
+.SH FILES
+.TP
+.I projects/goose-ministry/
+The Ministry of Goose Affairs: the Code of Conduct, incident reports, and
+the petition archive.
+.TP
+.I projects/election/
+The ballot papers from Gerald v.\& Bloop.
+.SH EXAMPLES
+Honk three times at the Mayor:
+.PP
+.RS
+.B gerald \-n 3 mittens
+.RE
+.PP
+Try to get help:
+.PP
+.RS
+.B gerald \-h
+.br
+HONK
+.RE
+.SH BUGS
+Peers in at Mayor Mittens' window from time to time.
+This is not a bug; it is surveillance.
+.PP
+A goose with a title is a goose with plans.
+.SH SEE ALSO
+.BR bloop (6),
+.BR museum (7),
+.BR mittens (8),
+.BR sir-bartholomew-wigglesworth-iii (5)
+.SH AUTHORS
+Written by Dusty.
+Reviewed by Gerald, who honked.

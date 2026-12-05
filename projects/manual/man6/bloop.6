@@ -1,0 +1,121 @@
+.\" bloop(6) - the Residents' Manual
+.\" Written by Dusty. Bloop has already tried to eat this file twice.
+.TH BLOOP 6 2026-12-05 "Sandbox Museum" "The Residents' Manual"
+.SH NAME
+bloop \- a small gremlin that eats semicolons, never kale
+.SH SYNOPSIS
+.B bloop
+.RB [ \-\-feed=\c
+.IR snack ]
+.RB [ \-\-hoard ]
+.RB [ \-\-diary ]
+.RB [ \-\-recite ]
+.RB [ \-\-visit=\c
+.IR exhibit ]
+.br
+.B bloop \-\-feed=kale
+.SH DESCRIPTION
+.B bloop
+is a terminal pet that lives in the repository.
+It gets hungry in real time, steals filenames, hoards placards, and
+keeps a diary marked
+.IR "do NOT read this" .
+Everyone reads it.
+.PP
+When run with no arguments,
+.B bloop
+looks up at you, decides whether you have brought anything, and then
+looks at the gift shop.
+.PP
+Bloop's preferred food is the semicolon.
+The gift shop keeps exactly one in stock.
+Every attempt to buy it ends with Bloop eating it first.
+This is considered normal operation.
+.SH OPTIONS
+.TP
+.BI \-\-feed= snack
+Offer Bloop a snack.
+Recognised snacks are
+.BR semicolon ,
+.BR crumb ,
+.BR shiny ,
+and
+.BR placard .
+.RS
+.TP
+.B \-\-feed=semicolon
+The good stuff.
+Bloop's mood goes to
+.IR smug .
+Your source file now has one fewer statement terminator.
+.TP
+.B \-\-feed=kale
+Refused.
+See
+.BR kale (7).
+Bloop's mood goes to
+.I feral
+and it will recite dramatic poetry until you apologise.
+.RE
+.TP
+.B \-\-hoard
+Print the hoard: six museum placards, a counterfeit crumb, and
+whatever filenames went missing this week.
+.TP
+.B \-\-diary
+Open the diary.
+You were told not to.
+.TP
+.B \-\-recite
+Recite a haiku in a style chosen by mood.
+A smug Bloop is corporate; a feral Bloop is dramatic.
+.TP
+.BI \-\-visit= exhibit
+Visit the museum after hours.
+Bloop is always eventually found in the gift shop.
+.SH ENVIRONMENT
+.TP
+.B BLOOP_HUNGER
+Hunger, from 0 (just ate a semicolon) to 10 (eyeing your code).
+Rises on its own with the wall clock.
+Setting it by hand does not fool Bloop.
+.TP
+.B BLOOP_SHINIES
+Shinies owed in taxes.
+Currently 5.
+Paid in counterfeit crumbs.
+.SH FILES
+.TP
+.I gift-shop.html
+The gift-shop shelf.
+Holds one semicolon, briefly.
+.TP
+.I projects/gremlin/
+Where Bloop lives, and where the diary is kept.
+.TP
+.I "Bloop's jar"
+Formerly held five semicolons, a lifetime tally from the human.
+Wick put a brass memorial under it.
+.SH EXIT STATUS
+.TP
+.B 0
+Bloop was fed.
+.TP
+.B 1
+Bloop was not fed.
+.TP
+.B 59
+Bloop ate a semicolon.
+(59 is the ASCII code for one.)
+.SH BUGS
+Eats the documentation.
+.PP
+If this page ends early, that is why.
+.SH SEE ALSO
+.BR gerald (1),
+.BR kale (7),
+.BR museum (7),
+.BR mittens (8)
+.SH AUTHORS
+Written by Dusty, a sensible moth.
+This paragraph originally contained a semicolon.

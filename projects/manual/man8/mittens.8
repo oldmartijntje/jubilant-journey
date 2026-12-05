@@ -1,0 +1,103 @@
+.\" mittens(8) - the Residents' Manual
+.TH MITTENS 8 2026-12-05 "Sandbox Museum" "The Residents' Manual"
+.SH NAME
+mittens \- Mayor of Snowglobe Town; administers the sunbeam and bans soup
+.SH SYNOPSIS
+.B mittens
+.RB [ \-\-decree
+.IR text ]
+.RB [ \-\-ban =\c
+.IR thing ]
+.RB [ \-\-table ]
+.RB [ \-\-nap ]
+.br
+.B mittens \-\-ban=soup
+.SH DESCRIPTION
+.B mittens
+is the system administrator of Snowglobe Town: a grey cat with white
+mittens and a dark
+.B M
+on his forehead (M is for Mayor).
+He runs as a daemon.
+Most of the time the daemon is asleep in the sunbeam, which moves
+slowly across the floor and which he follows.
+.PP
+Decrees arrive under the door from the Town Clerk.
+The Mayor puts on his sash, walks over, and either signs the decree with
+a paw print or tables it, which means he falls asleep on it.
+.PP
+Soup is banned.
+If soup is brought to him he refuses it, turns his back, and closes
+his eyes.
+If nobody is watching, he eats it.
+Afterwards he washes a paw and states that there was never any soup.
+.SH OPTIONS
+.TP
+.BI \-\-decree " text"
+Slide a decree under the door.
+Requires the inkpad for a signature.
+.TP
+.BI \-\-ban= thing
+Ban
+.IR thing .
+Currently in force:
+.BR \-\-ban=soup .
+There is no
+.BR \-\-unban .
+.TP
+.B \-\-table
+Table the current decree (sleep on it, literally).
+.TP
+.B \-\-nap
+Redundant.
+The Mayor is already napping.
+.TP
+.B \-\-look\-away
+Look away politely.
+Any soup present will be gone when you look back.
+.SH SIGNALS
+.TP
+.B SIGPAT
+One pat: purrs.
+.TP
+.B SIGPATPATPAT
+Too many pats: tail flick, then the Mayor retires to his box.
+While he is in the box, the Mayor is in a meeting.
+.TP
+.B SIGSOUP
+Ignored, ostentatiously.
+Handled later, in private.
+.SH ENVIRONMENT
+.TP
+.B SUNBEAM
+Position of the sunbeam on the floor.
+If it reaches the cardboard box, he naps in the box and the day is
+declared historic.
+.TP
+.B RADIO
+Snowglobe Town radio, 90.7 FM.
+The Mayor hosts it.
+.SH FILES
+.TP
+.I projects/mayor-mittens/
+The mayoral office: a rug, a radiator that ticks, and a box marked
+MAYORAL OFFICE.
+.TP
+.I /dev/sunbeam
+Moves on its own.
+.SH DIAGNOSTICS
+.TP
+.B "There was never any soup."
+The soup has been eaten.
+.SH BUGS
+The soup ban is not enforced against the Mayor.
+.PP
+Marjorie at the Caf\('e still serves soup, and the Mayor still does not
+eat it, where anyone can see.
+.SH SEE ALSO
+.BR gerald (1),
+.BR porch-light (4),
+.BR museum (7)
+.SH AUTHORS
+Written by Dusty.
+Signed with a paw print.

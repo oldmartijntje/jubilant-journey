@@ -1,0 +1,85 @@
+.\" sir-bartholomew-wigglesworth-iii(5) - the Residents' Manual
+.TH SIR-BARTHOLOMEW-WIGGLESWORTH-III 5 2026-12-05 "Sandbox Museum" "The Residents' Manual"
+.SH NAME
+sir-bartholomew-wigglesworth-iii \- format of the correct form of address
+.SH SYNOPSIS
+.B Sir Bartholomew Wigglesworth III
+.SH DESCRIPTION
+This page describes the one valid way to address the moth known as
+.BR "Sir Bartholomew Wigglesworth III" .
+.PP
+A form of address is a single line of text.
+It is valid if and only if it matches, exactly:
+.PP
+.RS
+.B Sir Bartholomew Wigglesworth III
+.RE
+.PP
+The human promised never to shorten his name.
+Implementations must hold them to it.
+.SH FORMAT
+The line consists of four fields, separated by single spaces.
+All four are required, and they must appear in this order.
+.TP
+.B Sir
+The honorific.
+Case-sensitive.
+.RB \(lq sir \(rq
+is a parse error.
+.TP
+.B Bartholomew
+The given name.
+Never
+.RB \(lq Bart \(rq.
+Never
+.RB \(lq Barty \(rq.
+.TP
+.B Wigglesworth
+The family name.
+Has not been, and will never be, abbreviated.
+.TP
+.B III
+The regnal number, in Roman numerals.
+Nobody asked for the
+.BR III .
+He has never once explained it, and he never shall.
+Readers must not ask.
+.SH EXAMPLES
+Valid:
+.PP
+.RS
+.nf
+Sir Bartholomew Wigglesworth III
+.fi
+.RE
+.PP
+Invalid, with the error a conforming reader must give:
+.PP
+.RS
+.nf
+Bart                       fatal: unbecoming
+Sir Bart                   fatal: half a name is no name
+Bartholomew Wigglesworth   fatal: missing honorific and regnal number
+Sir B. W. III              fatal: initials are for monograms
+Sir Bartholomew W. 3       fatal: Arabic numerals in a peerage
+.fi
+.RE
+.SH NOTES
+His commits once scored 92/100 with the Sommelier, the best of the night.
+This is not part of the format.
+It is mentioned because it is relevant.
+.PP
+A gentleman does not leave a sonnet at the thirteenth line.
+.SH BUGS
+The name does not fit in an 80-column page header, so
+.BR groff (1)
+shortens it to
+.BR SIR\-BARTHOL...ESWORTH\-III .
+This is the page header's fault.
+A complaint has been sent to the Lord Chamberlain.
+.SH SEE ALSO
+.BR gerald (1),
+.BR museum (7)
+.SH AUTHORS
+Written by Dusty, who has always called him by his full name, and who
+had this page proofread by the Lord Chamberlain for posture.

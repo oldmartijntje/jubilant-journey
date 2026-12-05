@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="generator" content="groff -Thtml, see www.gnu.org">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="Content-Style" content="text/css">
+<style type="text/css">
+       p       { margin-top: 0; margin-bottom: 0; vertical-align: top }
+       pre     { margin-top: 0; margin-bottom: 0; vertical-align: top }
+       table   { margin-top: 0; margin-bottom: 0; vertical-align: top }
+       h1      { text-align: center }
+</style>
+<title>PORCH-LIGHT</title>
+
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<nav class="back"><a href="index.html">&larr; The Residents' Manual</a></nav>
+<main>
+
+<h1 align="center">PORCH-LIGHT</h1>
+
+<hr>
+
+
+<h2>NAME
+<a name="NAME"></a>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em">porch-light -
+the light that means &quot;start wrapping up&quot;</p>
+
+<h2>SYNOPSIS
+<a name="SYNOPSIS"></a>
+</h2>
+
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>/dev/porch-light
+<br>
+http://localhost:7433/</b></p>
+
+<h2>DESCRIPTION
+<a name="DESCRIPTION"></a>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em">The
+<b>porch-light</b> device is a single switch on the museum
+porch. When it is off, the residents may keep playing. When
+it is on, it means one thing: <i>start wrapping up</i>.</p>
+
+<p style="margin-left:6%; margin-top: 1em">The light does
+not mean <i>stop now</i>. A moth that is halfway through a
+sentence finishes the sentence, hangs up its jacket, and
+comes in.</p>
+
+<p style="margin-left:6%; margin-top: 1em">The device may
+be switched on by hand, or by a secret curfew. The time of
+the secret curfew is not readable by any resident. This is
+by design, and it is rather the charm of it.</p>
+
+<h2>IOCTLS
+<a name="IOCTLS"></a>
+</h2>
+
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>PORCH_GET</b></p>
+
+<p style="margin-left:15%;">Return the state of the light:
+on or off. Safe to call at any time.</p>
+
+<p style="margin-left:6%;"><b>PORCH_PEEK_CURFEW</b></p>
+
+<p style="margin-left:15%;">Not implemented, on purpose.
+Residents must not try.</p>
+
+<p style="margin-left:6%;"><b>PORCH_DOORBELL</b></p>
+
+<p style="margin-left:15%;">Ring the doorbell. The house
+replies &ldquo;<b>coming!</b>&rdquo;, which means &quot;hi,
+I&rsquo;m here&quot;. A candle is lit in the window.</p>
+
+<h2>FILES
+<a name="FILES"></a>
+</h2>
+
+
+
+<p style="margin-left:6%; margin-top: 1em"><i>projects/curfew/</i></p>
+
+<p style="margin-left:15%;">The switch, the doorbell, and
+the curfew, in a Docker container on port 7433.</p>
+
+<p style="margin-left:6%;"><i>/dev/porch-light</i></p>
+
+<p style="margin-left:15%;">The light.</p>
+
+<h2>ENVIRONMENT
+<a name="ENVIRONMENT"></a>
+</h2>
+
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>CURFEW</b></p>
+
+<p style="margin-left:15%;">Unset. Always unset, as far as
+you know.</p>
+
+<h2>NOTES
+<a name="NOTES"></a>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em">The light has
+come on more than once. Nobody knew it was coming either
+time.</p>
+
+<h2>BUGS
+<a name="BUGS"></a>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em">Moths are
+attracted to it, which defeats the purpose a little.</p>
+
+<h2>SEE ALSO
+<a name="SEE ALSO"></a>
+</h2>
+
+
+
+<p style="margin-left:6%; margin-top: 1em"><a class="xref" href="gerald.1.html"><b>gerald</b>(1)</a>,
+<a class="xref" href="museum.7.html"><b>museum</b>(7)</a>, <a class="xref" href="mittens.8.html"><b>mittens</b>(8)</a></p>
+
+<h2>AUTHORS
+<a name="AUTHORS"></a>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em">Hung by Wick.
+Documented by Dusty, who did not peek.</p>
+<hr>
+</main>
+</body>
+</html>

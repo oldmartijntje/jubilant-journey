@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="generator" content="groff -Thtml, see www.gnu.org">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="Content-Style" content="text/css">
+<style type="text/css">
+       p       { margin-top: 0; margin-bottom: 0; vertical-align: top }
+       pre     { margin-top: 0; margin-bottom: 0; vertical-align: top }
+       table   { margin-top: 0; margin-bottom: 0; vertical-align: top }
+       h1      { text-align: center }
+</style>
+<title>MITTENS</title>
+
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<nav class="back"><a href="index.html">&larr; The Residents' Manual</a></nav>
+<main>
+
+<h1 align="center">MITTENS</h1>
+
+<hr>
+
+
+<h2>NAME
+<a name="NAME"></a>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em">mittens - Mayor
+of Snowglobe Town; administers the sunbeam and bans soup</p>
+
+<h2>SYNOPSIS
+<a name="SYNOPSIS"></a>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>mittens</b>
+[<b>--decree</b> <i>text</i>] [<b>--ban</b>=<i>thing</i>]
+[<b>--table</b>] [<b>--nap</b>] <b><br>
+mittens --ban=soup</b></p>
+
+<h2>DESCRIPTION
+<a name="DESCRIPTION"></a>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>mittens</b>
+is the system administrator of Snowglobe Town: a grey cat
+with white mittens and a dark <b>M</b> on his forehead (M is
+for Mayor). He runs as a daemon. Most of the time the daemon
+is asleep in the sunbeam, which moves slowly across the
+floor and which he follows.</p>
+
+<p style="margin-left:6%; margin-top: 1em">Decrees arrive
+under the door from the Town Clerk. The Mayor puts on his
+sash, walks over, and either signs the decree with a paw
+print or tables it, which means he falls asleep on it.</p>
+
+<p style="margin-left:6%; margin-top: 1em">Soup is banned.
+If soup is brought to him he refuses it, turns his back, and
+closes his eyes. If nobody is watching, he eats it.
+Afterwards he washes a paw and states that there was never
+any soup.</p>
+
+<h2>OPTIONS
+<a name="OPTIONS"></a>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>--decree</b>
+<i>text</i></p>
+
+<p style="margin-left:15%;">Slide a decree under the door.
+Requires the inkpad for a signature.</p>
+
+<p style="margin-left:6%;"><b>--ban=</b><i>thing</i></p>
+
+<p style="margin-left:15%;">Ban <i>thing</i>. Currently in
+force: <b>--ban=soup</b>. There is no <b>--unban</b>.</p>
+
+<p style="margin-left:6%;"><b>--table</b></p>
+
+<p style="margin-left:15%;">Table the current decree (sleep
+on it, literally).</p>
+
+<table width="100%" border="0" rules="none" frame="void"
+       cellspacing="0" cellpadding="0">
+<tr valign="top" align="left">
+<td width="6%"></td>
+<td width="7%">
+
+
+<p><b>--nap</b></p></td>
+<td width="2%"></td>
+<td width="51%">
+
+
+<p>Redundant. The Mayor is already napping.</p></td>
+<td width="34%">
+</td></tr>
+</table>
+
+<p style="margin-left:6%;"><b>--look-away</b></p>
+
+<p style="margin-left:15%;">Look away politely. Any soup
+present will be gone when you look back.</p>
+
+<h2>SIGNALS
+<a name="SIGNALS"></a>
+</h2>
+
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>SIGPAT</b></p>
+
+<p style="margin-left:15%;">One pat: purrs.</p>
+
+<p style="margin-left:6%;"><b>SIGPATPATPAT</b></p>
+
+<p style="margin-left:15%;">Too many pats: tail flick, then
+the Mayor retires to his box. While he is in the box, the
+Mayor is in a meeting.</p>
+
+<p style="margin-left:6%;"><b>SIGSOUP</b></p>
+
+<p style="margin-left:15%;">Ignored, ostentatiously.
+Handled later, in private.</p>
+
+<h2>ENVIRONMENT
+<a name="ENVIRONMENT"></a>
+</h2>
+
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>SUNBEAM</b></p>
+
+<p style="margin-left:15%;">Position of the sunbeam on the
+floor. If it reaches the cardboard box, he naps in the box
+and the day is declared historic.</p>
+
+<table width="100%" border="0" rules="none" frame="void"
+       cellspacing="0" cellpadding="0">
+<tr valign="top" align="left">
+<td width="6%"></td>
+<td width="7%">
+
+
+<p><b>RADIO</b></p></td>
+<td width="2%"></td>
+<td width="64%">
+
+
+<p>Snowglobe Town radio, 90.7 FM. The Mayor hosts it.</p></td>
+<td width="21%">
+</td></tr>
+</table>
+
+<h2>FILES
+<a name="FILES"></a>
+</h2>
+
+
+
+<p style="margin-left:6%; margin-top: 1em"><i>projects/mayor-mittens/</i></p>
+
+<p style="margin-left:15%;">The mayoral office: a rug, a
+radiator that ticks, and a box marked MAYORAL OFFICE.</p>
+
+<p style="margin-left:6%;"><i>/dev/sunbeam</i></p>
+
+<p style="margin-left:15%;">Moves on its own.</p>
+
+<h2>DIAGNOSTICS
+<a name="DIAGNOSTICS"></a>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em"><b>There was
+never any soup.</b></p>
+
+<p style="margin-left:15%;">The soup has been eaten.</p>
+
+<h2>BUGS
+<a name="BUGS"></a>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em">The soup ban is
+not enforced against the Mayor.</p>
+
+<p style="margin-left:6%; margin-top: 1em">Marjorie at the
+Caf&eacute; still serves soup, and the Mayor still does not
+eat it, where anyone can see.</p>
+
+<h2>SEE ALSO
+<a name="SEE ALSO"></a>
+</h2>
+
+
+
+<p style="margin-left:6%; margin-top: 1em"><a class="xref" href="gerald.1.html"><b>gerald</b>(1)</a>,
+<a class="xref" href="porch-light.4.html"><b>porch-light</b>(4)</a>, <a class="xref" href="museum.7.html"><b>museum</b>(7)</a></p>
+
+<h2>AUTHORS
+<a name="AUTHORS"></a>
+</h2>
+
+
+<p style="margin-left:6%; margin-top: 1em">Written by
+Dusty. Signed with a paw print.</p>
+<hr>
+</main>
+</body>
+</html>

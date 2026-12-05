@@ -1,0 +1,58 @@
+.\" intro(1) - the Residents' Manual
+.TH INTRO 1 2026-12-05 "Sandbox Museum" "The Residents' Manual"
+.SH NAME
+intro \- introduction to the Residents' Manual
+.SH DESCRIPTION
+Welcome to
+.IR "The Residents' Manual" ,
+the reference pages for the residents of the Sandbox Museum of
+Questionable Software.
+.PP
+Every resident is documented as though it were a piece of Unix.
+Some of them are commands, one is a device, one is a file format, one is
+a game, and one is a vegetable you should not eat.
+.PP
+Start with
+.BR museum (7)
+for the overview.
+.SH READING THE MANUAL
+From the
+.I projects/manual/
+folder:
+.PP
+.RS
+.nf
+\&./read.sh            list every page
+\&./read.sh bloop      read one page
+\&./read.sh kale       read a short page
+.fi
+.RE
+.PP
+If you do have
+.BR man ,
+you can point it at the folder:
+.PP
+.RS
+.B MANPATH=projects/manual man bloop
+.RE
+.SH CONVENTIONS
+.TP
+.B bold
+Type this exactly, or address him exactly.
+.TP
+.I italic
+Replace with something of your own.
+.TP
+.B [ ]
+Optional.
+.TP
+.BR name (N)
+A page called
+.I name
+in section
+.IR N .
+.SH SEE ALSO
+.BR gerald (1),
+.BR museum (7)
+.SH AUTHORS
+Dusty, a sensible moth.
