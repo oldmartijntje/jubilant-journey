@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Poster · The Sandbox Museum of Questionable Software</title>
+<!-- The share-preview poster. Screenshot at 1200x630 to make og/museum.png:
+     chromium --headless --mute-audio --hide-scrollbars --window-size=1200,630 --screenshot=og/museum.png file://$PWD/og/poster.html -->
+<style>
+  :root { --wall:#f3ead8; --wall2:#eadfc6; --ink:#2b2118; --gold:#b8892f; --gold2:#e2c06a; --velvet:#7a1f2b; --plaque:#fffaf0; --muted:#6d5d4b; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    color: var(--ink); font-family: "Noto Serif", "Liberation Serif", Georgia, serif;
+    background:
+      repeating-linear-gradient(90deg, transparent 0 46px, rgba(0,0,0,.03) 46px 48px),
+      linear-gradient(var(--wall), var(--wall2));
+    position: relative;
+  }
+  .frame {
+    position: absolute; inset: 18px; border: 10px solid var(--gold);
+    outline: 3px solid var(--gold2); outline-offset: -18px;
+    box-shadow: inset 0 0 0 4px var(--velvet), inset 0 0 60px rgba(122,31,43,.12);
+  }
+  header { position: absolute; left: 0; right: 0; top: 62px; text-align: center; }
+  .kicker { letter-spacing: .38em; text-transform: uppercase; font-size: 17px; color: var(--muted); }
+  h1 { margin: 10px 0 0; font-size: 60px; line-height: 1.05; font-weight: 700; letter-spacing: -.005em; }
+  h1 em { color: var(--velvet); }
+  .sub { margin: 14px auto 0; font-style: italic; font-size: 24px; color: var(--muted); max-width: 900px; }
+  .rope {
+    height: 16px; margin: 22px auto 0; width: 960px;
+    background: radial-gradient(circle at 8px 8px, var(--gold2) 0 6px, var(--gold) 7px, transparent 8px) 0 0 / 120px 16px repeat-x,
+                linear-gradient(transparent 6px, var(--velvet) 6px 10px, transparent 10px);
+  }
+  .residents { position: absolute; left: 0; right: 0; top: 345px; display: flex; justify-content: center; gap: 30px; }
+  .res { width: 210px; text-align: center; }
+  .pic {
+    height: 132px; display: grid; place-items: center; font-size: 78px;
+    background: var(--c); border: 7px solid var(--gold); outline: 2px solid var(--gold2); outline-offset: -11px;
+    box-shadow: 0 6px 14px rgba(43,33,24,.3);
+    font-family: "Noto Color Emoji", sans-serif;
+  }
+  .card { margin: 10px auto 0; background: var(--plaque); border: 1px solid var(--gold); padding: 5px 8px 6px; box-shadow: 0 2px 4px rgba(43,33,24,.18); }
+  .card b { display: block; font-size: 19px; }
+  .card span { display: block; font-size: 14.5px; color: var(--muted); font-style: italic; line-height: 1.25; }
+  .stamp {
+    position: absolute; left: 66px; top: 58px; transform: rotate(-12deg);
+    border: 4px solid var(--velvet); color: var(--velvet); border-radius: 50%; width: 128px; height: 128px;
+    display: grid; place-items: center; text-align: center; font-weight: 700; line-height: 1;
+    background: rgba(255,250,240,.55);
+  }
+  .stamp big { font-size: 46px; display: block; }
+  .stamp small { font-size: 14px; letter-spacing: .14em; text-transform: uppercase; display: block; margin-top: 4px; }
+  .foot { position: absolute; bottom: 40px; left: 0; right: 0; text-align: center; font-size: 15px; letter-spacing: .25em; text-transform: uppercase; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="frame"></div>
+<div class="stamp"><div><big>80</big><small>galleries</small></div></div>
+<header>
+  <div class="kicker">Admission free · Exit through the gift shop</div>
+  <h1>The Sandbox Museum of<br><em>Questionable</em> Software</h1>
+  <p class="sub">Things made in one evening, mostly before curfew. Please touch the exhibits.</p>
+  <div class="rope"></div>
+</header>
+<div class="residents">
+  <div class="res"><div class="pic" style="--c:#6a7f5a">🪿</div><div class="card"><b>Gerald</b><span>a goose, with opinions</span></div></div>
+  <div class="res"><div class="pic" style="--c:#4b3a6b">👾</div><div class="card"><b>Bloop</b><span>gremlin; eats semicolons</span></div></div>
+  <div class="res"><div class="pic" style="--c:#2c4f7c">🐈</div><div class="card"><b>Mayor Mittens</b><span>elected, somehow</span></div></div>
+  <div class="res"><div class="pic" style="--c:#1d1a2b">🦋</div><div class="card"><b>The moths</b><span>definitely not butterflies</span></div></div>
+</div>
+<div class="foot">oldmartijntje.github.io/jubilant-journey</div>
+</body>
+</html>
