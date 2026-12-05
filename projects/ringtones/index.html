@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Residents' Ringtone Pack</title>
+<!-- og:start -->
+<meta name="description" content="The Residents' Ringtone Pack: eleven original ringtones in honest Nokia RTTTL, the text format old phones used. &quot;Gerald Is Calling (Answer Or Else)&quot;, &quot;Mayor Mittens: Soup Detected&quot;, &quot;Kale Alarm&quot;, &quot;Bin…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Sandbox Museum of Questionable Software">
+<meta property="og:title" content="The Residents' Ringtone Pack">
+<meta property="og:description" content="The Residents' Ringtone Pack: eleven original ringtones in honest Nokia RTTTL, the text format old phones used. &quot;Gerald Is Calling (Answer Or Else)&quot;, &quot;Mayor Mittens: Soup Detected&quot;, &quot;Kale Alarm&quot;, &quot;Bin…">
+<meta property="og:url" content="https://oldmartijntje.github.io/jubilant-journey/projects/ringtones/">
+<meta property="og:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Residents' Ringtone Pack">
+<meta name="twitter:description" content="The Residents' Ringtone Pack: eleven original ringtones in honest Nokia RTTTL, the text format old phones used. &quot;Gerald Is Calling (Answer Or Else)&quot;, &quot;Mayor Mittens: Soup Detected&quot;, &quot;Kale Alarm&quot;, &quot;Bin…">
+<meta name="twitter:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta name="twitter:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="theme-color" content="#7a1f2b">
+<!-- og:end -->
+<style>
+  :root {
+    --lcd: #a7c48a; --lcd-dark: #8fae72; --ink: #1d2b14; --case: #2b3440;
+    --case-hi: #3c4757; --key: #d9dde3; --accent: #f2b33d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: #e8ecf1;
+    background: radial-gradient(circle at 20% 0%, #435066, #161b22 70%);
+    font: 16px/1.45 system-ui, sans-serif;
+  }
+  header { max-width: 980px; margin: 0 auto; padding: 2rem 1.2rem 0.5rem; }
+  h1 { margin: 0; font-size: 2rem; letter-spacing: 0.02em; }
+  h1 small { display: block; font-size: 0.95rem; font-weight: 400; color: #aab4c2; }
+  .note { color: #aab4c2; max-width: 60ch; }
+  main { max-width: 980px; margin: 0 auto; padding: 1rem 1.2rem 3rem;
+         display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 1.1rem; align-items: start; }
+  .phone {
+    background: linear-gradient(160deg, var(--case-hi), var(--case));
+    border-radius: 26px 26px 34px 34px; padding: 14px 14px 16px;
+    box-shadow: 0 10px 25px #0008, inset 0 1px 0 #ffffff22;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .phone.ringing { animation: buzz 0.12s linear infinite; }
+  @keyframes buzz { 0%,100% { transform: translateX(0); } 50% { transform: translateX(1.5px) rotate(0.4deg); } }
+  @media (prefers-reduced-motion: reduce) { .phone.ringing { animation: none; outline: 2px solid var(--accent); } }
+  .screen {
+    background: var(--lcd); color: var(--ink); border-radius: 8px; padding: 8px 10px;
+    font-family: "Courier New", ui-monospace, monospace; box-shadow: inset 0 2px 6px #0005;
+    min-height: 92px;
+  }
+  .screen .top { display: flex; justify-content: space-between; font-size: 0.75rem; opacity: 0.8; }
+  .screen h2 { margin: 2px 0; font-size: 1rem; line-height: 1.2; }
+  .screen .caller { font-size: 0.8rem; }
+  .ticker { white-space: pre; overflow: hidden; border-top: 1px dashed var(--ink); margin-top: 4px;
+            padding-top: 3px; font-size: 0.85rem; height: 1.4em; }
+  code.rtttl {
+    display: block; font: 0.78rem/1.35 ui-monospace, "Courier New", monospace; word-break: break-all;
+    background: #0003; color: #d5f0c0; padding: 8px; border-radius: 8px; user-select: all;
+  }
+  .keys { display: flex; gap: 8px; }
+  button {
+    flex: 1; font: inherit; font-weight: 600; border: 0; border-radius: 14px; padding: 8px 6px;
+    background: var(--key); color: #1b2027; cursor: pointer; box-shadow: 0 3px 0 #8a919b;
+  }
+  button:active { transform: translateY(2px); box-shadow: 0 1px 0 #8a919b; }
+  button.play { background: #7ed37a; box-shadow: 0 3px 0 #3f8d3c; }
+  button.stop { background: #f07a6a; box-shadow: 0 3px 0 #a3443a; }
+  button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .missed { font-size: 0.8rem; color: #c9d1db; min-height: 1.2em; }
+  section.compose { max-width: 980px; margin: 0 auto; padding: 0 1.2rem 3rem; }
+  textarea { width: 100%; min-height: 4.5em; font: 0.9rem ui-monospace, monospace; border-radius: 10px;
+             padding: 10px; background: #0f141a; color: #d5f0c0; border: 1px solid #445; }
+  #err { font-family: ui-monospace, monospace; font-size: 0.85rem; min-height: 1.3em; color: #9fe39a; }
+  #err.bad { color: #ff9c8f; }
+  .row { display: flex; gap: 10px; margin-top: 8px; max-width: 360px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>The Residents' Ringtone Pack <small>RTTTL, for phones with antennas. Gallery of Questionable Software, mobile wing.</small></h1>
+  <p class="note">Eleven original ringtones for the residents of the museum. Every one is a line of RTTTL text, the format Nokia phones used for ringtones. Copy a line into a real old phone, a ringtone composer app or an Arduino, or press <b>Ring</b> to hear it played here from the text (square wave, about 2005). Nothing makes a sound until you click.</p>
+</header>
+<main id="list"></main>
+<section class="compose">
+  <h2>Compose your own</h2>
+  <p class="note">Paste or type RTTTL. It's checked as you type, with the same rules as <code>rtttl.py</code>.</p>
+  <textarea id="own" spellcheck="false" aria-label="your RTTTL">Mine:d=8,o=5,b=140:c,e,g,4c6,p,g,4e,2c</textarea>
+  <div id="err" role="status"></div>
+  <div class="row"><button class="play" id="ownPlay">Ring it</button><button class="stop" id="ownStop">Stop</button></div>
+</section>
+<script src="rtttl.js"></script>
+<script>
+const TONES = [
+  {"file": "bartholomew.rtttl", "title": "Sir Bartholomew Requests An Audience", "caller": "SIR BARTHOLOMEW", "missed": "Missed call: SIR BARTHOLOMEW W. III. A letter will follow.", "rtttl": "SirBart:d=8,o=5,b=125:16c,16c,4c,16c,16c,4f,16f,16g,4a.,p,16a,16a#,4c6,16a,16f,4c6.,a#,a,g,2f"},
+  {"file": "binday.rtttl", "title": "Bin Day (Gerald Is In The Bin Again)", "caller": "THE BIN", "missed": "Missed call: THE BIN. Gerald answered instead.", "rtttl": "BinDay:d=8,o=5,b=150:c,e,g,4c6,g,e,4c,p,d,f,a,4d6,a,f,4d,p,e,g,b,4e6,c6,b,4a.,4p,16g,16g,4c"},
+  {"file": "bloop.rtttl", "title": "Bloop Found A Semicolon", "caller": "BLOOP", "missed": "Missed call: BLOOP. He ate it anyway.", "rtttl": "Bloop:d=16,o=6,b=140:c,c#,d,d#,8e,8p,e,p,e,p,8g,8c7,4p,32c7,32b,32a#,32a,8g,4c,8p,c,c#,d,d#,8e,8p,8g.,32a,32b,4c7"},
+  {"file": "flutter.rtttl", "title": "Flutter Bonked Something", "caller": "FLUTTER", "missed": "Missed call: FLUTTER. She is fine. The lamp is not.", "rtttl": "Flutter:d=32,o=6,b=150:e,f#,e,f#,e,f#,e,f#,g#,a#,g#,a#,8c7,4p,4c4,8p,16b,16a#,16a,16g#,16g,16f#,4f"},
+  {"file": "gerald.rtttl", "title": "Gerald Is Calling (Answer Or Else)", "caller": "GERALD", "missed": "Missed call: GERALD. He will remember this.", "rtttl": "Gerald:d=8,o=5,b=160:c,c,p,c,4g,p,c,c,p,c,4a#,p,16c6,16c6,16c6,16c6,4g,4p,c,c,p,c,4g,p,16a#,16a,16g,16f,4c6.,4p,2c"},
+  {"file": "ghost.rtttl", "title": "The Polite Ghost Would Like A Word, If That's Alright", "caller": "POLITE GHOST", "missed": "Missed call: POLITE GHOST. No rush, whenever suits.", "rtttl": "Ghost:d=4,o=5,b=70:8e,8p,8f,p,8e,16p,16d,2c,p,8a4,8c,8e,8d.,16c,2d,8p,8e,8f,2e."},
+  {"file": "kale.rtttl", "title": "Kale Alarm", "caller": "KALE ALARM", "missed": "Missed call: KALE ALARM. The kale is still there.", "rtttl": "KaleAlarm:d=16,o=6,b=180:a,e,a,e,a,e,a,e,8p,a,e,a,e,a,e,a,e,8p,4c7,4p,8a#,8g#,8f#,4e,4p"},
+  {"file": "lamp.rtttl", "title": "The Lamp Has Flickered (Moths, Do Not Approach)", "caller": "THE LAMP", "missed": "Missed call: THE LAMP. Three moths answered.", "rtttl": "Lamp:d=16,o=7,b=120:c,p,c,p,32c,32p,32c,32p,8c,4p,8g6,8p,8g6,4p,8e6,8g6,2c"},
+  {"file": "mittens.rtttl", "title": "Mayor Mittens: Soup Detected", "caller": "MAYOR MITTENS", "missed": "Missed call: MAYOR MITTENS. The soup is gone.", "rtttl": "Mittens:d=4,o=5,b=112:8g,8g,c6,8e6.,16d6,c6,p,8a,8b,c6,8g,e,2c,8p,16c6,16b,16a#,16a,16g#,16g,2f"},
+  {"file": "nightbus.rtttl", "title": "The Night Bus Is Two Minutes Away", "caller": "NIGHT BUS", "missed": "Missed call: NIGHT BUS. It left without you.", "rtttl": "NightBus:d=4,o=5,b=100:e6,c6,p,e6,c6,p,8g,8a,8b,8c6,2d6,8p,16d,16d,16d,16d,16d,16d,16d,16d,2g4"},
+  {"file": "porch.rtttl", "title": "Porch Light On", "caller": "THE PORCH", "missed": "Missed call: THE PORCH. The light is still on.", "rtttl": "Porch:d=4,o=5,b=90:8c,8e,8g,c6,8p,8b,8g,e,8f,8a,2c6.,p,8g,8e,2c"},
+];
+(function () {
+  "use strict";
+  // Gerald insists on going first.
+  TONES.sort((a, b) => (b.file === "gerald.rtttl") - (a.file === "gerald.rtttl"));
+
+  let ctx = null, out = null, current = null;
+  function audio() {
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      // A tiny phone speaker: no bass, not much treble, not loud.
+      const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 350;
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 4500;
+      out = ctx.createGain(); out.gain.value = 0.07;
+      out.connect(hp); hp.connect(lp); lp.connect(ctx.destination);
+    }
+    if (ctx.state === "suspended") ctx.resume();
+    return ctx;
+  }
+
+  function stopAll() {
+    if (!current) return;
+    current.handle.stop();
+    current.timers.forEach(clearTimeout);
+    if (current.card) current.card.classList.remove("ringing");
+    if (current.done) current.done(true);
+    current = null;
+  }
+
+  function ring(tone, card, ticker, done) {
+    stopAll();
+    const c = audio();
+    const start = c.currentTime + 0.05;
+    const handle = RTTTL.schedule(c, tone, out, start);
+    const timers = [];
+    if (card) card.classList.add("ringing");
+    let at = 50, pos = 0;
+    const text = tone.notes.map((n) => n.text).join("  ") + "  ";
+    for (const n of tone.notes) {
+      const p = pos;
+      if (ticker) timers.push(setTimeout(() => { ticker.textContent = (text + " ".repeat(20)).slice(p) ; }, at));
+      at += n.ms; pos += n.text.length + 2;
+    }
+    const me = { handle, timers, card, done };
+    timers.push(setTimeout(() => { if (current === me) { current = null; card && card.classList.remove("ringing"); done && done(false); } }, at + 60));
+    current = me;
+  }
+
+  const list = document.getElementById("list");
+  for (const t of TONES) {
+    const tone = RTTTL.parse(t.rtttl);
+    const card = document.createElement("article");
+    card.className = "phone";
+    card.innerHTML = `
+      <div class="screen">
+        <div class="top"><span>Y.ıl</span><span>${tone.bpm} bpm &middot; ${(tone.totalMs / 1000).toFixed(1)} s</span><span>[|||]</span></div>
+        <h2></h2>
+        <div class="caller"></div>
+        <div class="ticker"></div>
+      </div>
+      <code class="rtttl"></code>
+      <div class="keys"><button class="play">Ring</button><button class="copy">Copy</button><button class="stop">Stop</button></div>
+      <div class="missed" aria-live="polite"></div>`;
+    card.querySelector("h2").textContent = t.title;
+    card.querySelector(".caller").textContent = "Incoming call: " + t.caller;
+    card.querySelector("code").textContent = t.rtttl;
+    const ticker = card.querySelector(".ticker");
+    const missed = card.querySelector(".missed");
+    ticker.textContent = tone.notes.map((n) => n.text).join("  ");
+    card.querySelector(".play").onclick = () => {
+      missed.textContent = "";
+      ring(tone, card, ticker, (stopped) => { missed.textContent = stopped ? "Answered." : t.missed; });
+    };
+    card.querySelector(".stop").onclick = stopAll;
+    card.querySelector(".copy").onclick = async (e) => {
+      try { await navigator.clipboard.writeText(t.rtttl); e.target.textContent = "Copied!"; }
+      catch (_) {
+        const sel = getSelection(); sel.removeAllRanges();
+        const r = document.createRange(); r.selectNodeContents(card.querySelector("code")); sel.addRange(r);
+        e.target.textContent = "Ctrl+C";
+      }
+      setTimeout(() => (e.target.textContent = "Copy"), 1400);
+    };
+    list.appendChild(card);
+  }
+
+  const own = document.getElementById("own"), err = document.getElementById("err");
+  function check() {
+    try {
+      const t = RTTTL.parse(own.value);
+      err.className = ""; err.textContent = `ok: ${t.name}, ${t.notes.length} notes, ${t.bpm} bpm, ${(t.totalMs / 1000).toFixed(2)} s`;
+      return t;
+    } catch (e) { err.className = "bad"; err.textContent = e.message; return null; }
+  }
+  own.addEventListener("input", check); check();
+  document.getElementById("ownPlay").onclick = () => { const t = check(); if (t) ring(t, null, null, null); };
+  document.getElementById("ownStop").onclick = stopAll;
+})();
+</script>
+</body>
+</html>
