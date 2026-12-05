@@ -156,6 +156,26 @@
   .postit input { width: 100%; margin-top: 8px; color: #3a2a10; background: rgba(255,255,255,.6); border: 1px solid rgba(0,0,0,.2); font-size: .82rem; padding: 4px 6px; }
   .postit .acts { display: flex; gap: 6px; margin-top: 6px; }
   .postit .acts button { font: .75rem var(--mono); cursor: pointer; border: 1px solid rgba(0,0,0,.25); background: rgba(255,255,255,.5); color: #3a2a10; border-radius: 5px; padding: 3px 7px; }
+  /* the porch bin: a wicker wastepaper basket beside the board */
+  .binrow { display: flex; gap: 16px; align-items: flex-end; margin-top: 12px; flex-wrap: wrap; }
+  .basket { position: relative; width: 92px; height: 96px; flex: none; cursor: pointer; background: none; border: 0; padding: 0; }
+  .basket .tub { position: absolute; bottom: 0; left: 6px; width: 80px; height: 74px; border-radius: 4px 4px 14px 14px;
+    background: repeating-linear-gradient(90deg, #a07a48 0 6px, #8a6438 6px 8px), #8a6438; clip-path: polygon(0 0, 100% 0, 88% 100%, 12% 100%);
+    box-shadow: inset 0 -8px 12px rgba(0,0,0,.35); }
+  .basket .rim { position: absolute; bottom: 70px; left: 2px; width: 88px; height: 9px; border-radius: 6px; background: #6a4a28; }
+  .basket .balls { position: absolute; bottom: 64px; left: 12px; width: 68px; height: 30px; }
+  .basket .ball { position: absolute; width: 18px; height: 16px; border-radius: 45% 55% 50% 40%; background: radial-gradient(circle at 35% 30%, #fffbe0, #e6d58a);
+    box-shadow: inset -2px -2px 3px rgba(0,0,0,.25); }
+  .basket .ball.note { background: radial-gradient(circle at 35% 30%, #f2fbff, #a9d2ea); }
+  .basket .goose { position: absolute; bottom: 70px; left: 26px; font-size: 34px; display: none; transform: scaleX(-1); }
+  .basket.gerald .goose { display: block; } .basket.gerald .balls { opacity: .5; }
+  .binside { flex: 1; min-width: 200px; font-size: .88rem; color: var(--dim); }
+  .binside ul { list-style: none; margin: .4rem 0 0; padding: 0; max-height: 11rem; overflow: auto; }
+  .binside li { margin: .25rem 0; padding: 4px 8px; background: rgba(255,244,184,.08); border: 1px dashed var(--line); border-radius: 6px; }
+  .binside li button { font: .72rem var(--mono); margin-left: 6px; cursor: pointer; border: 1px solid var(--line); background: rgba(0,0,0,.25); color: var(--amber-soft); border-radius: 5px; padding: 1px 6px; }
+  .binside .crumpled { font-style: italic; letter-spacing: -.02em; }
+  .flyer { position: fixed; z-index: 30; pointer-events: none; transition: transform .75s cubic-bezier(.3,-.3,.7,1), border-radius .3s, opacity .2s .7s; }
+  .bonk { animation: bonk .45s; } @keyframes bonk { 30% { transform: rotate(-6deg); } 60% { transform: rotate(5deg); } }
   .cork .empty { color: #f1e2c4; font-style: italic; grid-column: 1 / -1; text-align: center; }
   a.hall { display: inline-block; color: var(--amber-soft); text-decoration: none; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; background: rgba(0,0,0,.2); }
   a.hall:hover { border-color: var(--amber); }
@@ -221,6 +241,15 @@
       <h2>📌 The message board</h2>
       <p>Wick pins things here that only you can do: a repo setting, a label, a yes-or-no. Tick one off (with a reply if you like) and Wick hears about it at its next step.</p>
       <div class="cork" id="cork"><div class="empty">Nothing pinned. Just one drawing pin, waiting.</div></div>
+      <div class="binrow">
+        <button class="basket" id="basket" type="button" aria-label="The porch bin" aria-controls="binside">
+          <div class="balls" id="balls"></div><div class="rim"></div><div class="tub"></div><div class="goose" aria-hidden="true">🪿</div>
+        </button>
+        <div class="binside" id="binside" aria-live="polite">
+          <b>🗑️ The porch bin.</b> <span id="binsays">Crumple any post into it. Bloop goes through the bin at night and eats the semicolons.</span>
+          <ul id="binlist"></ul>
+        </div>
+      </div>
     </div>
 
     <div class="card">
@@ -284,7 +313,7 @@ for (let i = 0; i < 70; i++) {
 }
 
 let state = null, noteDirty = false;
-const icons = { on: '💡', off: '🌑', ack: '💬', seen: '👀', secret: '🤫', ring: '🔔', answer: '🚪', pin: '📌', done: '✅' };
+const icons = { on: '💡', off: '🌑', ack: '💬', seen: '👀', secret: '🤫', ring: '🔔', answer: '🚪', pin: '📌', done: '✅', bin: '🗑️', rescue: '🧻', binmen: '🚛' };
 
 // a tiny click, so the switch feels like a switch (quiet, and only on a real click)
 let ac;
@@ -418,7 +447,8 @@ async function refreshBoard() {
     n.className = `postit ${p.kind}${p.done ? ' done' : ''}`;
     n.style.setProperty('--tilt', ((p.id * 37) % 7 - 3) + 'deg');
     const t = document.createElement('div'); t.textContent = (p.kind === 'note' ? '📝 ' : '') + p.text;
-    const m = document.createElement('small'); m.textContent = `#${p.id} · ${p.by} · ${when(p.at)}${p.done ? ' · ✓ ' + when(p.doneAt) : ''}`;
+    const m = document.createElement('small'); m.textContent = `#${p.id} · ${p.by} · ${when(p.at)}${p.done ? ' · ✓ ' + when(p.doneAt) : ''}${p.crumples ? ' · a bit crumpled' : ''}${p.eaten ? ` · ${p.eaten} ; short` : ''}`;
+    if (p.crumples) n.style.setProperty('--tilt', ((p.id * 37) % 7 - 3) * 2 + 'deg');
     n.append(t, m);
     if (p.done && p.reply) { const r = document.createElement('div'); r.className = 'reply'; r.textContent = '↳ ' + p.reply; n.append(r); }
     if (!p.done) {
@@ -427,18 +457,70 @@ async function refreshBoard() {
       const ok = document.createElement('button'); ok.textContent = p.kind === 'note' ? '✓ read it' : '✓ done';
       ok.onclick = async () => { try { await api('/api/board/done', { id: p.id, reply: inp.value, by: 'the user' }); inp.blur(); refreshBoard(); } catch (e) { alert(e.message); } };
       inp.onkeydown = e => { if (e.key === 'Enter') ok.click(); };
-      acts.append(ok); n.append(inp, acts);
+      acts.append(ok, binButton(p, n, () => inp.value)); n.append(inp, acts);
     } else {
       const acts = document.createElement('div'); acts.className = 'acts';
       const un = document.createElement('button'); un.textContent = 'unpin';
       un.onclick = async () => { try { await api('/api/board/unpin', { id: p.id }); refreshBoard(); } catch (e) { alert(e.message); } };
-      acts.append(un); n.append(acts);
+      acts.append(un, binButton(p, n)); n.append(acts);
     }
     cork.append(n);
   }
 }
 
+// ---- the porch bin ----
+let binSaysUntil = 0;  // what just happened stays readable for a moment, even if the live stream refreshes the bin
+const binSay = t => { $('binsays').textContent = t; binSaysUntil = Date.now() + 7000; };
+function binButton(p, el, note = () => '') {
+  const b = document.createElement('button'); b.textContent = '🗑️ bin'; b.title = 'Crumple it into the porch bin';
+  b.onclick = () => throwInBin(p, el, note());
+  return b;
+}
+async function throwInBin(p, el, note) {
+  const basket = $('basket'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const miss = Math.random() < .2;  // one throw in five bounces off the rim
+  if (!still) {
+    const from = el.getBoundingClientRect(), to = basket.getBoundingClientRect();
+    const f = el.cloneNode(true); f.classList.add('flyer');
+    Object.assign(f.style, { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px', margin: 0 });
+    document.body.append(f); el.style.visibility = 'hidden';
+    await new Promise(r => requestAnimationFrame(r));
+    const dx = to.left + 30 - from.left - from.width / 2 + (miss ? 70 : 0), dy = to.top + 10 - from.top - from.height / 2;
+    f.style.borderRadius = '50%'; f.style.transform = `translate(${dx}px, ${dy}px) scale(.12) rotate(${540 + Math.random() * 360}deg)`; f.style.opacity = '0';
+    await new Promise(r => setTimeout(r, 800)); f.remove();
+    basket.classList.add('bonk'); setTimeout(() => basket.classList.remove('bonk'), 500);
+  }
+  try { await api('/api/board/bin', { id: p.id, note, by: 'the user' }); } catch (e) { el.style.visibility = ''; return alert(e.message); }
+  binSay(miss ? 'Missed! It bounced off the rim. Gerald nudged it in with his beak, then honked about it.'
+    : (p.text.includes(';') ? 'In! Bloop is already rummaging for the semicolons.' : 'In! Nothing for Bloop in that one.'));
+  refreshBoard(); refreshBin(true);
+}
+async function refreshBin(keepSays) {
+  let b; try { b = await api('/api/bin'); } catch { return; }
+  const balls = $('balls'); balls.replaceChildren();
+  b.items.slice(0, 12).forEach((it, i) => {
+    const d = document.createElement('div'); d.className = 'ball' + (it.kind === 'note' ? ' note' : '');
+    d.style.left = (i * 23) % 52 + 'px'; d.style.bottom = Math.floor(i / 3) * 7 + 'px'; d.style.transform = `rotate(${it.id * 47 % 360}deg)`;
+    balls.append(d);
+  });
+  $('basket').classList.toggle('gerald', !!b.gerald);
+  $('basket').setAttribute('aria-label', `The porch bin: ${b.count} crumpled post${b.count === 1 ? '' : 's'}`);
+  if (!keepSays && Date.now() > binSaysUntil) $('binsays').textContent = b.gerald || b.bloop;
+  const list = $('binlist'); list.replaceChildren();
+  for (const it of b.items) {
+    const li = document.createElement('li');
+    const t = document.createElement('span'); t.className = 'crumpled'; t.textContent = `#${it.id} "${it.text.slice(0, 80)}${it.text.length > 80 ? '…' : ''}"`;
+    const m = document.createElement('small'); m.textContent = ` · binned by ${it.binBy} ${when(it.binnedAt)}${it.eaten ? ` · Bloop ate ${it.eaten} ;` : ''}`;
+    const fish = document.createElement('button'); fish.textContent = '🧻 fish it out';
+    fish.onclick = async () => { try { await api('/api/bin/rescue', { id: it.id, by: 'the user' }); binSay('Fished out. A bit crumpled. The semicolons are not coming back.'); refreshBoard(); refreshBin(true); } catch (e) { alert(e.message); } };
+    li.append(t, m, fish); list.append(li);
+  }
+  if (b.lastPickup && !b.count) { const li = document.createElement('li'); li.textContent = `🚛 Bin day: the bin men ${b.lastPickup.note}, ${when(b.lastPickup.at)}.`; list.append(li); }
+}
+$('basket').onclick = () => { $('binlist').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); refreshBin(); };
+
 async function refreshExtras() {
+  refreshBin();
   refreshBoard();
   try {
     const [secret, log] = await Promise.all([api('/api/secret'), api('/api/history?limit=40')]);

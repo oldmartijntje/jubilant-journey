@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Tiny CLI for the porch light.  node projects/curfew/curfew.mjs [status|on|off|toggle|ack "msg"|ring ["msg"]|door|log|json|post "msg"|board|knocks]
+// Tiny CLI for the porch light.  node projects/curfew/curfew.mjs [status|on|off|toggle|ack "msg"|ring ["msg"]|door|log|json|post "msg"|board|bin [id ["note"]]|rescue id|knocks]
 // Deliberately has no way to read the secret curfew.
 const BASE = process.env.CURFEW_URL || 'http://localhost:7433';
 const [cmd = 'status', ...rest] = process.argv.slice(2);
@@ -27,6 +27,23 @@ try {
       if (!b.posts.length) console.log('📌 the board is empty. A single drawing pin, waiting.');
       for (const p of b.posts) console.log(`${p.done ? '✅' : p.kind === 'note' ? '📝' : '📌'} #${p.id} ${p.text}${p.reply ? `\n      ↳ "${p.reply}"` : ''}`);
       process.exit(0);
+    }
+    case 'bin': {
+      if (rest[0]) {
+        r = await post('/api/board/bin', { id: Number(rest[0]), by: who, note: rest.slice(1).join(' ') });
+        if (r.ok) { console.log(`🗑️ crumpled #${rest[0]} into the bin. Bloop is already rummaging.`); process.exit(0); }
+        break;
+      }
+      const b = await (await fetch(BASE + '/api/bin')).json();
+      console.log(b.count ? `🗑️ the bin (${b.count} crumpled; collected after ${b.binDays} days)` : '🗑️ the bin is empty. It echoes.');
+      for (const i of b.items) console.log(`  #${i.id} "${i.text}"  (binned by ${i.binBy}${i.binNote ? `: "${i.binNote}"` : ''}${i.crumples > 1 ? `, crumpled ${i.crumples}×` : ''})`);
+      console.log('  ' + b.bloop + (b.gerald ? '\n  ' + b.gerald : ''));
+      process.exit(0);
+    }
+    case 'rescue': {
+      r = await post('/api/bin/rescue', { id: Number(rest[0]), by: who });
+      if (r.ok) { console.log(`🧻 fished #${rest[0]} out of the bin. It's a bit crumpled.`); process.exit(0); }
+      break;
     }
     case 'knocks': {
       const k = await (await fetch(BASE + '/api/knock' + (rest[0] ? '?room=' + encodeURIComponent(rest[0]) : ''))).json();

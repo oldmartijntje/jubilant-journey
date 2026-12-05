@@ -214,3 +214,43 @@ test('the hallway serves rooms but never wanders outside the folder', async () =
   assert.equal((await fetch(base + '/rooms/..%2Fserver')).status, 404);
   assert.equal((await fetch(base + '/rooms/nobody-lives-here')).status, 404);
 });
+
+test('the bin: crumple, Bloop eats the semicolons, the hook hears once, fish it out, Gerald sits at five, bin day', async () => {
+  const p = await post('/api/board', { text: 'Please; pretty please; add a label', by: 'wick' });
+  const id = p.body.id;
+  const b = await post('/api/board/bin', { id, note: 'nah, done it another way', by: 'the user' });
+  assert.equal(b.status, 200);
+  assert.equal(b.body.count, 1);
+  assert.equal(b.body.items[0].text, 'Please pretty please add a label');
+  assert.equal(b.body.items[0].eaten, 2);
+  assert.equal(b.body.items[0].crumples, 1);
+  assert.match(b.body.bloop, /eaten 2 semicolons/);
+  assert.ok(!(await get('/api/board')).body.posts.some(x => x.id === id), 'binned posts leave the board');
+  assert.equal((await post('/api/board/bin', { id })).status, 400, 'cannot bin twice');
+  let s = (await get('/api/curfew')).body;
+  assert.equal(s.board.unreadBins.length, 1);
+  assert.equal(s.board.unreadBins[0].binNote, 'nah, done it another way');
+  await post('/api/bin/read', {});
+  assert.equal((await get('/api/curfew')).body.board.unreadBins.length, 0);
+  // Wick binning his own post is not news to Wick.
+  const mine = await post('/api/board', { text: 'old news', by: 'wick' });
+  await post('/api/board/bin', { id: mine.body.id, by: 'wick' });
+  assert.equal((await get('/api/curfew')).body.board.unreadBins.length, 0);
+  // Fish it out: back on the board, crumpled, semicolons still gone.
+  const r = await post('/api/bin/rescue', { id });
+  assert.equal(r.body.crumples, 1);
+  assert.equal(r.body.text, 'Please pretty please add a label');
+  assert.ok((await get('/api/board')).body.posts.some(x => x.id === id));
+  assert.equal((await post('/api/bin/rescue', { id })).status, 400);
+  // Gerald sits in the bin at five.
+  for (let i = 0; i < 4; i++) { const q = await post('/api/board', { text: 'scrap ' + i }); await post('/api/board/bin', { id: q.body.id }); }
+  const full = (await get('/api/bin')).body;
+  assert.equal(full.count, 5);
+  assert.match(full.gerald, /Gerald is sitting in the bin/);
+  // Bin day: a week later the bin men take everything.
+  advance(7 * 24 * 60 + 1);
+  const empty = (await get('/api/bin')).body;
+  assert.equal(empty.count, 0);
+  assert.equal(empty.gerald, null);
+  assert.match(empty.lastPickup.note, /collected 5 crumpled posts/);
+});

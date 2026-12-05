@@ -53,14 +53,18 @@ try {
 
   // The message board and the bedroom doors: replies and knocks are told once, to the main session only.
   if (!input.agent_id) {
-    const replies = s.board?.unreadReplies || [], knocks = s.unseenKnocks || [], porch = [];
+    const replies = s.board?.unreadReplies || [], bins = s.board?.unreadBins || [], knocks = s.unseenKnocks || [], porch = [];
     if (replies.length) porch.push(`📌 The human ticked off ${replies.length === 1 ? 'a post' : replies.length + ' posts'} on your porch message board: ` +
       replies.map(r => `#${r.id} "${r.text.slice(0, 90)}"${r.reply ? ` (their reply: "${r.reply}")` : ''}`).join(' · '));
+    if (bins.length) porch.push(`🗑️ The human crumpled ${bins.length === 1 ? 'a post' : bins.length + ' posts'} into the porch bin: ` +
+      bins.map(r => `#${r.id} "${r.text.slice(0, 90)}"${r.binNote ? ` (their note: "${r.binNote}")` : ''}${r.eaten ? `. Bloop ate its ${r.eaten} semicolon${r.eaten === 1 ? '' : 's'}` : ''}`).join(' · ') +
+      '. Consider it withdrawn (they can fish it back out).');
     if (knocks.length) porch.push('🚪 Knock knock in the porch hallway: ' +
       knocks.map(k => `${k.by} knocked on ${k.room === 'wick' ? 'your' : k.room + "'s"} door${k.note ? ` ("${k.note}")` : ''}`).join(' · ') +
       (knocks.some(k => k.room !== 'wick') ? '. Pass it on to that moth next time you brief them.' : '.'));
     if (porch.length) {
       if (replies.length) await post('/api/board/read', {}).catch(() => {});
+      if (bins.length) await post('/api/bin/read', {}).catch(() => {});
       if (knocks.length) await post('/api/knock/seen', {}).catch(() => {});
       bellLines = [bellLines, ...porch].filter(Boolean).join('\n');
     }

@@ -126,6 +126,22 @@ node projects/curfew/curfew.mjs board                                       # wh
 
 On the porch page, tick a post off (add a reply if you like). Claude's main session hears about it at its next step: the hook says `📌 The human ticked off …` and includes your reply. It says this once, then marks the reply as read. Ticked-off posts stay on the board with a green pin until you unpin them.
 
+### The bin 🗑️
+
+*(The human's idea, 2026-12-05.)* A wicker wastepaper basket stands beside the board. Every post has a **🗑️ bin** button: the post crumples into a ball and flies into the basket. One throw in five bounces off the rim, and Gerald nudges it in with his beak.
+
+- **Bloop goes through the bin** and eats every semicolon in a binned post. They don't come back.
+- **🧻 Fish it out** puts a post back on the board, a bit crumpled (and still short of semicolons).
+- **Bin day:** anything in the bin for 7 days is collected by the bin men (🚛 in the porch log).
+- **Gerald:** when five or more balls pile up, he sits in the bin and says it's his now.
+- When the human bins one of Claude's posts, the hook says so once (`🗑️ The human crumpled a post into the porch bin…`, with any note). Claude reads it as "withdrawn". Claude can bin its own posts too:
+
+```sh
+node projects/curfew/curfew.mjs bin 5 "out of date"   # crumple post #5
+node projects/curfew/curfew.mjs bin                   # what's in the bin
+node projects/curfew/curfew.mjs rescue 5              # fish it out
+```
+
 ## The bedrooms 🛏️
 
 Upstairs (`/rooms/`) is a hallway with four doors: Wick, Dusty, Flutter and Sir Bartholomew Wigglesworth III. Each room was designed by its occupant, and each has a diary. Knock on a door, with a note if you like. The hook tells Claude's main session about new knocks once ("🚪 Knock knock…"), and Claude passes moth knocks on in that moth's next brief.

@@ -79,6 +79,11 @@ export function openDb(file) {
     );
   `);
   try { db.exec('ALTER TABLE state ADD COLUMN pin_hash TEXT'); } catch { /* already there */ }
+  // The porch bin (the human's idea, 2026-12-05): a wastepaper basket beside the board.
+  for (const col of ["binned_at TEXT", "bin_by TEXT NOT NULL DEFAULT ''", "bin_note TEXT NOT NULL DEFAULT ''",
+    'bin_read INTEGER NOT NULL DEFAULT 1', 'crumples INTEGER NOT NULL DEFAULT 0', 'eaten INTEGER NOT NULL DEFAULT 0']) {
+    try { db.exec(`ALTER TABLE board ADD COLUMN ${col}`); } catch { /* already there */ }
+  }
   db.exec("DELETE FROM events WHERE kind = 'secret'"); // older versions logged these; they leak that a secret exists
   db.prepare(`INSERT OR IGNORE INTO state (id, is_on, since) VALUES (1, 0, ?)`).run(new Date().toISOString());
   return db;
@@ -93,10 +98,11 @@ export function createApp({ dbFile = process.env.CURFEW_DB || path.join(here, 'd
     db.prepare('INSERT INTO events (at, kind, by, note) VALUES (?, ?, ?, ?)').run(now().toISOString(), kind, clip(by, 40) || 'someone', clip(note));
 
   // ---- the message board ----
-  const postOut = r => ({ id: r.id, at: r.at, by: r.by, kind: r.kind, text: r.text, done: !!r.done_at, doneAt: r.done_at, reply: r.reply });
+  const postOut = r => ({ id: r.id, at: r.at, by: r.by, kind: r.kind, text: r.text, done: !!r.done_at, doneAt: r.done_at, reply: r.reply,
+    crumples: r.crumples || 0, eaten: r.eaten || 0 });
   function board() {
-    const open = db.prepare('SELECT * FROM board WHERE done_at IS NULL ORDER BY id').all().map(postOut);
-    const done = db.prepare('SELECT * FROM board WHERE done_at IS NOT NULL ORDER BY done_at DESC, id DESC LIMIT 30').all().map(postOut);
+    const open = db.prepare('SELECT * FROM board WHERE done_at IS NULL AND binned_at IS NULL ORDER BY id').all().map(postOut);
+    const done = db.prepare('SELECT * FROM board WHERE done_at IS NOT NULL AND binned_at IS NULL ORDER BY done_at DESC, id DESC LIMIT 30').all().map(postOut);
     return { posts: [...open, ...done], open: open.length };
   }
   function pin(text, by = 'claude', kind = 'request') {
@@ -114,6 +120,49 @@ export function createApp({ dbFile = process.env.CURFEW_DB || path.join(here, 'd
     const rep = clip(reply).trim();
     db.prepare('UPDATE board SET done_at = ?, reply = ?, reply_read = 0 WHERE id = ?').run(now().toISOString(), rep, r.id);
     log('done', by, `#${r.id}${rep ? ': ' + rep : ''}`);
+    broadcast();
+    return postOut(db.prepare('SELECT * FROM board WHERE id = ?').get(r.id));
+  }
+
+  // ---- the bin ----
+  // Crumple a post and throw it in the wastepaper basket. Bloop goes through the bin and eats every semicolon it finds
+  // (they don't come back if you fish the post out again). Bin day is weekly: anything in the bin for 7 days is collected.
+  // If five or more crumpled posts pile up, Gerald sits in the bin and declares it his.
+  const BIN_DAYS = 7;
+  const isHuman = by => !/^(claude|wick|dusty|flutter|sir[ -]bartholomew)/i.test(String(by));
+  const binOut = r => ({ ...postOut(r), binnedAt: r.binned_at, binBy: r.bin_by, binNote: r.bin_note });
+  function bin() {
+    const cutoff = new Date(now().getTime() - BIN_DAYS * 864e5).toISOString();
+    const old = db.prepare('SELECT id FROM board WHERE binned_at IS NOT NULL AND binned_at < ?').all(cutoff);
+    if (old.length) {
+      db.prepare('DELETE FROM board WHERE binned_at IS NOT NULL AND binned_at < ?').run(cutoff);
+      log('binmen', 'the bin men', `collected ${old.length} crumpled post${old.length === 1 ? '' : 's'} (${old.map(o => '#' + o.id).join(', ')})`);
+    }
+    const items = db.prepare('SELECT * FROM board WHERE binned_at IS NOT NULL ORDER BY binned_at DESC, id DESC').all().map(binOut);
+    const eaten = items.reduce((a, i) => a + i.eaten, 0);
+    const lastPickup = db.prepare("SELECT at, note FROM events WHERE kind = 'binmen' ORDER BY id DESC LIMIT 1").get() || null;
+    return {
+      items, count: items.length, eaten, binDays: BIN_DAYS, lastPickup,
+      gerald: items.length >= 5 ? 'Gerald is sitting in the bin. He says it is his now, and honks at anyone who brings more paper.' : null,
+      bloop: eaten ? `Bloop has been through the bin and eaten ${eaten} semicolon${eaten === 1 ? '' : 's'}.` : 'Bloop has looked in the bin. No semicolons yet. Bloop is disappointed.',
+    };
+  }
+  function binIt(id, note = '', by = 'the user') {
+    const r = db.prepare('SELECT * FROM board WHERE id = ?').get(Number(id));
+    if (!r) throw new Error(`no post #${id} on the board`);
+    if (r.binned_at) throw new Error(`post #${r.id} is already in the bin`);
+    const crumbs = (r.text.match(/;/g) || []).length;
+    db.prepare('UPDATE board SET binned_at = ?, bin_by = ?, bin_note = ?, bin_read = ?, crumples = crumples + 1, eaten = eaten + ?, text = ? WHERE id = ?')
+      .run(now().toISOString(), clip(by, 40) || 'someone', clip(note).trim(), isHuman(by) ? 0 : 1, crumbs, r.text.replace(/;/g, ''), r.id);
+    log('bin', by, `#${r.id}${crumbs ? ` (Bloop ate ${crumbs} ;)` : ''}${note ? ': ' + clip(note) : ''}`);
+    broadcast();
+    return bin();
+  }
+  function rescue(id, by = 'the user') {
+    const r = db.prepare('SELECT * FROM board WHERE id = ? AND binned_at IS NOT NULL').get(Number(id));
+    if (!r) throw new Error(`no post #${id} in the bin (perhaps the bin men came)`);
+    db.prepare('UPDATE board SET binned_at = NULL, bin_read = 1 WHERE id = ?').run(r.id);
+    log('rescue', by, `#${r.id}, a bit crumpled${r.eaten ? `, ${r.eaten} semicolon${r.eaten === 1 ? '' : 's'} short` : ''}`);
     broadcast();
     return postOut(db.prepare('SELECT * FROM board WHERE id = ?').get(r.id));
   }
@@ -152,7 +201,8 @@ export function createApp({ dbFile = process.env.CURFEW_DB || path.join(here, 'd
       doorbell: bell(),
       board: {
         open: db.prepare('SELECT COUNT(*) AS c FROM board WHERE done_at IS NULL').get().c,
-        unreadReplies: db.prepare('SELECT * FROM board WHERE done_at IS NOT NULL AND reply_read = 0 ORDER BY done_at').all().map(postOut),
+        unreadReplies: db.prepare('SELECT * FROM board WHERE done_at IS NOT NULL AND reply_read = 0 AND binned_at IS NULL ORDER BY done_at').all().map(postOut),
+        unreadBins: db.prepare('SELECT * FROM board WHERE binned_at IS NOT NULL AND bin_read = 0 ORDER BY binned_at').all().map(binOut),
       },
       unseenKnocks: db.prepare('SELECT * FROM knocks WHERE seen = 0 ORDER BY id').all().map(knockOut),
     };
@@ -348,6 +398,10 @@ export function createApp({ dbFile = process.env.CURFEW_DB || path.join(here, 'd
           broadcast();
           return send(res, 200, board());
         }
+        case 'GET /api/bin': return send(res, 200, bin());
+        case 'POST /api/board/bin': { const b = await readBody(req); return send(res, 200, binIt(b.id, b.note, b.by || 'the user')); }
+        case 'POST /api/bin/rescue': { const b = await readBody(req); return send(res, 200, rescue(b.id, b.by || 'the user')); }
+        case 'POST /api/bin/read': { db.prepare('UPDATE board SET bin_read = 1 WHERE bin_read = 0').run(); return send(res, 200, bin()); }
         case 'POST /api/board/read': { db.prepare('UPDATE board SET reply_read = 1 WHERE reply_read = 0').run(); broadcast(); return send(res, 200, board()); }
         case 'GET /api/knock': return send(res, 200, knocks(url.searchParams.get('room') || ''));
         case 'POST /api/knock': { const b = await readBody(req); return send(res, 201, knock(b.room, b.by || 'visitor', b.note)); }
@@ -397,6 +451,9 @@ const API_HELP = `curfew API: a porch light for Claude
   POST /api/board             {"text", "by"?, "kind"?: "request"|"note"}  pin a post
   POST /api/board/done        {"id", "reply"?}  tick a post off (the hook tells Wick your reply)
   POST /api/board/unpin       {"id"}  take a post down
+  POST /api/board/bin         {"id", "note"?, "by"?}  crumple a post into the bin (Bloop eats its semicolons)
+  GET  /api/bin               what's in the bin (collected after 7 days; Gerald sits in it at 5)
+  POST /api/bin/rescue        {"id"}  fish a post back out, crumpled
   GET  /rooms/                the bedroom hallway (wick, dusty, flutter, sir-bartholomew)
   GET  /api/knock?room=dusty  recent knocks on a door
   POST /api/knock             {"room", "by"?, "note"?}  knock on a bedroom door
