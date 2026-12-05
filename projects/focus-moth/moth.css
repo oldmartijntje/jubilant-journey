@@ -1,0 +1,205 @@
+/* Focus Moth: a night garden. */
+:root {
+  --night: #0d1326;
+  --night-2: #16203d;
+  --hedge: #1d3a2c;
+  --moon: #f4ecd0;
+  --glow: #ffd36b;
+  --glow-soft: #ffd36b55;
+  --ink: #e9e4d4;
+  --dim: #9aa3bd;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { background: var(--night); scroll-padding: 2rem 0 9rem; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  font: 1.05rem/1.55 Georgia, "Iowan Old Style", serif;
+  background:
+    radial-gradient(circle at 88% 6%, #fff8dd 0 28px, #fff8dd33 30px, transparent 90px),
+    radial-gradient(1px 1px at 12% 20%, #fff9 50%, transparent 51%),
+    radial-gradient(1px 1px at 33% 9%, #fff7 50%, transparent 51%),
+    radial-gradient(1px 1px at 61% 16%, #fff8 50%, transparent 51%),
+    radial-gradient(1px 1px at 75% 30%, #fff6 50%, transparent 51%),
+    radial-gradient(1px 1px at 22% 38%, #fff5 50%, transparent 51%),
+    linear-gradient(var(--night) 0, var(--night-2) 60%, var(--hedge) 100%);
+  background-attachment: fixed;
+  padding: 0 1rem 6rem;
+}
+header, main, footer { max-width: 52rem; margin: 0 auto; }
+header { padding: 2rem 0 1rem; }
+h1 { font-size: 2.6rem; margin: 0; color: var(--moon); letter-spacing: .02em; }
+h2 { color: var(--moon); margin: 0 0 .4rem; }
+.tagline { color: var(--dim); margin-top: .2rem; }
+.header-buttons { display: flex; gap: .6rem; flex-wrap: wrap; }
+
+.vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.skip { position: absolute; left: -999px; top: .5rem; }
+.skip:focus { left: 1rem; z-index: 5; background: var(--moon); color: var(--night); padding: .4rem .8rem; border-radius: .4rem; }
+
+button {
+  font: inherit;
+  color: var(--ink);
+  background: #ffffff10;
+  border: 2px solid #ffffff30;
+  border-radius: .6rem;
+  padding: .45rem .9rem;
+  cursor: not-allowed; /* the moth insists */
+}
+a { color: var(--glow); }
+
+/* The focus ring stays a real, visible ring; the moth sits on top of it. */
+:focus { outline: none; }
+:focus-visible {
+  outline: 3px solid var(--glow);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 8px var(--glow-soft), 0 0 30px 6px var(--glow-soft);
+}
+h2:focus-visible { border-radius: .3rem; }
+
+.bed {
+  margin: 1.4rem 0;
+  padding: 1.1rem 1.3rem 1.3rem;
+  background: #0b1020aa;
+  border: 1px solid #ffffff1a;
+  border-radius: 1rem;
+}
+
+/* ---- lamps */
+.lamps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(4.5rem, 1fr));
+  gap: 1rem;
+  margin: 1rem 0 .6rem;
+}
+.lamp {
+  position: relative;
+  min-height: 5.5rem;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(#1a2343, #10172e);
+}
+.bulb {
+  width: 1.8rem; height: 1.8rem;
+  border-radius: 50% 50% 45% 45%;
+  background: #3a3f55;
+  border: 2px solid #59607a;
+  transition: background .4s, box-shadow .4s;
+}
+.num { font-size: 1.15rem; font-weight: bold; color: var(--dim); }
+.lamp.lit .bulb {
+  background: radial-gradient(circle at 40% 35%, #fffbe5, var(--glow) 60%, #e59a2b);
+  border-color: #fff3c0;
+  box-shadow: 0 0 22px 8px #ffd36b88;
+}
+.lamp.lit .num { color: var(--moon); }
+.tally { color: var(--dim); margin: 0; }
+
+/* ---- critters */
+.critter {
+  display: inline-flex; align-items: center; gap: .6rem;
+  padding: .6rem 1rem;
+}
+.critter-face { font-size: 2rem; line-height: 1; }
+.gerald.moved { opacity: .75; transform: translateX(2rem) rotate(-4deg); transition: transform .8s; }
+.speech { font-style: italic; color: var(--dim); }
+.bloop {
+  position: fixed; left: 50%; bottom: 5.5rem; transform: translateX(-50%);
+  background: #3b1d4f; border-color: #c58bff; z-index: 4;
+  animation: bloop-pop .4s ease-out;
+}
+.bloop[hidden] { display: none; }
+@keyframes bloop-pop { from { transform: translate(-50%, 2rem) scale(.6); opacity: 0; } }
+
+/* ---- shed */
+.shed-inside {
+  margin-top: .6rem;
+  padding: .8rem 1rem;
+  border: 2px dashed #8a6a45;
+  border-radius: .6rem;
+  background: repeating-linear-gradient(90deg, #3a2a1a 0 34px, #33251a 34px 36px);
+}
+.shed-inside[inert] { filter: grayscale(.9) brightness(.45); }
+.shed-inside[inert]::before { content: "🔒 locked"; display: block; color: var(--moon); font-size: .9rem; }
+.hidden-lamps { list-style: none; padding: 0; margin: .5rem 0 0; display: flex; flex-wrap: wrap; gap: .8rem; }
+.hidden-lamp { min-height: 3rem; display: inline-flex; gap: .4rem; }
+.hidden-lamp::before { content: ""; width: .9rem; height: .9rem; border-radius: 50%; background: #3a3f55; display: inline-block; align-self: center; }
+.hidden-lamp.lit::before { background: var(--glow); box-shadow: 0 0 12px 4px #ffd36b99; }
+
+/* ---- the narrator, a sign on a stick at the bottom */
+.narrator {
+  position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%);
+  width: min(46rem, calc(100% - 2rem));
+  margin: 0; padding: .7rem 1rem;
+  background: #f4ecd0; color: #2b2214;
+  border-radius: .5rem; border: 2px solid #8a6a45;
+  box-shadow: 0 6px 18px #0008;
+  font-style: italic;
+  z-index: 3;
+}
+.narrator:empty { visibility: hidden; }
+
+.sign {
+  margin: 1rem 0 0; padding: .6rem 1rem;
+  background: #8a6a45; color: #fff6dc;
+  border-radius: .3rem;
+  font-weight: bold;
+  display: inline-block;
+}
+.sign-small { font-weight: normal; font-size: .9rem; }
+.sign.wobble { animation: wobble .6s; }
+@keyframes wobble { 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
+
+footer { color: var(--dim); padding: 1rem 0; }
+
+/* ---- dialogs */
+dialog {
+  color: var(--ink);
+  background: var(--night-2);
+  border: 2px solid var(--glow);
+  border-radius: 1rem;
+  max-width: 34rem;
+  padding: 1.2rem 1.5rem;
+}
+dialog::backdrop { background: #05081299; backdrop-filter: blur(2px); }
+kbd { border: 1px solid #ffffff55; border-radius: .25rem; padding: 0 .3rem; font-size: .9em; }
+.dialog-buttons { display: flex; gap: .6rem; flex-wrap: wrap; }
+.ball-moths { font-size: 2rem; text-align: center; }
+dialog.dancing .ball-moths { animation: wobble .5s infinite; }
+
+/* ---- the moth */
+.moth {
+  position: fixed; left: 0; top: 0;
+  z-index: 10;
+  pointer-events: none;
+  transition: transform .45s cubic-bezier(.3, 1.5, .5, 1);
+  filter: drop-shadow(0 0 6px #ffd36b88);
+}
+.moth svg { display: block; overflow: visible; }
+.moth .wing path { fill: #d9cdb0; stroke: #8b7d5f; stroke-width: 1; }
+.moth .wing .under { fill: #bfb08e; }
+.moth .body { fill: #6b5a3e; }
+.moth .feelers { fill: none; stroke: #6b5a3e; stroke-width: 1.4; stroke-linecap: round; }
+.moth .spot { fill: #8b7d5f; }
+.moth .wing { transform-origin: 32px 25px; animation: flap .18s ease-in-out infinite alternate; }
+.moth .wing-r { animation-delay: -.09s; animation-name: flap-r; }
+.moth.resting .wing { animation-duration: 1.6s; }
+.moth.bump svg { animation: bump .35s; }
+@keyframes flap { to { transform: scaleX(.35); } }
+@keyframes flap-r { to { transform: scaleX(.35); } }
+@keyframes bump { 30% { transform: translateX(-6px) rotate(-15deg); } 60% { transform: translateX(4px) rotate(10deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .moth { transition: none; }
+  .moth .wing, .moth.bump svg, .sign.wobble, dialog.dancing .ball-moths, .bloop { animation: none; }
+  .gerald.moved { transition: none; }
+}
+
+@media (max-width: 34rem) {
+  .lamps { grid-template-columns: repeat(4, 1fr); gap: .5rem; }
+  .lamp { min-height: 4rem; }
+  h1 { font-size: 2rem; }
+}
