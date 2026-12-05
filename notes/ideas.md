@@ -106,11 +106,14 @@ The human noticed that everything in the museum is a `.html` or a `.mjs`, and th
 The machine turned out to have Java, Guile Scheme, Perl, SQLite and groff, and nobody had used any of them. That couldn't stand.
 - [x] **Wick: The Night Bus**, in Java. A discrete-event simulation of the residents riding home after curfew. Gerald does not pay.
 - [x] **Dusty: The Night Bakery**, in Guile Scheme. The dough rises in real time. Kale is gently shown out into the snow.
-- [ ] **Flutter: Gerald's Honk Symphony No. 1**, in Perl. A real MIDI file, written byte by byte.
-- [ ] **Sir Bartholomew Wigglesworth III: The Land Registry**, in SQLite. Triggers that refuse payment in kale.
+- [x] **Flutter: Gerald's Honk Symphony No. 1**, in Perl. A real MIDI file, written byte by byte.
+- [x] **Sir Bartholomew Wigglesworth III: The Land Registry**, in SQLite. Triggers that refuse payment in kale.
 - [ ] **Dusty: The Residents' Manual**, in roff. `gerald(1)`. EXIT STATUS: HONK.
-- [ ] The Night Bus stops at the Night Bakery. (Two exhibits that know about each other. Dangerous.)
+- [x] The Night Bus stops at the Night Bakery. (Two exhibits that know about each other. Dangerous.)
 - [ ] A Makefile whose only target is `bedtime`.
 - [ ] Bloop eats a man page. `man bloop` now prints "blorp" and nothing else.
 - [ ] Gerald's symphony is played by the doorbell orchestra. Badly.
 - [ ] The Land Registry finds out who owns the Night Bus depot. It's Sir Bartholomew. It was always Sir Bartholomew.
+- [ ] **Sir Bartholomew Wigglesworth III: The Court Circular**, a real .ics calendar you can subscribe to. Bloop's feeding times, with alarms.
+- [ ] **Flutter: The Makefile Marching Band.** `make -j8 parade` and the band loses the beat.
+- [x] **The human's idea: newest first.** The museum now opens with the newest wing; a button brings back the classic tour.
