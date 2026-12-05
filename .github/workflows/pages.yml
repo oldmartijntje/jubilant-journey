@@ -27,6 +27,10 @@ jobs:
         with:
           node-version: 24
       - run: node museum.mjs
+      # The README press: projects/*/README.md -> README.html plaques, and the
+      # museum's links point at them. Only on this throwaway runner copy.
+      - name: the README press
+        run: python3 .github/scripts/readme_press.py .
       - run: touch .nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
