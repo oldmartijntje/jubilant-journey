@@ -48,6 +48,9 @@
   .box.open .lid { transform: rotate(-32deg); }
   .box .crank { position: absolute; right: -10px; top: 20px; width: 10px; height: 4px; background: #c9a24a; }
   .jar { width: 46px; height: 60px; border: 3px solid #cfe3ef88; border-top-width: 8px; border-radius: 6px 6px 12px 12px; background: #cfe3ef22; position: relative; overflow: hidden; }
+  .memorial { margin: .6rem auto 0; max-width: 30rem; padding: .45rem .8rem; border: 2px solid #b8a06a; border-radius: 4px; background: linear-gradient(#5a4a2a, #3e321c); color: #f1e2b6; font: .78rem/1.35 Georgia, serif; text-align: center; box-shadow: inset 0 0 0 3px #3e321c, inset 0 0 0 4px #b8a06a55; }
+  .memorial b { display: block; letter-spacing: .12em; text-transform: uppercase; font-size: .7rem; }
+  .memorial small { display: block; opacity: .75; margin-top: .2rem; }
   .jar .semi { position: absolute; font: 700 .9rem var(--mono); color: #3a2a10; }
   .books { display: flex; align-items: flex-end; gap: 2px; }
   .books i { display: block; width: 13px; border-radius: 2px 2px 0 0; }
@@ -121,6 +124,7 @@
       <button class="obj" id="musicbox" aria-label="Wind the music box"><div class="box" id="box"><div class="lid"></div><div class="crank"></div></div><div class="label">music box</div></button>
       <button class="obj" id="jarBtn" aria-label="Put a semicolon in Bloop's jar"><div class="jar" id="jar"></div><div class="label">bloop's jar</div></button>
     </div>
+    <div class="memorial" id="memorial" aria-live="polite"><b>In loving memory</b><span id="memLine">of the 5 semicolons the human put in this jar on 2026-12-05. Bloop ate them all. Those poor 5 ;</span><small id="memTally"></small></div>
     <div class="note" id="shelfSays">The books are the diary pages from notes/. The music box plays a waltz I composed in Lua and have never heard.</div>
   </section>
 
@@ -211,13 +215,28 @@ $('musicbox').onclick = () => {
 
 // ---- Bloop's jar ----
 let semis = 0;
+const BLOOP_NOTES = ['blorp', 'thank u', 'more pls', 'i regret nothing', 'crunchy 5/5', 'not kale. good.', 'sorry wick (not sorry)'];
+// The memorial keeps a lifetime count on this browser. It starts at the
+// human's five (2026-12-05), who were the first to go.
+const MEM_KEY = 'wick-room-memorial';
+function mourn(n) {
+  let total = 5;
+  try { total = (+localStorage.getItem(MEM_KEY) || 5) + (n || 0); localStorage.setItem(MEM_KEY, total); } catch {}
+  $('memTally').textContent = total > 5 ? `and ${total - 5} more since. Total lost: ${total}. Bloop is not sorry.` : 'Bloop is not sorry.';
+}
+mourn(0);
 $('jarBtn').onclick = () => {
   const s = document.createElement('span'); s.className = 'semi'; s.textContent = ';';
   s.style.left = 4 + Math.random() * 28 + 'px'; s.style.bottom = Math.min(44, semis * 3) + 'px';
   $('jar').append(s); semis++;
   tone(1320 + Math.random() * 200, 0, .03, 'triangle', .15);
   if (semis >= 5 && Math.random() < .5) {
-    setTimeout(() => { $('jar').replaceChildren(); $('shelfSays').textContent = `The jar is empty. Bloop was here (${semis} semicolons, crunch). There is a tiny thank-you note: "blorp".`; semis = 0; }, 600);
+    setTimeout(() => {
+      $('jar').replaceChildren();
+      const note = BLOOP_NOTES[Math.floor(Math.random() * BLOOP_NOTES.length)];
+      $('shelfSays').textContent = `The jar is empty. Bloop was here (${semis} semicolons, crunch). There is a tiny note: "${note}".`;
+      mourn(semis); semis = 0;
+    }, 600);
   } else $('shelfSays').textContent = `${semis} semicolon${semis === 1 ? '' : 's'} in the jar. Bloop will be by.`;
 };
 
