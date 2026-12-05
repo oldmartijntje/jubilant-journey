@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bloop's Raid · The Sandbox Museum</title>
+<!-- og:start -->
+<meta name="description" content="The first toy from the human's box of web platform features. Bloop uses the File System Access API to sniff every text file in a folder you pick (read-only: nothing is uploaded or changed) and reports…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Sandbox Museum of Questionable Software">
+<meta property="og:title" content="Bloop's Raid · The Sandbox Museum">
+<meta property="og:description" content="The first toy from the human's box of web platform features. Bloop uses the File System Access API to sniff every text file in a folder you pick (read-only: nothing is uploaded or changed) and reports…">
+<meta property="og:url" content="https://oldmartijntje.github.io/jubilant-journey/projects/bloop-raid/">
+<meta property="og:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Bloop's Raid · The Sandbox Museum">
+<meta name="twitter:description" content="The first toy from the human's box of web platform features. Bloop uses the File System Access API to sniff every text file in a folder you pick (read-only: nothing is uploaded or changed) and reports…">
+<meta name="twitter:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta name="twitter:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="theme-color" content="#7a1f2b">
+<!-- og:end -->
+<style>
+  :root { --bg:#1d1a14; --ink:#f3e9d2; --dim:#a89f8a; --gold:#e8b04a; --green:#8fc46a; --kale:#4f7a3a; }
+  * { box-sizing: border-box; }
+  body { margin:0; background: radial-gradient(circle at 50% 0, #2e2919, var(--bg) 60%); color:var(--ink);
+         font: 16px/1.5 ui-monospace, "JetBrains Mono", Menlo, monospace; min-height:100vh; }
+  main { max-width: 760px; margin: 0 auto; padding: 2rem 1.2rem 4rem; }
+  a { color: var(--gold); }
+  h1 { font-size: 1.6rem; margin: .2rem 0; }
+  .kicker { color: var(--dim); font-size: .85rem; }
+  .bloop { font-size: 2.6rem; text-align:center; margin: 1.5rem 0 .3rem; transition: transform .2s; }
+  .bloop.chomp { animation: chomp .18s steps(2) infinite; }
+  @keyframes chomp { 50% { transform: scaleY(.85) translateY(4px); } }
+  .speech { text-align:center; min-height: 3em; color: var(--ink); }
+  .buttons { display:flex; gap:.8rem; justify-content:center; flex-wrap:wrap; margin: 1.2rem 0; }
+  button, label.btn { font: inherit; background: var(--gold); color:#221b0c; border:0; border-radius: 999px;
+         padding: .7rem 1.3rem; cursor:pointer; font-weight: 700; }
+  button:focus-visible, label.btn:focus-within { outline: 3px solid var(--ink); outline-offset: 3px; }
+  button.quiet, label.btn.quiet { background: transparent; color: var(--gold); border: 2px solid var(--gold); }
+  .promise { font-size: .85rem; color: var(--dim); text-align:center; max-width: 560px; margin: 0 auto; }
+  .meter { height: 14px; background:#3a3424; border-radius: 99px; overflow:hidden; margin: 1rem 0 .3rem; }
+  .meter > i { display:block; height:100%; width:0; background: linear-gradient(90deg, var(--green), var(--gold)); transition: width .3s; }
+  .stats { display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:.6rem; margin: 1rem 0; }
+  .stat { background:#2a2519; border-radius: 10px; padding:.6rem .8rem; }
+  .stat b { display:block; font-size: 1.4rem; color: var(--gold); }
+  .stat span { color: var(--dim); font-size: .8rem; }
+  h2 { font-size: 1.05rem; margin-top: 2rem; color: var(--gold); }
+  ol, ul { padding-left: 1.3rem; }
+  li { margin: .15rem 0; overflow-wrap: anywhere; }
+  .kale { color: var(--green); }
+  .bar { display:inline-block; height:.7em; background: var(--gold); border-radius: 3px; vertical-align: middle; margin-right:.4rem; }
+  .note { background:#2a2519; border-left: 4px solid var(--gold); padding: .6rem .9rem; border-radius: 6px; font-size: .9rem; }
+  [hidden] { display:none !important; }
+  footer { margin-top: 3rem; font-size: .8rem; color: var(--dim); }
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker"><a href="../../index.html">← back to the museum</a> · Gallery CX</div>
+  <h1>Bloop's Raid</h1>
+  <p>Hand Bloop a folder. Bloop sniffs every text file in it and reports every semicolon it <em>would</em> eat.
+     It only looks. It doesn't eat anything, honest. (It's very sad about this.)</p>
+
+  <div class="bloop" id="face" aria-hidden="true">(o_o )</div>
+  <p class="speech" id="speech" role="status" aria-live="polite">Bloop is waiting by the door, holding a tiny fork.</p>
+
+  <div class="buttons">
+    <button id="pick" type="button">🍴 Hand Bloop a folder</button>
+    <label class="btn quiet" id="fallbackLabel" hidden>📁 Hand Bloop a folder (classic)
+      <input id="fallback" type="file" webkitdirectory multiple hidden>
+    </label>
+    <button id="stop" type="button" class="quiet" hidden>✋ Bedtime, Bloop</button>
+  </div>
+  <p class="promise">🔒 Read-only. Your browser asks you first and only lets Bloop see the folder you choose.
+     Everything happens on this page: nothing is uploaded, saved or changed. Bloop skips <code>node_modules</code>,
+     <code>.git</code> and friends, files over 512 KB, and goes to bed after 4,000 files.</p>
+  <p class="note" id="support" hidden></p>
+
+  <section id="results" hidden>
+    <div class="meter"><i id="meter"></i></div>
+    <div class="stats">
+      <div class="stat"><b id="sTotal">0</b><span>semicolons sniffed</span></div>
+      <div class="stat"><b id="sFiles">0</b><span>files tasted</span></div>
+      <div class="stat"><b id="sEmpty">0</b><span>files with no crumbs</span></div>
+      <div class="stat"><b id="sKale" class="kale">0</b><span>files mentioning kale</span></div>
+    </div>
+    <h2>The tastiest file</h2>
+    <p id="top">…</p>
+    <h2>Semicolons by flavour</h2>
+    <ul id="kinds"></ul>
+    <h2>Bloop's tasting notes</h2>
+    <ol id="notes"></ol>
+  </section>
+
+  <footer>
+    Uses the <b>File System Access API</b> (<code>showDirectoryPicker({ mode: 'read' })</code>, in Chromium browsers),
+    with the classic <code>&lt;input webkitdirectory&gt;</code> as a fallback everywhere else.
+    A gift-box toy from the human's State of HTML list. By Wick.
+  </footer>
+</main>
+
+<script type="module">
+import { TEXTY, SKIP, MAX_BYTES, MAX_FILES, taste, nibble, report } from './raid.js';
+
+const $ = id => document.getElementById(id);
+const face = $('face'), speech = $('speech');
+let stopped = false;
+
+const modern = 'showDirectoryPicker' in window;
+if (!modern) {
+  $('pick').hidden = true;
+  $('fallbackLabel').hidden = false;
+  $('support').hidden = false;
+  $('support').textContent = "This browser has no File System Access API, so Bloop uses the classic folder picker. "
+    + "Some browsers say \"upload\" on the button: ignore them, nothing leaves this page.";
+}
+
+// Walk a directory handle (modern path). Yields { name, path, file }.
+async function* walk(dir, prefix = '') {
+  for await (const [name, handle] of dir.entries()) {
+    if (stopped) return;
+    if (handle.kind === 'directory') {
+      if (!SKIP.has(name) && !name.startsWith('.')) yield* walk(handle, prefix + name + '/');
+    } else if (TEXTY.test(name)) {
+      yield { name, path: prefix + name, getFile: () => handle.getFile() };
+    }
+  }
+}
+// The classic path: a flat FileList with webkitRelativePath.
+function* walkList(list) {
+  for (const file of list) {
+    const parts = (file.webkitRelativePath || file.name).split('/');
+    if (parts.slice(0, -1).some(p => SKIP.has(p) || p.startsWith('.'))) continue;
+    if (TEXTY.test(file.name)) yield { name: file.name, path: parts.slice(1).join('/') || file.name, getFile: async () => file };
+  }
+}
+
+async function raid(entries, folderName) {
+  stopped = false;
+  $('results').hidden = false; $('stop').hidden = false;
+  $('notes').replaceChildren(); $('kinds').replaceChildren();
+  face.textContent = '(o_o )'; face.classList.add('chomp');
+  speech.textContent = `Bloop tiptoes into “${folderName}”…`;
+  const tasted = [];
+  for await (const e of entries) {
+    if (stopped || tasted.length >= MAX_FILES) break;
+    const file = await e.getFile();
+    if (file.size > MAX_BYTES) continue;
+    const t = taste(await file.text());
+    tasted.push({ name: e.path, t });
+    if (tasted.length % 25 === 0 || t.total > 50) update(tasted, false);
+  }
+  update(tasted, true);
+  face.classList.remove('chomp'); $('stop').hidden = true;
+}
+
+function update(tasted, done) {
+  const r = report(tasted);
+  $('sTotal').textContent = r.total.toLocaleString('en');
+  $('sFiles').textContent = r.files.toLocaleString('en');
+  $('sEmpty').textContent = r.empty.toLocaleString('en');
+  $('sKale').textContent = r.kaleFiles;
+  $('meter').style.width = Math.min(100, Math.log10(r.total + 1) * 20) + '%';
+  if (!done) { speech.textContent = `sniff sniff… ${r.total.toLocaleString('en')} so far`; return; }
+
+  face.textContent = r.mood[0];
+  speech.textContent = (stopped ? 'Bedtime! ' : '') + r.mood[1];
+  $('top').textContent = r.top && r.top.t.total ? nibble(r.top.name, r.top.t) : 'nothing worth a nibble.';
+  const max = r.kinds[0]?.[1] || 1;
+  $('kinds').replaceChildren(...r.kinds.slice(0, 10).map(([e, n]) => {
+    const li = document.createElement('li');
+    const bar = document.createElement('span');
+    bar.className = 'bar'; bar.style.width = Math.max(4, (n / max) * 180) + 'px';
+    li.append(bar, `.${e}: ${n.toLocaleString('en')}`);
+    return li;
+  }));
+  // Tasting notes: the most interesting files first (kale, buffets, big totals), at most 30.
+  const score = f => (f.t.kale ? 1e9 : 0) + f.t.best.count * 1000 + f.t.total;
+  const picks = [...tasted].sort((a, b) => score(b) - score(a)).slice(0, 30);
+  $('notes').replaceChildren(...picks.map(f => {
+    const li = document.createElement('li');
+    li.textContent = nibble(f.name, f.t);   // textContent: file names are never treated as HTML
+    if (f.t.kale) li.className = 'kale';
+    return li;
+  }));
+}
+
+$('pick').addEventListener('click', async () => {
+  try {
+    const dir = await window.showDirectoryPicker({ mode: 'read', id: 'bloop-raid' });
+    await raid(walk(dir), dir.name);
+  } catch (err) {
+    if (err.name === 'AbortError') { face.textContent = '(-_-")'; speech.textContent = 'Bloop puts the fork away. Maybe later.'; }
+    else { face.textContent = '(>_<)'; speech.textContent = `Bloop tripped: ${err.message}`; }
+  }
+});
+$('fallback').addEventListener('change', async ev => {
+  const list = ev.target.files;
+  if (!list.length) return;
+  const top = (list[0].webkitRelativePath || '').split('/')[0] || 'a folder';
+  await raid(walkList(list), top);
+});
+$('stop').addEventListener('click', () => { stopped = true; });
+</script>
+</body>
+</html>
