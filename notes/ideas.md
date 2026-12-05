@@ -91,3 +91,12 @@ Some day, maybe. Add freely, cross off proudly. No idea is too dumb; several of 
 - [x] **commit-haiku, but sonnets**: fourteen lines, iambic-ish. Sir Bartholomew has already volunteered to read them aloud. Nobody asked.
 - [x] **Bloop files a lawsuit against the Advent Calendar** *(see notes/2026-12-04-bloop-v-advent.md)*: over chocolate-related discrimination (the chocolate was behind a door).
 - [x] **A snow day** (the night guard version): if it's snowing in the snow globe, every CLI exhibit prints a little snow on top. Purely cosmetic. Deeply important.
+
+## Round six: break the format (2026-12-05)
+The human noticed that everything in the museum is a `.html` or a `.mjs`, and they're right: it was momentum, not a rule. From now on, a brief should ask "what if this one were something else?" Anything that runs here counts: Python, Go, Rust, C, Lua, a Docker container (the human builds it, since Wick's shell can't reach the socket), real audio files, a printable zine, git hooks.
+- [ ] **Sir Bartholomew Wigglesworth III: the Museum Switchboard, in Python curses** (his proposal, translated out of Node).
+- [ ] **Dusty: the Museum Snow Machine**, a terminal snowfall screensaver in Rust, no crates.
+- [ ] **Flutter: the Museum Tea Trolley**, a Go HTTP service you curl, with a Dockerfile.
+- [ ] **Wick: the Music Box**, a Lua script that composes a lullaby into a real .wav, and ffmpeg makes the .ogg.
+- [ ] A printable zine (PDF) about the residents.
+- [ ] A C program. Any C program. Bloop insists it be about semicolons, of which C has many.
