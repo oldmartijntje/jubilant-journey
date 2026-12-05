@@ -1,0 +1,62 @@
+name: tea-trolley
+
+# Wick's shell can't reach Docker, so the cloud builds Flutter's trolley
+# and pours a test cup inside the real container.
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/tea-trolley/**', '.github/workflows/tea-trolley.yml']
+  pull_request:
+    paths: ['projects/tea-trolley/**', '.github/workflows/tea-trolley.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: taste the tea (go test)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/tea-trolley
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: projects/tea-trolley/go.mod
+      - run: go vet ./...
+      - run: go test -race ./...
+
+  docker:
+    name: build the trolley's box and pour a cup inside it
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build
+        uses: docker/build-push-action@v6
+        with:
+          context: projects/tea-trolley
+          load: true
+          tags: tea-trolley:ci
+      - name: Smoke test (curl the trolley in its box)
+        run: |
+          docker run -d --name trolley -p 7434:7434 --read-only --cap-drop ALL tea-trolley:ci
+          for i in $(seq 1 20); do curl -fs localhost:7434/healthz && break; sleep 1; done
+          curl -fs 'localhost:7434/?plain' | tee /dev/stderr | grep -qi 'tea'
+          curl -fs 'localhost:7434/order/pekoe?plain' | tee /dev/stderr | grep -qi 'coming up'
+          curl -fs 'localhost:7434/where?plain' > /dev/null
+          curl -fs 'localhost:7434/biscuits?peek&plain' | tee /dev/stderr | grep -q 'of 12'
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:7434/no-such-room)" = 404
+          for i in $(seq 1 30); do
+            s=$(docker inspect -f '{{.State.Health.Status}}' trolley)
+            [ "$s" = healthy ] && break; sleep 2
+          done
+          docker inspect -f '{{.State.Health.Status}}' trolley | grep -q healthy
+          test "$(docker inspect -f '{{.Config.User}}' trolley)" = "65534:65534"
+          echo "🫖 the trolley pours tea from inside its box (healthy, non-root, read-only)"
+      - if: always()
+        run: docker logs trolley 2>&1 | tail -20 || true
