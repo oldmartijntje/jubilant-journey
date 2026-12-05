@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Tiny CLI for the porch light.  node projects/curfew/curfew.mjs [status|on|off|toggle|ack "msg"|ring ["msg"]|door|log|json|post "msg"|board|bin [id ["note"]]|rescue id|knocks]
+// Tiny CLI for the porch light.  node projects/curfew/curfew.mjs [status|on|off|toggle|ack "msg"|ring ["msg"]|door|log|json|post "msg"|board|bin [id ["note"]]|rescue id|knocks|garden|plant pot seed|water pot]
 // Deliberately has no way to read the secret curfew.
 const BASE = process.env.CURFEW_URL || 'http://localhost:7433';
 const [cmd = 'status', ...rest] = process.argv.slice(2);
@@ -52,13 +52,30 @@ try {
       for (const x of k.knocks) console.log(`  ${x.at.slice(0, 16).replace('T', ' ')}  ${x.by} → ${x.room}${x.note ? `: "${x.note}"` : ''}`);
       process.exit(0);
     }
+    case 'garden': {
+      const g = await (await fetch(BASE + '/api/garden')).json();
+      const bar = w => '▮'.repeat(Math.round(w * 5)) + '▯'.repeat(5 - Math.round(w * 5));
+      const face = { happy: '🌱', thirsty: '🥀', wilted: '😿' };
+      console.log(`🪴 the porch window boxes (${g.night ? 'night 🌙' : 'day ☀️'}, light ${g.light ? 'on' : 'off'})`);
+      for (const p of g.pots) console.log(p.empty ? `  pot ${p.pot}: empty soil` :
+        `  pot ${p.pot}: ${p.stage === 4 ? '🌸' : face[p.mood]} ${p.name}, ${p.stageName}  water ${bar(p.water)}  ${p.says}`);
+      console.log(`  seeds: ${g.seeds.map(s => s.id).join(', ')}`);
+      process.exit(0);
+    }
+    case 'plant': case 'water': {
+      const [potN, ...seed] = rest;
+      if (!potN || (cmd === 'plant' && !seed.length)) { console.error(`usage: curfew.mjs ${cmd === 'plant' ? 'plant <pot> <seed>' : 'water <pot>'}`); process.exit(1); }
+      r = await post(`/api/garden/${cmd}`, { pot: Number(potN), seed: seed.join(' '), by: who });
+      if (r.ok) { const p = (await r.json()).pots[Number(potN) - 1]; console.log(cmd === 'plant' ? `🌱 planted ${p.name.includes("'s ") ? '' : 'a '}${p.name} in pot ${p.pot}, and watered it in.` : `💧 watered ${p.name.includes("'s ") ? '' : 'the '}${p.name} in pot ${p.pot}. ${p.says}`); process.exit(0); }
+      break;
+    }
     case 'log': {
       const log = await (await fetch(BASE + '/api/history?limit=' + (rest[0] || 15))).json();
       for (const e of log.reverse()) console.log(`${e.at.slice(0, 16).replace('T', ' ')}  ${e.kind.padEnd(6)} ${e.by}${e.note ? ': ' + e.note : ''}`);
       process.exit(0);
     }
     default:
-      console.log('usage: curfew.mjs [status|json|on|off|toggle|ack "msg"|ring ["msg"]|door|log [n]|post [--note] "msg"|board|knocks [room]]');
+      console.log('usage: curfew.mjs [status|json|on|off|toggle|ack "msg"|ring ["msg"]|door|log [n]|post [--note] "msg"|board|knocks [room]|garden|plant <pot> <seed>|water <pot>]');
       process.exit(cmd === 'help' ? 0 : 1);
   }
   const body = await r.text();

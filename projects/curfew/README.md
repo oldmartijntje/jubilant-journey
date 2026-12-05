@@ -142,6 +142,32 @@ node projects/curfew/curfew.mjs bin                   # what's in the bin
 node projects/curfew/curfew.mjs rescue 5              # fish it out
 ```
 
+## The window boxes 🪴
+
+*(Dusty's porch garden, 2026-12-05.)* Five terracotta pots on the porch sill. Plant a seed, water it, and come back over the next few days: plants grow in **real time**, from seed → sprout → leaves → bud → bloom, but **only while they have water**.
+
+| Seed | Bloom after | Water lasts | Quirk |
+|---|---|---|---|
+| moonflower | 72 h of water | 24 h | opens only at night; moths visit it while it's open |
+| snowdrop | 90 h | 48 h | slow and hardy |
+| lamp-lily | 54 h | 24 h | leans toward the porch light when it's on |
+| semicolon fern | 54 h | 36 h | blooms as a semicolon. Bloop the gremlin nibbles one leaf (3 h of growth) every 30 h |
+| Gerald's pondweed | 36 h | 12 h | fast and very thirsty; Gerald guards it once it blooms |
+
+- **Thirsty** (the water ran out): the plant droops and stops growing. **Wilted** (thirsty for 2 more days): it slumps and goes grey, and sulks. Nothing ever dies. Water it and it perks straight back up and carries on from where it stopped.
+- Planting waters the seed in. **Dig up** empties a pot so you can plant something else.
+- "Night" is 20:00 to 06:00 in the server's time zone. The Docker image runs on UTC, so set `CURFEW_TZ` (e.g. `Europe/Amsterdam`) in `docker-compose.yml` if you want the moonflower to keep your hours.
+- Growth is worked out from timestamps whenever someone looks, so the garden keeps growing while the porch is switched off.
+- **The hook tells Wick once** when something blooms (`🌸 The moonflower in pot 2 has bloomed on the porch.`) and once when *you* water something (`💧 The human watered …`). Main session only; a moth's tool call never hears it.
+
+```sh
+node projects/curfew/curfew.mjs garden                 # all five pots: stage, water gauge, mood
+node projects/curfew/curfew.mjs plant 2 moonflower     # plant a seed (moonflower, snowdrop, lamp-lily, semicolon-fern, pondweed)
+node projects/curfew/curfew.mjs water 2
+```
+
+API: `GET /api/garden`, `POST /api/garden/plant {"pot", "seed", "by"?}`, `POST /api/garden/water {"pot", "by"?}`, `POST /api/garden/dig {"pot"}`, `POST /api/garden/read` (the hook uses this). Status (`GET /api/curfew`) carries `garden.unreadBlooms` and `garden.unreadWaters`. The new `garden` table is added to your existing database on start; nothing else changes. Rebuild the container to get it: `docker compose up -d --build`.
+
 ## The bedrooms 🛏️
 
 Upstairs (`/rooms/`) is a hallway with four doors: Wick, Dusty, Flutter and Sir Bartholomew Wigglesworth III. Each room was designed by its occupant, and each has a diary. Knock on a door, with a note if you like. The hook tells Claude's main session about new knocks once ("🚪 Knock knock…"), and Claude passes moth knocks on in that moth's next brief.

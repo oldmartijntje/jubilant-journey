@@ -10,6 +10,8 @@ services:
       - "127.0.0.1:7433:7433"   # localhost only; the porch is not for the neighbours
     volumes:
       - curfew-data:/data
+    environment:
+      - CURFEW_TZ=Europe/Amsterdam   # whose night the window-box moonflower keeps (the human's; default would be UTC)
 
 volumes:
   curfew-data:

@@ -19,6 +19,25 @@ export function nudgeFor(minutes) {
   return 'The moths have unionised. Please come inside: commit, summarise, and show what you made.';
 }
 
+// ---- the porch garden: seeds, stages, thirst ----
+export const GARDEN_POTS = 5;
+export const STAGES = ['seed', 'sprout', 'leaves', 'bud', 'bloom'];
+const STAGE_H = [0, 6, 24, 48, 72];   // growth hours to reach each stage, times the seed's pace
+const WILT_H = 48;                     // thirsty this long (after the water runs out) and a plant wilts. It never dies; it sulks.
+const NIBBLE_EVERY_H = 30, NIBBLE_H = 3; // Bloop visits the semicolon fern every 30 h and takes 3 h of growth (one semicolon leaf)
+export const SEEDS = {
+  'moonflower':     { name: 'moonflower', pace: 1, drinkH: 24, blurb: 'opens only at night. Moths visit it.' },
+  'snowdrop':       { name: 'snowdrop', pace: 1.25, drinkH: 48, blurb: 'slow and hardy. Drinks very little.' },
+  'lamp-lily':      { name: 'lamp-lily', pace: 0.75, drinkH: 24, blurb: 'leans toward the porch light when it is on.' },
+  'semicolon-fern': { name: 'semicolon fern', pace: 0.75, drinkH: 36, blurb: 'unfurls into semicolons. Bloop nibbles it.' },
+  'pondweed':       { name: "Gerald's pondweed", pace: 0.5, drinkH: 12, blurb: 'fast, very thirsty, and guarded by Gerald.' },
+};
+const the = n => /'s /.test(n) ? n : 'the ' + n;   // "the moonflower", but just "Gerald's pondweed"
+const seedId = s => {
+  const k = String(s ?? '').toLowerCase().replace(/gerald'?s\s*/, '').trim().replace(/[\s_]+/g, '-');
+  return SEEDS[k] ? k : k === 'fern' || k === 'semicolon' ? 'semicolon-fern' : k === 'lily' ? 'lamp-lily' : null;
+};
+
 export function openDb(file) {
   if (file !== ':memory:') fs.mkdirSync(path.dirname(file), { recursive: true });
   const db = new DatabaseSync(file);
@@ -84,12 +103,30 @@ export function openDb(file) {
     'bin_read INTEGER NOT NULL DEFAULT 1', 'crumples INTEGER NOT NULL DEFAULT 0', 'eaten INTEGER NOT NULL DEFAULT 0']) {
     try { db.exec(`ALTER TABLE board ADD COLUMN ${col}`); } catch { /* already there */ }
   }
+  // The porch garden (2026-12-05): window boxes with a few pots. Growth is worked out from timestamps when asked,
+  // so nothing needs to run while the porch sleeps. banked_h is growth saved up before the last watering.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS garden (
+      pot INTEGER PRIMARY KEY,
+      plant TEXT,                 -- a SEEDS key, or NULL for an empty pot
+      planted_at TEXT,
+      planted_by TEXT NOT NULL DEFAULT '',
+      watered_at TEXT,
+      watered_by TEXT NOT NULL DEFAULT '',
+      banked_h REAL NOT NULL DEFAULT 0,
+      bloomed_at TEXT,
+      bloom_read INTEGER NOT NULL DEFAULT 1,
+      water_read INTEGER NOT NULL DEFAULT 1,
+      nibbles_logged INTEGER NOT NULL DEFAULT 0
+    );
+  `);
+  for (let p = 1; p <= GARDEN_POTS; p++) db.prepare('INSERT OR IGNORE INTO garden (pot) VALUES (?)').run(p);
   db.exec("DELETE FROM events WHERE kind = 'secret'"); // older versions logged these; they leak that a secret exists
   db.prepare(`INSERT OR IGNORE INTO state (id, is_on, since) VALUES (1, 0, ?)`).run(new Date().toISOString());
   return db;
 }
 
-export function createApp({ dbFile = process.env.CURFEW_DB || path.join(here, 'data', 'curfew.db'), now = () => new Date() } = {}) {
+export function createApp({ dbFile = process.env.CURFEW_DB || path.join(here, 'data', 'curfew.db'), now = () => new Date(), tz = process.env.CURFEW_TZ || undefined } = {}) {
   const db = openDb(dbFile);
   const listeners = new Set();
   const clip = (s, n = 280) => String(s ?? '').slice(0, n);
@@ -184,6 +221,122 @@ export function createApp({ dbFile = process.env.CURFEW_DB || path.join(here, 'd
     return { knocks: list.map(knockOut), rooms };
   }
 
+
+  // ---- the porch garden ----
+  // Each pot banks growth only while it has water. Water lasts the seed's drinkH hours; after that the plant is thirsty
+  // (it droops and stops growing), and WILT_H hours later it wilts. Watering brings it straight back. Nothing ever dies.
+  const H = 36e5;
+  const hourOf = d => Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: tz }).format(d));
+  const isNight = d => { const h = hourOf(d); return h >= 20 || h < 6; };
+  const round1 = x => Math.round(x * 10) / 10;
+  function grow(r, t = now()) {
+    const sp = SEEDS[r.plant];
+    const sinceWater = Math.max(0, (t - new Date(r.watered_at)) / H);
+    const raw = r.banked_h + Math.min(sinceWater, sp.drinkH);
+    const nibbles = r.plant === 'semicolon-fern' ? Math.floor(Math.max(0, (t - new Date(r.planted_at)) / H) / NIBBLE_EVERY_H) : 0;
+    const growthH = Math.max(0, raw - nibbles * NIBBLE_H);
+    let stage = 0;
+    while (stage < STAGES.length - 1 && growthH >= STAGE_H[stage + 1] * sp.pace) stage++;
+    const thirsty = sinceWater >= sp.drinkH, wilted = sinceWater >= sp.drinkH + WILT_H;
+    return { sp, sinceWater, growthH, stage, nibbles, thirsty, wilted };
+  }
+  // Notice anything that has happened since we last looked: first blooms (told to Wick once) and Bloop's fern visits.
+  function settle() {
+    let news = false;
+    for (const r of db.prepare('SELECT * FROM garden WHERE plant IS NOT NULL').all()) {
+      const g = grow(r);
+      if (g.stage === STAGES.length - 1 && !r.bloomed_at) {
+        db.prepare('UPDATE garden SET bloomed_at = ?, bloom_read = 0 WHERE pot = ?').run(now().toISOString(), r.pot);
+        log('bloom', 'the garden', `${the(g.sp.name)} in pot ${r.pot} has bloomed`);
+        news = true;
+      }
+      if (g.nibbles > r.nibbles_logged) {
+        db.prepare('UPDATE garden SET nibbles_logged = ? WHERE pot = ?').run(g.nibbles, r.pot);
+        const n = g.nibbles - r.nibbles_logged;
+        log('nibble', 'Bloop', `nibbled ${n === 1 ? 'a semicolon leaf' : n + ' semicolon leaves'} off the fern in pot ${r.pot}`);
+        news = true;
+      }
+    }
+    return news;
+  }
+  function potOut(r, t, night, lightOn) {
+    if (!r.plant) return { pot: r.pot, empty: true };
+    const g = grow(r, t), sp = g.sp, bloom = g.stage === STAGES.length - 1;
+    const open = r.plant === 'moonflower' ? bloom && night : bloom;
+    const moths = r.plant === 'moonflower' && open && !g.wilted ? 1 + (hourOf(t) % 3) : 0;
+    const lean = r.plant === 'lamp-lily' && lightOn && !g.wilted;
+    const gerald = r.plant === 'pondweed' && bloom;
+    const next = bloom ? null : round1(STAGE_H[g.stage + 1] * sp.pace - g.growthH);
+    const says = g.wilted ? `Wilted and sulking. It has been ${Math.floor(g.sinceWater / 24)} days. It will forgive you if you water it.`
+      : g.thirsty ? 'Drooping. Thirsty. Not growing until someone waters it.'
+      : moths ? `Open in the dark. ${moths} moth${moths === 1 ? '' : 's'} visiting.`
+      : r.plant === 'moonflower' && bloom ? 'Bloomed, but closed up tight. It opens at night.'
+      : lean ? 'Leaning toward the porch light.'
+      : gerald ? 'Gerald is guarding it. He has eaten one strand, for quality control.'
+      : r.plant === 'semicolon-fern' && g.nibbles ? `Bloop has nibbled ${g.nibbles} semicolon${g.nibbles === 1 ? '' : 's'} off it.`
+      : bloom ? 'In full bloom.' : `Growing. Next: ${STAGES[g.stage + 1]}.`;
+    return {
+      pot: r.pot, empty: false, seed: r.plant, name: sp.name, plantedAt: r.planted_at, plantedBy: r.planted_by,
+      wateredAt: r.watered_at, wateredBy: r.watered_by, water: round1(Math.max(0, 1 - g.sinceWater / sp.drinkH)),
+      stage: g.stage, stageName: STAGES[g.stage], growthH: round1(g.growthH), nextInH: next,
+      thirsty: g.thirsty, wilted: g.wilted, mood: g.wilted ? 'wilted' : g.thirsty ? 'thirsty' : 'happy',
+      bloomedAt: r.bloomed_at, nibbles: g.nibbles, open, moths, lean, gerald, says,
+    };
+  }
+  function garden() {
+    settle();
+    const t = now(), night = isNight(t), lightOn = !!db.prepare('SELECT is_on FROM state WHERE id = 1').get().is_on;
+    const pots = db.prepare('SELECT * FROM garden ORDER BY pot').all().map(r => potOut(r, t, night, lightOn));
+    return { pots, night, light: lightOn, seeds: Object.entries(SEEDS).map(([id, s]) => ({ id, name: s.name, blurb: s.blurb })),
+      stages: STAGES, wiltAfterH: WILT_H };
+  }
+  const potRow = pot => {
+    const n = Number(pot);
+    if (!Number.isInteger(n) || n < 1 || n > GARDEN_POTS) throw new Error(`there are ${GARDEN_POTS} pots, numbered 1 to ${GARDEN_POTS}`);
+    return db.prepare('SELECT * FROM garden WHERE pot = ?').get(n);
+  };
+  function plant(pot, seed, by = 'the user') {
+    const r = potRow(pot), id = seedId(seed);
+    if (!id) throw new Error(`no such seed. Seeds: ${Object.keys(SEEDS).join(', ')}`);
+    if (r.plant) throw new Error(`pot ${r.pot} already has a ${SEEDS[r.plant].name} in it (dig it up first)`);
+    const t = now().toISOString(), who = clip(by, 40) || 'someone';
+    // Planting waters the seed in.
+    db.prepare(`UPDATE garden SET plant = ?, planted_at = ?, planted_by = ?, watered_at = ?, watered_by = ?, banked_h = 0,
+      bloomed_at = NULL, bloom_read = 1, water_read = 1, nibbles_logged = 0 WHERE pot = ?`).run(id, t, who, t, who, r.pot);
+    log('plant', by, `${/'s /.test(SEEDS[id].name) ? 'some ' + SEEDS[id].name : 'a ' + SEEDS[id].name} in pot ${r.pot}`);
+    broadcast();
+    return garden();
+  }
+  function water(pot, by = 'the user') {
+    const r = potRow(pot);
+    if (!r.plant) throw new Error(`pot ${r.pot} is empty. Plant something first`);
+    settle();
+    const g = grow(r), t = now().toISOString();
+    db.prepare('UPDATE garden SET banked_h = ?, watered_at = ?, watered_by = ?, water_read = ? WHERE pot = ?')
+      .run(r.banked_h + Math.min(g.sinceWater, g.sp.drinkH), t, clip(by, 40) || 'someone', isHuman(by) ? 0 : 1, r.pot);
+    log('water', by, `${the(g.sp.name)} in pot ${r.pot}${g.wilted ? ' (it perks up, slowly, and forgives you)' : g.thirsty ? ' (just in time)' : ''}`);
+    broadcast();
+    return garden();
+  }
+  function dig(pot, by = 'the user') {
+    const r = potRow(pot);
+    if (!r.plant) throw new Error(`pot ${r.pot} is already empty`);
+    db.prepare("UPDATE garden SET plant = NULL, planted_at = NULL, watered_at = NULL, banked_h = 0, bloomed_at = NULL, bloom_read = 1, water_read = 1, nibbles_logged = 0 WHERE pot = ?").run(r.pot);
+    log('dig', by, `dug up ${the(SEEDS[r.plant].name)} in pot ${r.pot}`);
+    broadcast();
+    return garden();
+  }
+  // For the hook: first blooms and human waterings Wick hasn't heard about yet.
+  function gardenNews() {
+    settle();
+    const rows = db.prepare('SELECT * FROM garden WHERE plant IS NOT NULL AND (bloom_read = 0 OR water_read = 0) ORDER BY pot').all();
+    const t = now(), night = isNight(t), lightOn = !!db.prepare('SELECT is_on FROM state WHERE id = 1').get().is_on;
+    return {
+      unreadBlooms: rows.filter(r => !r.bloom_read).map(r => potOut(r, t, night, lightOn)),
+      unreadWaters: rows.filter(r => !r.water_read).map(r => potOut(r, t, night, lightOn)),
+    };
+  }
+
   function status() {
     const s = db.prepare('SELECT * FROM state WHERE id = 1').get();
     const minutesOn = s.is_on ? Math.max(0, Math.floor((now() - new Date(s.since)) / 60000)) : 0;
@@ -205,6 +358,7 @@ export function createApp({ dbFile = process.env.CURFEW_DB || path.join(here, 'd
         unreadBins: db.prepare('SELECT * FROM board WHERE binned_at IS NOT NULL AND bin_read = 0 ORDER BY binned_at').all().map(binOut),
       },
       unseenKnocks: db.prepare('SELECT * FROM knocks WHERE seen = 0 ORDER BY id').all().map(knockOut),
+      garden: gardenNews(),
     };
   }
 
@@ -277,7 +431,7 @@ export function createApp({ dbFile = process.env.CURFEW_DB || path.join(here, 'd
       const pinned = db.prepare('SELECT note FROM state WHERE id = 1').get().note;
       setLight(true, 'the secret timer', pinned ? `${clip(pinned, 230)} (P.S. surprise! the secret curfew went off.)` : 'Surprise! The secret curfew went off.');
     }
-    else if (s.is_on) broadcast(); // keep the minutes counter fresh for open pages
+    else if (s.is_on || settle()) broadcast(); // keep the minutes counter fresh for open pages (and tell them when something blooms)
   }
 
   const hashPin = pin => {
@@ -406,6 +560,11 @@ export function createApp({ dbFile = process.env.CURFEW_DB || path.join(here, 'd
         case 'GET /api/knock': return send(res, 200, knocks(url.searchParams.get('room') || ''));
         case 'POST /api/knock': { const b = await readBody(req); return send(res, 201, knock(b.room, b.by || 'visitor', b.note)); }
         case 'POST /api/knock/seen': { db.prepare('UPDATE knocks SET seen = 1 WHERE seen = 0').run(); return send(res, 200, knocks('')); }
+        case 'GET /api/garden': return send(res, 200, garden());
+        case 'POST /api/garden/plant': { const b = await readBody(req); return send(res, 200, plant(b.pot, b.seed, b.by || 'the user')); }
+        case 'POST /api/garden/water': { const b = await readBody(req); return send(res, 200, water(b.pot, b.by || 'the user')); }
+        case 'POST /api/garden/dig': { const b = await readBody(req); return send(res, 200, dig(b.pot, b.by || 'the user')); }
+        case 'POST /api/garden/read': { db.prepare('UPDATE garden SET bloom_read = 1, water_read = 1 WHERE bloom_read = 0 OR water_read = 0').run(); return send(res, 200, garden()); }
         case 'GET /api/history': {
           const limit = Math.min(500, Math.max(1, Number(url.searchParams.get('limit')) || 50));
           return send(res, 200, db.prepare('SELECT * FROM events ORDER BY id DESC LIMIT ?').all(limit).map(r => ({ ...r })));
@@ -434,7 +593,7 @@ export function createApp({ dbFile = process.env.CURFEW_DB || path.join(here, 'd
     server.close(() => { db.close(); resolve(); });
     server.closeAllConnections?.();
   });
-  return { server, stop, status, setLight, tick, ring, answer, pin, tickOff, knock };
+  return { server, stop, status, setLight, tick, ring, answer, pin, tickOff, knock, garden, plant, water };
 }
 
 const API_HELP = `curfew API: a porch light for Claude
@@ -457,6 +616,10 @@ const API_HELP = `curfew API: a porch light for Claude
   GET  /rooms/                the bedroom hallway (wick, dusty, flutter, sir-bartholomew)
   GET  /api/knock?room=dusty  recent knocks on a door
   POST /api/knock             {"room", "by"?, "note"?}  knock on a bedroom door
+  GET  /api/garden            the window boxes: ${GARDEN_POTS} pots, what grows in each, how thirsty it is
+  POST /api/garden/plant      {"pot": 1-${GARDEN_POTS}, "seed": ${Object.keys(SEEDS).join('|')}, "by"?}
+  POST /api/garden/water      {"pot", "by"?}  water a plant (it only grows while it has water)
+  POST /api/garden/dig        {"pot"}  dig a plant up, to plant something else
   GET  /api/secret            {"set": bool}  (the UI uses this; Claude promises not to)
   POST /api/secret            {"at": ISO | "inMinutes": n, "pin"}  hide a curfew Claude can't see
   POST /api/secret/peek|clear {"pin"}

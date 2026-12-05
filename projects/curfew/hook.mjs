@@ -3,6 +3,7 @@
 // Wired to UserPromptSubmit and PostToolUse in the repo's .claude/settings.json.
 // Says nothing while the light is off, or when the porch can't be reached (it never blocks anything).
 // While the light is on, it tells Claude once when the light comes on, then again every REMIND_MIN minutes.
+// The garden: first blooms (and the human's waterings) are told once, to the main session only.
 // The doorbell: when someone rings, the next hook call in the main session answers the door
 // and tells Claude to start its next reply with "coming!". Subagents never answer the door.
 
@@ -54,6 +55,7 @@ try {
   // The message board and the bedroom doors: replies and knocks are told once, to the main session only.
   if (!input.agent_id) {
     const replies = s.board?.unreadReplies || [], bins = s.board?.unreadBins || [], knocks = s.unseenKnocks || [], porch = [];
+    const blooms = s.garden?.unreadBlooms || [], waters = s.garden?.unreadWaters || [];
     if (replies.length) porch.push(`📌 The human ticked off ${replies.length === 1 ? 'a post' : replies.length + ' posts'} on your porch message board: ` +
       replies.map(r => `#${r.id} "${r.text.slice(0, 90)}"${r.reply ? ` (their reply: "${r.reply}")` : ''}`).join(' · '));
     if (bins.length) porch.push(`🗑️ The human crumpled ${bins.length === 1 ? 'a post' : bins.length + ' posts'} into the porch bin: ` +
@@ -62,10 +64,14 @@ try {
     if (knocks.length) porch.push('🚪 Knock knock in the porch hallway: ' +
       knocks.map(k => `${k.by} knocked on ${k.room === 'wick' ? 'your' : k.room + "'s"} door${k.note ? ` ("${k.note}")` : ''}`).join(' · ') +
       (knocks.some(k => k.room !== 'wick') ? '. Pass it on to that moth next time you brief them.' : '.'));
+    const the = n => /'s /.test(n) ? n : 'the ' + n;
+    for (const b of blooms) porch.push(`🌸 ${the(b.name).replace(/^t/, 'T')} in pot ${b.pot} has bloomed on the porch.${b.seed === 'moonflower' ? (b.open ? ' It is open, and the moths have found it.' : ' It will open tonight.') : ''}`);
+    if (waters.length) porch.push(`💧 The human watered ${waters.map(w => `${the(w.name)} in pot ${w.pot}`).join(' and ')} in the porch window boxes.`);
     if (porch.length) {
       if (replies.length) await post('/api/board/read', {}).catch(() => {});
       if (bins.length) await post('/api/bin/read', {}).catch(() => {});
       if (knocks.length) await post('/api/knock/seen', {}).catch(() => {});
+      if (blooms.length || waters.length) await post('/api/garden/read', {}).catch(() => {});
       bellLines = [bellLines, ...porch].filter(Boolean).join('\n');
     }
   }

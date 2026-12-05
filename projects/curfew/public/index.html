@@ -180,6 +180,58 @@
   a.hall { display: inline-block; color: var(--amber-soft); text-decoration: none; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; background: rgba(0,0,0,.2); }
   a.hall:hover { border-color: var(--amber); }
   .letterbox { margin-top: .6rem; } .letterbox ol { margin: .4rem 0 0; padding-left: 1.2rem; max-height: 14rem; overflow: auto; } .letterbox li { margin: .2rem 0; } .letterbox small { opacity: .7; }
+  /* the window boxes: CSS-drawn pots on a sill. Plants droop when thirsty and lean toward the lamp when it's on */
+  .sill { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 6px; padding: 14px 8px 0; border-radius: 10px;
+    background: linear-gradient(transparent 0 calc(100% - 16px), #4a2f20 calc(100% - 16px)), linear-gradient(#2a2b52, #1f2040); transition: background 1s; }
+  .sill.day { background: linear-gradient(transparent 0 calc(100% - 16px), #4a2f20 calc(100% - 16px)), linear-gradient(#3b4f7a, #2c3a63); }
+  .plot { position: relative; display: flex; flex-direction: column; align-items: center; padding-bottom: 20px; }
+  .plant { position: relative; width: 70px; height: 96px; transform-origin: 50% 100%; transition: transform 1.2s, filter 1.2s;
+    animation: sway 5s ease-in-out infinite alternate; --h: 0px; --petal: #f4f1ff; --leaf: #6fb552; }
+  @keyframes sway { from { rotate: -2deg; } to { rotate: 2deg; } }
+  .plot.s1 .plant { --h: 16px; } .plot.s2 .plant { --h: 38px; } .plot.s3 .plant { --h: 58px; } .plot.s4 .plant { --h: 66px; }
+  .stem { position: absolute; bottom: 0; left: 50%; width: 4px; margin-left: -2px; height: var(--h); background: #4f8f3c; border-radius: 3px 3px 0 0; transition: height 1s; }
+  .plot.s0 .stem { width: 12px; height: 6px; margin-left: -6px; border-radius: 50% 50% 0 0; background: #7a5230; }
+  .leaf { position: absolute; left: 50%; width: 18px; height: 9px; background: var(--leaf); border-radius: 0 100% 0 100%; bottom: calc(var(--h) * .35); display: none; }
+  .leaf.l { margin-left: -19px; transform: rotate(-20deg) scaleX(-1); } .leaf.r { margin-left: 1px; transform: rotate(-20deg); }
+  .leaf.hi { bottom: calc(var(--h) * .65); width: 14px; }
+  .plot.s1 .leaf.lo, .plot.s2 .leaf, .plot.s3 .leaf, .plot.s4 .leaf { display: block; }
+  .plot.s1 .leaf { width: 9px; height: 6px; } .plot.s1 .leaf.l { margin-left: -10px; }
+  .flower { position: absolute; left: 50%; bottom: var(--h); width: 0; height: 0; transform: translate(-50%, 40%); border-radius: 50%; transition: all 1s; }
+  .plot.s3 .flower { width: 10px; height: 15px; border-radius: 50% 50% 45% 45%; background: var(--leaf); box-shadow: inset 0 4px 0 var(--petal); }
+  .plot.s4 .flower { width: 28px; height: 28px; background: radial-gradient(circle, #ffe9a8 0 18%, var(--petal) 22% 60%, transparent 62%),
+    conic-gradient(from 0deg, var(--petal) 0 10%, transparent 10% 12.5%, var(--petal) 12.5% 22.5%, transparent 22.5% 25%, var(--petal) 25% 35%, transparent 35% 37.5%,
+    var(--petal) 37.5% 47.5%, transparent 47.5% 50%, var(--petal) 50% 60%, transparent 60% 62.5%, var(--petal) 62.5% 72.5%, transparent 72.5% 75%, var(--petal) 75% 85%,
+    transparent 85% 87.5%, var(--petal) 87.5% 97.5%, transparent 97.5%); }
+  .plot.moonflower .plant { --petal: #f1eeff; } .plot.moonflower.s4.open .flower { box-shadow: 0 0 18px 4px rgba(225,220,255,.55); }
+  .plot.moonflower.s4:not(.open) .flower { width: 11px; height: 18px; border-radius: 50% 50% 40% 40%; background: linear-gradient(#e6e2f8, #b9b3d9); }
+  .plot.snowdrop .plant { --petal: #ffffff; } .plot.snowdrop.s4 .flower { width: 16px; height: 20px; border-radius: 50% 50% 45% 45%; transform: translate(-30%, 70%) rotate(25deg);
+    background: linear-gradient(90deg, #fff 0 30%, #eef 30% 35%, #fff 35% 65%, #eef 65% 70%, #fff 70%); box-shadow: 0 6px 0 -3px #8fd16a inset; }
+  .plot.lamp-lily .plant { --petal: #ffb547; } .plot.lamp-lily.s4 .flower { box-shadow: 0 0 14px 2px rgba(255,181,71,.45); }
+  .plot.semicolon-fern .plant { --leaf: #7cc95a; } .plot.semicolon-fern .leaf { border-radius: 50% 50% 50% 0; }
+  .plot.semicolon-fern.s4 .flower { width: auto; height: auto; background: none; font: 700 2.1rem/1 var(--mono); color: #8fe06a; text-shadow: 0 0 6px rgba(143,224,106,.4); }
+  .plot.semicolon-fern.s4 .flower::after { content: ';'; }
+  .plot.pondweed .plant { --leaf: #3e9c86; --petal: #9fe0cf; } .plot.pondweed .stem { background: #3e8a76; width: 3px; border-radius: 40%; }
+  .plot.lean .plant { transform: rotate(-14deg); }
+  .plot.thirsty .plant { transform: rotate(13deg) scaleY(.92); filter: saturate(.7); animation: none; }
+  .plot.wilted .plant { transform: rotate(30deg) scaleY(.78); filter: saturate(.25) brightness(.75); animation: none; }
+  .potbody { position: relative; width: 62px; height: 44px; margin-top: -2px; background: linear-gradient(90deg, #a5532f, #c46c42 45%, #a5532f);
+    clip-path: polygon(0 0, 100% 0, 86% 100%, 14% 100%); color: #f7d8bf; font: 700 .72rem/44px var(--mono); text-align: center; }
+  .potbody::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 9px; background: #8c4526; box-shadow: inset 0 3px 0 #3a2618; }
+  .plot.thirsty .potbody::before, .plot.wilted .potbody::before { box-shadow: inset 0 3px 0 #8a6a4a; }
+  .flutter { position: absolute; top: 4px; left: 50%; font-size: 12px; pointer-events: none; animation: flit 2.6s ease-in-out infinite alternate; }
+  .flutter + .flutter { animation-duration: 3.3s; animation-delay: -1s; } .flutter + .flutter + .flutter { animation-duration: 2.1s; animation-delay: -.4s; }
+  @keyframes flit { 0% { transform: translate(-26px, 6px) rotate(-12deg); } 50% { transform: translate(8px, -6px); } 100% { transform: translate(20px, 10px) rotate(12deg); } }
+  .guard { position: absolute; top: 104px; left: calc(50% + 24px); font-size: 22px; transform: scaleX(-1); }
+  .ptag { margin-top: 26px; font: 600 .78rem var(--serif); color: var(--ink); text-align: center; }
+  .ptag small { display: block; font: .66rem var(--mono); color: var(--dim); letter-spacing: .04em; }
+  .gauge { width: 70px; height: 5px; border-radius: 3px; background: rgba(0,0,0,.35); margin: 4px 0; overflow: hidden; }
+  .gauge i { display: block; height: 100%; background: #6fb6ff; transition: width 1s; }
+  .psays { font-size: .72rem; line-height: 1.3; color: var(--dim); text-align: center; min-height: 2.6em; font-style: italic; }
+  .pacts { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+  .pacts button, .pacts select { font: .72rem var(--mono); cursor: pointer; border: 1px solid var(--line); background: rgba(0,0,0,.3); color: var(--amber-soft); border-radius: 5px; padding: 2px 6px; }
+  .pacts select { color: var(--ink); max-width: 112px; }
+  .pacts .dig { color: var(--dim); }
+  .splash { animation: splash .6s; } @keyframes splash { 40% { filter: brightness(1.4) saturate(1.3); } }
 </style>
 </head>
 <body>
@@ -252,6 +304,13 @@
       </div>
     </div>
 
+    <div class="card" id="gardenCard">
+      <h2>🪴 The window boxes</h2>
+      <p>Plant a seed and water it. Plants grow in real time over a few days, but only while they have water. Thirsty plants droop, and forgotten ones wilt and sulk until you water them. Nothing dies. Wick hears when something blooms.</p>
+      <div class="sill" id="sill" aria-live="polite"></div>
+      <div class="msg" id="gardenMsg"></div>
+    </div>
+
     <div class="card">
       <h2>🛏️ Upstairs</h2>
       <p>Wick and the moths have rooms on the porch. Knock on a door and they'll hear about it.</p>
@@ -313,7 +372,7 @@ for (let i = 0; i < 70; i++) {
 }
 
 let state = null, noteDirty = false;
-const icons = { on: '💡', off: '🌑', ack: '💬', seen: '👀', secret: '🤫', ring: '🔔', answer: '🚪', pin: '📌', done: '✅', bin: '🗑️', rescue: '🧻', binmen: '🚛' };
+const icons = { on: '💡', off: '🌑', ack: '💬', seen: '👀', secret: '🤫', ring: '🔔', answer: '🚪', pin: '📌', done: '✅', bin: '🗑️', rescue: '🧻', binmen: '🚛', plant: '🌱', water: '💧', bloom: '🌸', nibble: '👾', dig: '🪏' };
 
 // a tiny click, so the switch feels like a switch (quiet, and only on a real click)
 let ac;
@@ -519,7 +578,69 @@ async function refreshBin(keepSays) {
 }
 $('basket').onclick = () => { $('binlist').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); refreshBin(); };
 
+
+// ---- the window boxes ----
+const the = n => /'s /.test(n) ? n : 'the ' + n, The = n => the(n).replace(/^t/, 'T');
+const gardenSay = (t, err) => { $('gardenMsg').textContent = t; $('gardenMsg').classList.toggle('err', !!err); };
+const eta = h => h == null ? '' : h < 1 ? 'any minute now' : h < 36 ? `in ~${Math.round(h)} h of water` : `in ~${Math.round(h / 24)} days of water`;
+async function gardenDo(path, body, after) {
+  try { const g = await api(path, { ...body, by: 'the user' }); renderGarden(g); if (after) after(g); }
+  catch (e) { gardenSay(e.message, true); }
+}
+function renderGarden(g) {
+  const sill = $('sill');
+  if (sill.contains(document.activeElement) && document.activeElement.tagName === 'SELECT') return; // don't snatch a half-chosen seed
+  sill.classList.toggle('day', !g.night);
+  sill.replaceChildren();
+  for (const p of g.pots) {
+    const plot = document.createElement('div');
+    const plant = document.createElement('div'); plant.className = 'plant'; plant.setAttribute('aria-hidden', 'true');
+    plant.innerHTML = '<div class="stem"></div><i class="leaf lo l"></i><i class="leaf lo r"></i><i class="leaf hi l"></i><i class="leaf hi r"></i><div class="flower"></div>';
+    const body = document.createElement('div'); body.className = 'potbody'; body.textContent = p.pot;
+    const tag = document.createElement('div'); tag.className = 'ptag';
+    const says = document.createElement('div'); says.className = 'psays';
+    const acts = document.createElement('div'); acts.className = 'pacts';
+    let gauge = null;
+    if (p.empty) {
+      plot.className = 'plot empty';
+      tag.innerHTML = 'empty pot<small>just soil</small>';
+      says.textContent = 'Waiting for a seed.';
+      const sel = document.createElement('select'); sel.setAttribute('aria-label', `Seed for pot ${p.pot}`);
+      for (const s of g.seeds) { const o = document.createElement('option'); o.value = s.id; o.textContent = s.name; o.title = s.blurb; sel.append(o); }
+      const go = document.createElement('button'); go.textContent = '🌱 plant';
+      go.onclick = () => gardenDo('/api/garden/plant', { pot: p.pot, seed: sel.value }, gg => gardenSay(`Planted ${/'s /.test(gg.pots[p.pot - 1].name) ? '' : 'a '}${gg.pots[p.pot - 1].name} in pot ${p.pot} and watered it in. ${g.seeds.find(s => s.id === sel.value)?.blurb || ''}`));
+      acts.append(sel, go);
+      plant.style.visibility = 'hidden';
+    } else {
+      plot.className = `plot s${p.stage} ${p.seed} ${p.mood}${p.open ? ' open' : ''}${p.lean ? ' lean' : ''}`;
+      plot.title = `${p.name}: planted ${when(p.plantedAt)} by ${p.plantedBy}, last watered ${when(p.wateredAt)} by ${p.wateredBy}`;
+      tag.textContent = p.name;
+      const st = document.createElement('small');
+      st.textContent = p.stageName + (p.nextInH != null && !p.thirsty ? ` · next ${eta(p.nextInH)}` : '');
+      tag.append(st);
+      says.textContent = p.says;
+      gauge = document.createElement('div'); gauge.className = 'gauge'; gauge.title = `water: ${Math.round(p.water * 100)}%`;
+      gauge.innerHTML = `<i style="width:${Math.round(p.water * 100)}%"></i>`;
+      const w = document.createElement('button'); w.textContent = '💧 water';
+      w.onclick = () => gardenDo('/api/garden/water', { pot: p.pot }, () => {
+        gardenSay(p.wilted ? `${The(p.name)} perks up, slowly, and forgives you.` : p.thirsty ? `Just in time. ${the(p.name)} drinks it all.` : `${The(p.name)} has a drink.`);
+        const el = $('sill').children[p.pot - 1]; el?.classList.add('splash');
+      });
+      const d = document.createElement('button'); d.textContent = 'dig up'; d.className = 'dig';
+      d.onclick = () => confirm(`Dig up ${the(p.name)} in pot ${p.pot}?`) && gardenDo('/api/garden/dig', { pot: p.pot }, () => gardenSay(`Pot ${p.pot} is empty again.`));
+      acts.append(w, d);
+      for (let i = 0; i < p.moths; i++) { const m = document.createElement('span'); m.className = 'flutter'; m.textContent = '🦋'; m.setAttribute('aria-hidden', 'true'); plot.append(m); }
+      if (p.gerald) { const gg = document.createElement('span'); gg.className = 'guard'; gg.textContent = '🪿'; gg.title = 'Gerald, guarding'; plot.append(gg); }
+    }
+    plot.prepend(plant, body, tag, ...(gauge ? [gauge] : []), says, acts);
+    sill.append(plot);
+  }
+}
+async function refreshGarden() { try { renderGarden(await api('/api/garden')); } catch {} }
+setInterval(refreshGarden, 60000);
+
 async function refreshExtras() {
+  refreshGarden();
   refreshBin();
   refreshBoard();
   try {

@@ -1,13 +1,17 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { createApp, nudgeFor } from '../server.mjs';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { createApp, nudgeFor, openDb } from '../server.mjs';
 
 let app, base, clock = new Date('2026-12-03T20:00:00Z');
 const now = () => clock;
 const advance = min => { clock = new Date(clock.getTime() + min * 60000); };
 
 before(async () => {
-  app = createApp({ dbFile: ':memory:', now });
+  app = createApp({ dbFile: ':memory:', now, tz: 'UTC' });
   await new Promise(r => app.server.listen(0, '127.0.0.1', r));
   base = `http://127.0.0.1:${app.server.address().port}`;
 });
@@ -253,4 +257,148 @@ test('the bin: crumple, Bloop eats the semicolons, the hook hears once, fish it 
   assert.equal(empty.count, 0);
   assert.equal(empty.gerald, null);
   assert.match(empty.lastPickup.note, /collected 5 crumpled posts/);
+});
+
+// ---- the porch garden ----
+const pot = async n => (await get('/api/garden')).body.pots[n - 1];
+const hours = h => advance(h * 60);
+
+test('the garden: five empty pots, and bad input is refused', async () => {
+  clock = new Date('2026-12-20T08:00:00Z'); // jump ahead to a known morning (UTC); the clock only ever moves forward
+  const g = (await get('/api/garden')).body;
+  assert.equal(g.pots.length, 5);
+  assert.ok(g.pots.every(p => p.empty));
+  assert.deepEqual(g.seeds.map(s => s.id), ['moonflower', 'snowdrop', 'lamp-lily', 'semicolon-fern', 'pondweed']);
+  assert.equal(g.night, false);
+  for (const bad of [{ pot: 0, seed: 'moonflower' }, { pot: 6, seed: 'moonflower' }, { pot: 'x', seed: 'moonflower' }, { pot: 1.5, seed: 'snowdrop' }, { pot: 1, seed: 'cactus' }, { pot: 1 }])
+    assert.equal((await post('/api/garden/plant', bad)).status, 400, JSON.stringify(bad));
+  assert.equal((await post('/api/garden/water', { pot: 1 })).status, 400, 'cannot water an empty pot');
+  assert.equal((await post('/api/garden/water', {})).status, 400);
+  assert.equal((await post('/api/garden/dig', { pot: 1 })).status, 400);
+  const r = await post('/api/garden/plant', { pot: 1, seed: 'moonflower' });
+  assert.equal(r.status, 200);
+  assert.equal(r.body.pots[0].stageName, 'seed');
+  assert.equal(r.body.pots[0].water, 1, 'planting waters the seed in');
+  assert.equal((await post('/api/garden/plant', { pot: 1, seed: 'snowdrop' })).status, 400, 'one plant per pot');
+  // Seed names are forgiving, and digging up empties the pot.
+  assert.equal((await post('/api/garden/plant', { pot: 4, seed: "Gerald's pondweed" })).body.pots[3].seed, 'pondweed');
+  assert.ok((await post('/api/garden/dig', { pot: 4 })).body.pots[3].empty);
+});
+
+test('the garden: growth over time, thirst stops it, wilting, recovery, and the bloom is told once', async () => {
+  hours(6);
+  assert.equal((await pot(1)).stageName, 'sprout');
+  hours(18); // 24 h without water: the moonflower's water has run out
+  let p = await pot(1);
+  assert.equal(p.stageName, 'leaves');
+  assert.equal(p.thirsty, true);
+  assert.equal(p.mood, 'thirsty');
+  hours(24);
+  p = await pot(1);
+  assert.equal(p.growthH, 24, 'thirsty plants do not grow');
+  assert.equal(p.stageName, 'leaves');
+  assert.equal(p.wilted, false);
+  hours(24); // two days thirsty: wilted, sulking, but alive
+  p = await pot(1);
+  assert.equal(p.wilted, true);
+  assert.equal(p.mood, 'wilted');
+  assert.match(p.says, /sulking/);
+  assert.equal(p.growthH, 24);
+  const w = (await post('/api/garden/water', { pot: 1, by: 'the user' })).body.pots[0];
+  assert.equal(w.wilted, false, 'watering brings it straight back');
+  assert.equal(w.thirsty, false);
+  assert.equal(w.water, 1);
+  assert.match((await get('/api/history?limit=3')).body.find(e => e.kind === 'water').note, /forgives you/);
+  hours(20); await post('/api/garden/water', { pot: 1 });
+  hours(20); await post('/api/garden/water', { pot: 1 });
+  p = await pot(1);
+  assert.equal(p.growthH, 64);
+  assert.equal(p.stageName, 'bud');
+  assert.deepEqual((await get('/api/curfew')).body.garden.unreadBlooms, []);
+  hours(8); // 72 h of growth: bloom (at 08:00 UTC, so the moonflower stays shut)
+  let s = (await get('/api/curfew')).body;
+  assert.equal(s.garden.unreadBlooms.length, 1);
+  assert.equal(s.garden.unreadBlooms[0].pot, 1);
+  assert.equal(s.garden.unreadBlooms[0].name, 'moonflower');
+  p = await pot(1);
+  assert.equal(p.stageName, 'bloom');
+  assert.equal(p.open, false, 'moonflowers only open at night');
+  assert.equal(p.moths, 0);
+  await post('/api/garden/read', {});
+  assert.deepEqual((await get('/api/curfew')).body.garden.unreadBlooms, []);
+  hours(14); // 22:00 UTC: night. The moonflower opens and the moths come.
+  p = await pot(1);
+  assert.equal(p.open, true);
+  assert.ok(p.moths > 0);
+  assert.match(p.says, /moths? visiting/);
+  s = (await get('/api/curfew')).body;
+  assert.deepEqual(s.garden.unreadBlooms, [], 'a bloom is told once');
+  assert.equal((await get('/api/history?limit=500')).body.filter(e => e.kind === 'bloom').length, 1);
+});
+
+test('the garden: Wick hears once when the human waters, never when a moth does', async () => {
+  await post('/api/garden/read', {});
+  await post('/api/garden/water', { pot: 1, by: 'wick' });
+  assert.deepEqual((await get('/api/curfew')).body.garden.unreadWaters, []);
+  await post('/api/garden/water', { pot: 1, by: 'the user' });
+  const s = (await get('/api/curfew')).body;
+  assert.equal(s.garden.unreadWaters.length, 1);
+  assert.equal(s.garden.unreadWaters[0].name, 'moonflower');
+  await post('/api/garden/read', {});
+  assert.deepEqual((await get('/api/curfew')).body.garden.unreadWaters, []);
+});
+
+test('the garden: Bloop nibbles the semicolon fern, on a schedule', async () => {
+  await post('/api/garden/plant', { pot: 3, seed: 'semicolon fern', by: 'the user' });
+  hours(20); await post('/api/garden/water', { pot: 3 });
+  hours(9);
+  let p = await pot(3);
+  assert.equal(p.nibbles, 0);
+  assert.equal(p.growthH, 29);
+  hours(1); // Bloop comes round every 30 hours
+  p = await pot(3);
+  assert.equal(p.nibbles, 1);
+  assert.equal(p.growthH, 27, 'one semicolon leaf is 3 hours of growth');
+  assert.equal(p.stageName, 'leaves');
+  assert.match(p.says, /Bloop has nibbled 1 semicolon/);
+  await get('/api/garden');
+  const nibbles = (await get('/api/history?limit=500')).body.filter(e => e.kind === 'nibble');
+  assert.equal(nibbles.length, 1, 'each visit is logged once');
+  assert.equal(nibbles[0].by, 'Bloop');
+});
+
+test('the garden: the lamp-lily leans toward the porch light', async () => {
+  await post('/api/garden/plant', { pot: 2, seed: 'lamp-lily' });
+  assert.equal((await pot(2)).lean, false);
+  await post('/api/curfew/on', { by: 'tester' });
+  const p = await pot(2);
+  assert.equal(p.lean, true);
+  assert.match(p.says, /Leaning toward the porch light/);
+  await post('/api/curfew/off', { by: 'tester' });
+  assert.equal((await pot(2)).lean, false);
+});
+
+test('the garden migration is safe on an existing database', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'curfew-garden-'));
+  const file = path.join(dir, 'old.db');
+  try {
+    // An older porch: a light, a log and a board, but no garden yet.
+    const old = new DatabaseSync(file);
+    old.exec(`CREATE TABLE state (id INTEGER PRIMARY KEY CHECK (id = 1), is_on INTEGER NOT NULL DEFAULT 0, since TEXT NOT NULL, by TEXT NOT NULL DEFAULT 'nobody',
+      note TEXT NOT NULL DEFAULT '', scheduled_at TEXT, seen_at TEXT);
+      CREATE TABLE events (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, kind TEXT NOT NULL, by TEXT NOT NULL, note TEXT NOT NULL DEFAULT '');
+      INSERT INTO state (id, is_on, since, note) VALUES (1, 1, '2026-12-01T00:00:00Z', 'keep me');
+      INSERT INTO events (at, kind, by) VALUES ('2026-12-01T00:00:00Z', 'on', 'the user');`);
+    old.close();
+    let db = openDb(file);
+    assert.equal(db.prepare('SELECT COUNT(*) AS c FROM garden').get().c, 5);
+    assert.equal(db.prepare('SELECT note FROM state').get().note, 'keep me', 'the old state survives');
+    db.prepare("UPDATE garden SET plant = 'snowdrop' WHERE pot = 2").run();
+    db.close();
+    db = openDb(file); // and opening it again changes nothing
+    assert.equal(db.prepare('SELECT COUNT(*) AS c FROM garden').get().c, 5);
+    assert.equal(db.prepare('SELECT plant FROM garden WHERE pot = 2').get().plant, 'snowdrop');
+    assert.equal(db.prepare('SELECT COUNT(*) AS c FROM events').get().c, 1);
+    db.close();
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
