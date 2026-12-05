@@ -1,0 +1,95 @@
+/* The Colour Organ: a velvet-and-walnut music hall, lit by one moth-attracting lamp. */
+:root {
+  --walnut: #2a1a12;
+  --walnut-2: #3b2619;
+  --velvet: #5a1028;
+  --brass: #d9b45a;
+  --ivory: #f5ecd7;
+  --ink: #1a120c;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font: 17px/1.5 Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
+  color: var(--ivory);
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(255, 220, 140, .25), transparent 55%),
+    repeating-linear-gradient(90deg, var(--walnut) 0 38px, var(--walnut-2) 38px 40px);
+  min-height: 100vh;
+}
+.marquee { text-align: center; padding: 2rem 1rem 1rem; }
+.kicker { margin: 0; letter-spacing: .2em; text-transform: uppercase; font-size: .75rem; color: var(--brass); }
+h1 {
+  margin: .2rem 0; font-size: clamp(2.4rem, 7vw, 4.5rem); font-weight: normal; font-style: italic;
+  background: linear-gradient(90deg, #ff6b35, #ffd23f, #4caf50, #3bceac, #5e60ce, #ee4266);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.sub { margin: 0 auto; max-width: 40rem; }
+main { max-width: 64rem; margin: 0 auto; padding: 0 1rem 2rem; display: grid; gap: 1.25rem; }
+section, aside { background: rgba(26, 18, 12, .72); border: 2px solid var(--brass); border-radius: 14px; padding: 1rem 1.25rem; }
+h2 { margin: 0 0 .5rem; font-weight: normal; color: var(--brass); font-size: 1.2rem; }
+
+.stage {
+  --c: #333;
+  border-radius: 10px; padding: 1rem; margin-bottom: 1rem; min-height: 5.5rem;
+  background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 40%, black));
+  color: #fff; text-shadow: 0 1px 3px #000;
+  transition: background .3s;
+}
+.stage.flash { animation: flash .5s ease-out; }
+@keyframes flash { from { box-shadow: 0 0 0 0 var(--c), 0 0 60px var(--c); } to { box-shadow: 0 0 0 0 transparent; } }
+.now { margin: 0; font-size: 1.25rem; }
+.detail { margin: .2rem 0 0; opacity: .9; font-style: italic; }
+
+.pipes { display: flex; flex-wrap: wrap; gap: .6rem; align-items: stretch; }
+.key {
+  --c: var(--ivory);
+  font: inherit; cursor: pointer; border: 2px solid var(--brass); border-radius: 10px 10px 22px 22px;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--c) 85%, white), var(--c) 60%, color-mix(in srgb, var(--c) 60%, black));
+  color: var(--ink); padding: .6rem; min-height: 9rem; width: 6.2rem;
+  display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center;
+  transition: transform .08s;
+}
+.key:active { transform: translateY(4px); }
+.key .key-label { font-size: .8rem; line-height: 1.2; background: rgba(245, 236, 215, .85); border-radius: 6px; padding: .15rem .3rem; }
+.key.big { width: 9rem; background: conic-gradient(from 0deg, #ff6b35, #ffd23f, #4caf50, #3bceac, #5e60ce, #ee4266, #ff6b35); }
+.key.big .key-label { font-size: 1rem; }
+.presets { display: contents; }
+.well { display: flex; align-items: center; }
+.well input { width: 3.2rem; height: 9rem; border: 2px solid var(--brass); border-radius: 10px; background: var(--walnut); padding: 2px; cursor: pointer; }
+kbd { font: .75rem ui-monospace, monospace; background: var(--ivory); color: var(--ink); border-radius: 4px; padding: 0 .3rem; border-bottom: 2px solid #9a8a6a; }
+
+.strip { list-style: none; display: flex; flex-wrap: wrap; gap: .35rem; padding: 0; margin: .5rem 0 1rem; min-height: 3.2rem; }
+.strip .empty { font-style: italic; opacity: .7; align-self: center; }
+.swatch {
+  --c: #888; font: .7rem ui-monospace, monospace; width: 2.8rem; height: 3rem; border-radius: 6px; cursor: pointer;
+  border: 2px solid transparent; background: var(--c); color: #fff; text-shadow: 0 0 3px #000;
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.swatch.here { border-color: var(--brass); outline: 3px solid var(--ivory); transform: translateY(-4px); }
+.swatch.future { opacity: .4; filter: grayscale(.5); }
+.transport { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+button { font: inherit; }
+.transport button, .desk button {
+  background: var(--velvet); color: var(--ivory); border: 2px solid var(--brass); border-radius: 999px; padding: .35rem .9rem; cursor: pointer;
+}
+.hall-link { color: var(--brass); font-style: italic; margin-left: auto; }
+.desk { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+.vol { display: flex; gap: .5rem; align-items: center; }
+#mute[aria-pressed="true"] { background: #222; }
+.engine ul { margin: 0; padding-left: 1.2rem; }
+.fine { font-size: .85rem; opacity: .85; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+footer { text-align: center; font-style: italic; opacity: .7; padding: 1rem; }
+code { color: var(--brass); }
+
+/* the concert hall */
+.hall-stage { text-align: center; }
+.hall-strip { justify-content: center; }
+.hall-strip .swatch.lit { outline: 3px solid #fff; transform: translateY(-6px) scale(1.1); }
+.baton { font-size: 1.2rem; background: var(--velvet); color: var(--ivory); border: 2px solid var(--brass); border-radius: 999px; padding: .5rem 1.4rem; cursor: pointer; }
+.baton:disabled { opacity: .5; cursor: not-allowed; }
+.prerender-report { font-style: italic; }
+@media (prefers-reduced-motion: reduce) { .stage.flash, .key, .swatch { animation: none; transition: none; } }

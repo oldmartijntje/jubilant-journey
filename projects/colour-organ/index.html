@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Colour Organ</title>
+<!-- og:start -->
+<meta name="description" content="Hue is pitch, saturation is timbre (from &quot;a shy whistle&quot; to &quot;a kazoo of tremendous confidence&quot;), lightness is octave, and black is Gerald thinking. Every note is written into your browser history with…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Sandbox Museum of Questionable Software">
+<meta property="og:title" content="The Colour Organ">
+<meta property="og:description" content="Hue is pitch, saturation is timbre (from &quot;a shy whistle&quot; to &quot;a kazoo of tremendous confidence&quot;), lightness is octave, and black is Gerald thinking. Every note is written into your browser history with…">
+<meta property="og:url" content="https://oldmartijntje.github.io/jubilant-journey/projects/colour-organ/">
+<meta property="og:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Colour Organ">
+<meta name="twitter:description" content="Hue is pitch, saturation is timbre (from &quot;a shy whistle&quot; to &quot;a kazoo of tremendous confidence&quot;), lightness is octave, and black is Gerald thinking. Every note is written into your browser history with…">
+<meta name="twitter:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta name="twitter:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="theme-color" content="#7a1f2b">
+<!-- og:end -->
+<link rel="stylesheet" href="organ.css">
+<!-- Prerender the concert hall when someone shows interest in the link (hover, pointer down).
+     Prerendered pages cannot make a sound until they are activated: the orchestra warms up silently. -->
+<script type="speculationrules">
+{
+  "prerender": [
+    { "source": "document", "where": { "href_matches": "/*hall.html" }, "eagerness": "moderate" }
+  ]
+}
+</script>
+<script src="organ.js"></script>
+</head>
+<body>
+<header class="marquee">
+  <p class="kicker">The Sandbox Museum of Questionable Software presents</p>
+  <h1>The Colour Organ</h1>
+  <p class="sub">Pick a colour, hear a note. Your song lives in your browser history.
+    <strong>Press Back to play it backwards.</strong></p>
+</header>
+
+<main>
+  <section class="console" aria-label="The organ">
+    <div id="stage" class="stage" aria-live="polite">
+      <p id="now-playing" class="now">The organ is asleep. Click anything to wake it (sound starts quiet).</p>
+      <p id="now-detail" class="detail">&nbsp;</p>
+    </div>
+
+    <div class="pipes" role="group" aria-label="Keys">
+      <!-- the big key: opens the native colour picker with input.showPicker() -->
+      <button id="pick" class="key big" type="button" aria-keyshortcuts="Space P">
+        <span class="key-label">Pick any colour</span>
+        <kbd>Space</kbd>
+      </button>
+      <label class="well" title="The colour well itself">
+        <span class="visually-hidden">Colour</span>
+        <input id="colour" type="color" value="#ff6b35" list="swatches">
+      </label>
+      <datalist id="swatches"></datalist>
+      <div id="presets" class="presets"></div>
+    </div>
+  </section>
+
+  <section class="song" aria-labelledby="song-h">
+    <h2 id="song-h">Your song, as recorded by history</h2>
+    <p class="hint">Every note is a history entry like <code>#/note/ff6b35</code>. Browser <strong>Back</strong> plays the previous note (so your song comes out backwards, one note at a time), <strong>Forward</strong> replays it. Click a swatch to jump there.</p>
+    <ol id="strip" class="strip" aria-label="Song swatches"></ol>
+    <div class="transport">
+      <button id="back" type="button" aria-keyshortcuts="[">&larr; Back (<kbd>[</kbd>)</button>
+      <button id="fwd" type="button" aria-keyshortcuts="]">Forward (<kbd>]</kbd>) &rarr;</button>
+      <button id="play-all" type="button">Play the song</button>
+      <button id="play-rev" type="button">Play it backwards, all at once</button>
+      <a id="hall-link" class="hall-link" href="hall.html?song=">Take it to the concert hall</a>
+    </div>
+  </section>
+
+  <section class="desk" aria-label="Sound controls">
+    <label class="vol">Volume
+      <input id="volume" type="range" min="0" max="0.25" step="0.01" value="0.06">
+      <output id="vol-out" for="volume">24%</output>
+    </label>
+    <button id="mute" type="button" aria-pressed="false" aria-keyshortcuts="M">Mute (<kbd>M</kbd>)</button>
+  </section>
+
+  <aside class="engine" aria-label="Which web platform features are doing the work">
+    <h2>Under the bonnet</h2>
+    <ul id="engine"></ul>
+    <p class="fine">Hue picks the pitch (on a major pentatonic scale, so nothing sounds wrong), saturation picks the timbre and brightness, lightness picks the octave. Black is a rest. Keys: <kbd>Space</kbd>/<kbd>P</kbd> picker, <kbd>1</kbd>&ndash;<kbd>9</kbd> presets, <kbd>[</kbd> <kbd>]</kbd> back and forward, <kbd>M</kbd> mute.</p>
+  </aside>
+</main>
+
+<footer>Gallery placard by Flutter, a moth. No lamps were harmed. Several were bonked.</footer>
+<script src="page.js"></script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Colour Organ: Concert Hall</title>
+<link rel="stylesheet" href="organ.css">
+<script src="organ.js"></script>
+</head>
+<body>
+<header class="marquee">
+  <p class="kicker">Tonight, for one performance only</p>
+  <h1>The Concert Hall</h1>
+  <p class="sub" id="programme">A song in colours.</p>
+</header>
+<main>
+  <section class="hall-stage" aria-label="The stage">
+    <p id="prerender-report" class="prerender-report" aria-live="polite"></p>
+    <ol id="strip" class="strip hall-strip" aria-label="The song"></ol>
+    <p><button id="baton" class="baton" type="button">Raise the baton</button></p>
+    <p id="status" aria-live="polite">The orchestra awaits your click (browsers insist, and so do the speakers).</p>
+    <label class="vol" style="justify-content:center">Volume
+      <input id="volume" type="range" min="0" max="0.25" step="0.01" value="0.06">
+    </label>
+    <p><a class="hall-link" href="index.html">Back to the organ</a></p>
+  </section>
+</main>
+<footer>Concert hall seating: three moths, one goose (Gerald), one empty chair (the swan's; we do not speak of it).</footer>
+<script>
+(function () {
+  'use strict';
+  const O = window.ColourOrgan;
+  const $ = id => document.getElementById(id);
+  const song = O.decodeSong(new URLSearchParams(location.search).get('song') || '');
+  const navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+
+  const hall = window.__hall = {
+    song,
+    startedPrerendering: document.prerendering === true,
+    wasPrerendered: document.prerendering === true || !!(navEntry && navEntry.activationStart > 0),
+    activated: document.prerendering !== true,
+    played: 0,
+  };
+
+  function report() {
+    const r = $('prerender-report');
+    if (document.prerendering) {
+      r.textContent = 'Prerendering: the orchestra is warming up silently. (Prerendered pages may not make a sound.)';
+      document.title = 'The Concert Hall (warming up silently)';
+    } else if (hall.wasPrerendered) {
+      r.textContent = 'This hall was prerendered: the orchestra was warming up silently before you arrived. Now it is ready.';
+      document.title = 'The Concert Hall';
+    } else {
+      r.textContent = 'No prerender this time: the orchestra arrived just now, out of breath, holding its sheet music upside down.';
+    }
+    r.dataset.prerendered = hall.wasPrerendered ? 'yes' : 'no';
+  }
+  report();
+  document.addEventListener('prerenderingchange', () => { hall.activated = true; hall.wasPrerendered = true; report(); });
+
+  // the programme and the swatches
+  $('programme').textContent = song.length
+    ? 'A song in ' + song.length + ' colour' + (song.length === 1 ? '' : 's') + ', composed by a visitor and history.'
+    : 'Nobody brought a song. The orchestra will play a rest of indefinite length.';
+  const strip = $('strip');
+  song.forEach((hex, i) => {
+    const n = O.colourToNote(hex);
+    const li = document.createElement('li');
+    const s = document.createElement('span');
+    s.className = 'swatch'; s.style.setProperty('--c', '#' + hex);
+    s.dataset.i = i; s.setAttribute('role', 'img'); s.setAttribute('aria-label', '#' + hex + ', ' + n.name);
+    const lab = document.createElement('span'); lab.textContent = n.name; s.append(lab);
+    li.append(s); strip.append(li);
+  });
+  $('baton').disabled = !song.length;
+
+  // sound: only after a click, and never while prerendering
+  let ctx = null, synth = null;
+  const vol = $('volume');
+  vol.addEventListener('input', () => { if (synth) synth.setVolume(+vol.value); });
+  $('baton').addEventListener('click', () => {
+    if (document.prerendering) { $('status').textContent = 'Shh. Still warming up silently.'; return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!ctx && AC) { ctx = new AC(); synth = O.createSynth(ctx, +vol.value); }
+    const step = 0.32;
+    const t0 = ctx ? ctx.currentTime + 0.05 : 0;
+    song.forEach((hex, i) => {
+      if (synth) synth.play(O.colourToNote(hex), 0.4, t0 + i * step);
+      setTimeout(() => {
+        strip.querySelectorAll('.lit').forEach(x => x.classList.remove('lit'));
+        const el = strip.querySelector('[data-i="' + i + '"]'); if (el) el.classList.add('lit');
+      }, i * step * 1000);
+    });
+    setTimeout(() => strip.querySelectorAll('.lit').forEach(x => x.classList.remove('lit')), song.length * step * 1000 + 300);
+    hall.played++;
+    $('status').textContent = 'The orchestra plays ' + song.length + ' notes. Gerald honks at the end, which is traditional.';
+  });
+})();
+</script>
+</body>
+</html>
