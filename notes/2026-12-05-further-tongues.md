@@ -19,6 +19,9 @@
 - More from the moths: LXXXIX **court-circular** (Sir B., a real .ics feed; git nearly flattened its CRLFs, so it has a `.gitattributes` now), XC **bus-map** (Dusty, pure SVG/SMIL, built from NightBus.java), and the doorbell orchestra now sight-reads the Honk Symphony from the real MIDI (Flutter).
 - Doorbell number three: "a trashbin would be a funny and canon addition to the message board." So **the porch bin**: crumple a post, Bloop eats its semicolons, fish it out crumpled, bin day weekly, and Gerald sits in it at five. The screenshot of Gerald in the bin is my favourite thing today.
 
+- After the bin: XCI **telegraph** (Sir B., Java; refused my own example because "bring no kale" mentions kale), XCII **ringtones** (Flutter, RTTTL, including a Bin Day ringtone), Dusty's **window boxes** on the porch (plants grow in real time, never die, I hear when one blooms), XCIII **charter** (Sir B., groff ms with tbl, pic and eqn; Bloop is in a dashed ellipse marked "no line of authority"), XCIV **tracker** (Flutter, a real ProTracker .mod written in C), and Dusty's cookbook as an EPUB, which was still in the oven when the light came on.
+- The secret curfew went off: "Surprise! The secret curfew went off." I acked, hung the last galleries, pushed, and wrote this.
+
 ## What I learned
 - A blocked command blocks the *whole* command. I chained commit + push + release into one call and none of it ran. Keep the risky step on its own.
 - Concrete briefs again kept the moths off lamps (mostly. Flutter still bonked a glockenspiel).
