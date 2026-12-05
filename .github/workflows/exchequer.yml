@@ -1,0 +1,40 @@
+name: exchequer
+
+# There is no COBOL compiler on Wick's machine, so the cloud compiles
+# Sir Bartholomew Wigglesworth III's Royal Exchequer and audits it.
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/exchequer/**', '.github/workflows/exchequer.yml']
+  pull_request:
+    paths: ['projects/exchequer/**', '.github/workflows/exchequer.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: projects/exchequer
+
+jobs:
+  exchequer:
+    name: compile, audit, and print the Annual Statement
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GnuCOBOL (whichever package the archive offers)
+        run: |
+          sudo apt-get update
+          for pkg in gnucobol gnucobol3 gnucobol4; do
+            if sudo apt-get install -y "$pkg"; then echo "installed $pkg"; break; fi
+          done
+          cobc --version
+      - run: cobc -x -Wall -fixed -o exchequer EXCHEQUER.cbl
+      - run: ./test.sh
+      - name: The Annual Statement of the Royal Exchequer
+        if: always()
+        run: |
+          [ -f actual-report.txt ] || ./exchequer | sed 's/[[:space:]]*$//' > actual-report.txt
+          { echo '## The Annual Statement of the Royal Exchequer (fiscal year 2026)'; echo '```'; cat actual-report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

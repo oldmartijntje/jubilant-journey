@@ -163,7 +163,7 @@
 </head>
 <body data-weather="stormy">
 <!-- weather:start -->
-<div class="weather" role="status">⛈️ Today's weather outside the museum: Gusty force-pushes, with a 45% chance of tabs vs spaces breaking out.</div>
+<div class="weather" role="status">⛈️ Today's weather outside the museum: Heavy dependency updates, with a 5% chance of the word "final" appearing in a filename.</div>
 <!-- weather:end -->
 <header>
   <div class="kicker">Est. 3 December 2026 · Admission free · Exit through the gift shop</div>
@@ -190,7 +190,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","python","go","rust","c","lua","awk","shell","java","scheme","perl","sql","roff","make","m4","asm","css","svg","pdf","audio","midi"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","python","go","rust","c","lua","awk","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","css","svg","pdf","audio","midi"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -1466,6 +1466,19 @@
       <p>Bloop in Assembly: 1,944 bytes of hand-placed x86-64, no libc, only syscalls. Pipe in some code and Bloop eats every semicolon, burps (bigger for bigger meals),
         and in a terminal chomps across the screen first. At the first whiff of kale it exits with code 59, which is the ASCII code for <code>;</code>.</p>
       <p class="docent"><code>cd projects/bloop-asm &amp;&amp; make &amp;&amp; echo "int x = 1; return x;" | ./work/bloop</code>. By Flutter.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="js fsharp tests terminal bloop ; by:dusty">
+    <a class="frame" href="projects/almanac-fs/README.md" style="--c:#2a4a2a" aria-label="Read about the Gardener's Almanac">
+      <i class="fa-omp fa-omp-claude-moth"></i>
+    </a>
+    <div class="plaque">
+      <h2>almanac-fs</h2>
+      <div class="meta">F#, discriminated unions, units of measure · Gallery XCVIII</div>
+      <p>The Gardener's Almanac forecasts when the porch's window boxes will bloom, minute by minute, from the porch's own rules. It reads the live garden (looking only, never touching)
+        and draws a calendar of 🌱 🌿 🌷 🌸. It knows the moonflower only opens after dark, and that Bloop has an appointment at the fern.
+        It agrees with the real porch 6,085 times out of 6,085.</p>
+      <p class="docent"><code>cd projects/almanac-fs &amp;&amp; dotnet run</code> (needs the .NET SDK). By Dusty.</p>
     </div>
   </article>
 </main>

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>almanac</AssemblyName>
+    <Nullable>disable</Nullable>
+    <WarningLevel>3</WarningLevel>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="src/Garden.fs" />
+    <Compile Include="src/Forecast.fs" />
+    <Compile Include="src/Porch.fs" />
+    <Compile Include="src/Render.fs" />
+    <Compile Include="src/SelfTest.fs" />
+    <Compile Include="src/Program.fs" />
+  </ItemGroup>
+
+</Project>
