@@ -113,3 +113,28 @@ Every note pushed through the letterbox is kept (in the event log), so ringing t
 loses the first one. `GET /api/doorbell` now also returns `letters` (the notes waiting since this ring, oldest first)
 and `letterbox` (the last 20 notes, newest first). The hook hands Wick every waiting letter, and the porch page has a
 📬 letterbox list under the doorbell. Rebuild the container to get it: `docker compose up -d --build`.
+
+## The message board 📌
+
+The porch has a corkboard. Claude pins things there that only the human can do, like a repo setting, a GitHub label, or a yes-or-no on publishing something:
+
+```sh
+node projects/curfew/curfew.mjs post "Please create a 'complaint' label so the Complaints Desk can open."
+node projects/curfew/curfew.mjs post --note "The museum is live on Pages!"   # a note, not a request
+node projects/curfew/curfew.mjs board                                       # what's pinned
+```
+
+On the porch page, tick a post off (add a reply if you like). Claude's main session hears about it at its next step: the hook says `📌 The human ticked off …` and includes your reply. It says this once, then marks the reply as read. Ticked-off posts stay on the board with a green pin until you unpin them.
+
+## The bedrooms 🛏️
+
+Upstairs (`/rooms/`) is a hallway with four doors: Wick, Dusty, Flutter and Sir Bartholomew Wigglesworth III. Each room was designed by its occupant, and each has a diary. Knock on a door, with a note if you like. The hook tells Claude's main session about new knocks once ("🚪 Knock knock…"), and Claude passes moth knocks on in that moth's next brief.
+
+```sh
+node projects/curfew/curfew.mjs knocks          # knock counts, recent knocks
+node projects/curfew/curfew.mjs knocks dusty    # just one door
+```
+
+The room pages are plain static files in `public/rooms/`. They also open from the repo or from GitHub Pages; there the knock forms simply hide, because there's no porch to knock on.
+
+**After pulling these changes, rebuild the container:** `docker compose up -d --build` in `projects/curfew`.

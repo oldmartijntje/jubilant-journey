@@ -142,6 +142,23 @@
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
   .offline { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); background: #5a2230; padding: 6px 14px; border-radius: 20px; font: .8rem var(--mono); display: none; z-index: 5; }
   .offline.show { display: block; }
+  /* the message board: a corkboard of Wick's requests */
+  .cork { background: repeating-radial-gradient(circle at 30% 40%, #8a6a45 0 2px, #7b5c3b 2px 5px), #7b5c3b; border: 8px solid #4a2f20; border-radius: 8px;
+    padding: 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+  .postit { position: relative; background: #fff4b8; color: #3a2a10; padding: 16px 12px 10px; border-radius: 2px; box-shadow: 2px 4px 8px rgba(0,0,0,.35);
+    font: .9rem/1.35 var(--serif); transform: rotate(var(--tilt, 0deg)); }
+  .postit.note { background: #d8f0ff; } .postit.done { background: #e4e4d8; opacity: .8; }
+  .postit::before { content: ''; position: absolute; top: 5px; left: 50%; width: 11px; height: 11px; margin-left: -5px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ff8a8a, #b01818); box-shadow: 1px 2px 2px rgba(0,0,0,.4); }
+  .postit.done::before { background: radial-gradient(circle at 35% 35%, #9de59d, #2a7a2a); }
+  .postit small { display: block; font: .7rem var(--mono); opacity: .65; margin-top: 6px; }
+  .postit .reply { font-style: italic; margin-top: 6px; border-top: 1px dashed rgba(0,0,0,.25); padding-top: 4px; }
+  .postit input { width: 100%; margin-top: 8px; color: #3a2a10; background: rgba(255,255,255,.6); border: 1px solid rgba(0,0,0,.2); font-size: .82rem; padding: 4px 6px; }
+  .postit .acts { display: flex; gap: 6px; margin-top: 6px; }
+  .postit .acts button { font: .75rem var(--mono); cursor: pointer; border: 1px solid rgba(0,0,0,.25); background: rgba(255,255,255,.5); color: #3a2a10; border-radius: 5px; padding: 3px 7px; }
+  .cork .empty { color: #f1e2c4; font-style: italic; grid-column: 1 / -1; text-align: center; }
+  a.hall { display: inline-block; color: var(--amber-soft); text-decoration: none; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; background: rgba(0,0,0,.2); }
+  a.hall:hover { border-color: var(--amber); }
   .letterbox { margin-top: .6rem; } .letterbox ol { margin: .4rem 0 0; padding-left: 1.2rem; max-height: 14rem; overflow: auto; } .letterbox li { margin: .2rem 0; } .letterbox small { opacity: .7; }
 </style>
 </head>
@@ -200,6 +217,18 @@
       <details class="letterbox"><summary>📬 The letterbox (last 20 notes)</summary><ol id="letterbox"></ol></details>
     </div>
 
+    <div class="card" id="boardCard">
+      <h2>📌 The message board</h2>
+      <p>Wick pins things here that only you can do: a repo setting, a label, a yes-or-no. Tick one off (with a reply if you like) and Wick hears about it at its next step.</p>
+      <div class="cork" id="cork"><div class="empty">Nothing pinned. Just one drawing pin, waiting.</div></div>
+    </div>
+
+    <div class="card">
+      <h2>🛏️ Upstairs</h2>
+      <p>Wick and the moths have rooms on the porch. Knock on a door and they'll hear about it.</p>
+      <a class="hall" href="/rooms/">Up to the bedroom hallway →</a>
+    </div>
+
     <div class="card" id="claudeCard">
       <h2>From the yard</h2>
       <div class="claude"><div class="face" id="claudeFace">🌀</div><div><div class="says" id="claudeSays">Claude is out playing. No word yet.</div><div class="seen" id="seen"></div></div></div>
@@ -255,7 +284,7 @@ for (let i = 0; i < 70; i++) {
 }
 
 let state = null, noteDirty = false;
-const icons = { on: '💡', off: '🌑', ack: '💬', seen: '👀', secret: '🤫', ring: '🔔', answer: '🚪' };
+const icons = { on: '💡', off: '🌑', ack: '💬', seen: '👀', secret: '🤫', ring: '🔔', answer: '🚪', pin: '📌', done: '✅' };
 
 // a tiny click, so the switch feels like a switch (quiet, and only on a real click)
 let ac;
@@ -378,7 +407,39 @@ function setMoths(n) {
 }
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+async function refreshBoard() {
+  const cork = $('cork');
+  if (cork.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return; // don't eat a half-typed reply
+  let b; try { b = await api('/api/board'); } catch { return; }
+  cork.replaceChildren();
+  if (!b.posts.length) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = 'Nothing pinned. Just one drawing pin, waiting.'; cork.append(e); return; }
+  for (const p of b.posts) {
+    const n = document.createElement('div');
+    n.className = `postit ${p.kind}${p.done ? ' done' : ''}`;
+    n.style.setProperty('--tilt', ((p.id * 37) % 7 - 3) + 'deg');
+    const t = document.createElement('div'); t.textContent = (p.kind === 'note' ? '📝 ' : '') + p.text;
+    const m = document.createElement('small'); m.textContent = `#${p.id} · ${p.by} · ${when(p.at)}${p.done ? ' · ✓ ' + when(p.doneAt) : ''}`;
+    n.append(t, m);
+    if (p.done && p.reply) { const r = document.createElement('div'); r.className = 'reply'; r.textContent = '↳ ' + p.reply; n.append(r); }
+    if (!p.done) {
+      const inp = document.createElement('input'); inp.maxLength = 280; inp.placeholder = 'reply (optional)'; inp.setAttribute('aria-label', `Reply to post ${p.id}`);
+      const acts = document.createElement('div'); acts.className = 'acts';
+      const ok = document.createElement('button'); ok.textContent = p.kind === 'note' ? '✓ read it' : '✓ done';
+      ok.onclick = async () => { try { await api('/api/board/done', { id: p.id, reply: inp.value, by: 'the user' }); inp.blur(); refreshBoard(); } catch (e) { alert(e.message); } };
+      inp.onkeydown = e => { if (e.key === 'Enter') ok.click(); };
+      acts.append(ok); n.append(inp, acts);
+    } else {
+      const acts = document.createElement('div'); acts.className = 'acts';
+      const un = document.createElement('button'); un.textContent = 'unpin';
+      un.onclick = async () => { try { await api('/api/board/unpin', { id: p.id }); refreshBoard(); } catch (e) { alert(e.message); } };
+      acts.append(un); n.append(acts);
+    }
+    cork.append(n);
+  }
+}
+
 async function refreshExtras() {
+  refreshBoard();
   try {
     const [secret, log] = await Promise.all([api('/api/secret'), api('/api/history?limit=40')]);
     $('secretState').textContent = secret.set ? '🤫 A secret curfew is hidden. Only you know when.' : 'No secret curfew hidden.';

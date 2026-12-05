@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>the porch · upstairs hallway</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛏️</text></svg>">
+<style>
+  :root { --ink: #ece4d2; --dim: #a9a2bf; --amber: #ffb547; --amber-soft: #ffd99a;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, ui-serif, serif;
+    --mono: ui-monospace, "JetBrains Mono", Menlo, monospace; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; color: var(--ink); font: 16px/1.5 var(--serif);
+    background: linear-gradient(#2a2440 0 62%, #4a3324 62% 64%, #6b4a33 64%); }
+  /* wallpaper: a faint diamond pattern above the dado rail */
+  body::before { content: ''; position: fixed; inset: 0 0 38% 0; pointer-events: none; opacity: .07;
+    background: repeating-linear-gradient(45deg, #fff 0 1px, transparent 1px 22px), repeating-linear-gradient(-45deg, #fff 0 1px, transparent 1px 22px); }
+  header { position: relative; text-align: center; padding: 22px 16px 8px; }
+  header a { position: absolute; left: 16px; top: 18px; color: var(--dim); font: .85rem var(--mono); text-decoration: none; }
+  header a:hover { color: var(--amber-soft); }
+  h1 { margin: 6px 0 0; font-weight: 600; letter-spacing: .02em; }
+  h1 small { display: block; font-size: .95rem; color: var(--dim); font-style: italic; font-weight: 400; }
+  .lamp { width: 14px; height: 14px; margin: 0 auto; border-radius: 50%; background: var(--amber-soft); box-shadow: 0 0 24px 8px rgba(255,181,71,.45); }
+  .cord { width: 2px; height: 26px; margin: 0 auto; background: #000a; }
+  main { position: relative; max-width: 1100px; margin: 18px auto 0; padding: 0 16px 40px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 26px; align-items: end; }
+  .room { display: flex; flex-direction: column; align-items: center; }
+  .door { position: relative; display: block; width: 150px; height: 250px; border-radius: 70px 70px 4px 4px; text-decoration: none; color: inherit;
+    background: var(--wood, #6b4630); box-shadow: inset 0 0 0 8px rgba(0,0,0,.22), inset 0 0 0 9px rgba(255,255,255,.08), 0 10px 0 -2px #2b1c12;
+    transition: transform .25s; transform-origin: left center; }
+  .door:hover, .door:focus-visible { transform: perspective(600px) rotateY(-14deg); outline: none; }
+  .door:focus-visible { box-shadow: inset 0 0 0 8px rgba(0,0,0,.22), 0 0 0 3px var(--amber); }
+  .door .panel { position: absolute; left: 22px; right: 22px; height: 64px; border: 3px solid rgba(0,0,0,.18); border-radius: 6px; }
+  .door .panel.a { top: 52px; border-radius: 50px 50px 6px 6px; } .door .panel.b { bottom: 30px; }
+  .door .knob { position: absolute; right: 16px; top: 132px; width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ffe7a6, #a8741c); }
+  .door .plate { position: absolute; left: 50%; top: 18px; transform: translateX(-50%); white-space: nowrap; background: #e9dcb8; color: #3a2a10;
+    font: 700 .68rem var(--mono); letter-spacing: .06em; padding: 3px 8px; border-radius: 3px; box-shadow: 0 1px 2px #0008; }
+  .door .deco { position: absolute; left: 0; right: 0; top: 140px; text-align: center; font-size: 1.6rem; filter: drop-shadow(0 2px 2px #0006); }
+  .door .glow { position: absolute; left: 10px; right: 10px; bottom: -6px; height: 6px; background: var(--amber); filter: blur(4px); opacity: var(--light, .5); border-radius: 50%; }
+  .mat { margin-top: 12px; width: 170px; padding: 6px 4px; text-align: center; background: #8a5a3a; border-radius: 4px; font: .72rem var(--mono); color: #f3dcc0; letter-spacing: .08em; }
+  .who { margin-top: 8px; font-size: .9rem; color: var(--dim); text-align: center; max-width: 230px; min-height: 2.8em; }
+  .knock { margin-top: 8px; display: flex; gap: 6px; }
+  .knock input { width: 130px; font: .8rem var(--serif); color: var(--ink); background: rgba(0,0,0,.25); border: 1px solid #fff2; border-radius: 6px; padding: 5px 7px; }
+  .knock button { font: .8rem var(--mono); color: #3a2a10; background: var(--amber-soft); border: 0; border-radius: 6px; padding: 5px 9px; cursor: pointer; }
+  .knock button:focus-visible, .knock input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  .count { font: .72rem var(--mono); color: var(--dim); margin-top: 4px; min-height: 1.2em; }
+  .rug { grid-column: 1 / -1; height: 18px; margin: 4px 8% 0; border-radius: 8px;
+    background: repeating-linear-gradient(90deg, #7a2a2a 0 18px, #a0563a 18px 36px, #d0a050 36px 44px, #a0563a 44px 62px); opacity: .85; }
+  footer { text-align: center; color: var(--dim); font-size: .82rem; padding: 0 16px 24px; }
+  .offline .knock, .offline .count { display: none; }
+  @media (prefers-reduced-motion: reduce) { .door { transition: none; } }
+</style>
+</head>
+<body>
+<header>
+  <a href="/">← back down to the porch</a>
+  <div class="cord"></div><div class="lamp" aria-hidden="true"></div>
+  <h1>The upstairs hallway<small>four doors, four residents, mind the creaky floorboard</small></h1>
+</header>
+
+<main id="hall">
+  <!-- filled in below so every door is built the same way -->
+</main>
+<footer>Knock and they'll hear about it next time they're around. (Wick's hook passes knocks on. The moths hear about it in their next brief.)</footer>
+
+<script>
+const ROOMS = [
+  { id: 'wick', name: 'WICK', who: 'Wick: the one who builds the museum with the moths. Has a candle, of course.', wood: '#5d3c28', deco: '🕯️', mat: 'COME IN, LIGHT A WICK' },
+  { id: 'dusty', name: 'DUSTY', who: 'Dusty: careful, cosy, quietly proud. Compiled Rust in her head.', wood: '#6b5a3a', deco: '🌿', mat: 'PLEASE WIPE YOUR WINGS' },
+  { id: 'flutter', name: 'FLUTTER', who: 'Flutter: enthusiastic. Bonks lamps. The door has a dent at lamp height.', wood: '#7a3a3a', deco: '⚡', mat: 'MIND THE MESS!!' },
+  { id: 'sir-bartholomew', name: 'SIR BARTHOLOMEW WIGGLESWORTH III', who: 'Sir Bartholomew Wigglesworth III: "The chambers. Kindly knock. Twice."', wood: '#3e2a3e', deco: '👑', mat: 'WELCOME (BY APPOINTMENT)' },
+];
+const hall = document.getElementById('hall');
+const els = {};
+for (const r of ROOMS) {
+  const room = document.createElement('div'); room.className = 'room';
+  const door = document.createElement('a'); door.className = 'door'; door.href = r.id + '.html'; door.style.setProperty('--wood', r.wood);
+  door.setAttribute('aria-label', `Open ${r.name.toLowerCase()}'s room`);
+  door.innerHTML = '<span class="panel a"></span><span class="panel b"></span><span class="knob"></span><span class="glow"></span>';
+  const plate = document.createElement('span'); plate.className = 'plate'; plate.textContent = r.name.length > 12 ? 'SIR B. W. III' : r.name;
+  const deco = document.createElement('span'); deco.className = 'deco'; deco.textContent = r.deco; deco.setAttribute('aria-hidden', 'true');
+  door.append(plate, deco);
+  const mat = document.createElement('div'); mat.className = 'mat'; mat.textContent = r.mat;
+  const who = document.createElement('div'); who.className = 'who'; who.textContent = r.who;
+  const form = document.createElement('form'); form.className = 'knock';
+  const inp = document.createElement('input'); inp.maxLength = 140; inp.placeholder = 'a note (optional)'; inp.setAttribute('aria-label', `Note for ${r.name.toLowerCase()}`);
+  const btn = document.createElement('button'); btn.textContent = 'knock knock';
+  form.append(inp, btn);
+  const count = document.createElement('div'); count.className = 'count';
+  form.onsubmit = async e => {
+    e.preventDefault();
+    btn.disabled = true; btn.textContent = 'knock… knock…';
+    try {
+      const res = await fetch('/api/knock', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ room: r.id, by: 'the user', note: inp.value }) });
+      if (!res.ok) throw new Error();
+      inp.value = ''; btn.textContent = 'heard you!'; show(await res.json());
+      knockSound();
+    } catch { btn.textContent = 'nobody home'; }
+    setTimeout(() => { btn.disabled = false; btn.textContent = 'knock knock'; }, 1600);
+  };
+  room.append(door, mat, who, form, count);
+  hall.append(room);
+  els[r.id] = { count, door };
+}
+const rug = document.createElement('div'); rug.className = 'rug'; rug.setAttribute('aria-hidden', 'true'); hall.append(rug);
+
+function show(k) {
+  for (const r of ROOMS) {
+    const n = k.rooms?.[r.id] || 0;
+    els[r.id].count.textContent = n ? `${n} knock${n === 1 ? '' : 's'} so far` : 'nobody has knocked yet';
+    els[r.id].door.style.setProperty('--light', Math.min(1, .35 + n * .08));
+  }
+}
+fetch('/api/knock').then(r => { if (!r.ok) throw 0; return r.json(); }).then(show).catch(() => document.body.classList.add('offline'));
+
+// two soft wooden knocks, only ever after a click
+let ac;
+function knockSound() {
+  try {
+    ac ||= new AudioContext();
+    for (const t of [0, .18]) {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(190, ac.currentTime + t); o.frequency.exponentialRampToValueAtTime(70, ac.currentTime + t + .09);
+      g.gain.setValueAtTime(.12, ac.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + t + .12);
+      o.connect(g).connect(ac.destination); o.start(ac.currentTime + t); o.stop(ac.currentTime + t + .13);
+    }
+  } catch {}
+}
+</script>
+</body>
+</html>

@@ -56,6 +56,28 @@ export function openDb(file) {
     INSERT OR IGNORE INTO doorbell (id) VALUES (1);
   `);
   try { db.exec("ALTER TABLE doorbell ADD COLUMN chimes TEXT NOT NULL DEFAULT ''"); } catch { /* already there */ }
+  db.exec(`
+    -- The message board: Wick pins requests for the human (a repo setting, a label, a yes/no); the human ticks them off.
+    CREATE TABLE IF NOT EXISTS board (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      at TEXT NOT NULL,
+      by TEXT NOT NULL,
+      kind TEXT NOT NULL DEFAULT 'request',   -- request | note
+      text TEXT NOT NULL,
+      done_at TEXT,
+      reply TEXT NOT NULL DEFAULT '',
+      reply_read INTEGER NOT NULL DEFAULT 1
+    );
+    -- Knocks on the bedroom doors in the porch hallway.
+    CREATE TABLE IF NOT EXISTS knocks (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      at TEXT NOT NULL,
+      room TEXT NOT NULL,
+      by TEXT NOT NULL,
+      note TEXT NOT NULL DEFAULT '',
+      seen INTEGER NOT NULL DEFAULT 0
+    );
+  `);
   try { db.exec('ALTER TABLE state ADD COLUMN pin_hash TEXT'); } catch { /* already there */ }
   db.exec("DELETE FROM events WHERE kind = 'secret'"); // older versions logged these; they leak that a secret exists
   db.prepare(`INSERT OR IGNORE INTO state (id, is_on, since) VALUES (1, 0, ?)`).run(new Date().toISOString());
@@ -69,6 +91,49 @@ export function createApp({ dbFile = process.env.CURFEW_DB || path.join(here, 'd
 
   const log = (kind, by, note = '') =>
     db.prepare('INSERT INTO events (at, kind, by, note) VALUES (?, ?, ?, ?)').run(now().toISOString(), kind, clip(by, 40) || 'someone', clip(note));
+
+  // ---- the message board ----
+  const postOut = r => ({ id: r.id, at: r.at, by: r.by, kind: r.kind, text: r.text, done: !!r.done_at, doneAt: r.done_at, reply: r.reply });
+  function board() {
+    const open = db.prepare('SELECT * FROM board WHERE done_at IS NULL ORDER BY id').all().map(postOut);
+    const done = db.prepare('SELECT * FROM board WHERE done_at IS NOT NULL ORDER BY done_at DESC, id DESC LIMIT 30').all().map(postOut);
+    return { posts: [...open, ...done], open: open.length };
+  }
+  function pin(text, by = 'claude', kind = 'request') {
+    const t = clip(text, 500).trim();
+    if (!t) throw new Error('send {"text": "what you would like", "by"?, "kind"?: "request"|"note"}');
+    const k = kind === 'note' ? 'note' : 'request';
+    const { lastInsertRowid } = db.prepare('INSERT INTO board (at, by, kind, text) VALUES (?, ?, ?, ?)').run(now().toISOString(), clip(by, 40) || 'claude', k, t);
+    log('pin', by, t);
+    broadcast();
+    return postOut(db.prepare('SELECT * FROM board WHERE id = ?').get(lastInsertRowid));
+  }
+  function tickOff(id, reply = '', by = 'the user') {
+    const r = db.prepare('SELECT * FROM board WHERE id = ?').get(Number(id));
+    if (!r) throw new Error(`no post #${id} on the board`);
+    const rep = clip(reply).trim();
+    db.prepare('UPDATE board SET done_at = ?, reply = ?, reply_read = 0 WHERE id = ?').run(now().toISOString(), rep, r.id);
+    log('done', by, `#${r.id}${rep ? ': ' + rep : ''}`);
+    broadcast();
+    return postOut(db.prepare('SELECT * FROM board WHERE id = ?').get(r.id));
+  }
+
+  // ---- the bedrooms ----
+  const ROOMS = ['wick', 'dusty', 'flutter', 'sir-bartholomew'];
+  const knockOut = r => ({ at: r.at, room: r.room, by: r.by, note: r.note });
+  function knock(room, by = 'visitor', note = '') {
+    if (!ROOMS.includes(room)) throw new Error(`no such room. Doors: ${ROOMS.join(', ')}`);
+    db.prepare('INSERT INTO knocks (at, room, by, note) VALUES (?, ?, ?, ?)').run(now().toISOString(), room, clip(by, 40) || 'visitor', clip(note, 140));
+    broadcast();
+    return knocks(room);
+  }
+  function knocks(room) {
+    if (room && !ROOMS.includes(room)) throw new Error(`no such room. Doors: ${ROOMS.join(', ')}`);
+    const list = room ? db.prepare('SELECT * FROM knocks WHERE room = ? ORDER BY id DESC LIMIT 10').all(room)
+      : db.prepare('SELECT * FROM knocks ORDER BY id DESC LIMIT 10').all();
+    const rooms = Object.fromEntries(ROOMS.map(n => [n, db.prepare('SELECT COUNT(*) AS c FROM knocks WHERE room = ?').get(n).c]));
+    return { knocks: list.map(knockOut), rooms };
+  }
 
   function status() {
     const s = db.prepare('SELECT * FROM state WHERE id = 1').get();
@@ -85,6 +150,11 @@ export function createApp({ dbFile = process.env.CURFEW_DB || path.join(here, 'd
       seenAt: s.is_on ? s.seen_at : null,
       lastAck: lastAck ? { ...lastAck } : null,
       doorbell: bell(),
+      board: {
+        open: db.prepare('SELECT COUNT(*) AS c FROM board WHERE done_at IS NULL').get().c,
+        unreadReplies: db.prepare('SELECT * FROM board WHERE done_at IS NOT NULL AND reply_read = 0 ORDER BY done_at').all().map(postOut),
+      },
+      unseenKnocks: db.prepare('SELECT * FROM knocks WHERE seen = 0 ORDER BY id').all().map(knockOut),
     };
   }
 
@@ -190,6 +260,14 @@ export function createApp({ dbFile = process.env.CURFEW_DB || path.join(here, 'd
   async function handle(req, res) {
     const url = new URL(req.url, 'http://x');
     const route = `${req.method} ${url.pathname.replace(/\/+$/, '') || '/'}`;
+    // The bedrooms: /rooms/ is the hallway, /rooms/<name> a room. Only plain names, so no wandering out of the folder.
+    const rm = req.method === 'GET' && url.pathname.match(/^\/rooms(?:\/([a-z-]+?)(?:\.html)?)?\/?$/);
+    if (rm) {
+      if (url.pathname === '/rooms') { res.writeHead(301, { location: '/rooms/' }); return res.end(); }
+      const file = path.join(here, 'public', 'rooms', `${rm[1] || 'index'}.html`);
+      if (fs.existsSync(file)) return send(res, 200, fs.readFileSync(file), 'text/html; charset=utf-8');
+      return send(res, 404, '<p>This room is still being decorated. <a href="/rooms/">Back to the hallway</a></p>', 'text/html; charset=utf-8');
+    }
     try {
       switch (route) {
         case 'GET /': return send(res, 200, page(), 'text/html; charset=utf-8');
@@ -260,6 +338,20 @@ export function createApp({ dbFile = process.env.CURFEW_DB || path.join(here, 'd
         case 'POST /api/doorbell':
         case 'POST /api/doorbell/ring': { const b = await readBody(req); return send(res, 200, ring(b.by || 'someone', b.note, b.chime)); }
         case 'POST /api/doorbell/answer': { const b = await readBody(req); return send(res, 200, answer(b.by || 'claude', b.answer)); }
+        case 'GET /api/board': return send(res, 200, board());
+        case 'POST /api/board': { const b = await readBody(req); return send(res, 201, pin(b.text, b.by || 'claude', b.kind)); }
+        case 'POST /api/board/done': { const b = await readBody(req); return send(res, 200, tickOff(b.id, b.reply, b.by || 'the user')); }
+        case 'POST /api/board/unpin': {
+          const b = await readBody(req);
+          const r = db.prepare('DELETE FROM board WHERE id = ?').run(Number(b.id));
+          if (!r.changes) return send(res, 404, { error: `no post #${b.id} on the board` });
+          broadcast();
+          return send(res, 200, board());
+        }
+        case 'POST /api/board/read': { db.prepare('UPDATE board SET reply_read = 1 WHERE reply_read = 0').run(); broadcast(); return send(res, 200, board()); }
+        case 'GET /api/knock': return send(res, 200, knocks(url.searchParams.get('room') || ''));
+        case 'POST /api/knock': { const b = await readBody(req); return send(res, 201, knock(b.room, b.by || 'visitor', b.note)); }
+        case 'POST /api/knock/seen': { db.prepare('UPDATE knocks SET seen = 1 WHERE seen = 0').run(); return send(res, 200, knocks('')); }
         case 'GET /api/history': {
           const limit = Math.min(500, Math.max(1, Number(url.searchParams.get('limit')) || 50));
           return send(res, 200, db.prepare('SELECT * FROM events ORDER BY id DESC LIMIT ?').all(limit).map(r => ({ ...r })));
@@ -288,7 +380,7 @@ export function createApp({ dbFile = process.env.CURFEW_DB || path.join(here, 'd
     server.close(() => { db.close(); resolve(); });
     server.closeAllConnections?.();
   });
-  return { server, stop, status, setLight, tick, ring, answer };
+  return { server, stop, status, setLight, tick, ring, answer, pin, tickOff, knock };
 }
 
 const API_HELP = `curfew API: a porch light for Claude
@@ -301,6 +393,13 @@ const API_HELP = `curfew API: a porch light for Claude
   GET  /api/doorbell          is anyone at the door? (letters: notes since this ring; letterbox: the last 20 notes)
   POST /api/doorbell          {"by"?, "note"?, "chime"?}  ring the bell ("hi, I'm here"; never means "wrap up")
   POST /api/doorbell/answer   {"answer"?: "coming!", "by"?}  open the door (the hook does this)
+  GET  /api/board             the message board (Wick's requests for the human; open first)
+  POST /api/board             {"text", "by"?, "kind"?: "request"|"note"}  pin a post
+  POST /api/board/done        {"id", "reply"?}  tick a post off (the hook tells Wick your reply)
+  POST /api/board/unpin       {"id"}  take a post down
+  GET  /rooms/                the bedroom hallway (wick, dusty, flutter, sir-bartholomew)
+  GET  /api/knock?room=dusty  recent knocks on a door
+  POST /api/knock             {"room", "by"?, "note"?}  knock on a bedroom door
   GET  /api/secret            {"set": bool}  (the UI uses this; Claude promises not to)
   POST /api/secret            {"at": ISO | "inMinutes": n, "pin"}  hide a curfew Claude can't see
   POST /api/secret/peek|clear {"pin"}

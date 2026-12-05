@@ -38,17 +38,32 @@ try {
 
   const say = lines => process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: event, additionalContext: lines } }));
 
+  const post = (p, body) => get(p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   // Ding dong. Only the main session opens the door (a subagent's tool call carries agent_id).
   let bellLines = '';
   if (s.doorbell?.ringing && !input.agent_id) {
     const d = s.doorbell;
-    const post = (p, body) => get(p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     const r = await post('/api/doorbell/answer', { by: 'claude (hook)', answer: 'coming!' });
     const tally = Object.entries((d.chimes || []).reduce((t, c) => (t[c] = (t[c] || 0) + 1, t), {})).map(([c, n]) => n > 1 ? `${c} ×${n}` : c).join(', ');
     if (r.ok) bellLines = [
       `🔔 DING DONG. ${d.by} rang the porch doorbell${d.rings > 1 ? ` (${d.rings} times!)` : ''}.${tally ? ` Chimes: ${tally}.` : ''}${(d.letters || []).length > 1 ? ` Letters through the letterbox, oldest first: ${d.letters.map(l => `"${l.note}"`).join(' · ')}` : d.note ? ` They said: "${d.note}"` : ''}`,
       'It means "hi, I\'m here", not "wrap up". Start your very next message to the user with "coming!", then say hello and carry on.',
     ].join('\n');
+  }
+
+  // The message board and the bedroom doors: replies and knocks are told once, to the main session only.
+  if (!input.agent_id) {
+    const replies = s.board?.unreadReplies || [], knocks = s.unseenKnocks || [], porch = [];
+    if (replies.length) porch.push(`📌 The human ticked off ${replies.length === 1 ? 'a post' : replies.length + ' posts'} on your porch message board: ` +
+      replies.map(r => `#${r.id} "${r.text.slice(0, 90)}"${r.reply ? ` (their reply: "${r.reply}")` : ''}`).join(' · '));
+    if (knocks.length) porch.push('🚪 Knock knock in the porch hallway: ' +
+      knocks.map(k => `${k.by} knocked on ${k.room === 'wick' ? 'your' : k.room + "'s"} door${k.note ? ` ("${k.note}")` : ''}`).join(' · ') +
+      (knocks.some(k => k.room !== 'wick') ? '. Pass it on to that moth next time you brief them.' : '.'));
+    if (porch.length) {
+      if (replies.length) await post('/api/board/read', {}).catch(() => {});
+      if (knocks.length) await post('/api/knock/seen', {}).catch(() => {});
+      bellLines = [bellLines, ...porch].filter(Boolean).join('\n');
+    }
   }
 
   if (!s.on) {

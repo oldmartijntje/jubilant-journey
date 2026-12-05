@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Tiny CLI for the porch light.  node projects/curfew/curfew.mjs [status|on|off|toggle|ack "msg"|ring ["msg"]|door|log|json]
+// Tiny CLI for the porch light.  node projects/curfew/curfew.mjs [status|on|off|toggle|ack "msg"|ring ["msg"]|door|log|json|post "msg"|board|knocks]
 // Deliberately has no way to read the secret curfew.
 const BASE = process.env.CURFEW_URL || 'http://localhost:7433';
 const [cmd = 'status', ...rest] = process.argv.slice(2);
@@ -15,13 +15,33 @@ try {
     case 'ack': r = await post('/api/curfew/ack', { by: who, note: rest.join(' ') || 'heading home!' }); break;
     case 'ring': r = await post('/api/doorbell', { by: process.env.CURFEW_BY || 'the user', note: rest.join(' ') }); break;
     case 'door': r = await fetch(BASE + '/api/doorbell'); break;
+    case 'post': case 'pin': {
+      const note = rest[0] === '--note' ? (rest.shift(), 'note') : 'request';
+      if (!rest.length) { console.error('usage: curfew.mjs post [--note] "what you would like the human to do"'); process.exit(1); }
+      r = await post('/api/board', { by: who, kind: note, text: rest.join(' ') });
+      if (r.ok) { const p = await r.json(); console.log(`📌 pinned #${p.id} to the porch board: "${p.text}"`); process.exit(0); }
+      break;
+    }
+    case 'board': {
+      const b = await (await fetch(BASE + '/api/board')).json();
+      if (!b.posts.length) console.log('📌 the board is empty. A single drawing pin, waiting.');
+      for (const p of b.posts) console.log(`${p.done ? '✅' : p.kind === 'note' ? '📝' : '📌'} #${p.id} ${p.text}${p.reply ? `\n      ↳ "${p.reply}"` : ''}`);
+      process.exit(0);
+    }
+    case 'knocks': {
+      const k = await (await fetch(BASE + '/api/knock' + (rest[0] ? '?room=' + encodeURIComponent(rest[0]) : ''))).json();
+      if (k.error) { console.error(k.error); process.exit(1); }
+      console.log(Object.entries(k.rooms).map(([n, c]) => `${n}: ${c}`).join('  ·  '));
+      for (const x of k.knocks) console.log(`  ${x.at.slice(0, 16).replace('T', ' ')}  ${x.by} → ${x.room}${x.note ? `: "${x.note}"` : ''}`);
+      process.exit(0);
+    }
     case 'log': {
       const log = await (await fetch(BASE + '/api/history?limit=' + (rest[0] || 15))).json();
       for (const e of log.reverse()) console.log(`${e.at.slice(0, 16).replace('T', ' ')}  ${e.kind.padEnd(6)} ${e.by}${e.note ? ': ' + e.note : ''}`);
       process.exit(0);
     }
     default:
-      console.log('usage: curfew.mjs [status|json|on|off|toggle|ack "msg"|ring ["msg"]|door|log [n]]');
+      console.log('usage: curfew.mjs [status|json|on|off|toggle|ack "msg"|ring ["msg"]|door|log [n]|post [--note] "msg"|board|knocks [room]]');
       process.exit(cmd === 'help' ? 0 : 1);
   }
   const body = await r.text();

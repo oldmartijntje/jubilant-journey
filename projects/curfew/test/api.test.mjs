@@ -168,3 +168,49 @@ test('serves the porch page and a health check', async () => {
   assert.match(await r.text(), /porch light/);
   assert.equal((await get('/healthz')).body, 'ok\n');
 });
+
+test('the message board: pin, tick off with a reply, unread replies show in status, read clears them', async () => {
+  const empty = await get('/api/board');
+  assert.deepEqual(empty.body.posts, []);
+  assert.equal((await post('/api/board', {})).status, 400);
+  const p = await post('/api/board', { text: 'Please create a "complaint" label so the desk can open.', by: 'wick' });
+  assert.equal(p.status, 201);
+  assert.equal(p.body.kind, 'request');
+  await post('/api/board', { text: 'The museum is live on Pages!', kind: 'note' });
+  let s = (await get('/api/curfew')).body;
+  assert.equal(s.board.open, 2);
+  assert.deepEqual(s.board.unreadReplies, []);
+  const d = await post('/api/board/done', { id: p.body.id, reply: 'done, enjoy!' });
+  assert.equal(d.body.done, true);
+  s = (await get('/api/curfew')).body;
+  assert.equal(s.board.open, 1);
+  assert.equal(s.board.unreadReplies[0].reply, 'done, enjoy!');
+  const b = (await get('/api/board')).body;
+  assert.equal(b.posts[0].done, false, 'open posts first');
+  await post('/api/board/read', {});
+  assert.deepEqual((await get('/api/curfew')).body.board.unreadReplies, []);
+  assert.equal((await post('/api/board/done', { id: 999 })).status, 400);
+  assert.equal((await post('/api/board/unpin', { id: 999 })).status, 404);
+  const u = await post('/api/board/unpin', { id: p.body.id });
+  assert.equal(u.body.posts.length, 1);
+});
+
+test('the bedrooms: knocks on known doors only, unseen knocks reach status once', async () => {
+  assert.equal((await post('/api/knock', { room: 'attic' })).status, 400);
+  const k = await post('/api/knock', { room: 'dusty', by: 'the user', note: 'hi dusty <3' });
+  assert.equal(k.status, 201);
+  assert.equal(k.body.knocks[0].note, 'hi dusty <3');
+  assert.equal(k.body.rooms.dusty, 1);
+  assert.equal((await get('/api/curfew')).body.unseenKnocks.length, 1);
+  await post('/api/knock/seen', {});
+  assert.equal((await get('/api/curfew')).body.unseenKnocks.length, 0);
+  assert.equal((await get('/api/knock?room=dusty')).body.knocks.length, 1);
+});
+
+test('the hallway serves rooms but never wanders outside the folder', async () => {
+  const r = await fetch(base + '/rooms', { redirect: 'manual' });
+  assert.equal(r.status, 301);
+  assert.equal((await fetch(base + '/rooms/../server.mjs')).status, 404);
+  assert.equal((await fetch(base + '/rooms/..%2Fserver')).status, 404);
+  assert.equal((await fetch(base + '/rooms/nobody-lives-here')).status, 404);
+});
