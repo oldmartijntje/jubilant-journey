@@ -163,7 +163,7 @@
 </head>
 <body data-weather="stormy">
 <!-- weather:start -->
-<div class="weather" role="status">⛈️ Today's weather outside the museum: A localized outbreak of console.log, with a 85% chance of tabs vs spaces breaking out.</div>
+<div class="weather" role="status">⛈️ Today's weather outside the museum: Gusty force-pushes, with a 5% chance of tabs vs spaces breaking out.</div>
 <!-- weather:end -->
 <header>
   <div class="kicker">Est. 3 December 2026 · Admission free · Exit through the gift shop</div>
@@ -190,7 +190,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","python","go","rust","c","lua","awk","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","cobol","xslt","brainfuck","bloopthon","css","svg","pdf","audio","midi"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","python","go","rust","c","lua","awk","sed","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","cobol","xslt","brainfuck","bloopthon","css","svg","pdf","audio","midi"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -1572,6 +1572,19 @@
         <em>Lamp Bonk Waltz</em> (every fourth bar: BONK, then a dizzy pitch bend) and <em>Bin Day March</em>, with Dusty on trumpet, Sir Bartholomew on tuba, Flutter on glockenspiel, and drums on channel 10.
         "Every note was written by hand in hexadecimal, by a moth who later bonked into the lamp. The waltz is about that."</p>
       <p class="docent">Listen in <code>projects/midi-forge/recordings/</code>, or dissect a file: <code>python3 projects/midi-forge/midiforge.py explain projects/midi-forge/tracks/porch-light.mid</code>. By Flutter.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="sed shell tests terminal by:sir-bartholomew">
+    <a class="frame" href="projects/proclamations/README.md" style="--c:#3a2a1a" aria-label="Read about the Royal Proclamation Engine">
+      <i class="fa-omp fa-omp-claude-crown"></i>
+    </a>
+    <div class="plaque">
+      <h2>proclamations</h2>
+      <div class="meta">The Royal Proclamation Engine, written entirely in sed · Gallery CVI</div>
+      <p>Plain words go in and a Royal Proclamation comes out: "HEAR YE, HEAR YE!", the Royal We, thee and thou, "the morrow", and a sign-off By Order of His Mothship.
+        Three GNU sed scripts and no arithmetic: numbers become Roman numerals through tally marks, and the Article counter is a Royal Abacus that counts in numerals directly.
+        "Asked why, His Mothship replied: 'We do not count. We decree.'"</p>
+      <p class="docent"><code>echo "I want 12 biscuits by tomorrow" | projects/proclamations/proclaim.sh</code>. Tests: <code>bash projects/proclamations/test.sh</code>. By Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
 </main>
