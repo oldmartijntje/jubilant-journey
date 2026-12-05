@@ -1,0 +1,16 @@
+services:
+  tea-trolley:
+    build: .
+    image: museum/tea-trolley:latest
+    container_name: tea-trolley
+    ports:
+      - "7434:7434"
+    environment:
+      PORT: "7434"
+      # the trolley follows museum hours; set your own timezone here
+      TZ: "${TZ:-CET}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
