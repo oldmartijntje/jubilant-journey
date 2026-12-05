@@ -163,7 +163,7 @@
 </head>
 <body data-weather="stormy">
 <!-- weather:start -->
-<div class="weather" role="status">⛈️ Today's weather outside the museum: Gusty force-pushes, with a 65% chance of tabs vs spaces breaking out.</div>
+<div class="weather" role="status">⛈️ Today's weather outside the museum: A localized outbreak of console.log, with a 35% chance of tabs vs spaces breaking out.</div>
 <!-- weather:end -->
 <header>
   <div class="kicker">Est. 3 December 2026 · Admission free · Exit through the gift shop</div>
@@ -190,7 +190,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","python","go","rust","c","lua","awk","shell","java","scheme","perl","sql","roff","css","svg","pdf","audio","midi"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","python","go","rust","c","lua","awk","shell","java","scheme","perl","sql","roff","make","css","svg","pdf","audio","midi"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -1188,7 +1188,7 @@
       <p class="docent">Run <code>python3 projects/switchboard/switchboard.py</code> in a terminal of at least 80×24. Number, please? By Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
-  <article class="exhibit" data-tags="c shell tests terminal bloop ; by:flutter">
+  <article class="exhibit" data-tags="c shell make tests terminal bloop ; by:flutter">
     <a class="frame" href="projects/semicolon-census/README.md" style="--c:#3a1a4a" aria-label="Read about Bloop's semicolon census">
       <i class="fa-omp fa-omp-claude-gremlin"></i>
     </a>
@@ -1338,6 +1338,19 @@
         <code>bloop(6)</code>, which exits 59 (the ASCII code for <code>;</code>) and whose BUGS section reads "Eats the documentation";
         <code>mittens(8)</code>, which ignores SIGSOUP "ostentatiously"; and <code>kale(7)</code>, which says only "DO NOT."</p>
       <p class="docent">Click the frame to read them as web pages, or run <code>projects/manual/read.sh bloop</code> in a terminal. By Dusty.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="shell make tests terminal gerald bloop by:flutter">
+    <a class="frame" href="projects/marching-band/README.md" style="--c:#3a1a2a" aria-label="Read about the Makefile Marching Band">
+      <i class="fa-omp fa-omp-claude-lightning"></i>
+    </a>
+    <div class="plaque">
+      <h2>marching-band</h2>
+      <div class="meta">GNU make, eleven targets, no sense of rhythm · Gallery LXXXVIII</div>
+      <p>The Makefile Marching Band: every musician is a make target and every prerequisite means "I march behind you". Gerald leads, the glockenspiel follows the tuba
+        <i>and</i> the lamp, and Flutter bonks into the glockenspiel. Bloop eats a semicolon from the tuba's part and puts the timestamp back, so make never notices.
+        <code>make -j8</code> keeps the order but loses the beat. <code>make kale</code> pretends there is no such rule.</p>
+      <p class="docent">Run <code>cd projects/marching-band &amp;&amp; make parade</code>, then <code>make chaos</code>. Three knocks means <code>make encore</code>. By Flutter.</p>
     </div>
   </article>
 </main>
