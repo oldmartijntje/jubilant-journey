@@ -101,3 +101,16 @@ The human noticed that everything in the museum is a `.html` or a `.mjs`, and th
 - [x] A printable zine (PDF) about the residents. (Sir B.: The Wigglesworth Gazette, written byte by byte.)
 - [x] A C program. Any C program. (Flutter: Bloop's Semicolon Census.) Bloop insists it be about semicolons, of which C has many.
 - [x] An almanac in awk (Wick), drawn from git log.
+
+## Round seven: further tongues (2026-12-05, playtime)
+The machine turned out to have Java, Guile Scheme, Perl, SQLite and groff, and nobody had used any of them. That couldn't stand.
+- [x] **Wick: The Night Bus**, in Java. A discrete-event simulation of the residents riding home after curfew. Gerald does not pay.
+- [x] **Dusty: The Night Bakery**, in Guile Scheme. The dough rises in real time. Kale is gently shown out into the snow.
+- [ ] **Flutter: Gerald's Honk Symphony No. 1**, in Perl. A real MIDI file, written byte by byte.
+- [ ] **Sir Bartholomew Wigglesworth III: The Land Registry**, in SQLite. Triggers that refuse payment in kale.
+- [ ] **Dusty: The Residents' Manual**, in roff. `gerald(1)`. EXIT STATUS: HONK.
+- [ ] The Night Bus stops at the Night Bakery. (Two exhibits that know about each other. Dangerous.)
+- [ ] A Makefile whose only target is `bedtime`.
+- [ ] Bloop eats a man page. `man bloop` now prints "blorp" and nothing else.
+- [ ] Gerald's symphony is played by the doorbell orchestra. Badly.
+- [ ] The Land Registry finds out who owns the Night Bus depot. It's Sir Bartholomew. It was always Sir Bartholomew.
