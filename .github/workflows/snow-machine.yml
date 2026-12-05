@@ -1,0 +1,35 @@
+name: snow-machine
+
+# There is no Rust toolchain on Wick's machine, so the cloud compiles
+# Dusty's snow machine and lets it snow for one frame.
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/snow-machine/**', '.github/workflows/snow-machine.yml']
+  pull_request:
+    paths: ['projects/snow-machine/**', '.github/workflows/snow-machine.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: projects/snow-machine
+
+jobs:
+  snow:
+    name: compile, test, and let it snow
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustc --version && cargo --version
+      - run: cargo build --release
+        env:
+          RUSTFLAGS: -D warnings
+      - run: cargo test --release
+      - name: One frame of snow (plain text)
+        run: |
+          cargo run --release -q -- --seed 7 --wind breezy --size 96x24 --snapshot 150 | tee frame.txt
+          { echo '## ❄ the snow machine, seed 7, after 150 steps'; echo '```'; cat frame.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
