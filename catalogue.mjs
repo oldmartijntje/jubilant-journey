@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 // The order of the groups (and of the tags inside them) is the order they appear in data-tags.
 export const GROUPS = {
-  formats: ['html', 'js', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'shell', 'java', 'scheme', 'perl', 'sql', 'roff', 'make', 'm4', 'asm', 'fsharp', 'cobol', 'xslt', 'brainfuck', 'css', 'svg', 'pdf', 'audio', 'midi'],
+  formats: ['html', 'js', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'shell', 'java', 'scheme', 'perl', 'sql', 'roff', 'make', 'm4', 'asm', 'fsharp', 'cobol', 'xslt', 'brainfuck', 'bloopthon', 'css', 'svg', 'pdf', 'audio', 'midi'],
   plumbing: ['docker', 'ci/cd', 'github', 'tests'],
   kinds: ['game', 'canvas', 'web-audio', 'terminal'],
   residents: ['gerald', 'bloop', 'mittens', 'soup', 'trifle', ';'],
@@ -19,9 +19,9 @@ export const GROUPS = {
 const ORDER = Object.values(GROUPS).flat();
 
 const EXT = { html: 'html', htm: 'html', mjs: 'js', js: 'js', cjs: 'js', py: 'python', go: 'go', rs: 'rust', c: 'c', h: 'c',
-  lua: 'lua', awk: 'awk', sh: 'shell', java: 'java', scm: 'scheme', ss: 'scheme', pl: 'perl', pm: 'perl', sql: 'sql', m4: 'm4', fs: 'fsharp', fsproj: 'fsharp', cbl: 'cobol', cob: 'cobol', xsl: 'xslt', xslt: 'xslt', bf: 'brainfuck', b: 'brainfuck', s: 'asm', S: 'asm', asm: 'asm', css: 'css', svg: 'svg', pdf: 'pdf', ogg: 'audio', wav: 'audio', mp3: 'audio', mid: 'midi', midi: 'midi' };
-const CODE = new Set(['js', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'shell', 'java', 'scheme', 'perl', 'sql', 'm4', 'asm', 'fsharp', 'cobol', 'xslt', 'brainfuck']);
-const TEXT = /\.(html?|m?js|cjs|py|go|rs|[ch]|lua|awk|sh|java|scm|ss|pl|pm|t|sql|m4|s|asm|fs|cbl|cob|xsl|xslt|bf|css|json|ya?ml|toml|md|mod)$|(^|\/)(Dockerfile|Makefile)$/;
+  lua: 'lua', awk: 'awk', sh: 'shell', java: 'java', scm: 'scheme', ss: 'scheme', pl: 'perl', pm: 'perl', sql: 'sql', m4: 'm4', fs: 'fsharp', fsproj: 'fsharp', cbl: 'cobol', cob: 'cobol', xsl: 'xslt', xslt: 'xslt', bf: 'brainfuck', b: 'brainfuck', bl: 'bloopthon', s: 'asm', S: 'asm', asm: 'asm', css: 'css', svg: 'svg', pdf: 'pdf', ogg: 'audio', wav: 'audio', mp3: 'audio', mid: 'midi', midi: 'midi' };
+const CODE = new Set(['js', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'shell', 'java', 'scheme', 'perl', 'sql', 'm4', 'asm', 'fsharp', 'cobol', 'xslt', 'brainfuck', 'bloopthon']);
+const TEXT = /\.(html?|m?js|cjs|py|go|rs|[ch]|lua|awk|sh|java|scm|ss|pl|pm|t|sql|m4|s|asm|fs|cbl|cob|xsl|xslt|bf|bl|css|json|ya?ml|toml|md|mod)$|(^|\/)(Dockerfile|Makefile)$/;
 const SKIP_DIRS = new Set(['node_modules', 'target', '__pycache__', '.git', 'data', 'work', 'build', 'bin', 'obj']);
 // A resident earns its tag when it turns up this often; Bloop is in nearly everything, so the bar is not low.
 const RESIDENT_MIN = 10;

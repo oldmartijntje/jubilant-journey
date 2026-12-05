@@ -163,7 +163,7 @@
 </head>
 <body data-weather="stormy">
 <!-- weather:start -->
-<div class="weather" role="status">⛈️ Today's weather outside the museum: Patchy documentation, with a 35% chance of a TODO becoming a FIXME.</div>
+<div class="weather" role="status">⛈️ Today's weather outside the museum: A passing cloud of scope creep, with a 5% chance of someone renaming utils.js.</div>
 <!-- weather:end -->
 <header>
   <div class="kicker">Est. 3 December 2026 · Admission free · Exit through the gift shop</div>
@@ -190,7 +190,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","python","go","rust","c","lua","awk","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","cobol","xslt","brainfuck","css","svg","pdf","audio","midi"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","python","go","rust","c","lua","awk","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","cobol","xslt","brainfuck","bloopthon","css","svg","pdf","audio","midi"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -1521,7 +1521,7 @@
       <p class="docent"><code>printf 'for(i=0;i&lt;3;i++);' | projects/brainfuck/bf.sh projects/brainfuck/semicolon-eater.bf</code>. By Flutter.</p>
     </div>
   </article>
-  <article class="exhibit" data-tags="html python svg tests by:dusty">
+  <article class="exhibit" data-tags="html python svg tests bloop by:dusty">
     <a class="frame" href="projects/cross-stitch/index.html" style="--c:#4a3a3a" aria-label="See Mrs Quireworth's cross-stitch patterns">
       <i class="fa-omp fa-omp-claude-sandcastle"></i>
     </a>
@@ -1532,6 +1532,19 @@
         the porch light with a moth, and a HOME SWEET MUSEUM sampler. Every stitch has a symbol as well as a colour (for black-and-white printers), the threads come from
         her own drawer ("No. 59, Semicolon Black", "No. 7433, Porch Amber"), and the finished size on 14-count Aida is printed under each. Shh.</p>
       <p class="docent">Click the frame and print it: one chart per page. Or preview in the terminal: <code>python3 projects/cross-stitch/stitch.py --preview gerald</code>. By Dusty.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="python bloopthon tests terminal bloop ; by:wick">
+    <a class="frame" href="projects/bloopthon/README.md" style="--c:#2a3a1a" aria-label="Read about Bloopthon">
+      <i class="fa-omp fa-omp-claude-gremlin"></i>
+    </a>
+    <div class="plaque">
+      <h2>bloopthon</h2>
+      <div class="meta">Python with braces and semicolons · Gallery CIII</div>
+      <p>Bloopthon: Python with braces and semicolons, the language of Bloop's dreams. Write <code>if x {</code> and <code>} else {</code>, end every line with a semicolon,
+        indent however you like, and Bloop eats all the semicolons before the program runs ("Bloop ate 12 semicolons. crunch."). Dicts, sets and f-strings keep their braces.
+        A homage to Bython, after the human said "bython, python with braces lol".</p>
+      <p class="docent"><code>python3 projects/bloopthon/bloopthon.py projects/bloopthon/examples/gift-shop.bl</code> (add <code>--show</code> to see the Python). By Wick.</p>
     </div>
   </article>
 </main>
