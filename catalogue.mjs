@@ -68,7 +68,7 @@ export function tagProject(projectDir, name, workflows = []) {
   const inWorkflow = workflows.some(w => w.includes(`projects/${name}/`) || w.includes(`projects/${name}'`) || w.includes(`projects/${name}\n`));
   if (inWorkflow) tags.add('ci/cd');
   if (inWorkflow || /GITHUB_[A-Z_]+|api\.github\.com|ghcr\.io/.test(code)) tags.add('github');
-  if (files.some(f => /(^|\/)(tests?\/|test_[^/]*$|[^/]*[._]test\.[a-z]+$|test\.[a-z]+$)/.test(f)) || /#\[test\]/.test(code)) tags.add('tests');
+  if (files.some(f => /(^|\/)(tests?\/|test_[^/]*$|[^/]*[._]test\.[a-z]+$|test\.[a-z]+$|[^/]*Test\.java$)/.test(f)) || /#\[test\]/.test(code)) tags.add('tests');
 
   // kinds
   const canvas = /getContext\(\s*['"](2d|webgl2?)['"]/.test(code);
