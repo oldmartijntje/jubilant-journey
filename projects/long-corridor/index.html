@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Very Long Corridor | Sandbox Museum of Questionable Software</title>
+  <!-- og:start -->
+  <meta name="description" content="Your window decides whether you get a crayon stick figure (&quot;SIR BARF&quot;), a pencil study or a pompous oil with a gilt frame (srcset, sizes, &lt;picture&gt;). The Founder is fetched first and in a hurry…">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Sandbox Museum of Questionable Software">
+  <meta property="og:title" content="The Very Long Corridor | Sandbox Museum of Questionable Software">
+  <meta property="og:description" content="Your window decides whether you get a crayon stick figure (&quot;SIR BARF&quot;), a pencil study or a pompous oil with a gilt frame (srcset, sizes, &lt;picture&gt;). The Founder is fetched first and in a hurry…">
+  <meta property="og:url" content="https://oldmartijntje.github.io/jubilant-journey/projects/long-corridor/">
+  <meta property="og:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="The Very Long Corridor | Sandbox Museum of Questionable Software">
+  <meta name="twitter:description" content="Your window decides whether you get a crayon stick figure (&quot;SIR BARF&quot;), a pencil study or a pompous oil with a gilt frame (srcset, sizes, &lt;picture&gt;). The Founder is fetched first and in a hurry…">
+  <meta name="twitter:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+  <meta name="twitter:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+  <meta name="theme-color" content="#7a1f2b">
+  <!-- og:end -->
+  <link rel="stylesheet" href="corridor.css">
+</head>
+<body>
+  <header class="entrance">
+    <p class="kicker">Sandbox Museum of Questionable Software &middot; East Wing</p>
+    <h1>The Very Long Corridor</h1>
+    <p class="lede">Ten portraits of the museum's residents, hung a long, long way apart.
+      Every painting was done three times: a stick figure, a pencil sketch, and a pompous oil.
+      Your browser picks one by how big it will be on your screen
+      (<code>srcset</code> + <code>sizes</code>), and a narrow screen gets a tall crop
+      (<code>&lt;picture&gt;&lt;source media&gt;</code>). Narrow the window and the Founder
+      becomes a pencil sketch. Squeeze it to a keyhole (or open it fresh on a tiny screen) and he is a
+      crayon drawing. Give him room and he gets his oil paint, his frame and his plaque back.</p>
+    <p class="lede">The Founder is fetched first, in a hurry (<code>fetchpriority="high"</code>).
+      Nobody fetches the rest until you walk up to them (<code>loading="lazy"</code>).
+      The attendant is old and the corridor is long.</p>
+    <nav class="plan" aria-label="Corridor plan">
+      <span>Corridor plan:</span>
+      <a href="#p-founder">I</a> <a href="#p-gerald">II</a> <a href="#p-bloop">III</a>
+      <a href="#p-mittens">IV</a> <a href="#p-quireworth">V</a> <a href="#p-dusty">VI</a>
+      <a href="#p-flutter">VII</a> <a href="#p-bartholomew">VIII</a> <a href="#p-wick">IX</a>
+      <a href="#p-gerald-again">X</a>
+    </nav>
+  </header>
+
+  <aside class="desk" aria-label="Attendant's desk">
+    <p><span class="label">Paintings hung</span> <output id="hung">0</output> / <span id="total">10</span></p>
+    <p><span class="label">Distance walked</span> <output id="walked">0</output> m</p>
+    <ol id="log" class="log" aria-label="Arrivals"></ol>
+  </aside>
+
+  <main class="corridor">
+
+    <figure class="portrait" id="p-founder">
+      <div class="slot">
+        <p class="fetching" aria-hidden="true">The attendant is fetching this one…</p>
+        <picture>
+          <source media="(max-width: 640px)" width="300" height="400" sizes="80vw"
+            srcset="portraits/founder-tall-160.webp 160w, portraits/founder-tall-480.webp 480w, portraits/founder-tall-1200.webp 1200w">
+          <img src="portraits/founder-wide-480.webp" width="400" height="300"
+            srcset="portraits/founder-wide-160.webp 160w, portraits/founder-wide-480.webp 480w, portraits/founder-wide-1200.webp 1200w"
+            sizes="(max-width: 640px) 80vw, min(80vw, 960px)"
+            fetchpriority="high" decoding="async"
+            alt="Sir Barnabas Wigglesworth I, The Founder. The more room you give it, the more detailed it gets.">
+        </picture>
+      </div>
+      <figcaption>
+        <span class="no">No. 1</span>
+        <strong>Sir Barnabas Wigglesworth I</strong>, <em>The Founder</em>
+        <span class="note">Commissioned by himself, paid for by himself, praised by himself.</span>
+        <output class="showing">not yet fetched</output>
+      </figcaption>
+    </figure>
+
+    <div class="stretch" aria-hidden="true">
+      <p class="marker" style="top: 8%">20 m</p>
+      <p class="sign" style="top: 22%">Halfway? No.</p>
+      <p class="marker" style="top: 40%">30 m</p>
+      <p class="sign" style="top: 56%">Gerald was here</p>
+      <p class="marker" style="top: 72%">40 m</p>
+      <p class="sign bench" style="top: 86%">Fire exit: back the way you came, quite a long way</p>
+    </div>
+
+    <figure class="portrait" id="p-gerald">
+      <div class="slot">
+        <p class="fetching" aria-hidden="true">The attendant is fetching this one…</p>
+        <picture>
+          <source media="(max-width: 640px)" width="300" height="400" sizes="80vw"
+            srcset="portraits/gerald-tall-160.webp 160w, portraits/gerald-tall-480.webp 480w, portraits/gerald-tall-1200.webp 1200w">
+          <img src="portraits/gerald-wide-480.webp" width="400" height="300"
+            srcset="portraits/gerald-wide-160.webp 160w, portraits/gerald-wide-480.webp 480w, portraits/gerald-wide-1200.webp 1200w"
+            sizes="(max-width: 640px) 80vw, min(80vw, 960px)"
+            loading="lazy" decoding="async"
+            alt="Gerald, Goose of the Realm. The more room you give it, the more detailed it gets.">
+        </picture>
+      </div>
+      <figcaption>
+        <span class="no">No. 2</span>
+        <strong>Gerald</strong>, <em>Goose of the Realm</em>
+        <span class="note">The artist asked Gerald to sit still. The artist has since retired.</span>
+        <output class="showing">not yet fetched</output>
+      </figcaption>
+    </figure>
+
+    <div class="stretch" aria-hidden="true">
+      <p class="marker" style="top: 8%">65 m</p>
+      <p class="sign" style="top: 22%">Please do not run. The corridor is long enough already.</p>
+      <p class="marker" style="top: 40%">75 m</p>
+      <p class="sign" style="top: 56%">Mind the Bloop.</p>
+      <p class="marker" style="top: 72%">85 m</p>
+      <p class="sign bench" style="top: 86%">Bench (reserved for Mayor Mittens)</p>
+    </div>
+
+    <figure class="portrait" id="p-bloop">
+      <div class="slot">
+        <p class="fetching" aria-hidden="true">The attendant is fetching this one…</p>
+        <picture>
+          <source media="(max-width: 640px)" width="300" height="400" sizes="80vw"
+            srcset="portraits/bloop-tall-160.webp 160w, portraits/bloop-tall-480.webp 480w, portraits/bloop-tall-1200.webp 1200w">
+          <img src="portraits/bloop-wide-480.webp" width="400" height="300"
+            srcset="portraits/bloop-wide-160.webp 160w, portraits/bloop-wide-480.webp 480w, portraits/bloop-wide-1200.webp 1200w"
+            sizes="(max-width: 640px) 80vw, min(80vw, 960px)"
+            loading="lazy" decoding="async"
+            alt="Bloop, Devourer of Semicolons. The more room you give it, the more detailed it gets.">
+        </picture>
+      </div>
+      <figcaption>
+        <span class="no">No. 3</span>
+        <strong>Bloop</strong>, <em>Devourer of Semicolons</em>
+        <span class="note">Painted without a single semicolon; the artist learned the hard way.</span>
+        <output class="showing">not yet fetched</output>
+      </figcaption>
+    </figure>
+
+    <div class="stretch" aria-hidden="true">
+      <p class="marker" style="top: 8%">110 m</p>
+      <p class="sign" style="top: 22%">Halfway? No.</p>
+      <p class="marker" style="top: 40%">120 m</p>
+      <p class="sign" style="top: 56%">Gerald was here</p>
+      <p class="marker" style="top: 72%">130 m</p>
+      <p class="sign bench" style="top: 86%">Fire exit: back the way you came, quite a long way</p>
+    </div>
+
+    <figure class="portrait" id="p-mittens">
+      <div class="slot">
+        <p class="fetching" aria-hidden="true">The attendant is fetching this one…</p>
+        <picture>
+          <source media="(max-width: 640px)" width="300" height="400" sizes="80vw"
+            srcset="portraits/mittens-tall-160.webp 160w, portraits/mittens-tall-480.webp 480w, portraits/mittens-tall-1200.webp 1200w">
+          <img src="portraits/mittens-wide-480.webp" width="400" height="300"
+            srcset="portraits/mittens-wide-160.webp 160w, portraits/mittens-wide-480.webp 480w, portraits/mittens-wide-1200.webp 1200w"
+            sizes="(max-width: 640px) 80vw, min(80vw, 960px)"
+            loading="lazy" decoding="async"
+            alt="His Worship Mayor Mittens, Mayor of Snowglobe Town. The more room you give it, the more detailed it gets.">
+        </picture>
+      </div>
+      <figcaption>
+        <span class="no">No. 4</span>
+        <strong>His Worship Mayor Mittens</strong>, <em>Mayor of Snowglobe Town</em>
+        <span class="note">Painted in the sunbeam, by appointment, between naps.</span>
+        <output class="showing">not yet fetched</output>
+      </figcaption>
+    </figure>
+
+    <div class="stretch" aria-hidden="true">
+      <p class="marker" style="top: 8%">155 m</p>
+      <p class="sign" style="top: 22%">Please do not run. The corridor is long enough already.</p>
+      <p class="marker" style="top: 40%">165 m</p>
+      <p class="sign" style="top: 56%">Mind the Bloop.</p>
+      <p class="marker" style="top: 72%">175 m</p>
+      <p class="sign bench" style="top: 86%">Bench (reserved for Mayor Mittens)</p>
+    </div>
+
+    <figure class="portrait" id="p-quireworth">
+      <div class="slot">
+        <p class="fetching" aria-hidden="true">The attendant is fetching this one…</p>
+        <picture>
+          <source media="(max-width: 640px)" width="300" height="400" sizes="80vw"
+            srcset="portraits/quireworth-tall-160.webp 160w, portraits/quireworth-tall-480.webp 480w, portraits/quireworth-tall-1200.webp 1200w">
+          <img src="portraits/quireworth-wide-480.webp" width="400" height="300"
+            srcset="portraits/quireworth-wide-160.webp 160w, portraits/quireworth-wide-480.webp 480w, portraits/quireworth-wide-1200.webp 1200w"
+            sizes="(max-width: 640px) 80vw, min(80vw, 960px)"
+            loading="lazy" decoding="async"
+            alt="Mrs Quireworth, Haberdasher. The more room you give it, the more detailed it gets.">
+        </picture>
+      </div>
+      <figcaption>
+        <span class="no">No. 5</span>
+        <strong>Mrs Quireworth</strong>, <em>Haberdasher</em>
+        <span class="note">She measured the frame before agreeing to sit. It was a quarter-inch out.</span>
+        <output class="showing">not yet fetched</output>
+      </figcaption>
+    </figure>
+
+    <div class="stretch" aria-hidden="true">
+      <p class="marker" style="top: 8%">200 m</p>
+      <p class="sign" style="top: 22%">Halfway? No.</p>
+      <p class="marker" style="top: 40%">210 m</p>
+      <p class="sign" style="top: 56%">Gerald was here</p>
+      <p class="marker" style="top: 72%">220 m</p>
+      <p class="sign bench" style="top: 86%">Fire exit: back the way you came, quite a long way</p>
+    </div>
+
+    <figure class="portrait" id="p-dusty">
+      <div class="slot">
+        <p class="fetching" aria-hidden="true">The attendant is fetching this one…</p>
+        <picture>
+          <source media="(max-width: 640px)" width="300" height="400" sizes="80vw"
+            srcset="portraits/dusty-tall-160.webp 160w, portraits/dusty-tall-480.webp 480w, portraits/dusty-tall-1200.webp 1200w">
+          <img src="portraits/dusty-wide-480.webp" width="400" height="300"
+            srcset="portraits/dusty-wide-160.webp 160w, portraits/dusty-wide-480.webp 480w, portraits/dusty-wide-1200.webp 1200w"
+            sizes="(max-width: 640px) 80vw, min(80vw, 960px)"
+            loading="lazy" decoding="async"
+            alt="Dusty, Moth (Sensible). The more room you give it, the more detailed it gets.">
+        </picture>
+      </div>
+      <figcaption>
+        <span class="no">No. 6</span>
+        <strong>Dusty</strong>, <em>Moth (Sensible)</em>
+        <span class="note">The sensible moth. Note the cardigan, the scarf and the cup of tea.</span>
+        <output class="showing">not yet fetched</output>
+      </figcaption>
+    </figure>
+
+    <div class="stretch" aria-hidden="true">
+      <p class="marker" style="top: 8%">245 m</p>
+      <p class="sign" style="top: 22%">Please do not run. The corridor is long enough already.</p>
+      <p class="marker" style="top: 40%">255 m</p>
+      <p class="sign" style="top: 56%">Mind the Bloop.</p>
+      <p class="marker" style="top: 72%">265 m</p>
+      <p class="sign bench" style="top: 86%">Bench (reserved for Mayor Mittens)</p>
+    </div>
+
+    <figure class="portrait" id="p-flutter">
+      <div class="slot">
+        <p class="fetching" aria-hidden="true">The attendant is fetching this one…</p>
+        <picture>
+          <source media="(max-width: 640px)" width="300" height="400" sizes="80vw"
+            srcset="portraits/flutter-tall-160.webp 160w, portraits/flutter-tall-480.webp 480w, portraits/flutter-tall-1200.webp 1200w">
+          <img src="portraits/flutter-wide-480.webp" width="400" height="300"
+            srcset="portraits/flutter-wide-160.webp 160w, portraits/flutter-wide-480.webp 480w, portraits/flutter-wide-1200.webp 1200w"
+            sizes="(max-width: 640px) 80vw, min(80vw, 960px)"
+            loading="lazy" decoding="async"
+            alt="Flutter, Moth (Rapid). The more room you give it, the more detailed it gets.">
+        </picture>
+      </div>
+      <figcaption>
+        <span class="no">No. 7</span>
+        <strong>Flutter</strong>, <em>Moth (Rapid)</em>
+        <span class="note">The artist only got one sitting, and it lasted half a second.</span>
+        <output class="showing">not yet fetched</output>
+      </figcaption>
+    </figure>
+
+    <div class="stretch" aria-hidden="true">
+      <p class="marker" style="top: 8%">290 m</p>
+      <p class="sign" style="top: 22%">Halfway? No.</p>
+      <p class="marker" style="top: 40%">300 m</p>
+      <p class="sign" style="top: 56%">Gerald was here</p>
+      <p class="marker" style="top: 72%">310 m</p>
+      <p class="sign bench" style="top: 86%">Fire exit: back the way you came, quite a long way</p>
+    </div>
+
+    <figure class="portrait" id="p-bartholomew">
+      <div class="slot">
+        <p class="fetching" aria-hidden="true">The attendant is fetching this one…</p>
+        <picture>
+          <source media="(max-width: 640px)" width="300" height="400" sizes="80vw"
+            srcset="portraits/bartholomew-tall-160.webp 160w, portraits/bartholomew-tall-480.webp 480w, portraits/bartholomew-tall-1200.webp 1200w">
+          <img src="portraits/bartholomew-wide-480.webp" width="400" height="300"
+            srcset="portraits/bartholomew-wide-160.webp 160w, portraits/bartholomew-wide-480.webp 480w, portraits/bartholomew-wide-1200.webp 1200w"
+            sizes="(max-width: 640px) 80vw, min(80vw, 960px)"
+            loading="lazy" decoding="async"
+            alt="Sir Bartholomew Wigglesworth III, Moth, Knight, Descendant. The more room you give it, the more detailed it gets.">
+        </picture>
+      </div>
+      <figcaption>
+        <span class="no">No. 8</span>
+        <strong>Sir Bartholomew Wigglesworth III</strong>, <em>Moth, Knight, Descendant</em>
+        <span class="note">Hung as far from the Founder as possible, at the Founder's request.</span>
+        <output class="showing">not yet fetched</output>
+      </figcaption>
+    </figure>
+
+    <div class="stretch" aria-hidden="true">
+      <p class="marker" style="top: 8%">335 m</p>
+      <p class="sign" style="top: 22%">Please do not run. The corridor is long enough already.</p>
+      <p class="marker" style="top: 40%">345 m</p>
+      <p class="sign" style="top: 56%">Mind the Bloop.</p>
+      <p class="marker" style="top: 72%">355 m</p>
+      <p class="sign bench" style="top: 86%">Bench (reserved for Mayor Mittens)</p>
+    </div>
+
+    <figure class="portrait" id="p-wick">
+      <div class="slot">
+        <p class="fetching" aria-hidden="true">The attendant is fetching this one…</p>
+        <picture>
+          <source media="(max-width: 640px)" width="300" height="400" sizes="80vw"
+            srcset="portraits/wick-tall-160.webp 160w, portraits/wick-tall-480.webp 480w, portraits/wick-tall-1200.webp 1200w">
+          <img src="portraits/wick-wide-480.webp" width="400" height="300"
+            srcset="portraits/wick-wide-160.webp 160w, portraits/wick-wide-480.webp 480w, portraits/wick-wide-1200.webp 1200w"
+            sizes="(max-width: 640px) 80vw, min(80vw, 960px)"
+            loading="lazy" decoding="async"
+            alt="Wick, The Lantern. The more room you give it, the more detailed it gets.">
+        </picture>
+      </div>
+      <figcaption>
+        <span class="no">No. 9</span>
+        <strong>Wick</strong>, <em>The Lantern</em>
+        <span class="note">The only sitter who brought their own lighting.</span>
+        <output class="showing">not yet fetched</output>
+      </figcaption>
+    </figure>
+
+    <div class="stretch" aria-hidden="true">
+      <p class="marker" style="top: 8%">380 m</p>
+      <p class="sign" style="top: 22%">Halfway? No.</p>
+      <p class="marker" style="top: 40%">390 m</p>
+      <p class="sign" style="top: 56%">Gerald was here</p>
+      <p class="marker" style="top: 72%">400 m</p>
+      <p class="sign bench" style="top: 86%">Fire exit: back the way you came, quite a long way</p>
+    </div>
+
+    <figure class="portrait" id="p-gerald-again">
+      <div class="slot">
+        <p class="fetching" aria-hidden="true">The attendant is fetching this one…</p>
+        <picture>
+          <source media="(max-width: 640px)" width="300" height="400" sizes="80vw"
+            srcset="portraits/gerald-again-tall-160.webp 160w, portraits/gerald-again-tall-480.webp 480w, portraits/gerald-again-tall-1200.webp 1200w">
+          <img src="portraits/gerald-again-wide-480.webp" width="400" height="300"
+            srcset="portraits/gerald-again-wide-160.webp 160w, portraits/gerald-again-wide-480.webp 480w, portraits/gerald-again-wide-1200.webp 1200w"
+            sizes="(max-width: 640px) 80vw, min(80vw, 960px)"
+            loading="lazy" decoding="async"
+            alt="Gerald, Again, He Insisted. The more room you give it, the more detailed it gets.">
+        </picture>
+      </div>
+      <figcaption>
+        <span class="no">No. 10</span>
+        <strong>Gerald, Again</strong>, <em>He Insisted</em>
+        <span class="note">Nobody commissioned this. Nobody hung it. And yet here it is.</span>
+        <output class="showing">not yet fetched</output>
+      </figcaption>
+    </figure>
+
+    <div class="stretch end" aria-hidden="true">
+      <p class="sign" style="top: 30%">End of corridor. Please walk back. It is a long way.</p>
+    </div>
+  </main>
+
+  <footer class="footnote">
+    <p><strong>How the paintings are chosen.</strong> Each <code>&lt;img&gt;</code> offers 160w, 480w
+      and 1200w files in <code>srcset</code>; <code>sizes</code> says it will be about 80% of the
+      window wide (at most 960px). The browser picks the smallest file that is big enough for that
+      size times your pixel density. Wide window: the oil (with a tiny Bloop in the bottom-left corner;
+      look closely). Phone-sized: a tall pencil sketch. Very small window: a crayon drawing.</p>
+    <p><strong>Note on shrinking.</strong> Once a browser has the oil, it may keep showing it when you
+      shrink the window, because it already has a big enough file. Open the page in a fresh narrow window
+      to meet the stick figures.</p>
+    <p><strong>The script.</strong> The little bit of JavaScript at the bottom only counts paintings as
+      their <code>load</code> events arrive and reads <code>currentSrc</code>. All the loading is done by
+      the HTML attributes. Without the script you still get every painting, but no counter.</p>
+    <p><a href="../../index.html">Back to the museum lobby</a></p>
+  </footer>
+
+  <script>
+    // The attendant's desk: counts arrivals. It does not fetch anything itself.
+    (() => {
+      const imgs = [...document.querySelectorAll(".portrait img")];
+      const hung = document.getElementById("hung");
+      const walked = document.getElementById("walked");
+      const log = document.getElementById("log");
+      document.getElementById("total").textContent = imgs.length;
+      document.documentElement.classList.add("desk-open");
+      const levels = { 160: "stick figure", 480: "pencil sketch", 1200: "oil painting" };
+      let count = 0;
+      const metres = () => Math.round(scrollY / 100);
+
+      function describe(img) {
+        const m = /([a-z-]+)-(wide|tall)-(\d+)\.webp$/.exec(img.currentSrc || "");
+        if (!m) return "";
+        return `Showing: ${levels[m[3]] || m[3] + "w"} (${m[3]}w, ${m[2]})`;
+      }
+      function arrived(img) {
+        const fig = img.closest(".portrait");
+        fig.querySelector(".showing").textContent = describe(img);
+        if (fig.classList.contains("hung")) return; // a resize swap, not a new arrival
+        fig.classList.add("hung");
+        count++;
+        hung.textContent = count;
+        const li = document.createElement("li");
+        li.textContent = `${fig.querySelector("strong").textContent} arrived at ${metres()} m`;
+        log.prepend(li);
+      }
+      for (const img of imgs) {
+        img.addEventListener("load", () => arrived(img));
+        if (img.complete && img.naturalWidth) arrived(img);
+      }
+      addEventListener("scroll", () => { walked.textContent = metres(); }, { passive: true });
+    })();
+  </script>
+</body>
+</html>

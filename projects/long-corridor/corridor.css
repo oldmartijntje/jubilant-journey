@@ -1,0 +1,163 @@
+/* The Very Long Corridor. Wallpaper, carpet, and a great deal of walking. */
+:root {
+  --wall: #22301f;
+  --wall-stripe: #283824;
+  --carpet: #7a1f2b;
+  --brass: #c9a24a;
+  --cream: #f3ead6;
+  --ink: #1b1410;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  color: var(--cream);
+  font: 17px/1.55 "Noto Serif", Georgia, serif;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 7rem), var(--carpet) calc(50% - 7rem),
+      var(--carpet) calc(50% + 7rem), transparent calc(50% + 7rem)),
+    repeating-linear-gradient(90deg, var(--wall) 0 38px, var(--wall-stripe) 38px 76px);
+  background-attachment: fixed, fixed;
+}
+
+code { font-family: ui-monospace, "DejaVu Sans Mono", monospace; font-size: .88em; color: #f3d27a; }
+a { color: #f3d27a; }
+
+.entrance {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 1rem;
+  text-shadow: 0 1px 2px #000;
+}
+.kicker { letter-spacing: .14em; text-transform: uppercase; font-size: .75rem; color: var(--brass); margin: 0; }
+h1 { font-size: clamp(2rem, 7vw, 3.6rem); margin: .2rem 0 .8rem; font-weight: 700; line-height: 1.05; }
+.lede { margin: 0 0 .9rem; background: #0007; padding: .6rem .8rem; border-left: 3px solid var(--brass); }
+.plan { display: flex; flex-wrap: wrap; gap: .35rem .6rem; align-items: baseline; font-size: .9rem; }
+.plan a { text-decoration: none; border: 1px solid var(--brass); padding: 0 .45rem; border-radius: 3px; background: #0006; }
+
+/* ------------------------------------------------------------ the attendant's desk */
+.desk {
+  position: fixed;
+  right: .75rem;
+  bottom: .75rem;
+  z-index: 5;
+  width: min(17rem, 44vw);
+  padding: .55rem .75rem;
+  font-size: .82rem;
+  line-height: 1.35;
+  color: var(--ink);
+  background: linear-gradient(#f0d48a, #c9a24a);
+  border: 2px solid #4a3208;
+  border-radius: 4px;
+  box-shadow: 0 4px 14px #000a;
+  display: none;
+}
+.desk-open .desk { display: block; }
+.desk p { margin: 0; }
+.desk output { font-weight: 700; font-variant-numeric: tabular-nums; }
+.desk .label { display: inline-block; min-width: 8.5em; }
+.log { margin: .35rem 0 0; padding-left: 1.1rem; max-height: 6.5em; overflow: auto; font-style: italic; }
+.log:empty { display: none; }
+
+/* ------------------------------------------------------------ the corridor */
+.corridor { padding: 1rem 0 0; }
+
+/* a long, long stretch of nothing in particular */
+.stretch {
+  position: relative;
+  height: 4200px;
+  margin: 0 auto;
+  max-width: 46rem;
+}
+.stretch.end { height: 1200px; }
+.stretch p { position: absolute; left: 50%; translate: -50% 0; margin: 0; text-align: center; }
+.marker {
+  font-variant-numeric: tabular-nums;
+  color: #f3d27a99;
+  font-size: .9rem;
+  letter-spacing: .2em;
+}
+.marker::before, .marker::after { content: " \2014 "; }
+.sign {
+  width: max-content;
+  max-width: 80vw;
+  padding: .5rem .9rem;
+  color: var(--ink);
+  background: var(--cream);
+  border: 3px double #4a3208;
+  box-shadow: 0 3px 8px #0009;
+  font-style: italic;
+}
+.sign.bench { background: #5a3d2a; color: var(--cream); border-color: #2a1a0a; border-radius: 6px 6px 0 0; }
+
+/* ------------------------------------------------------------ a portrait */
+.portrait {
+  margin: 0 auto;
+  width: min(80vw, 960px);
+  scroll-margin-top: 2rem;
+}
+.slot {
+  display: grid;
+  aspect-ratio: 4 / 3;
+  background:
+    repeating-linear-gradient(45deg, #0000 0 14px, #ffffff08 14px 28px),
+    #141c12;
+  outline: 2px dashed #c9a24a66;
+  outline-offset: -10px;
+  box-shadow: 0 18px 40px #000c;
+}
+.slot > * { grid-area: 1 / 1; }
+.slot img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.fetching {
+  place-self: center;
+  margin: 0;
+  padding: 0 1rem;
+  text-align: center;
+  font-style: italic;
+  color: #f3d27acc;
+}
+.fetching::after {
+  content: " \1F56F";
+  display: inline-block;
+  animation: shuffle 1.6s ease-in-out infinite alternate;
+}
+@keyframes shuffle { from { translate: -0.6em 0; } to { translate: 0.6em 0; } }
+
+.desk-open .portrait img { opacity: 0; transition: opacity .6s; }
+.desk-open .portrait.hung img { opacity: 1; }
+.portrait.hung .fetching { visibility: hidden; }
+.portrait.hung .slot { outline: none; }
+
+figcaption {
+  margin: .9rem auto 0;
+  max-width: 34rem;
+  text-align: center;
+  font-size: .95rem;
+  text-shadow: 0 1px 2px #000;
+}
+figcaption .no { display: block; color: var(--brass); letter-spacing: .2em; text-transform: uppercase; font-size: .72rem; }
+figcaption .note { display: block; opacity: .85; font-size: .88rem; }
+figcaption .showing { display: block; margin-top: .25rem; font-size: .78rem; color: #f3d27a; font-family: ui-monospace, monospace; }
+
+.footnote {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 1rem 1.25rem 6rem;
+  font-size: .9rem;
+}
+.footnote p { background: #0008; padding: .6rem .8rem; }
+
+/* narrow screens get the tall crop, so the frame slot turns portrait too */
+@media (max-width: 640px) {
+  body { font-size: 15px; }
+  .slot { aspect-ratio: 3 / 4; }
+  .desk { left: .5rem; right: .5rem; width: auto; }
+  .desk .log { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fetching::after { animation: none; }
+  .desk-open .portrait img { transition: none; }
+}
