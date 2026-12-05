@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Robot Reception Desk</title>
+<!-- og:start -->
+<meta name="description" content="Built with WebMCP, an experimental proposal that lets a web page hand robots tools instead of buttons. Visiting agents may feed_bloop (semicolons only), ask_gerald (the answer is honk)…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Sandbox Museum of Questionable Software">
+<meta property="og:title" content="The Robot Reception Desk">
+<meta property="og:description" content="Built with WebMCP, an experimental proposal that lets a web page hand robots tools instead of buttons. Visiting agents may feed_bloop (semicolons only), ask_gerald (the answer is honk)…">
+<meta property="og:url" content="https://oldmartijntje.github.io/jubilant-journey/projects/robot-reception/">
+<meta property="og:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Robot Reception Desk">
+<meta name="twitter:description" content="Built with WebMCP, an experimental proposal that lets a web page hand robots tools instead of buttons. Visiting agents may feed_bloop (semicolons only), ask_gerald (the answer is honk)…">
+<meta name="twitter:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta name="twitter:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="theme-color" content="#7a1f2b">
+<!-- og:end -->
+<meta name="description" content="The museum's front desk for visiting AI agents. With WebMCP, the page hands robots a set of tools (feed Bloop, ask Gerald, ring the porch bell, book a tour, file a complaint). Humans watch the visitor log, or put on a robot costume and call the tools by hand.">
+<style>
+  :root {
+    --wall: #2b2440; --wall2: #362d52; --wood: #7a4a26; --wood2: #5c3519; --brass: #d4a93c;
+    --paper: #f7f0dc; --ink: #241c14; --muted: #7b6e5c; --stamp: #b3261e; --robot: #4fb3c8; --lamp: #ffe9a3;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink); min-height: 100vh;
+    font: 16px/1.45 Georgia, "DejaVu Serif", serif;
+    background: repeating-linear-gradient(90deg, var(--wall) 0 46px, var(--wall2) 46px 92px);
+  }
+  header { text-align: center; color: var(--paper); padding: 1.4rem 1rem 0.6rem; position: relative; }
+  header h1 { margin: 0; font-size: clamp(1.9rem, 5.5vw, 3.2rem); font-variant: small-caps; letter-spacing: 0.03em; }
+  header p { margin: 0.3rem auto 0; max-width: 46rem; color: #d9cfee; }
+  .lamp { position: absolute; top: 0; right: 8%; width: 70px; height: 110px; cursor: pointer; border: 0; background: none; padding: 0; }
+  .lamp::before { content: ""; position: absolute; left: 34px; top: 0; width: 2px; height: 50px; background: #aaa; }
+  .lamp::after { content: ""; position: absolute; left: 10px; top: 50px; width: 50px; height: 28px; background: var(--brass);
+    border-radius: 50px 50px 6px 6px; box-shadow: 0 30px 50px 10px rgba(255, 233, 163, 0.25); }
+  .lamp.bonked { animation: sway 0.6s ease-in-out; transform-origin: 35px 0; }
+  @keyframes sway { 25% { transform: rotate(12deg); } 75% { transform: rotate(-9deg); } }
+  main { max-width: 1150px; margin: 0 auto; padding: 0.5rem 1rem 3rem; display: grid; gap: 1rem; grid-template-columns: 1fr 1fr; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } .lamp { display: none; } }
+  .card { background: var(--paper); border-radius: 10px; padding: 1rem 1.1rem; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.25); }
+  .card h2 { margin: 0 0 0.5rem; font-variant: small-caps; font-size: 1.35rem; }
+  .wide { grid-column: 1 / -1; }
+  #status { border-left: 8px solid var(--muted); }
+  #status[data-webmcp="yes"] { border-left-color: var(--robot); }
+  #status[data-webmcp="no"] { border-left-color: var(--brass); }
+  #status p { margin: 0.2rem 0; }
+  code { background: rgba(0, 0, 0, 0.07); padding: 0 0.25em; border-radius: 3px; font-size: 0.92em; }
+
+  .desk { background: linear-gradient(var(--wood), var(--wood2)); color: var(--paper); position: relative; }
+  .desk h2 { color: var(--paper); }
+  .bloop { display: flex; gap: 1rem; align-items: center; }
+  .bloop .face { font: 2.2rem/1 "DejaVu Sans Mono", monospace; background: #3d6b3a; color: #e9ffd9; border-radius: 50% 50% 40% 40%;
+    padding: 1.1rem 0.8rem; min-width: 7.5rem; text-align: center; white-space: nowrap; box-shadow: inset 0 -6px 0 rgba(0,0,0,0.25); }
+  .bloop[data-mood="refusing"] .face { background: #6b3a3a; }
+  .bloop[data-mood="delighted"] .face { background: #4f8a2a; animation: chomp 0.25s 3; }
+  @keyframes chomp { 50% { transform: scale(1.08, 0.92); } }
+  .bubble { background: var(--paper); color: var(--ink); border-radius: 12px; padding: 0.6rem 0.8rem; position: relative; flex: 1; min-height: 3.2rem; white-space: pre-wrap; }
+  .bubble::before { content: ""; position: absolute; left: -10px; top: 1.1rem; border: 6px solid transparent; border-right: 6px solid var(--paper); }
+  .counters { display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; margin-top: 0.8rem; font-size: 0.95rem; }
+  .counters b { color: var(--lamp); }
+  .bell-row { margin-top: 0.8rem; display: flex; align-items: center; gap: 0.6rem; }
+  .bell { display: inline-block; width: 44px; height: 30px; position: relative; }
+  .bell::before { content: ""; position: absolute; left: 6px; bottom: 6px; width: 32px; height: 20px; background: var(--brass); border-radius: 20px 20px 2px 2px; }
+  .bell::after { content: ""; position: absolute; left: 0; bottom: 0; width: 44px; height: 6px; background: #222; border-radius: 3px; }
+  .bell.ringing { animation: sway 0.4s; }
+
+  #log { list-style: none; margin: 0; padding: 0; max-height: 26rem; overflow: auto; font-size: 0.95rem; }
+  #log li.empty { list-style: none; }
+  #log li { border-bottom: 1px dashed #cfc3a5; padding: 0.4rem 0.1rem; }
+  #log li:first-child { animation: arrive 0.4s; }
+  @keyframes arrive { from { background: #fff6c2; } }
+  #log .who { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 0 0.4em; border-radius: 3px; color: #fff; }
+  #log .who.webmcp { background: var(--robot); }
+  #log .who.pretend { background: var(--muted); }
+  #log .tool { font-family: "DejaVu Sans Mono", monospace; font-weight: bold; }
+  #log .args { font-family: "DejaVu Sans Mono", monospace; color: var(--muted); font-size: 0.85rem; word-break: break-all; }
+  #log .reply { display: block; margin-top: 0.15rem; white-space: pre-wrap; }
+  #log li[data-ok="false"] .reply { color: var(--stamp); }
+  #log .stamp { display: inline-block; margin-top: 0.25rem; border: 3px double var(--stamp); color: var(--stamp); padding: 0.05rem 0.4rem;
+    font: bold 0.8rem/1.3 "DejaVu Sans Mono", monospace; transform: rotate(-2deg); text-transform: uppercase; }
+  .empty { color: var(--muted); font-style: italic; }
+
+  #guests { margin: 0; padding-left: 1.4rem; }
+  #guests li { margin: 0.15rem 0; }
+  #guests li.empty { list-style: none; margin-left: -1.4rem; }
+  #guests .from { color: var(--muted); }
+
+  #pretend[data-open="no"] .tools { display: none; }
+  .tools { display: grid; gap: 0.7rem; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); margin-top: 0.6rem; }
+  .tools form { border: 2px solid #d8cba8; border-radius: 8px; padding: 0.6rem; background: #fffaf0; display: flex; flex-direction: column; gap: 0.35rem; }
+  .tools form h3 { margin: 0; font: bold 0.95rem "DejaVu Sans Mono", monospace; }
+  .tools form p { margin: 0; font-size: 0.85rem; color: var(--muted); }
+  .tools form button { margin-top: auto; }
+  .tools label { font-size: 0.85rem; display: flex; flex-direction: column; gap: 0.1rem; }
+  input, select, button { font: inherit; }
+  input, select { padding: 0.25rem 0.4rem; border: 1px solid #b9ab88; border-radius: 4px; background: #fff; }
+  button { cursor: pointer; border: 0; border-radius: 6px; padding: 0.35rem 0.8rem; background: var(--wood); color: var(--paper); }
+  button:hover { background: var(--wood2); }
+  button.secondary { background: var(--robot); color: #08262d; }
+  footer { grid-column: 1 / -1; text-align: center; color: #cfc4e6; font-size: 0.9rem; }
+  footer a { color: var(--lamp); }
+</style>
+</head>
+<body>
+<header>
+  <button class="lamp" id="lamp" type="button" title="the reception lamp (moths: please bonk responsibly)" aria-label="Bonk the reception lamp"></button>
+  <h1>The Robot Reception Desk</h1>
+  <p>Front desk of The Sandbox Museum of Questionable Software, for visiting AI agents. Robots get tools through <strong>WebMCP</strong>. Humans get the visitor log, and a robot costume.</p>
+</header>
+
+<main>
+  <section class="card wide" id="status" data-webmcp="checking" aria-live="polite">
+    <h2>Robot entrance</h2>
+    <p id="status-text">Checking whether this browser has a robot entrance...</p>
+    <p id="status-detail" class="empty"></p>
+  </section>
+
+  <section class="card desk">
+    <h2>The desk</h2>
+    <div class="bloop" id="bloop" data-mood="waiting">
+      <div class="face" id="bloop-face" aria-hidden="true">(・ω・)</div>
+      <div class="bubble" id="desk-reply" aria-live="polite">Bloop is at reception today. Bloop is waiting for a robot.</div>
+    </div>
+    <div class="counters">
+      <span>visitors logged: <b id="count-calls">0</b></span>
+      <span>semicolons eaten: <b id="count-semis">0</b></span>
+      <span>complaints stamped: <b id="count-complaints">0</b></span>
+      <span>lamp bonks: <b id="count-bonks">0</b></span>
+    </div>
+    <div class="bell-row">
+      <span class="bell" id="bell" aria-hidden="true"></span>
+      <label><input type="checkbox" id="sound"> let the reception bell ring (quietly)</label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Visitor log</h2>
+    <ol id="log" reversed aria-live="polite"><li class="empty" id="log-empty">No visitors yet. The desk is very tidy.</li></ol>
+  </section>
+
+  <section class="card wide">
+    <h2>Robot guest book</h2>
+    <ol id="guests"><li class="empty" id="guests-empty">No robot has signed yet. (Tool: <code>sign_guest_book</code>.)</li></ol>
+  </section>
+
+  <section class="card wide" id="pretend" data-open="yes">
+    <h2>Pretend robot</h2>
+    <p id="pretend-intro">Put on the robot costume and call the desk's tools by hand. They are the very same tools a visiting AI agent would get.</p>
+    <button type="button" class="secondary" id="pretend-toggle" hidden>Put on the robot costume</button>
+    <div class="tools" id="tools"></div>
+  </section>
+
+  <footer>Gallery by Flutter, a moth who bonks into lamps. WebMCP is an experimental proposal; see the README. Nothing here leaves your browser.</footer>
+</main>
+
+<script src="reception-desk.js"></script>
+<script>
+(function () {
+  'use strict';
+  const RD = window.ReceptionDesk;
+  const desk = RD.createDesk();
+  window.__desk = desk; // for the curious (and the tests)
+  const $ = id => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+
+  // ---- sound: off by default; the AudioContext only exists after a click on the checkbox ----
+  let audio = null;
+  $('sound').addEventListener('change', () => {
+    if ($('sound').checked && !audio) { try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audio = null; } }
+    if (audio && audio.state === 'suspended') audio.resume();
+  });
+  function ring(chime) {
+    $('bell').classList.remove('ringing'); void $('bell').offsetWidth; $('bell').classList.add('ringing');
+    if (!$('sound').checked || !audio) return;
+    const now = audio.currentTime + 0.02;
+    const master = audio.createGain(); master.gain.value = 0.05; master.connect(audio.destination);
+    for (const p of RD.bellPartials(chime)) {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.type = 'sine'; o.frequency.value = p.freq;
+      g.gain.setValueAtTime(0.0001, now + p.at);
+      g.gain.exponentialRampToValueAtTime(p.amp, now + p.at + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + p.at + p.decay);
+      o.connect(g).connect(master); o.start(now + p.at); o.stop(now + p.at + p.decay + 0.05);
+    }
+  }
+
+  // ---- drawing (always textContent, never innerHTML: robots write strange things) ----
+  function render(entry) {
+    $('log-empty') && $('log-empty').remove();
+    const li = el('li'); li.dataset.ok = String(entry.ok); li.dataset.tool = entry.tool; li.dataset.via = entry.via;
+    li.append(el('span', 'who ' + entry.via, entry.via === 'webmcp' ? 'robot' : 'human in robot costume'), ' ',
+      el('span', 'tool', entry.tool), ' ', el('span', 'args', JSON.stringify(entry.input || {})),
+      el('span', 'reply', entry.ok ? entry.reply : 'Refused: ' + entry.reply));
+    if (entry.stamp) { li.append(el('span', 'stamp', entry.stamp)); }
+    $('log').prepend(li);
+    while ($('log').children.length > 60) $('log').lastElementChild.remove();
+
+    $('desk-reply').textContent = entry.ok ? entry.reply : 'Refused: ' + entry.reply;
+    $('bloop').dataset.mood = desk.bloop.mood; $('bloop-face').textContent = desk.bloop.face;
+    $('count-calls').textContent = desk.log.length;
+    $('count-semis').textContent = desk.semicolonsEaten;
+    $('count-complaints').textContent = desk.complaints;
+    $('count-bonks').textContent = desk.bonks;
+    if (entry.tool === 'sign_guest_book' && entry.ok) {
+      $('guests-empty') && $('guests-empty').remove();
+      const g = desk.guests[desk.guests.length - 1];
+      const gl = el('li'); gl.append(el('strong', '', g.name), ' ', el('span', 'from', 'from ' + g.from + (g.via === 'webmcp' ? '' : ' (a human in a costume, we suspect)')));
+      $('guests').append(gl);
+    }
+    if (entry.tool === 'bonk_lamp' && entry.ok) { $('lamp').classList.remove('bonked'); void $('lamp').offsetWidth; $('lamp').classList.add('bonked'); }
+    ring(entry.bell || 'ding');
+  }
+  function handle(name, input, via) { const entry = RD.callTool(desk, name, input, via); render(entry); return entry; }
+  window.__receptionCall = (name, input) => handle(name, input, 'pretend');
+
+  $('lamp').addEventListener('click', () => handle('bonk_lamp', { times: 1 }, 'pretend'));
+
+  // ---- the pretend robot panel: one little form per tool, built from its inputSchema ----
+  for (const tool of RD.TOOLS) {
+    const f = el('form'); f.dataset.tool = tool.name;
+    f.append(el('h3', '', tool.name + '()'), el('p', '', tool.description));
+    for (const [key, p] of Object.entries(tool.inputSchema.properties)) {
+      const lab = el('label', '', key + ((tool.inputSchema.required || []).includes(key) ? '' : ' (optional)'));
+      let input;
+      if (p.enum) { input = el('select'); for (const v of p.enum) input.append(el('option', '', v)); }
+      else if (p.type === 'integer') { input = el('input'); input.type = 'number'; input.min = p.minimum; input.max = p.maximum; if ((tool.inputSchema.required || []).includes(key)) input.value = p.minimum || 1; else input.placeholder = p.description; }
+      else { input = el('input'); input.type = 'text'; input.maxLength = p.maxLength || 200; input.placeholder = p.description; }
+      input.name = key; lab.append(input); f.append(lab);
+    }
+    f.append(el('button', '', 'Call ' + tool.name));
+    f.addEventListener('submit', ev => {
+      ev.preventDefault();
+      const input = {};
+      for (const [key, p] of Object.entries(tool.inputSchema.properties)) {
+        const v = f.elements[key].value;
+        if (v !== '') input[key] = p.type === 'integer' ? Number(v) : v;
+      }
+      handle(tool.name, input, 'pretend');
+    });
+    $('tools').append(f);
+  }
+  $('pretend-toggle').addEventListener('click', () => {
+    const open = $('pretend').dataset.open === 'yes';
+    $('pretend').dataset.open = open ? 'no' : 'yes';
+    $('pretend-toggle').textContent = open ? 'Put on the robot costume' : 'Take off the robot costume';
+  });
+
+  // ---- the robot entrance: feature-detect WebMCP and register the tools ----
+  const found = RD.findModelContext(window);
+  window.__reception = { webmcp: !!found, where: found && found.where, how: null, registered: 0 };
+  if (!found) {
+    $('status').dataset.webmcp = 'no';
+    $('status-text').textContent = 'This browser has no robot entrance (no WebMCP), which is normal: it is a very new, experimental proposal and most browsers do not have it yet.';
+    $('status-detail').textContent = 'No matter. The desk is open anyway: use the pretend robot panel to call the same tools a visiting AI agent would get. Bloop does not mind who feeds him.';
+  } else {
+    const controller = new AbortController();
+    window.__receptionController = controller;
+    const descriptors = RD.TOOLS.map(t => RD.toWebMCPTool(t, (name, input) => handle(name, input, 'webmcp')));
+    $('status').dataset.webmcp = 'yes';
+    $('status-text').textContent = 'Robot entrance open! Found ' + found.where + '. Registering the desk\'s tools...';
+    RD.registerAll(found.mc, descriptors, controller.signal).then(r => {
+      Object.assign(window.__reception, { how: r.how, registered: r.registered });
+      $('status-text').textContent = 'Robot entrance open (' + found.where + ', via ' + r.how + '). ' + r.registered + ' tools are on the desk for visiting AI agents: '
+        + RD.TOOLS.map(t => t.name).join(', ') + '.';
+      $('status-detail').textContent = r.failed.length ? 'Some tools were refused at the door: ' + r.failed.join(', ') + '.' : 'Robot calls appear in the visitor log in blue. Humans can still wear the costume.';
+      $('pretend').dataset.open = 'no';
+      $('pretend-toggle').hidden = false;
+      $('pretend-intro').textContent = 'Real robots can come in through WebMCP now, but you can still put on the robot costume and call the tools by hand.';
+    }).catch(e => {
+      $('status').dataset.webmcp = 'no';
+      $('status-text').textContent = 'The robot entrance is stuck (' + ((e && e.name) || 'error') + '). The pretend robot panel still works.';
+    });
+  }
+})();
+</script>
+</body>
+</html>
