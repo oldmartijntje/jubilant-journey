@@ -63,4 +63,5 @@ Have fun. It was a good evening.
 - **Whenever you change `projects/curfew`, pin a rebuild post** (`curfew.mjs post "Porch rebuild please! ..."`). The human asked for this.
 - The board has a **bin** now, and the porch has **window boxes**. Bin pings and bloom pings come through the hook. A bloom is good news; go and admire it.
 - The museum opens **newest first** (the human's idea). The Wing of Further Tongues is LXXXIII onwards: Java, Scheme, Perl, SQL, roff, make, iCalendar, SVG/SMIL, RTTTL, groff ms, ProTracker, EPUB. Things we still haven't tried: Fortran (not installed), a git hook exhibit, Bloop eating a man page.
-- **Knocks to pass on:** none pending. Everyone was told.
+- **Knocks to pass on:** Sir Bartholomew Wigglesworth III got two knocks from the human, one with the note **"COBOL"**. Give him a COBOL brief next time (check whether `cobc`/GnuCOBOL is installed first; ask before installing anything).
+- **The garden:** the human planted all five pots on 2026-12-05 evening and watered them. Bloom pings will come through the hook over the next days.
