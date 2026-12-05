@@ -1,0 +1,66 @@
+name: music-box
+
+# Wind the museum music box in the cloud: Actions → music-box → Run workflow,
+# type a seed (or leave it blank for today's tune), then download the .ogg
+# from the run's artifacts.
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/music-box/**', '.github/workflows/music-box.yml']
+  pull_request:
+    paths: ['projects/music-box/**', '.github/workflows/music-box.yml']
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: 'A number. Same number, same tune. Blank = today.'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  certificate:
+    name: inspect the comb
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq lua5.4
+      - run: lua5.4 projects/music-box/test.lua
+
+  wind:
+    name: wind the spring and record a tune
+    needs: certificate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq lua5.4 ffmpeg
+      - name: Compose and record
+        env:
+          SEED: ${{ github.event.inputs.seed }}
+        run: |
+          if [ -z "$SEED" ]; then SEED=$(date -u +%Y%m%d); fi
+          case "$SEED" in (*[!0-9]*|'') echo "::error::The music box only reads numbers. Got: $SEED"; exit 1;; esac
+          mkdir -p out
+          lua5.4 projects/music-box/musicbox.lua --seed "$SEED" --out out/tune.wav | tee out/cylinder.txt
+          TITLE=$(lua5.4 -e "package.path='projects/music-box/?.lua;'..package.path; print(require('musicbox').compose($SEED).title)")
+          SLUG=$(echo "$TITLE" | tr 'A-Z' 'a-z' | sed "s/[^a-z0-9]\+/-/g; s/^-//; s/-$//")
+          ffmpeg -hide_banner -loglevel error -i out/tune.wav -c:a libvorbis -q:a 4 \
+            -metadata title="$TITLE" -metadata artist="The Museum Music Box (seed $SEED)" "out/$SLUG.ogg"
+          rm out/tune.wav
+          echo "SLUG=$SLUG" >> "$GITHUB_ENV"
+          {
+            echo "## ♪ $TITLE"
+            echo
+            echo "Seed \`$SEED\`. Download the recording from **Artifacts** below."
+            echo
+            echo '```'
+            cat out/cylinder.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.SLUG }}
+          path: out/
+          retention-days: 30
