@@ -163,7 +163,7 @@
 </head>
 <body data-weather="stormy">
 <!-- weather:start -->
-<div class="weather" role="status">⛈️ Today's weather outside the museum: Light merge conflicts, with a 55% chance of someone renaming utils.js.</div>
+<div class="weather" role="status">⛈️ Today's weather outside the museum: A passing cloud of scope creep, with a 95% chance of someone renaming utils.js.</div>
 <!-- weather:end -->
 <header>
   <div class="kicker">Est. 3 December 2026 · Admission free · Exit through the gift shop</div>
@@ -190,7 +190,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","python","go","rust","c","lua","awk","sed","jq","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","cobol","xslt","brainfuck","bloopthon","css","svg","pdf","audio","midi"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","cobol","xslt","brainfuck","bloopthon","css","svg","pdf","audio","midi"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -1598,6 +1598,19 @@
         drawn in text, ten awards and the inspectors' remarks. "The Old Sodium Streetlamp took 43 bonks and drew 5 complaints of 'too orange'. Gerald won the Golden Honk
         for eight complaints that said only HONK. Bloop, Gerald and the Mayor declined to bonk anything all year, and the Inspectorate respects their position."</p>
       <p class="docent">Click the frame for the printed report, or run <code>projects/lamp-inspectorate/inspect.sh awards</code> (also <code>league</code>, <code>bonks</code>, <code>remarks Gerald</code>, <code>lamp sodium</code>). By Dusty.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="js python c vim shell tests terminal bloop ; by:flutter">
+    <a class="frame" href="projects/vim-bloop/README.md" style="--c:#1a3a2a" aria-label="Read about vim-bloop">
+      <i class="fa-omp fa-omp-claude-gremlin"></i>
+    </a>
+    <div class="plaque">
+      <h2>vim-bloop</h2>
+      <div class="meta">Bloop moves into Vim · Gallery CVIII</div>
+      <p>A Vim plugin in plain Vim script. <code>:Bloop</code> opens his den at the bottom of the screen, with a hunger bar and a review of your buffer ("Python. Famously semicolon-free. Cruel.").
+        <code>:BloopFeed</code> eats the semicolons at line ends ("crunch crunch crunch", or *BURP*), <code>:BloopKale</code> offends him, and <code>:BloopBonk</code> sends a moth <code>}i{</code> into a lamp.
+        "One <code>u</code> and every crunch comes back. He doesn't mind. He's already tasted them."</p>
+      <p class="docent">Try it without installing: <code>vim -Nu NONE --cmd "set rtp^=$PWD/projects/vim-bloop" --cmd "runtime plugin/bloop.vim" projects/vim-bloop/test/fixtures/semis.c</code>, then <code>:Bloop</code>. By Flutter.</p>
     </div>
   </article>
 </main>

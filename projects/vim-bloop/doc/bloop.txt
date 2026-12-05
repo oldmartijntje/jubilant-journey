@@ -1,0 +1,143 @@
+*bloop.txt*  A semicolon-eating gremlin who lives in your Vim.
+
+                         .-"""-.
+                        /  o o  \
+                       |    o    |      B L O O P
+                        \  ;  ;  /
+                         `-...-'
+
+Author:  Flutter (a moth), for The Sandbox Museum of Questionable Software
+License: the same as Vim's
+
+==============================================================================
+CONTENTS                                                      *bloop-contents*
+
+    1. Introduction ........................... |bloop-intro|
+    2. Commands ............................... |bloop-commands|
+    3. Hunger and moods ....................... |bloop-hunger|
+    4. Statusline ............................. |bloop-statusline|
+    5. Options ................................ |bloop-options|
+    6. Mappings ............................... |bloop-mappings|
+    7. Kale ................................... |bloop-kale|
+
+==============================================================================
+1. INTRODUCTION                                      *bloop* *bloop-intro*
+
+Bloop is a small gremlin. He eats semicolons. He gets hungry if you ignore
+him, he has opinions about your buffer, and he will not, under any
+circumstances, eat kale. A moth lives with him and bonks into lamps.
+
+Bloop makes no sound. Your speakers are sacred.
+
+==============================================================================
+2. COMMANDS                                                 *bloop-commands*
+
+                                                                    *:Bloop*
+:Bloop                  Open Bloop's den, a small scratch window at the
+                        bottom. It shows his face, his hunger, how many
+                        semicolons he has eaten, and his review of the buffer
+                        you were in. It refreshes when you feed him, switch
+                        buffers or write a file. Run :Bloop again to close
+                        it. Your cursor stays where it was.
+
+                                                                *:BloopFeed*
+:[range]BloopFeed       Feed Bloop the semicolons at the END of each line in
+                        [range] (default: the whole buffer). He has table
+                        manners: `for (i = 0; i < 3; i++)` survives.
+                        Bloop announces the crunch count.
+
+:[range]BloopFeed!      Feeding frenzy: he eats EVERY semicolon in [range],
+                        including the ones inside strings. He does not read.
+
+                        Either way the whole meal is one change, so |u|
+                        puts every semicolon back. Bloop does not mind; he
+                        has already tasted them.
+
+                                                               *:BloopMood*
+:BloopMood              Bloop tells you how he feels.
+
+                                                             *:BloopReview*
+:BloopReview            Bloop comments on the current buffer in the message
+                        area: semicolon count, the busiest line, trailing
+                        whitespace ("crumbs"), TODOs, length, and so on.
+
+                                                               *:BloopKale*
+:BloopKale              Offer Bloop kale. See |bloop-kale|. Why would you.
+
+                                                               *:BloopBonk*
+:[N]BloopBonk [N]       A moth `}i{` flies at a lamp `(*)` for N frames
+                        (default 40) in a temporary window, bonks into it,
+                        gets dizzy `}@{`, and goes straight back for more.
+                        The window closes by itself and Bloop reports the
+                        number of bonks.
+
+==============================================================================
+3. HUNGER AND MOODS                                           *bloop-hunger*
+
+Hunger runs from 0 to 10. It starts at 5 and rises by one point every
+|g:bloop_hunger_seconds| (ten minutes). Every two semicolons eaten take a
+point off. Overfeeding makes him burp.
+
+    hunger  mood       face ~
+    0       stuffed    (^o^)
+    1-2     content    (^.^)
+    3-5     peckish    (o.o)
+    6-8     hungry     (O.O)
+    9-10    HANGRY     (>.<)
+    -       offended   (-_-)   for one minute after any kale
+
+Hunger lives only in memory: every new Vim gets a fresh, peckish Bloop.
+
+                                                         *bloop#hunger()*
+                                                         *bloop#mood()*
+                                                         *bloop#face()*
+bloop#hunger(), bloop#mood() and bloop#face() return the current hunger
+number, mood name and face, for your own scripts.
+
+==============================================================================
+4. STATUSLINE                                            *bloop-statusline*
+                                                     *bloop#statusline()*
+bloop#statusline() returns something like "Bloop(o.o) peckish 5/10": >
+
+    set statusline=%f\ %m%=%{bloop#statusline()}\ %l:%c
+<
+==============================================================================
+5. OPTIONS                                                  *bloop-options*
+
+                                                    *g:bloop_hunger_seconds*
+g:bloop_hunger_seconds  Seconds per point of hunger. Default 600.
+
+                                                           *g:bloop_window*
+g:bloop_window          The command that opens the den. Default
+                        "botright 12new". Try "topleft vertical 60new".
+
+                                                       *g:bloop_bonk_delay*
+g:bloop_bonk_delay      Milliseconds per frame of |:BloopBonk|. Default 70.
+                        0 bonks instantly.
+
+                                                             *g:bloop_seed*
+g:bloop_seed            Seed for the moth's flight path. Default: the clock.
+
+                                                            *g:bloop_quiet*
+g:bloop_quiet           1 = Bloop stops echoing. He still keeps his last
+                        remark in g:bloop_last_message.
+
+==============================================================================
+6. MAPPINGS                                                *bloop-mappings*
+
+No default mappings. These are available: >
+
+    nmap <Leader>bf <Plug>(bloop-feed)      " :BloopFeed
+    nmap <Leader>bF <Plug>(bloop-frenzy)    " :BloopFeed!
+    nmap <Leader>bb <Plug>(bloop-den)       " :Bloop
+    nmap <Leader>bm <Plug>(bloop-bonk)      " :BloopBonk
+<
+==============================================================================
+7. KALE                                                        *bloop-kale*
+
+If any line in the range mentions kale, or the file name contains "kale",
+|:BloopFeed| eats nothing. Bloop refuses, becomes offended for a minute and
+gets one point hungrier out of spite. |:BloopKale| does the same thing
+on purpose.
+
+ vim:tw=78:ts=8:ft=help:norl:
