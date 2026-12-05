@@ -1,0 +1,28 @@
+# The gift shop till: dicts, sets, f-strings, a class, try/except, and lots of semicolons.
+class Till {
+    def __init__(self) { self.stock = {"semicolon": 1, "goose plush": 3, "kale": 0}; self.sold = set(); }
+
+    def sell(self, item) {
+        if item == "kale" {
+            raise ValueError("we do not sell kale");
+        }
+        if self.stock.get(item, 0) < 1 {
+            raise LookupError(f"sold out of {item!r} {{sorry}}");
+        }
+        self.stock[item] -= 1; self.sold.add(item);
+        return f"sold one {item}, {self.stock[item]} left";
+    }
+}
+
+till = Till();
+for item in ["goose plush", "semicolon", "semicolon", "kale"] {
+    try {
+        print(till.sell(item));
+    } except (LookupError, ValueError) as e {
+        print(f"no: {e}");
+    }
+}
+print("sold:", ", ".join(sorted(till.sold)));
+if not till.stock["semicolon"] {
+    print("The semicolon is gone. Bloop was seen near the till.");
+}

@@ -1,0 +1,16 @@
+# FizzBuzz, but the museum way. Indentation is a suggestion; braces are the law.
+def honk(n) {
+    if n % 15 == 0 {
+        return "HONKBONK";
+    } elif n % 3 == 0 {
+        return "HONK";
+    } elif n % 5 == 0 {
+        return "BONK";
+    } else {
+        return str(n);
+    }
+}
+
+for i in range(1, 16) {
+print(honk(i));      # see? no indentation. Bloop approves.
+}
