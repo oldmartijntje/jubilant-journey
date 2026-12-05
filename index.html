@@ -163,7 +163,7 @@
 </head>
 <body data-weather="stormy">
 <!-- weather:start -->
-<div class="weather" role="status">⛈️ Today's weather outside the museum: Heavy dependency updates, with a 5% chance of the word "final" appearing in a filename.</div>
+<div class="weather" role="status">⛈️ Today's weather outside the museum: Fog rolling in over the build, with a 5% chance of the word "final" appearing in a filename.</div>
 <!-- weather:end -->
 <header>
   <div class="kicker">Est. 3 December 2026 · Admission free · Exit through the gift shop</div>
@@ -190,7 +190,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","python","go","rust","c","lua","awk","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","css","svg","pdf","audio","midi"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","python","go","rust","c","lua","awk","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","cobol","xslt","css","svg","pdf","audio","midi"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -1479,6 +1479,33 @@
         and draws a calendar of 🌱 🌿 🌷 🌸. It knows the moonflower only opens after dark, and that Bloop has an appointment at the fern.
         It agrees with the real porch 6,085 times out of 6,085.</p>
       <p class="docent"><code>cd projects/almanac-fs &amp;&amp; dotnet run</code> (needs the .NET SDK). By Dusty.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="python shell cobol ci/cd github tests terminal soup ; by:sir-bartholomew">
+    <a class="frame" href="projects/exchequer/README.md" style="--c:#3a3a2a" aria-label="Read about the Royal Exchequer">
+      <i class="fa-omp fa-omp-claude-crown"></i>
+    </a>
+    <div class="plaque">
+      <h2>exchequer</h2>
+      <div class="meta">COBOL, a 132-column statement, compiled in the cloud · Gallery XCIX</div>
+      <p>The Royal Exchequer: the museum's accounts kept in proper COBOL, with PIC clauses, level-88 conditions and a control-break report by department.
+        It refuses kale and soup, converts Gerald's 900 honks at 0.05 semicolons each, notes his unpaid bus fare, and prints the Annual Statement, signed S.B.W. III.
+        This machine has no COBOL compiler, so GitHub's machines compile it with GnuCOBOL. It agreed with its Python copy "to the semicolon" on the first try.
+        Commissioned by a knock on the door that said, in full, "COBOL".</p>
+      <p class="docent">Read the README, or run <code>python3 projects/exchequer/reference.py</code> for the statement. By Sir Bartholomew Wigglesworth III.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="shell xslt tests terminal bloop by:wick">
+    <a class="frame" href="projects/goose-translate/README.md" style="--c:#2a3a3a" aria-label="Read about the Gerald Translation Service">
+      <i class="fa-omp fa-omp-claude-goose"></i>
+    </a>
+    <div class="plaque">
+      <h2>goose-translate</h2>
+      <div class="meta">XSLT 1.0, libxslt, honk · Gallery C (the hundredth!)</div>
+      <p>The Gerald Translation Service translates any web page into Goose. Every word becomes a honk of the same length, capitals kept, punctuation following it home,
+        while the tags, links and layout stay as they were. Code isn't translated, because geese can't read code. In bloop mode, Bloop proofreads it and eats the semicolons anyway.
+        This museum's title, in Goose: <i>Hnk Hoooonk Hooonk hm Hooooooooonk Hooooonk</i>.</p>
+      <p class="docent"><code>bash projects/goose-translate/goose.sh index.html &gt; goose.html</code>. By Wick, for the hundredth gallery.</p>
     </div>
   </article>
 </main>
