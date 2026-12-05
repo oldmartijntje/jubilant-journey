@@ -83,6 +83,22 @@
   .toast { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); background: #2a1d14; border: 1px solid var(--brass); padding: 6px 14px; border-radius: 20px;
     font-size: .85rem; opacity: 0; transition: opacity .3s; pointer-events: none; }
   .toast.show { opacity: 1; }
+  /* the honk symphony */
+  .symph .bar { margin-top: 8px; }
+  button.btn:disabled { opacity: .4; cursor: default; border-color: var(--line); }
+  .nowplaying { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; margin-top: 12px; font-size: .9rem; }
+  .nowplaying dt { color: var(--dim); font: .78rem var(--mono); align-self: center; text-transform: uppercase; letter-spacing: .06em; }
+  .nowplaying dd { margin: 0; }
+  #npMovement { font-style: italic; font-size: 1.05rem; }
+  #npBar, #npTime { font-family: var(--mono); }
+  .voices { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .voice { font: .78rem var(--mono); padding: 3px 9px; border-radius: 12px; border: 1px solid var(--line); color: var(--dim); transition: background .5s, color .5s, border-color .5s; }
+  .voice.lit { background: var(--c); color: #1d140c; border-color: transparent; transition: none; }
+  .voice small { opacity: .75; }
+  .notice { margin: 10px 0 0; padding: 8px 12px; border-left: 3px solid var(--brass); background: rgba(217,178,90,.08); font-size: .88rem; }
+  .notice[hidden] { display: none; }
+  .filepick { font: .82rem var(--mono); color: var(--dim); }
+  .filepick input { font: inherit; color: var(--ink); }
   footer { margin-top: 22px; color: var(--dim); font-size: .8rem; text-align: center; }
   @media (max-width: 640px) { .grid { grid-template-columns: 64px repeat(16, 1fr); gap: 2px; } .rowname span { display: none; } .who { font-size: 1.8rem; } }
 </style>
@@ -115,11 +131,32 @@
     <div class="presets" id="presets"></div>
   </section>
 
+  <section class="card symph" id="symph">
+    <b>Guest conductor: Baron Gerald</b> <span class="hint">the Doorbell Orchestra sight-reads <i>Gerald's Honk Symphony No. 1</i> (a real MIDI file, parsed right here in your browser). The orchestra has no oboes, so it improvises.</span>
+    <div class="bar">
+      <button class="btn" id="perform">&#9654; Perform the Honk Symphony</button>
+      <button class="btn" id="perfStop" disabled>&#9632; Stop</button>
+      <span class="spacer"></span>
+      <label class="filepick">or hand over a .mid <input type="file" id="midiFile" accept=".mid,.midi,audio/midi,audio/x-midi"></label>
+    </div>
+    <p class="notice" id="perfNotice" hidden></p>
+    <dl class="nowplaying" aria-live="polite">
+      <dt>movement</dt><dd id="npMovement">(the orchestra is tuning its doorbells)</dd>
+      <dt>bar</dt><dd id="npBar">&ndash;</dd>
+      <dt>time</dt><dd id="npTime">&ndash;</dd>
+      <dt>ringing</dt><dd id="npRinging">nothing yet</dd>
+    </dl>
+    <div class="voices" id="voices" aria-hidden="true"></div>
+    <p class="hint">Casting, done badly on purpose: Gerald's oboe &rarr; ding dong. Dusty's bassoon &rarr; one honk (wrong bird). Strings &rarr; Westminster, in a hurry.
+      The Lamp's glockenspiel &rarr; bicycle bell. Timpani &rarr; knock knock. Mayor Mittens' pizzicato &rarr; moth tap. Bloop's drum kit &rarr; knocks, letterbox rattles, a 3AM sparkle for the cymbal.</p>
+  </section>
+
   <footer>Silent until you press something. Every chime is re-synthesised live in Web Audio, after the porch doorbell's own five chimes.<br>
     Songs are saved in your browser and in the link's <code>#hash</code>. No porch fixtures were consulted for this composition.</footer>
 </main>
 <div class="toast" id="toast"></div>
 
+<script src="midi.js"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -133,7 +170,8 @@ const BELLS = [
 ];
 
 /* ---------- audio: nothing exists until the first click ---------- */
-let ac = null, master = null, muted = localStorage.getItem('doorbell-orchestra.muted') === '1';
+let ac = null, master = null, dest = null, // dest: where new sounds go (the symphony routes through its own bus so Stop can cut it)
+   muted = localStorage.getItem('doorbell-orchestra.muted') === '1';
 function audio() {
   if (!ac) { ac = new AudioContext(); master = ac.createGain(); master.gain.value = muted ? 0 : .8; master.connect(ac.destination); }
   if (ac.state === 'suspended') ac.resume();
@@ -144,7 +182,7 @@ function osc(type, f, at, len, peak, filt) {
   const o = ac.createOscillator(), g = ac.createGain();
   o.type = type; o.frequency.value = f; env(g, at, peak, len);
   let n = o; if (filt) { n.connect(filt); n = filt; }
-  n.connect(g).connect(master); o.start(at); o.stop(at + len + .05); return o;
+  n.connect(g).connect(dest || master); o.start(at); o.stop(at + len + .05); return o;
 }
 // a bell: fundamental plus that slightly-wrong 2.76 partial that makes it a bell
 const bell = (f, at, len = 1.3, vol = .11) => { osc('sine', f, at, len, vol); osc('sine', f * 2.76, at, len * .6, vol / 5); };
@@ -215,6 +253,7 @@ function showStep(s) {
 function setPlaying(on) {
   playing = on; $('play').innerHTML = on ? '&#9632; Stop' : '&#9654; Play'; $('play').classList.toggle('on', on);
   clearInterval(timer);
+  if (on && performing) stopPerformance();
   if (on) { audio(); step = 0; nextAt = ac.currentTime + .05; tick(); timer = setInterval(tick, 25); } else showStep(-1);
 }
 $('play').onclick = () => setPlaying(!playing);
@@ -227,7 +266,7 @@ function record(r, v) { if (!playing) return; const s = (shown + (ac.currentTime
 const KEYS = { '1': [0, 1], '2': [1, 1], '3': [2, 1], '4': [3, 1], '5': [4, 1], q: [0, 6], w: [1, 6], e: [2, 6], r: [3, 6], t: [4, 6] };
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' && e.target.type === 'text' || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
-  if (e.key === ' ') { e.preventDefault(); setPlaying(!playing); return; }
+  if (e.key === ' ') { e.preventDefault(); if (performing) stopPerformance(); else setPlaying(!playing); return; }
   const k = KEYS[e.key.toLowerCase()]; if (!k) return;
   ring(k[0], k[1]); if (recording) record(k[0], k[1]);
   const b = houses[k[0]].querySelector('.bell'); b.classList.add('press'); setTimeout(() => b.classList.remove('press'), 120);
@@ -270,6 +309,151 @@ addEventListener('hashchange', () => { if (decode(location.hash.slice(1))) paint
 if (!decode(location.hash.slice(1)) && !decode(localStorage.getItem('doorbell-orchestra.song'))) {
   const [bpm, rows] = PRESETS["the user's favourite: ding dong"]; tempo = bpm; pattern = rows.map(s => [...s].map(ch => ch === '.' ? 0 : +ch));
 }
+/* ---------- the Honk Symphony, sight-read from a real MIDI file (parser in midi.js) ---------- */
+const SCORE_URL = '../honk-symphony/recordings/honk-symphony-no-1.mid';
+let noiseBuf = null;
+function noise(at, len, peak, type, freq, q = 1) { // a burst of filtered noise, for knocks and rattles
+  if (!noiseBuf) { noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = noiseBuf; f.type = type; f.frequency.value = freq; f.Q.value = q; env(g, at, peak, len, .002);
+  s.connect(f).connect(g).connect(dest || master); s.start(at, Math.random() * .5); s.stop(at + len + .05);
+}
+// extra fixtures the porch never had, hired for the night
+const knock = (r, at, hard = 1) => { osc('sine', 150 * Math.sqrt(r), at, .12, .3 * hard); noise(at, .07, .5 * hard, 'lowpass', 700); };
+const EXTRA = {
+  knock: (r, at) => { knock(r, at); knock(r, at + .14, .8); }, // knock knock (it's the timpani)
+  thump: (r, at) => knock(.7, at, 1.1),                        // one knock, for the kick drum
+  bicycle: (r, at) => [0, .09].forEach(t => {                  // brring brring
+    const o = osc('sine', 2093 * r, at + t, .5, .06); osc('sine', 2093 * r * 1.51, at + t, .3, .03);
+    const lfo = ac.createOscillator(), depth = ac.createGain(); lfo.frequency.value = 38; depth.gain.value = 40 * r;
+    lfo.connect(depth).connect(o.frequency); lfo.start(at + t); lfo.stop(at + t + .55);
+  }),
+  letterbox: (r, at) => { noise(at, .09, .35, 'bandpass', 2600, 4); osc('square', 1180, at, .03, .04); noise(at + .05, .05, .15, 'bandpass', 3400, 6); },
+};
+// voices: what plays, where its "home" pitch is (MIDI key that sounds at r = 1), and whose door swings
+const VOICES = {
+  dingdong:    { label: 'ding dong',     play: CHIMES.dingdong,    home: 72, door: 0, color: BELLS[0].color },
+  westminster: { label: 'Westminster',   play: CHIMES.westminster, home: 72, door: 1, color: BELLS[1].color },
+  honk:        { label: 'one honk',      play: CHIMES.honk,        home: 60, door: 2, color: BELLS[2].color },
+  sparkle:     { label: '3AM sparkle',   play: CHIMES.sparkle,     home: 72, door: 3, color: BELLS[3].color },
+  moth:        { label: 'moth tap',      play: CHIMES.moth,        home: 96, door: 4, color: BELLS[4].color },
+  knock:       { label: 'door knock',    play: EXTRA.knock,        home: 48, door: 2, color: '#8a5a3a' },
+  thump:       { label: 'big knock',     play: EXTRA.thump,        home: 36, door: 0, color: '#6b4630' },
+  bicycle:     { label: 'bicycle bell',  play: EXTRA.bicycle,      home: 96, door: 4, color: '#c9c9d6' },
+  letterbox:   { label: 'letterbox',     play: EXTRA.letterbox,    home: 60, door: 1, color: '#9aa04a' },
+};
+// the casting: General MIDI program -> doorbell (0-based programs), and channel 10 drum keys -> doorbell
+const BY_PROGRAM = { 68: 'dingdong', 70: 'honk', 48: 'westminster', 9: 'bicycle', 47: 'knock', 45: 'moth' };
+const WHO = { 68: "Gerald's oboe", 70: "Dusty's bassoon", 48: 'the strings', 9: "the Lamp's glockenspiel", 47: 'the timpani', 45: "Mayor Mittens' pizzicato" };
+const DRUMS = { 35: 'thump', 36: 'thump', 38: 'letterbox', 40: 'letterbox', 39: 'letterbox', 49: 'sparkle', 57: 'sparkle', 51: 'moth', 75: 'moth', 76: 'moth', 77: 'moth', 81: 'bicycle' };
+function cast(n) {
+  if (n.channel === 9) return [DRUMS[n.key] || 'letterbox', "Bloop's drums"];
+  const g = Math.floor(n.program / 8); // anyone else gets a voice by GM family, equally badly
+  return [BY_PROGRAM[n.program] || ['westminster', 'sparkle', 'bicycle', 'dingdong', 'honk', 'westminster', 'westminster', 'moth', 'honk', 'honk', 'dingdong', 'honk', 'sparkle', 'moth', 'bicycle', 'letterbox'][g], WHO[n.program] || `GM program ${n.program + 1}`];
+}
+const NAMES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+const noteName = k => NAMES[k % 12] + (Math.floor(k / 12) - 1);
+
+const voiceChips = {};
+Object.entries(VOICES).forEach(([id, v]) => {
+  const c = document.createElement('span'); c.className = 'voice'; c.style.setProperty('--c', v.color); c.textContent = v.label;
+  $('voices').appendChild(c); voiceChips[id] = c;
+});
+function flash(id, text) {
+  const c = voiceChips[id]; c.classList.add('lit'); clearTimeout(c.t); c.t = setTimeout(() => c.classList.remove('lit'), 140);
+  $('npRinging').textContent = text; swing(VOICES[id].door);
+}
+
+let score = null, scoreName = '', performing = false, perfBus = null, perfStart = 0, perfIdx = 0, perfTimer = null, perfRaf = 0, perfTimeouts = [];
+function prepare(buf, name) {
+  const perf = HonkMidi.perform(HonkMidi.parseMidi(buf));
+  // one chime per chord: on any (non-drum) track, only the top note of notes that start together rings
+  const top = new Map();
+  for (const n of perf.notes) { if (n.channel === 9) continue; const k = n.track + '/' + n.startTick; if (!top.has(k) || top.get(k).key < n.key) top.set(k, n); }
+  perf.events = perf.notes.filter(n => n.channel === 9 || top.get(n.track + '/' + n.startTick) === n).map(n => {
+    const [voice, who] = cast(n), v = VOICES[voice];
+    let k = n.key; while (k > v.home + 12) k -= 12; while (k < v.home - 12) k += 12; // fold into the doorbell's comfortable octaves
+    return { start: n.start, voice, r: Math.pow(2, (k - v.home) / 12), vol: .35 + .65 * n.velocity / 127, text: `${v.label} (${who}${n.channel === 9 ? '' : ', ' + noteName(n.key)})` };
+  });
+  score = perf; scoreName = name; return perf;
+}
+const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+function notice(html) { const el = $('perfNotice'); el.hidden = !html; el.innerHTML = html || ''; }
+
+function perfTick() {
+  const now = ac.currentTime - perfStart, ev = score.events;
+  while (perfIdx < ev.length && ev[perfIdx].start < now + .2) {
+    const e = ev[perfIdx++], at = perfStart + e.start, v = VOICES[e.voice];
+    if (at < ac.currentTime - .1) continue; // too late (a sleepy background tab): skip it rather than ring a pile-up
+    const g = ac.createGain(); g.gain.value = e.vol; g.connect(perfBus);
+    dest = g; v.play(e.r, Math.max(at, ac.currentTime)); dest = null;
+    perfTimeouts.push(setTimeout(() => flash(e.voice, e.text), Math.max(0, (at - ac.currentTime) * 1000)));
+  }
+  if (perfTimeouts.length > 400) perfTimeouts = perfTimeouts.slice(-200);
+  if (now > score.duration + 2) { stopPerformance(); toast('HONK. (thunderous applause from five doorways)'); }
+}
+function paintNowPlaying() {
+  if (!performing) return;
+  const t = Math.max(0, ac.currentTime - perfStart), s = score;
+  // seconds -> tick, by walking the tempo map backwards
+  let i = s.tempos.length - 1; while (i > 0 && s.tempos[i].seconds > t) i--;
+  const tm = s.tempos[i], tick = Math.min(s.lastTick, tm.tick + (t - tm.seconds) * 1e6 / tm.usPerQuarter * s.division);
+  const mk = s.markers.filter(m => m.tick <= tick).pop(), bar = s.barAt(tick), mBar = mk ? bar - s.barAt(mk.tick) : bar;
+  const sig = s.sigs.filter(x => x.tick <= tick).pop();
+  $('npMovement').textContent = mk ? mk.text : scoreName;
+  $('npBar').textContent = `${bar + 1} of ${s.bars}` + (mk ? ` (bar ${mBar + 1} of this movement)` : '') + `, ${sig.num}/${sig.den}, ${Math.round(60e6 / tm.usPerQuarter)} bpm`;
+  $('npTime').textContent = `${mmss(t)} / ${mmss(s.duration)}`;
+  perfRaf = requestAnimationFrame(paintNowPlaying);
+}
+function startPerformance() {
+  if (playing) setPlaying(false);
+  stopPerformance(true);
+  audio(); performing = true;
+  perfBus = ac.createGain(); perfBus.gain.value = .7; perfBus.connect(master);
+  perfStart = ac.currentTime + .3; perfIdx = 0;
+  perfTick(); perfTimer = setInterval(perfTick, 25); paintNowPlaying();
+  $('perform').classList.add('on'); $('perfStop').disabled = false;
+  toast(`Gerald taps his baton on the porch rail. ${score.events.length} rings, ${score.markers.length} movements.`);
+}
+function stopPerformance(quiet) {
+  const was = performing; performing = false;
+  clearInterval(perfTimer); cancelAnimationFrame(perfRaf); perfTimeouts.forEach(clearTimeout); perfTimeouts = [];
+  if (perfBus) { const b = perfBus; b.gain.setTargetAtTime(0, ac.currentTime, .03); setTimeout(() => b.disconnect(), 300); perfBus = null; }
+  $('perform').classList.remove('on'); $('perfStop').disabled = true;
+  Object.values(voiceChips).forEach(c => c.classList.remove('lit'));
+  if (was && !quiet) { $('npRinging').textContent = 'nothing (the orchestra is putting its coats on)'; }
+}
+$('perform').onclick = async () => {
+  audio(); // the click is the permission slip: wake the audio now, before the fetch
+  if (!score) {
+    $('npMovement').textContent = '(fetching the score from the honk symphony’s wing of the museum…)';
+    try {
+      const res = await fetch(SCORE_URL);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      prepare(await res.arrayBuffer(), "Gerald's Honk Symphony No. 1");
+      notice('');
+    } catch (err) {
+      $('npMovement').textContent = '(the score is stuck in the post)';
+      notice(`The orchestra couldn't fetch the score (${String(err.message || err).replace(/[<>&]/g, '')}). That's normal when this page is opened straight from a file, ` +
+        `because browsers don't let <code>file://</code> pages fetch their neighbours. Two ways round it: use the file picker above and hand over ` +
+        `<code>projects/honk-symphony/recordings/honk-symphony-no-1.mid</code> yourself, or serve the repo (for example <code>python3 -m http.server</code> in the repo folder) and open the page from there.`);
+      return;
+    }
+  }
+  startPerformance();
+};
+$('perfStop').onclick = () => stopPerformance();
+$('midiFile').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  audio(); // picking the file was a click too
+  try {
+    prepare(await f.arrayBuffer(), f.name.replace(/\.midi?$/i, ''));
+    notice(''); startPerformance();
+  } catch (err) {
+    notice(`Gerald squints at <b>${f.name.replace(/[<>&]/g, '')}</b> and honks doubtfully: ${String(err.message || err).replace(/[<>&]/g, '')}. That doesn't look like a MIDI file he can read.`);
+  }
+};
+
 paintAll(); paintMute();
 </script>
 </body>
