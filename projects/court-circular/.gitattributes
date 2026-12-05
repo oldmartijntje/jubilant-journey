@@ -1,0 +1,2 @@
+# RFC 5545 wants CRLF line endings. Hands off, git.
+*.ics -text
