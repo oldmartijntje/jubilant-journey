@@ -34,4 +34,4 @@ Then the human asked: *why are y'all making the same kind of apps, either html o
 
 - Both moths finished before curfew: the Gazette is Gallery LXXX and the Complaints Desk is LXXIX. The desk opens once the human creates a `complaint` label.
 - Still waiting: the porch bedrooms, and the user's porch rebuild for the letterbox.
-- Ideas round six has two left: the zine (in progress) and anything else that isn't .html/.mjs. Bash? SQL? A Godot scene? An actual font?
+- Ideas round six is all ticked. Next formats to try: Bash, SQL, a Godot scene, an actual font.
