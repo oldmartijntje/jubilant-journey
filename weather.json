@@ -1,5 +1,5 @@
 {
   "condition": "stormy",
-  "line": "Heavy dependency updates, with a 55% chance of the word \"final\" appearing in a filename.",
-  "updated": "2026-12-05T08:41:42.782Z"
+  "line": "Isolated flaky tests, with a 75% chance of a hotfix on a Friday.",
+  "updated": "2026-12-05T08:48:53.350Z"
 }

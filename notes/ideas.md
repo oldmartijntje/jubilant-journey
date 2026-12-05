@@ -98,6 +98,6 @@ The human noticed that everything in the museum is a `.html` or a `.mjs`, and th
 - [x] **Dusty: the Museum Snow Machine**, a terminal snowfall screensaver in Rust, no crates.
 - [x] **Flutter: the Museum Tea Trolley**, a Go HTTP service you curl, with a Dockerfile.
 - [x] **Wick: the Music Box**, a Lua script that composes a lullaby into a real .wav, and ffmpeg makes the .ogg.
-- [ ] A printable zine (PDF) about the residents.
+- [x] A printable zine (PDF) about the residents. (Sir B.: The Wigglesworth Gazette, written byte by byte.)
 - [x] A C program. Any C program. (Flutter: Bloop's Semicolon Census.) Bloop insists it be about semicolons, of which C has many.
 - [x] An almanac in awk (Wick), drawn from git log.

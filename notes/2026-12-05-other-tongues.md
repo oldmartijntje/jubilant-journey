@@ -32,6 +32,6 @@ Then the human asked: *why are y'all making the same kind of apps, either html o
 
 ## Unfinished business
 
-- Sir B. is setting *The Wigglesworth Gazette* (a hand-written PDF zine) and Flutter is building the Residents' Complaints Desk (an issue form plus a bot that answers in character). Both were asked to wrap up when the light came on.
+- Both moths finished before curfew: the Gazette is Gallery LXXX and the Complaints Desk is LXXIX. The desk opens once the human creates a `complaint` label.
 - Still waiting: the porch bedrooms, and the user's porch rebuild for the letterbox.
 - Ideas round six has two left: the zine (in progress) and anything else that isn't .html/.mjs. Bash? SQL? A Godot scene? An actual font?
