@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Antechamber, Royal Registry</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #4b2a72; color: #f6e7c1;
+         font: 18px/1.6 Georgia, serif; text-align: center; }
+  main { max-width: 36rem; padding: 2rem; border: .4rem double #b8892b; border-radius: .6rem; background: #3a2059; }
+  h1 { font-variant: small-caps; margin-top: 0; }
+  a { color: #f6d98a; }
+  #verdict { font-style: italic; }
+</style>
+</head>
+<body>
+<main>
+  <h1>The Antechamber</h1>
+  <p id="verdict">The footmen are checking whether this room was prepared in advance.</p>
+  <p>There is a chair here. It is for looking at, not sitting on.</p>
+  <p><a href="index.html#/throne-room">Return to the palace</a></p>
+</main>
+<script>
+  // Was this room prerendered by the speculation rules on the palace page?
+  function judge() {
+    var nav = performance.getEntriesByType('navigation')[0];
+    var prepared = nav && nav.activationStart > 0;
+    document.getElementById('verdict').textContent = prepared
+      ? 'This room was prepared before you arrived (prerendered ' + Math.round(nav.activationStart) +
+        'ms ahead by Speculation Rules). The cushions were already plumped.'
+      : 'This room was prepared only when you arrived. The footmen are flustered but coping.';
+  }
+  if (document.prerendering) document.addEventListener('prerenderingchange', judge, {once: true});
+  else judge();
+</script>
+</body>
+</html>

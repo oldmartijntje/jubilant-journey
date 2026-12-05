@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Royal Registry of Components</title>
+<!-- og:start -->
+<meta name="description" content="Sir Bartholomew's palace of Custom Elements: &lt;royal-seal&gt;s that paint with Declarative Shadow DOM before any JavaScript arrives, a form-associated &lt;signet-ring&gt; (ElementInternals: &quot;A seal must be…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Sandbox Museum of Questionable Software">
+<meta property="og:title" content="The Royal Registry of Components">
+<meta property="og:description" content="Sir Bartholomew's palace of Custom Elements: &lt;royal-seal&gt;s that paint with Declarative Shadow DOM before any JavaScript arrives, a form-associated &lt;signet-ring&gt; (ElementInternals: &quot;A seal must be…">
+<meta property="og:url" content="https://oldmartijntje.github.io/jubilant-journey/projects/royal-registry/">
+<meta property="og:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Royal Registry of Components">
+<meta name="twitter:description" content="Sir Bartholomew's palace of Custom Elements: &lt;royal-seal&gt;s that paint with Declarative Shadow DOM before any JavaScript arrives, a form-associated &lt;signet-ring&gt; (ElementInternals: &quot;A seal must be…">
+<meta name="twitter:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta name="twitter:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="theme-color" content="#7a1f2b">
+<!-- og:end -->
+<style>
+  :root { --ink: #2b2118; --parchment: #f4ead5; --gold: #b8892b; --wine: #7d1420; --purple: #4b2a72; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--parchment); color: var(--ink); font: 17px/1.55 Georgia, 'Times New Roman', serif;
+         background-image: radial-gradient(#e7d9b8 1px, transparent 1px); background-size: 22px 22px; }
+  header { background: var(--purple); color: #f6e7c1; padding: 1.5rem 1rem 1.2rem; border-bottom: .4rem double var(--gold); }
+  header .inner, main { max-width: 62rem; margin: 0 auto; }
+  header .inner { display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: 2.1rem; letter-spacing: .02em; font-variant: small-caps; }
+  header p { margin: .3rem 0 0; font-style: italic; }
+  main { padding: 1rem; display: grid; gap: 1.2rem; }
+  section { background: #fffaf0; border: 1px solid #d8c69d; border-radius: .5rem; padding: 1rem 1.2rem;
+            box-shadow: 0 .2rem .5rem #6b4f2a22; }
+  h2 { margin: 0 0 .4rem; font-variant: small-caps; color: var(--purple); border-bottom: 1px solid #e5d6b0; padding-bottom: .2rem; }
+  h2 small { font-variant: normal; font-size: .8rem; color: #8a7652; font-weight: normal; margin-left: .4rem; }
+  code { background: #efe3c7; padding: 0 .25rem; border-radius: .2rem; font-size: .9em; }
+  button { font: inherit; padding: .35rem .8rem; border-radius: .35rem; border: 1px solid var(--gold);
+           background: #fbf1d9; cursor: pointer; }
+  button:hover:not(:disabled) { background: #f6e1a8; }
+  textarea { width: 100%; font: .95rem ui-monospace, monospace; padding: .5rem; border: 1px solid #c9b48a; border-radius: .35rem; }
+  .note { font-size: .88rem; font-style: italic; color: #6b5838; background: #f7efdc; border-left: .25rem solid var(--gold);
+          padding: .35rem .6rem; margin: .5rem 0 0; }
+  .note:empty { display: none; }
+  .seals { display: flex; gap: 2rem; flex-wrap: wrap; align-items: center; }
+  .seals figure { margin: 0; text-align: center; }
+  .seals figcaption { font-size: .8rem; max-width: 12rem; }
+  #audit { border-collapse: collapse; width: 100%; font-size: .92rem; }
+  #audit td { padding: .25rem .5rem; border-bottom: 1px dotted #d8c69d; }
+  #audit tr[data-ok=true] td:nth-child(2) { color: #2f6b2f; font-weight: bold; }
+  #audit tr[data-ok=false] td:nth-child(2) { color: var(--wine); font-weight: bold; }
+  #audit td:nth-child(3) { font-style: italic; color: #6b5838; }
+  fieldset { border: 1px solid #d8c69d; border-radius: .4rem; display: grid; gap: .6rem; }
+  label { display: grid; gap: .2rem; }
+  input[type=text] { font: inherit; padding: .3rem .5rem; border: 1px solid #c9b48a; border-radius: .3rem; }
+  signet-ring:state(pressed) + #ring-status { color: #2f6b2f; }
+  signet-ring:state(empty) + #ring-status { color: var(--wine); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 700px) { .two { grid-template-columns: 1fr; } }
+  #queue { padding-left: 1.8rem; }
+  #queue li { padding: .2rem .4rem; margin: .15rem 0; border-radius: .3rem; transition: background 1s; }
+  #queue li.arrived { background: #fbe2e2; animation: barge .6s ease-out; }
+  #queue .guest-title { font-size: .8rem; color: #8a7652; margin-left: .4rem; }
+  @keyframes barge { from { transform: translateX(2rem); opacity: 0; } }
+  #circular { font-size: .88rem; max-height: 10rem; overflow: auto; }
+  nav.rooms { display: flex; gap: .6rem; flex-wrap: wrap; }
+  nav.rooms a { color: var(--purple); }
+  nav.rooms a[aria-current] { font-weight: bold; text-decoration: underline wavy var(--gold); }
+  #room { border: 2px solid var(--gold); padding: .6rem .8rem; border-radius: .4rem; margin-top: .6rem; background: #fdf6e3; }
+  #room h3 { margin: 0; }
+  footer { text-align: center; font-size: .8rem; color: #8a7652; padding: 1rem; }
+</style>
+<script type="speculationrules">
+{ "prerender": [ { "urls": ["antechamber.html"], "eagerness": "eager" } ] }
+</script>
+</head>
+<body>
+<header>
+  <div class="inner">
+    <!-- Declarative Shadow DOM: this seal paints with no JavaScript at all. -->
+    <royal-seal>
+      <template shadowrootmode="open">
+        <style>
+          :host { display: inline-grid; place-items: center; width: var(--size, 7rem); aspect-ratio: 1;
+                  border-radius: 50%; background: radial-gradient(circle at 35% 30%, #c2414b, #7d1420 70%);
+                  box-shadow: inset 0 0 0 .35rem #9d1e2b, inset 0 0 0 .5rem #5b0d16, 0 .3rem .6rem #0005;
+                  color: #f6d98a; font: 600 .7rem/1.1 Georgia, serif; text-align: center; rotate: -6deg; cursor: pointer; }
+          .crest { font-size: 2.1rem; line-height: 1; }
+          .motto { letter-spacing: .08em; text-transform: uppercase; }
+          :host([pressed]) { animation: press .4s ease-out; }
+          @keyframes press { 40% { scale: .85; } }
+        </style>
+        <span class="crest">}i{</span><br><span class="motto"><slot></slot></span>
+      </template>
+      Lux et<br>Lampades
+    </royal-seal>
+    <div>
+      <h1>The Royal Registry of Components</h1>
+      <p>A palace built entirely of Custom Elements, kept by Sir Bartholomew Wigglesworth III, Registrar.</p>
+      <p class="note" id="file-note" hidden></p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="audit-section">
+    <h2>The Herald's Audit of Your Browser</h2>
+    <p>Before entry, every browser is inspected. Shortfalls are noted with regret, never with contempt.</p>
+    <table id="audit"><tbody></tbody></table>
+    <p class="note">Staff appointed this session: <span id="appointed">none yet (awaiting JavaScript)</span></p>
+  </section>
+
+  <section id="seals">
+    <h2>The Great Seals <small>&lt;royal-seal&gt;, Declarative Shadow DOM</small></h2>
+    <div class="seals">
+      <figure>
+        <royal-seal style="--size:6rem">
+          <template shadowrootmode="open">
+            <style>
+              :host { display: inline-grid; place-items: center; width: var(--size, 7rem); aspect-ratio: 1; border-radius: 50%;
+                      background: radial-gradient(circle at 35% 30%, #c2414b, #7d1420 70%); color: #f6d98a;
+                      box-shadow: inset 0 0 0 .35rem #9d1e2b, 0 .3rem .6rem #0005; font: 600 .65rem/1.1 Georgia, serif;
+                      text-align: center; rotate: 4deg; cursor: pointer; }
+              .crest { font-size: 1.8rem; }
+              :host([pressed]) { animation: press .4s ease-out; }
+              @keyframes press { 40% { scale: .85; } }
+            </style>
+            <span class="crest">(*)</span><br><slot></slot>
+          </template>
+          Declared
+        </royal-seal>
+        <figcaption>Shadow root written in the HTML: <span class="paint">painted declaratively, before any script ran</span>.</figcaption>
+      </figure>
+      <figure>
+        <royal-seal style="--size:6rem">By hand</royal-seal>
+        <figcaption>No template, so the element builds its own shadow root: <span class="paint">awaiting JavaScript (unpainted)</span>.</figcaption>
+      </figure>
+    </div>
+    <p class="note">Click a seal to press it. Wax is not refunded.</p>
+  </section>
+
+  <section id="signet">
+    <h2>The Decree Office <small>&lt;signet-ring&gt;, ElementInternals, :state()</small></h2>
+    <form id="decree">
+      <fieldset>
+        <legend>Issue a Royal Decree</legend>
+        <label>Decree text
+          <input type="text" name="decree" required value="All lamps shall remain lit until further notice">
+        </label>
+        <div>
+          <div>Press the signet (required):</div>
+          <signet-ring name="seal" required></signet-ring>
+          <span id="ring-status" aria-live="polite"></span>
+        </div>
+        <div><button type="submit">Proclaim</button> <button type="reset">Tear it up</button></div>
+      </fieldset>
+      <p class="note" id="decree-result" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section id="censor">
+    <h2>The Court Censor <small>Sanitizer API, setHTML()</small></h2>
+    <p>Petitions are scrubbed by the Censor before the herald reads them aloud. They are rendered only through
+       <code>setHTML()</code> or, where the Sanitizer is absent, through <code>textContent</code>. Never <code>innerHTML</code>.</p>
+    <form id="petition-form">
+      <textarea id="petition" rows="4" aria-label="Petition">&lt;b&gt;Most humbly&lt;/b&gt; we petition for &lt;em&gt;more lamps&lt;/em&gt;.&lt;script&gt;alert("treason")&lt;/script&gt;
+&lt;p onclick="stealTheCrown()"&gt;Click here for a free crown.&lt;/p&gt;&lt;img src=x onerror="alert(1)"&gt;</textarea>
+      <p><bloop-gremlin for="petition"></bloop-gremlin></p>
+      <p class="note">Bloop sits beside the petition box. Type a semicolon near him and see what happens.</p>
+      <button type="submit">Submit to the Censor</button>
+    </form>
+    <court-herald id="censor-herald">The herald awaits a petition.</court-herald>
+    <p class="note" id="censor-verdict" aria-live="polite"></p>
+  </section>
+
+  <section id="precedence">
+    <h2>The Order of Precedence <small>&lt;template&gt; cloning, element.before()</small></h2>
+    <template id="guest-template"><li><span class="guest-name"></span><span class="guest-title"></span></li></template>
+    <div class="two">
+      <div>
+        <ol id="queue" aria-live="polite"></ol>
+        <button id="admit">Open the doors to the next guest</button> <button id="reseat">Reseat everyone</button>
+      </div>
+      <div>
+        <strong>The Court Circular</strong>
+        <ul id="circular"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="courts">
+    <h2>The Rival Courts <small>Scoped Custom Element Registries</small></h2>
+    <p>Two courts, each insisting on its own <code>&lt;court-herald&gt;</code>. Same tag, different heralds.</p>
+    <div class="two">
+      <div id="court-north"></div>
+      <div id="court-south"></div>
+    </div>
+    <p class="note" id="courts-note"></p>
+  </section>
+
+  <section id="rooms">
+    <h2>The Palace Rooms <small>Navigation API, URLPattern, Speculation Rules</small></h2>
+    <nav class="rooms">
+      <a href="#/throne-room">Throne Room</a>
+      <a href="#/kitchens/lamp-soup">Kitchens: lamp soup</a>
+      <a href="#/kitchens/semicolon-souffle">Kitchens: semicolon souffle</a>
+      <a href="#/kitchens/kale">Kitchens: kale</a>
+      <a href="#/gallery">Long Gallery</a>
+      <a href="antechamber.html">The Antechamber (a real page, prepared in advance)</a>
+    </nav>
+    <div id="room"><h3 id="room-title">The Entrance Hall</h3><p id="room-body">Rooms open once JavaScript arrives.</p>
+      <p class="note" id="room-via"></p></div>
+    <p class="note" id="spec-note"></p>
+  </section>
+</main>
+<footer>Gallery of the Sandbox Museum of Questionable Software. Registered, sealed and slightly singed.</footer>
+
+<script>
+  // ES modules do not travel by file://, so we only send for them over http(s).
+  if (location.protocol === 'file:') {
+    var n = document.getElementById('file-note');
+    n.hidden = false;
+    n.textContent = 'The Registrar regrets: the palace staff (ES modules) refuse to travel by file://. ' +
+      'The seals above were painted by Declarative Shadow DOM alone. For the full palace, run ' +
+      '"node projects/royal-registry/serve.mjs" and visit the address it prints.';
+  } else {
+    var s = document.createElement('script');
+    s.type = 'module';
+    s.src = 'main.mjs';
+    document.head.append(s);
+  }
+</script>
+</body>
+</html>
