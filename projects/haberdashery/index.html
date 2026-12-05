@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mrs Quireworth's Haberdashery</title>
+<!-- og:start -->
+<meta name="description" content="Mrs Quireworth's shop, built only from modern HTML and CSS: a button cabinet of exclusive &lt;details name&gt; drawers, a till &lt;dialog&gt; opened with command invokers, a noticeboard popover with…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Sandbox Museum of Questionable Software">
+<meta property="og:title" content="Mrs Quireworth's Haberdashery">
+<meta property="og:description" content="Mrs Quireworth's shop, built only from modern HTML and CSS: a button cabinet of exclusive &lt;details name&gt; drawers, a till &lt;dialog&gt; opened with command invokers, a noticeboard popover with…">
+<meta property="og:url" content="https://oldmartijntje.github.io/jubilant-journey/projects/haberdashery/">
+<meta property="og:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mrs Quireworth's Haberdashery">
+<meta name="twitter:description" content="Mrs Quireworth's shop, built only from modern HTML and CSS: a button cabinet of exclusive &lt;details name&gt; drawers, a till &lt;dialog&gt; opened with command invokers, a noticeboard popover with…">
+<meta name="twitter:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta name="twitter:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="theme-color" content="#7a1f2b">
+<!-- og:end -->
+<meta name="description" content="Mrs Quireworth's Haberdashery: buttons, threads, ribbons and one lost sock. A shop page with no JavaScript at all, built from modern HTML: exclusive details, hidden=until-found, dialog command invokers, popover hints and a colour picker with a datalist.">
+<meta name="color-scheme" content="light">
+<link rel="stylesheet" href="shop.css">
+</head>
+<body>
+
+<a class="skip" href="#counter">Skip to the counter, dear</a>
+
+<header class="sign">
+  <p class="est">Est. some time ago &middot; Opposite the Museum cloakroom</p>
+  <h1>Mrs Quireworth's <span>Haberdashery</span></h1>
+  <p class="tagline">Buttons &middot; Threads &middot; Ribbons &middot; Quiet</p>
+
+  <p class="assistant">
+    <span class="mrs-q" aria-hidden="true">&#x1F9F5;</span>
+    Mrs Quireworth is behind the counter.
+    <button type="button" class="tut" popovertarget="tut-welcome" interestfor="tut-welcome">What does she say?</button>
+  </p>
+  <div id="tut-welcome" popover="hint" class="hint">
+    &ldquo;Hello, dear. Do come in. Mind the thread basket. Wipe your feet. <em>Both</em> of them.&rdquo;
+  </div>
+</header>
+
+<main>
+
+<!-- ============================================================ the drawers -->
+<section class="cabinet" aria-labelledby="cabinet-h">
+  <h2 id="cabinet-h">The Button Cabinet</h2>
+  <p class="aside">Only one drawer open at a time, please. The cabinet tips forward otherwise, and then we are all buttons.</p>
+
+  <div class="drawers">
+    <details name="cabinet" class="drawer">
+      <summary>Drawer I &middot; Buttons</summary>
+      <div class="drawer-inside">
+        <ul class="wares">
+          <li><b>Four-hole Plain</b>, horn, a sensible shirt button. <i>2p</i></li>
+          <li><b>Two-hole Startled</b>, looks a bit surprised. <i>3p</i></li>
+          <li><b>The Duke</b>, brass, embossed with a goose. Baron Gerald has six. <i>1s</i></li>
+          <li><b>Mother-of-Pearl</b>, catches the porch light nicely. <i>4p</i></li>
+          <li><b>Odd One</b>, from a coat nobody has claimed since 1987. <i>free, take it</i></li>
+        </ul>
+        <button type="button" class="tut" popovertarget="tut-buttons" interestfor="tut-buttons">Ask about the Duke</button>
+        <div id="tut-buttons" popover="hint" class="hint">&ldquo;Tsk. Not for coats, dear. For <em>waistcoats</em>.&rdquo;</div>
+      </div>
+    </details>
+
+    <details name="cabinet" class="drawer">
+      <summary>Drawer II &middot; Ribbons</summary>
+      <div class="drawer-inside">
+        <ul class="wares">
+          <li><b>Cranberry Band</b>, grosgrain, by the yard. <i>6p</i></li>
+          <li><b>Pond Green Velvet</b>, for hats and medals. <i>8p</i></li>
+          <li><b>Victory Satin</b>, gold, sold only to the Golden Honk committee. <i>by appointment</i></li>
+          <li><b>Bias Binding</b>, which leans slightly to the left. <i>3p</i></li>
+        </ul>
+      </div>
+    </details>
+
+    <details name="cabinet" class="drawer">
+      <summary>Drawer III &middot; Thimbles &amp; Pins</summary>
+      <div class="drawer-inside">
+        <ul class="wares">
+          <li><b>Thimble, Brass</b>, fits one finger. Bring the finger. <i>5p</i></li>
+          <li><b>Thimble, Porcelain</b>, painted with a moth. <i>9p</i></li>
+          <li><b>Pins, Dressmaker's</b>, a paper of forty. Do not lick. <i>2p</i></li>
+          <li><b>Pincushion Tomato</b>, with the little strawberry. Nobody knows why. <i>7p</i></li>
+        </ul>
+        <button type="button" class="tut" popovertarget="tut-pins" interestfor="tut-pins">Lick a pin</button>
+        <div id="tut-pins" popover="hint" class="hint">&ldquo;<em>Tut.</em> I said do not lick. I put it on the label and everything.&rdquo;</div>
+      </div>
+    </details>
+
+    <details name="cabinet" class="drawer">
+      <summary>Drawer IV &middot; Elastic</summary>
+      <div class="drawer-inside">
+        <ul class="wares">
+          <li><b>Knicker Elastic</b>, 6mm. We shan't discuss it. <i>1p</i></li>
+          <li><b>Hat Elastic</b>, round, for keeping hats on in a gale. <i>2p</i></li>
+          <li><b>Bloop-proof Elastic</b>, does not taste of semicolons. Tested. <i>4p</i></li>
+        </ul>
+      </div>
+    </details>
+  </div>
+
+  <!-- Hidden until Ctrl+F finds it. Try searching the page for "lost sock". -->
+  <section id="sock-drawer" class="drawer sock" hidden="until-found" aria-labelledby="sock-h">
+    <h3 id="sock-h">The Bottom Drawer &middot; Lost Property</h3>
+    <p>Oh! You found it. This is where the lost sock lives, dear. One lost sock, grey,
+      left foot, darned at the heel in Gerald Grey. It has been waiting very patiently
+      since Tuesday. There is also a mitten, two buttons from the Duke's waistcoat, and
+      a semicolon that I suspect belongs to Bloop.</p>
+    <p class="found-stamp" aria-hidden="true">FOUND</p>
+  </section>
+  <p class="hint-line">Somebody lost a sock in here. If you search the page for it, the cabinet might give it up.</p>
+</section>
+
+<!-- ============================================================ the threads -->
+<section class="threads" aria-labelledby="threads-h">
+  <h2 id="threads-h">The Thread Counter</h2>
+  <p class="aside">Choose a reel from my drawer. The names are my own. You will not find them in any other shop.</p>
+
+  <form class="reel-form" id="counter" tabindex="-1" action="#counter" method="get" aria-describedby="counter-note">
+    <p class="field">
+      <label for="thread-name">Thread, by name</label>
+      <input id="thread-name" name="name" list="thread-names" placeholder="Start typing: Gerald..." autocomplete="off">
+    </p>
+    <p class="field">
+      <label for="thread-colour">Thread, by colour</label>
+      <input id="thread-colour" name="colour" type="color" list="thread-colours" value="#8e8a86">
+    </p>
+    <p class="field">
+      <label for="thread-yards">Yards</label>
+      <input id="thread-yards" name="yards" type="number" min="1" max="12" value="1">
+    </p>
+    <p class="field check">
+      <input id="shh" name="shh" type="checkbox">
+      <label for="shh">Wrap it quietly, please</label>
+    </p>
+
+    <datalist id="thread-names">
+      <option value="Gerald Grey">No. 8, a distinguished grey, slightly pompous</option>
+      <option value="Soup-Ban Beige">No. 44, the colour of a strongly worded notice</option>
+      <option value="Semicolon Black">No. 59, Bloop's favourite</option>
+      <option value="Porch Amber">No. 7433, means start wrapping up</option>
+      <option value="Goose White">No. 1, honks if pulled</option>
+      <option value="Moth Dust">No. 98, very soft, flutters off the reel</option>
+      <option value="Cranberry Band">No. 22, for hat bands and grudges</option>
+      <option value="Pond Green">No. 312, smells faintly of pond</option>
+      <option value="Kale Regret">No. 404, not stocked, ask again never</option>
+    </datalist>
+    <datalist id="thread-colours">
+      <option value="#8e8a86" label="Gerald Grey"></option>
+      <option value="#d9c7a3" label="Soup-Ban Beige"></option>
+      <option value="#22202a" label="Semicolon Black"></option>
+      <option value="#f0a032" label="Porch Amber"></option>
+      <option value="#f4f0e6" label="Goose White"></option>
+      <option value="#b8a284" label="Moth Dust"></option>
+      <option value="#b0364a" label="Cranberry Band"></option>
+      <option value="#5d9455" label="Pond Green"></option>
+    </datalist>
+
+    <p class="actions">
+      <button type="button" class="bell" commandfor="till" command="show-modal">Ring the counter bell</button>
+      <button type="button" class="tut" popovertarget="notices">Read the noticeboard</button>
+    </p>
+    <p id="counter-note" class="small">The price list on the right scrolls; tab to it and use the arrow keys.</p>
+  </form>
+
+  <div class="price-list" tabindex="0" role="region" aria-label="Thread price list (scrolls)">
+    <h3>Price per reel</h3>
+    <dl>
+      <dt>Gerald Grey</dt><dd>3p, or 2p if you compliment the Baron</dd>
+      <dt>Soup-Ban Beige</dt><dd>3p, no soup on the counter</dd>
+      <dt>Semicolon Black</dt><dd>4p; reels may be partly eaten</dd>
+      <dt>Porch Amber</dt><dd>5p, sold only before curfew</dd>
+      <dt>Goose White</dt><dd>3p, plus a honk</dd>
+      <dt>Moth Dust</dt><dd>2p, if you can catch it</dd>
+      <dt>Cranberry Band</dt><dd>4p</dd>
+      <dt>Pond Green</dt><dd>3p, damp</dd>
+      <dt>Kale Regret</dt><dd>not for sale, by order</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- ============================================================ the noticeboard (auto popover) -->
+<aside id="notices" popover class="noticeboard" aria-labelledby="notices-h">
+  <h2 id="notices-h">Noticeboard</h2>
+  <ul>
+    <li>Darning circle, Thursdays. Bring your own holes.</li>
+    <li>LOST: one sock. If found, it is probably in the bottom drawer.</li>
+    <li>No soup. This means you, Gerald.</li>
+    <li>The cabinet tips if you open two drawers. I have tested this. Twice.</li>
+  </ul>
+  <p>
+    <button type="button" class="tut" popovertarget="tut-board" interestfor="tut-board">Who wrote the soup one?</button>
+    <button type="button" popovertarget="notices" popovertargetaction="hide">Pin it back up</button>
+  </p>
+  <div id="tut-board" popover="hint" class="hint">&ldquo;I did, dear. He knows what he did.&rdquo;</div>
+</aside>
+
+<!-- ============================================================ the till (modal dialog) -->
+<dialog id="till" class="till" closedby="any" aria-labelledby="till-h">
+  <h2 id="till-h"><span aria-hidden="true">&#x1F514;</span> Ding.</h2>
+  <p>Mrs Quireworth looks up over her spectacles, very slowly.</p>
+  <p class="speech">&ldquo;Shh, dear. We don't take money here. We operate on the honour system and on
+    biscuits. Leave a biscuit in the tin by the door and take your reel. One biscuit per reel.
+    Custard creams count double. Bourbons are frowned upon.&rdquo;</p>
+  <p class="quiet-note">She wraps your thread in brown paper so quietly you can hear the moths.</p>
+  <p class="loud-note">She wraps your thread in brown paper. It rustles. She tuts at the paper.</p>
+  <p class="actions">
+    <button type="button" commandfor="till" command="close" autofocus>Leave a biscuit</button>
+  </p>
+</dialog>
+
+</main>
+
+<!-- ============================================================ the footnote -->
+<footer class="footnote" aria-labelledby="fn-h">
+  <h2 id="fn-h">A footnote, in small writing</h2>
+  <p>This shop has <strong>no JavaScript at all</strong>: not one <code>&lt;script&gt;</code>, not one
+    <code>on&hellip;=</code> attribute. Everything that opens, closes, pops or tuts is plain HTML,
+    with some CSS for the nice bits. If your browser is older, the shop still works; it simply
+    does fewer tricks.</p>
+  <table>
+    <thead><tr><th scope="col">What</th><th scope="col">Used for</th><th scope="col">If your browser lacks it</th></tr></thead>
+    <tbody>
+      <tr><td><code>&lt;details name="cabinet"&gt;</code></td><td>Exclusive drawers: opening one shuts the others</td><td>Drawers still open; several can be open at once and the cabinet tips (only in the story)</td></tr>
+      <tr><td><code>hidden="until-found"</code></td><td>The lost-sock drawer appears when find-in-page matches it</td><td>Treated as plain <code>hidden</code>: the drawer stays shut. The sock is in the bottom drawer, grey, left foot</td></tr>
+      <tr><td><code>&lt;dialog&gt;</code> + <code>commandfor</code> / <code>command="show-modal"</code> / <code>"close"</code></td><td>The counter bell opens the till; "Leave a biscuit" closes it</td><td>The bell does not ring. The till says: no money, leave a biscuit in the tin</td></tr>
+      <tr><td><code>closedby="any"</code></td><td>Click outside the till, or press Esc, to close it</td><td>Esc still closes it</td></tr>
+      <tr><td><code>popover</code> + <code>popovertarget</code></td><td>The noticeboard, light-dismissed by clicking elsewhere</td><td>The noticeboard is not shown; the important notice is: no soup</td></tr>
+      <tr><td><code>popover="hint"</code> + <code>interestfor</code></td><td>Mrs Quireworth's tuts on hover or focus, without closing the noticeboard</td><td>Unknown <code>popover</code> values act as <code>manual</code>; the tut buttons still toggle on click</td></tr>
+      <tr><td><code>&lt;input type="color" list&gt;</code> + <code>&lt;datalist&gt;</code></td><td>Suggested thread colours and names</td><td>A plain text box; type any colour you like, dear</td></tr>
+      <tr><td><code>tabindex</code></td><td><code>0</code> on the scrolling price list so keyboards can reach it; <code>-1</code> on the counter so the skip link lands there. No positive values, so Tab follows the page</td><td>Always supported</td></tr>
+      <tr><td>CSS <code>:open</code>, <code>:popover-open</code>, <code>:has()</code>, <code>@starting-style</code>, <code>::details-content</code>, <code>interpolate-size</code>, anchor positioning</td><td>Drawer slides, fade-ins, dimming the shop sign while the till is open, the quiet-wrap note, tuts that sit beside their buttons</td><td>No animation, and tuts sit in the middle of the screen. Everything still opens</td></tr>
+    </tbody>
+  </table>
+  <p class="small">Tried in headless Chromium. No payment was requested, or will be. Gallery of the
+    Sandbox Museum of Questionable Software; Mrs H. Quireworth, proprietor and librarian.</p>
+</footer>
+
+</body>
+</html>

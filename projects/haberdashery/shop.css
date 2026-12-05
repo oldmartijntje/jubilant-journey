@@ -1,0 +1,278 @@
+/* Mrs Quireworth's Haberdashery. No JavaScript; the CSS only reacts to state. */
+
+:root {
+  --paper: #f6efe0;
+  --paper-dark: #ebdfc6;
+  --ink: #3b2f2f;
+  --ink-soft: #6b5b53;
+  --wood: #7a4e2d;
+  --wood-dark: #553419;
+  --brass: #c9a24a;
+  --cranberry: #b0364a;
+  --pond: #5d9455;
+  --amber: #f0a032;
+  interpolate-size: allow-keywords;  /* lets drawers animate to height:auto */
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font: 1.05rem/1.55 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  background:
+    /* a faint Aida-cloth weave */
+    repeating-linear-gradient(0deg, transparent 0 5px, rgb(120 90 60 / .05) 5px 6px),
+    repeating-linear-gradient(90deg, transparent 0 5px, rgb(120 90 60 / .05) 5px 6px),
+    var(--paper);
+}
+
+main, .sign, .footnote { max-width: 62rem; margin-inline: auto; padding-inline: 1.25rem; }
+
+h1, h2, h3 { font-weight: 600; line-height: 1.2; }
+h2 { font-variant: small-caps; letter-spacing: .04em; color: var(--wood-dark); }
+
+.skip {
+  position: absolute; left: 1rem; top: -3rem;
+  background: var(--ink); color: var(--paper); padding: .4rem .8rem; border-radius: 0 0 .4rem .4rem;
+}
+.skip:focus { top: 0; }
+
+:focus-visible { outline: 3px dashed var(--cranberry); outline-offset: 3px; }
+
+button {
+  font: inherit; cursor: pointer;
+  border: 2px solid var(--wood-dark); border-radius: .5rem;
+  background: var(--paper-dark); color: var(--ink);
+  padding: .3rem .8rem;
+}
+button:hover { background: #fff8e8; }
+
+/* ------------------------------------------------------------ shop sign */
+
+.sign { text-align: center; padding-block: 2rem 1rem; transition: filter .4s, opacity .4s; }
+.sign h1 {
+  margin: .2rem 0;
+  font-size: clamp(2rem, 6vw, 3.4rem);
+  color: var(--cranberry);
+  /* a cross-stitch border, made of little Xs */
+  padding: .6rem 1rem;
+  border: 6px solid transparent;
+  border-image: repeating-linear-gradient(45deg, var(--cranberry) 0 3px, transparent 3px 6px) 6;
+}
+.sign h1 span { display: block; color: var(--wood-dark); font-size: .7em; letter-spacing: .12em; text-transform: uppercase; }
+.est, .tagline { color: var(--ink-soft); margin: .2rem; }
+.tagline { letter-spacing: .3em; text-transform: uppercase; font-size: .85rem; }
+.assistant { margin-top: 1.2rem; }
+
+/* while the till is open, the rest of the shop goes a bit sleepy */
+body:has(dialog:is(:open, [open])) .sign { filter: sepia(.8) blur(1px); opacity: .6; }
+
+/* ------------------------------------------------------------ tutting hints (popover="hint") */
+
+.tut { font-size: .9rem; border-style: dotted; }
+
+.hint {
+  margin: 0;
+  max-width: 22rem;
+  padding: .6rem .9rem;
+  border: 2px solid var(--ink);
+  border-radius: 1rem 1rem 1rem .2rem;
+  background: #fffdf6;
+  color: var(--ink);
+  font-style: italic;
+  box-shadow: 3px 3px 0 var(--ink-soft);
+  opacity: 0;
+  translate: 0 .4rem;
+  transition: opacity .2s, translate .2s, overlay .2s allow-discrete, display .2s allow-discrete;
+}
+.hint:popover-open { opacity: 1; translate: 0 0; }
+@starting-style { .hint:popover-open { opacity: 0; translate: 0 .4rem; } }
+
+/* sit the tut beside the button that caused it (implicit anchor from the invoker) */
+@supports (position-area: top) {
+  .hint { inset: auto; position-area: top span-right; position-try-fallbacks: flip-block; margin: .3rem; }
+}
+
+/* ------------------------------------------------------------ the cabinet */
+
+.aside { color: var(--ink-soft); font-style: italic; }
+
+.drawers {
+  display: grid; gap: .5rem;
+  padding: .8rem;
+  background: linear-gradient(var(--wood), var(--wood-dark));
+  border-radius: .6rem;
+  box-shadow: inset 0 0 0 3px rgb(0 0 0 / .25), 0 6px 0 var(--wood-dark);
+}
+
+.drawer {
+  background: linear-gradient(#9a6a42, #855630);
+  border-radius: .35rem;
+  color: #fff6e6;
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / .15), inset 0 -2px 0 rgb(0 0 0 / .25);
+}
+.drawer > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: .7rem 1rem .7rem 3rem;
+  position: relative;
+  font-weight: 600;
+  letter-spacing: .03em;
+}
+.drawer > summary::-webkit-details-marker { display: none; }
+/* a brass knob */
+.drawer > summary::before {
+  content: "";
+  position: absolute; left: 1rem; top: 50%;
+  width: 1rem; height: 1rem; margin-top: -.5rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff2c0, var(--brass) 45%, #7d6020);
+  transition: rotate .3s;
+}
+.drawer:is(:open, [open]) > summary::before { rotate: 90deg; }
+.drawer:open > summary::after { content: " (open)"; font-weight: 400; opacity: .7; }
+
+/* the drawer slides out: animate the details content to its natural height */
+.drawer::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition: block-size .35s ease, content-visibility .35s allow-discrete;
+}
+.drawer[open]::details-content { block-size: auto; } /* [open], not :open, so no browser gets stuck shut */
+
+.drawer-inside {
+  margin: 0 .6rem .6rem;
+  padding: .4rem 1rem .8rem;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: .25rem;
+  box-shadow: inset 0 4px 6px rgb(0 0 0 / .2);
+}
+.wares { padding-left: 1.2rem; }
+.wares li { margin: .25rem 0; }
+.wares li::marker { content: "\2716  "; color: var(--cranberry); } /* a little cross stitch */
+.wares i { color: var(--pond); float: right; padding-left: 1rem; }
+
+/* the lost-property drawer, revealed by find-in-page */
+.sock {
+  margin-top: .8rem;
+  padding: .2rem 1.2rem 1rem;
+  position: relative;
+}
+.sock h3 { color: #fff6e6; }
+.sock p { color: #fff6e6; }
+/* until found, the drawer front itself is folded away (hidden=until-found keeps the box) */
+.sock[hidden] { margin: 0; padding: 0; background: none; box-shadow: none; }
+.found-stamp {
+  position: absolute; right: 1rem; top: .6rem; margin: 0;
+  font: 700 1.4rem/1 ui-monospace, monospace;
+  color: var(--amber) !important;
+  border: 3px solid var(--amber); padding: .2rem .5rem;
+  rotate: -8deg;
+}
+/* when the sock is found, stop dropping hints about it */
+.cabinet:has(#sock-drawer:not([hidden])) .hint-line { display: none; }
+.hint-line { color: var(--ink-soft); font-size: .9rem; }
+
+/* ------------------------------------------------------------ the thread counter */
+
+.threads { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-top: 2.5rem; }
+.threads > h2, .threads > .aside { margin-bottom: 0; }
+@media (min-width: 46rem) {
+  .threads { grid-template-columns: 3fr 2fr; }
+  .threads > h2, .threads > .aside { grid-column: 1 / -1; }
+}
+
+.reel-form {
+  background: var(--paper-dark);
+  border: 2px dashed var(--wood);
+  border-radius: .6rem;
+  padding: .6rem 1.2rem;
+}
+.field { display: grid; gap: .2rem; }
+.field.check { display: flex; gap: .5rem; align-items: center; }
+.field input:not([type="checkbox"]) {
+  font: inherit; padding: .3rem .5rem;
+  border: 2px solid var(--wood); border-radius: .3rem; background: #fffdf6;
+}
+.field input[type="color"] { block-size: 2.6rem; inline-size: 6rem; padding: .15rem; cursor: pointer; }
+.actions { display: flex; gap: .6rem; flex-wrap: wrap; }
+.bell { background: var(--brass); font-weight: 600; }
+.small { font-size: .85rem; color: var(--ink-soft); }
+
+/* a quiet wrap makes the counter hush */
+.reel-form:has(#shh:checked) { border-style: dotted; opacity: .85; }
+body:has(#shh:checked) .till .loud-note,
+body:not(:has(#shh:checked)) .till .quiet-note { display: none; }
+
+.price-list {
+  max-block-size: 18rem;
+  overflow: auto;
+  background: #fffdf6;
+  border: 2px solid var(--wood);
+  border-radius: .6rem;
+  padding: .2rem 1rem;
+}
+.price-list dt { font-weight: 600; margin-top: .5rem; }
+.price-list dd { margin: 0 0 0 1rem; color: var(--ink-soft); }
+
+/* ------------------------------------------------------------ noticeboard (auto popover) */
+
+.noticeboard {
+  max-width: 28rem;
+  padding: 1rem 1.4rem;
+  border: 10px solid #a5774c;
+  background: #c9a57a;
+  color: var(--ink);
+  box-shadow: 0 10px 30px rgb(0 0 0 / .35);
+  rotate: -1deg;
+  opacity: 0; scale: .9;
+  transition: opacity .25s, scale .25s, overlay .25s allow-discrete, display .25s allow-discrete;
+}
+.noticeboard:popover-open { opacity: 1; scale: 1; }
+@starting-style { .noticeboard:popover-open { opacity: 0; scale: .9; } }
+.noticeboard ul { list-style: none; padding: 0; }
+.noticeboard li {
+  background: #fffdf6; margin: .5rem 0; padding: .4rem .7rem;
+  box-shadow: 2px 2px 0 rgb(0 0 0 / .2);
+}
+.noticeboard li:nth-child(odd) { rotate: .8deg; }
+.noticeboard li:nth-child(even) { rotate: -.6deg; }
+.noticeboard::backdrop { background: rgb(60 40 20 / .15); }
+
+/* ------------------------------------------------------------ the till (modal dialog) */
+
+.till {
+  max-width: 30rem;
+  border: 3px solid var(--wood-dark);
+  border-radius: .8rem;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 1rem 1.6rem;
+  opacity: 0; translate: 0 1rem;
+  transition: opacity .3s, translate .3s, overlay .3s allow-discrete, display .3s allow-discrete;
+}
+.till:is(:open, [open]) { opacity: 1; translate: 0 0; }
+@starting-style { .till:is(:open, [open]) { opacity: 0; translate: 0 1rem; } }
+.till::backdrop { background: rgb(40 25 10 / 0); transition: background .3s, overlay .3s allow-discrete, display .3s allow-discrete; }
+.till:is(:open, [open])::backdrop { background: rgb(40 25 10 / .45); }
+@starting-style { .till:is(:open, [open])::backdrop { background: rgb(40 25 10 / 0); } }
+.speech { font-style: italic; border-left: 4px solid var(--cranberry); padding-left: .8rem; }
+
+/* ------------------------------------------------------------ footnote */
+
+.footnote {
+  margin-top: 3rem; padding-block: 1rem 2rem;
+  border-top: 3px double var(--wood);
+  font-size: .9rem;
+}
+.footnote h2 { font-size: 1.1rem; }
+.footnote table { width: 100%; border-collapse: collapse; }
+.footnote th, .footnote td { text-align: left; vertical-align: top; padding: .35rem .5rem; border-bottom: 1px solid var(--paper-dark); }
+.footnote th { color: var(--wood-dark); }
+.footnote code { font-size: .85em; background: var(--paper-dark); padding: 0 .2em; border-radius: .2em; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, ::details-content, ::backdrop { transition: none !important; }
+}
