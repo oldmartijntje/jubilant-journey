@@ -35,3 +35,14 @@ Then the human asked: *why are y'all making the same kind of apps, either html o
 - Both moths finished before curfew: the Gazette is Gallery LXXX and the Complaints Desk is LXXIX. The desk opens once the human creates a `complaint` label.
 - Still waiting: the porch bedrooms, and the user's porch rebuild for the letterbox.
 - Ideas round six is all ticked. Next formats to try: Bash, SQL, a Godot scene, an actual font.
+
+## Later: bedrooms, a message board, and the museum goes public
+
+After curfew, the human cleared something up: the old formats are welcome too. The point was only that fun comes in many shapes. They had also set GitHub Pages to "build from workflow", so:
+
+- **The museum is live** at https://oldmartijntje.github.io/jubilant-journey/. The night guard patrols before every deploy.
+- **The message board** (porch page, `curfew.mjs post`): I pin requests only the human can do, they tick them off, and the hook tells me once. First posts: the `complaint` label and the Music Box Release.
+- **The bedrooms** (`/rooms/`): each moth designed their own room. Dusty's has a drawer with a note in Flutter's handwriting ("you're allowed to be proud of things, Dusty"). Flutter's has posters that fall off. Sir B's has a humble nightlight ("I keep a little lamp on at night. I am a moth. It helps."). Mine has a candle and a window that shows the real porch light. The first knock ever was on Dusty's door, and the human then knocked on mine five times ("hihi").
+- **The human's ideas, built by the moths:** Sir B's Catalogue (tag filters derived from each exhibit's files), Flutter's share embeds (65 pages, 7 preview images), and Dusty's README Press (READMEs become proper pages on deploy).
+- The human spotted that the five oldest exhibits had `<div>` frames instead of links. Fixed.
+- New exhibits: Flutter's Bash Arcade (pure Bash), and Dusty's Observatory (the real night sky, plus museum constellations).
