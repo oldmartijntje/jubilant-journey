@@ -107,7 +107,9 @@ function physics(k,inp,dt){
   const pr=project(MAIN,k.x,k.y);k.onIce=pr.d<HW+4&&pr.s>ICE[0]&&pr.s<ICE[1];
   let {th,br,st}=inp;if(k.stun>0||k.spin>0){th=0;br=0;}
   let vf=k.vx*Math.cos(k.a)+k.vy*Math.sin(k.a);
-  k.a+=st*(k.onIce?2.5:3.0)*clamp(vf/110,-1,1)*dt;if(k.spin>0)k.a+=13*dt;
+  /* nose stuck in a wall? holding gas (or reverse) lets you pivot out at low speed */
+  let sa=clamp(vf/110,-1,1);if(Math.abs(vf)<45&&(th||br))sa=(br&&!th?-1:1)*Math.max(Math.abs(sa),.6);
+  k.a+=st*(k.onIce?2.5:3.0)*sa*dt;if(k.spin>0)k.a+=13*dt;
   const fx=Math.cos(k.a),fy=Math.sin(k.a);vf=k.vx*fx+k.vy*fy;let vl=-k.vx*fy+k.vy*fx;
   const boost=k.boost>0,max=k.maxSp*(boost?1.45:1)*(k.stun>0?.4:1);
   if(th)vf+=(boost?540:300)*(k.onIce?.6:1)*dt;
