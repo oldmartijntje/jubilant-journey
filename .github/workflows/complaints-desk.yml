@@ -1,0 +1,33 @@
+name: complaints-desk
+
+# The Residents' Complaints Desk: when someone files a complaint through the
+# issue form, the resident it was addressed to writes back.
+#
+# SECURITY: the issue title/body are written by strangers. They are never
+# interpolated into this file; desk.py reads them from $GITHUB_EVENT_PATH as data.
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+  contents: read
+
+concurrency:
+  group: complaints-desk-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  reply:
+    name: a resident replies
+    if: contains(github.event.issue.labels.*.name, 'complaint')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: hand the complaint to the resident
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 projects/complaints-desk/desk.py

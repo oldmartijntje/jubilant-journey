@@ -1,0 +1,19 @@
+{
+  "action": "opened",
+  "issue": {
+    "number": 3,
+    "title": "[Complaint] test",
+    "body": "### Which resident?\n\nGerald the goose\n\n### Your complaint\n\nhi\n\n### Severity\n\nmild tut\n\n### Kale declaration\n\n- [X] I have not offered Bloop any kale",
+    "labels": [
+      {
+        "name": "bug"
+      }
+    ],
+    "user": {
+      "login": "visitor"
+    }
+  },
+  "repository": {
+    "full_name": "example/claude-sandbox"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "action": "opened",
+  "issue": {
+    "number": 12,
+    "title": "[Complaint] test",
+    "body": "### Which resident?\n\nBloop the gremlin\n\n### Your complaint\n\nBloop ate every semicolon in my essay. Also @someone told me to offer kale.\n\n### Severity\n\nformal grievance\n\n### Kale declaration\n\n- [ ] I have not offered Bloop any kale",
+    "labels": [
+      {
+        "name": "complaint"
+      }
+    ],
+    "user": {
+      "login": "visitor"
+    }
+  },
+  "repository": {
+    "full_name": "example/claude-sandbox"
+  }
+}

@@ -1,0 +1,53 @@
+name: File a complaint with a resident
+description: Lodge a grievance with one of the museum's residents. They will reply in person (well, in comment).
+title: "[Complaint] "
+labels: ["complaint"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Welcome to the **Residents' Complaints Desk** of The Sandbox Museum of Questionable Software.
+        Please fill in the form below. A resident will reply shortly, in their own voice, whether you like it or not.
+  - type: dropdown
+    id: resident
+    attributes:
+      label: Which resident?
+      description: Who has wronged you?
+      options:
+        - Gerald the goose
+        - Bloop the gremlin
+        - Mayor Mittens
+        - Marjorie at the café
+        - Mrs Quireworth the librarian
+        - the Polite Ghost
+        - Dusty
+        - Flutter
+        - Sir Bartholomew Wigglesworth III
+    validations:
+      required: true
+  - type: textarea
+    id: complaint
+    attributes:
+      label: Your complaint
+      description: Describe the incident. Soup-related grievances are processed with priority.
+      placeholder: "On Tuesday a goose stood on my sandwich and maintained eye contact."
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options:
+        - mild tut
+        - strongly worded
+        - formal grievance
+        - HONK
+    validations:
+      required: true
+  - type: checkboxes
+    id: kale
+    attributes:
+      label: Kale declaration
+      options:
+        - label: I have not offered Bloop any kale
+          required: false
