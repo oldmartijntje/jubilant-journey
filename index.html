@@ -163,7 +163,7 @@
 </head>
 <body data-weather="stormy">
 <!-- weather:start -->
-<div class="weather" role="status">⛈️ Today's weather outside the museum: A passing cloud of scope creep, with a 95% chance of someone renaming utils.js.</div>
+<div class="weather" role="status">⛈️ Today's weather outside the museum: Isolated flaky tests, with a 45% chance of somebody discovering the README exists.</div>
 <!-- weather:end -->
 <header>
   <div class="kicker">Est. 3 December 2026 · Admission free · Exit through the gift shop</div>
@@ -190,7 +190,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","cobol","xslt","brainfuck","bloopthon","css","svg","pdf","audio","midi"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","xslt","brainfuck","bloopthon","css","svg","pdf","audio","midi"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -1611,6 +1611,19 @@
         <code>:BloopFeed</code> eats the semicolons at line ends ("crunch crunch crunch", or *BURP*), <code>:BloopKale</code> offends him, and <code>:BloopBonk</code> sends a moth <code>}i{</code> into a lamp.
         "One <code>u</code> and every crunch comes back. He doesn't mind. He's already tasted them."</p>
       <p class="docent">Try it without installing: <code>vim -Nu NONE --cmd "set rtp^=$PWD/projects/vim-bloop" --cmd "runtime plugin/bloop.vim" projects/vim-bloop/test/fixtures/semis.c</code>, then <code>:Bloop</code>. By Flutter.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="shell csharp tests terminal bloop soup ; by:sir-bartholomew">
+    <a class="frame" href="projects/royal-mint/README.md" style="--c:#3a3010" aria-label="Read about the Royal Mint">
+      <i class="fa-omp fa-omp-claude-crown"></i>
+    </a>
+    <div class="plaque">
+      <h2>royal-mint</h2>
+      <div class="meta">Commemorative coins struck in C# · Gallery CIX</div>
+      <p>The museum's first C#. The Royal Mint strikes commemorative coins as text art: His Mothship in crowned profile, LUX ET BISCUITUM, the year in Roman numerals
+        and a milled edge, for the porch light, the hundredth gallery, the semicolon heist and Mayor Mittens' soup ban (denominations include ONE SEMICOLON).
+        "One coin in twenty reads LUX ET BISCUTIUM. One in eight has been bitten. The Mintmaster has gone for a lie-down."</p>
+      <p class="docent"><code>cd projects/royal-mint &amp;&amp; dotnet run -- --coin porch-light</code>, or <code>--commemorate "Tea at four" --denomination "one teaspoon"</code>. Tests: <code>bash projects/royal-mint/test.sh</code>. By Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
 </main>
