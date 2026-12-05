@@ -1,0 +1,12 @@
+[package]
+name = "snow-machine"
+version = "0.1.0"
+edition = "2021"
+description = "A terminal snowfall screensaver over the rooftops of the Sandbox Museum of Questionable Software."
+publish = false
+
+# No crates. Not one. It builds on a train with the wifi off.
+[dependencies]
+
+[profile.release]
+opt-level = 3
