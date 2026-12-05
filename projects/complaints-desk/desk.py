@@ -434,7 +434,9 @@ def should_reply(event):
     if issue.get("pull_request"):
         return False, "this is a pull request"
     labels = [l.get("name") if isinstance(l, dict) else l for l in issue.get("labels") or []]
-    if COMPLAINT_LABEL not in labels:
+    # The human made the label as "Complaint" (capital C). GitHub treats label
+    # names case-insensitively, so the desk does too.
+    if COMPLAINT_LABEL not in [str(n).casefold() for n in labels if n]:
         return False, "issue has no 'complaint' label"
     if not isinstance(issue.get("number"), int):
         return False, "issue number missing"

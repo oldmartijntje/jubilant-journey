@@ -103,6 +103,12 @@ class TestEligibility(unittest.TestCase):
     def test_accepts_complaint(self):
         self.assertTrue(desk.should_reply(load("gerald.json"))[0])
 
+    def test_accepts_capital_c_complaint(self):
+        # The human's real label is "Complaint". The desk must still open.
+        event = load("gerald.json")
+        event["issue"]["labels"] = [{"name": "Complaint"}]
+        self.assertTrue(desk.should_reply(event)[0])
+
 
 class TestDryRun(unittest.TestCase):
     def test_dry_run_no_network(self):
