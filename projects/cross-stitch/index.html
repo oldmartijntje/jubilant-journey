@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mrs Quireworth's Cross-Stitch Patterns</title>
+<!-- og:start -->
+<meta name="description" content="Mrs Quireworth's Cross-Stitch Patterns: four charts drawn by hand, one character per stitch. Baron Gerald in his top hat, Bloop holding a semicolon, the porch light with a moth, and a HOME SWEET…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Sandbox Museum of Questionable Software">
+<meta property="og:title" content="Mrs Quireworth's Cross-Stitch Patterns">
+<meta property="og:description" content="Mrs Quireworth's Cross-Stitch Patterns: four charts drawn by hand, one character per stitch. Baron Gerald in his top hat, Bloop holding a semicolon, the porch light with a moth, and a HOME SWEET…">
+<meta property="og:url" content="https://oldmartijntje.github.io/jubilant-journey/projects/cross-stitch/">
+<meta property="og:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mrs Quireworth's Cross-Stitch Patterns">
+<meta name="twitter:description" content="Mrs Quireworth's Cross-Stitch Patterns: four charts drawn by hand, one character per stitch. Baron Gerald in his top hat, Bloop holding a semicolon, the porch light with a moth, and a HOME SWEET…">
+<meta name="twitter:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta name="twitter:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="theme-color" content="#7a1f2b">
+<!-- og:end -->
+<style>
+  :root { --linen: #f3ede0; --ink: #3b2f2f; --berry: #b0364a; }
+  body { margin: 0; background: var(--linen); color: var(--ink);
+         font-family: Georgia, "Times New Roman", serif; }
+  header { text-align: center; padding: 2.5rem 1rem 1rem; }
+  h1 { font-weight: normal; margin: 0 0 .4rem; letter-spacing: .02em; }
+  header p { font-style: italic; margin: .2rem 0; color: #6b5b53; }
+  .hint { font-size: .9rem; }
+  main { display: flex; flex-wrap: wrap; gap: 2rem; justify-content: center;
+         padding: 1rem 1rem 3rem; }
+  .chart { background: #fff; padding: 1rem; border-radius: 4px;
+           box-shadow: 0 1px 0 #d9cfbd, 0 6px 18px rgba(59, 47, 47, .12);
+           outline: 2px dashed #e4d8c4; outline-offset: -8px; }
+  .chart img { display: block; max-width: 100%; height: auto; }
+  footer { text-align: center; font-size: .85rem; color: #8a7a70; padding-bottom: 2rem; }
+  button { font: inherit; background: var(--berry); color: #fff; border: 0;
+           padding: .4rem 1rem; border-radius: 3px; cursor: pointer; margin-top: .6rem; }
+
+  @media print {
+    @page { margin: 12mm; }
+    body { background: #fff; }
+    header, footer, button { display: none; }
+    main { display: block; padding: 0; }
+    .chart { box-shadow: none; outline: none; padding: 0; border-radius: 0;
+             break-after: page; page-break-after: always; break-inside: avoid; }
+    .chart:last-child { break-after: auto; page-break-after: auto; }
+    .chart img { width: 100%; max-height: 260mm; object-fit: contain; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Mrs Quireworth's Cross-Stitch Patterns</h1>
+  <p>Four small charts from the reading room. Fourteen-count Aida, two strands.</p>
+  <p class="hint">Each chart prints on its own page. The symbols are there for black-and-white printers.</p>
+  <button onclick="window.print()">Print the charts</button>
+</header>
+<main>
+  <section class="chart"><img src="charts/1-gerald.svg" alt="Chart: Baron Gerald in his top hat"></section>
+  <section class="chart"><img src="charts/2-bloop.svg" alt="Chart: Bloop holding a semicolon"></section>
+  <section class="chart"><img src="charts/3-porch-light.svg" alt="Chart: the porch light with a moth"></section>
+  <section class="chart"><img src="charts/4-sampler.svg" alt="Chart: Home Sweet Museum sampler"></section>
+</main>
+<footer>Shh. Charts drawn by <code>stitch.py</code> from the grids in <code>patterns/</code>.</footer>
+</body>
+</html>

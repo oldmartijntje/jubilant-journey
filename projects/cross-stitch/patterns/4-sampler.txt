@@ -1,0 +1,28 @@
+# title: Home Sweet Museum, a Sampler
+# note: Worked in Night Navy with a berry border. Hang it by the cloakroom.
+AGGRGGRGGRGGRGGRGGRGGRGGRGGRGGRGGRA
+G.................................G
+G........N.N.NNN.N...N.NNN........G
+R........N.N.N.N.NN.NN.N..........R
+G........NNN.N.N.N.N.N.NN.........G
+G........N.N.N.N.N...N.N..........G
+R........N.N.NNN.N...N.NNN........R
+G.................................G
+G......NNN.N...N.NNN.NNN.NNN......G
+R......N...N...N.N...N....N.......R
+G......NNN.N.N.N.NN..NN...N.......G
+G........N.NN.NN.N...N....N.......G
+R......NNN.N...N.NNN.NNN..N.......R
+G.................................G
+G...N...N.N.N.NNN.NNN.N.N.N...N...G
+R...NN.NN.N.N.N...N...N.N.NN.NN...R
+G...N.N.N.N.N.NNN.NN..N.N.N.N.N...G
+G...N...N.N.N...N.N...N.N.N...N...G
+R...N...N.NNN.NNN.NNN.NNN.N...N...R
+G.................................G
+G........R.R.....K.....R.R........G
+R.......RRRRR.........RRRRR.......R
+G........RRR.....K.....RRR........G
+G.........R.....K.......R.........G
+R.................................R
+AGGRGGRGGRGGRGGRGGRGGRGGRGGRGGRGGRA
