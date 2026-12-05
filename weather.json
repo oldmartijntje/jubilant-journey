@@ -1,5 +1,5 @@
 {
   "condition": "stormy",
-  "line": "Scattered refactors, with a 55% chance of somebody discovering the README exists.",
-  "updated": "2026-12-05T17:28:40.246Z"
+  "line": "Isolated flaky tests, with a 85% chance of a TODO becoming a FIXME.",
+  "updated": "2026-12-05T17:33:42.784Z"
 }
