@@ -1,0 +1,6 @@
+<canvas></canvas><script>
+const ctx = document.querySelector('canvas').getContext('2d'); const ac = new AudioContext();
+let score = 0; addEventListener('keydown', e => { if (e.key === 'ArrowLeft') score += 1; });
+function loop() { requestAnimationFrame(loop); } loop();
+// bloop bloop bloop bloop bloop bloop bloop
+</script>

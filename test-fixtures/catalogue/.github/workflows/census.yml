@@ -1,0 +1,5 @@
+on: push
+jobs:
+  b:
+    steps:
+      - run: make -C projects/census/

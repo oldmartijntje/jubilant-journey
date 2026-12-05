@@ -1,0 +1,152 @@
+#!/usr/bin/env node
+// node catalogue.mjs           →  The Catalogue. Works out every exhibit's tags from what is actually in
+//                                  projects/<name>/, writes them into index.html as data-tags="…", prints a table.
+// node catalogue.mjs --check   →  exits 1 if index.html is out of date (for the night guard).
+// node catalogue.mjs --list    →  also lists every exhibit with its tags.
+// Compiled by Sir Bartholomew Wigglesworth III, who has never once tagged anything by hand, and never shall.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// The order of the groups (and of the tags inside them) is the order they appear in data-tags.
+export const GROUPS = {
+  formats: ['html', 'js', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'shell', 'css', 'svg', 'pdf', 'audio'],
+  plumbing: ['docker', 'ci/cd', 'github', 'tests'],
+  kinds: ['game', 'canvas', 'web-audio', 'terminal'],
+  residents: ['gerald', 'bloop', 'mittens', 'soup', 'trifle', ';'],
+  makers: ['by:wick', 'by:dusty', 'by:flutter', 'by:sir-bartholomew'],
+};
+const ORDER = Object.values(GROUPS).flat();
+
+const EXT = { html: 'html', htm: 'html', mjs: 'js', js: 'js', cjs: 'js', py: 'python', go: 'go', rs: 'rust', c: 'c', h: 'c',
+  lua: 'lua', awk: 'awk', sh: 'shell', css: 'css', svg: 'svg', pdf: 'pdf', ogg: 'audio', wav: 'audio', mp3: 'audio' };
+const CODE = new Set(['js', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'shell']);
+const TEXT = /\.(html?|m?js|cjs|py|go|rs|[ch]|lua|awk|sh|css|json|ya?ml|toml|md|mod)$|(^|\/)(Dockerfile|Makefile)$/;
+const SKIP_DIRS = new Set(['node_modules', 'target', '__pycache__', '.git', 'data', 'work']);
+// A resident earns its tag when it turns up this often; Bloop is in nearly everything, so the bar is not low.
+const RESIDENT_MIN = 10;
+// The semicolon is mentioned in passing all over the museum. Only exhibits that are properly *about* it get ";".
+const SEMICOLON_MIN = 10;
+
+function walk(dir) {
+  const out = [];
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (SKIP_DIRS.has(e.name)) continue;
+    const f = path.join(dir, e.name);
+    if (e.isDirectory()) out.push(...walk(f));
+    else if (e.isFile() && !/\.pyc$/.test(e.name)) out.push(f);
+  }
+  return out;
+}
+
+const count = (s, re) => (s.match(re) || []).length;
+
+/** Who made it, from the docent line(s) of an exhibit's plaque. Returns 'by:…' or null. */
+export function makerFrom(articleHtml) {
+  const docent = [...articleHtml.matchAll(/class="docent">([\s\S]*?)<\/p>/g)]
+    .map(m => m[1].replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ')).join(' ');
+  // "By Flutter.", "Composed by Flutter", "Opponent: Sir Bartholomew…", "Commissioned from…", "The Returning Officer is…".
+  // Not "choreography: …": a choreographer is a guest, not the maker.
+  const m = docent.match(/\b(?:by|from|is|opponent:|auctioneer:|examiner:|setter:|herald:|postmaster general:)\s+(Wick|Dusty|Flutter|Sir Bartholomew)\b/i);
+  return m ? 'by:' + m[1].toLowerCase().replace('sir bartholomew', 'sir-bartholomew') : null;
+}
+
+/** Works out the tags of one project folder (everything except the maker, which lives on the plaque). */
+export function tagProject(projectDir, name, workflows = []) {
+  const files = walk(projectDir).map(f => path.relative(projectDir, f).split(path.sep).join('/'));
+  const tags = new Set();
+  for (const f of files) {
+    const t = EXT[(f.match(/\.([a-z0-9]+)$/i) || [])[1]?.toLowerCase()];
+    if (t) tags.add(t);
+  }
+  const text = files.filter(f => TEXT.test(f)).map(f => fs.readFileSync(path.join(projectDir, f), 'utf8')).join('\n');
+  const code = files.filter(f => TEXT.test(f) && !/\.md$/.test(f)).map(f => fs.readFileSync(path.join(projectDir, f), 'utf8')).join('\n');
+  const lower = text.toLowerCase();
+
+  // plumbing
+  if (files.some(f => /(^|\/)(Dockerfile|(docker-)?compose\.ya?ml)$/.test(f))) tags.add('docker');
+  const inWorkflow = workflows.some(w => w.includes(`projects/${name}/`) || w.includes(`projects/${name}'`) || w.includes(`projects/${name}\n`));
+  if (inWorkflow) tags.add('ci/cd');
+  if (inWorkflow || /GITHUB_[A-Z_]+|api\.github\.com|ghcr\.io/.test(code)) tags.add('github');
+  if (files.some(f => /(^|\/)(tests?\/|test_[^/]*$|[^/]*[._]test\.[a-z]+$|test\.[a-z]+$)/.test(f)) || /#\[test\]/.test(code)) tags.add('tests');
+
+  // kinds
+  const canvas = /getContext\(\s*['"](2d|webgl2?)['"]/.test(code);
+  if (canvas) tags.add('canvas');
+  if (/AudioContext/.test(code)) tags.add('web-audio');
+  const hasHtml = tags.has('html');
+  if ((!hasHtml && [...tags].some(t => CODE.has(t))) || /setRawMode|import curses|curses\.wrapper/.test(code)) tags.add('terminal');
+  // game: two or more clues out of four. The README's opening says what it is; the code says whether it keeps score.
+  const readme = files.find(f => /^readme\.md$/i.test(f));
+  const intro = readme ? fs.readFileSync(path.join(projectDir, readme), 'utf8').slice(0, 700) : '';
+  const clues = [
+    /\b(game|puzzle|text adventure|arcade|pinball|race|bowling|crossword|jigsaw|draughts|claw machine)\b/i.test(intro) ? 2 : 0,
+    /\bYou are (an?|the|one)\b/.test(intro) ? 1 : 0,
+    count(code, /\b(score|lives|hi-?score|high-?score)\s*(\+\+|--|[+-]=|=\s*\w)/gi) >= 3 ? 1 : 0,
+    canvas && /requestAnimationFrame/.test(code) && /Arrow(Left|Right|Up|Down)/.test(code) ? 1 : 0,
+    /game over|high score|you win|you lose/i.test(code) ? 1 : 0,
+  ];
+  if (clues.reduce((a, b) => a + b, 0) >= 2) tags.add('game');
+
+  // residents, and the semicolon
+  for (const r of ['gerald', 'bloop', 'mittens', 'soup', 'trifle']) if (count(lower, new RegExp(`\\b${r}\\b`, 'g')) >= RESIDENT_MIN) tags.add(r);
+  if (name.includes('semicolon') || count(lower, /semicolon/g) >= SEMICOLON_MIN) tags.add(';');
+  return tags;
+}
+
+const sortTags = tags => [...tags].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
+const attr = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+
+/** Returns { html, exhibits: [{ name, tags }] } without touching the disk. */
+export function catalogue(root) {
+  const page = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const wfDir = path.join(root, '.github/workflows');
+  const workflows = fs.existsSync(wfDir) ? fs.readdirSync(wfDir).filter(f => /\.ya?ml$/.test(f)).map(f => fs.readFileSync(path.join(wfDir, f), 'utf8')) : [];
+  const exhibits = [];
+  let html = page.replace(/<article class="exhibit"[^>]*>([\s\S]*?)<\/article>/g, (whole, inner) => {
+    const name = (inner.match(/<h2>([^<]+)<\/h2>/) || [])[1];
+    const dir = name && path.join(root, 'projects', name);
+    if (!name || !fs.existsSync(dir)) return whole;
+    const tags = tagProject(dir, name, workflows);
+    const maker = makerFrom(inner);
+    if (maker) tags.add(maker);
+    const list = sortTags(tags);
+    exhibits.push({ name, tags: list });
+    return `<article class="exhibit" data-tags="${attr(list.join(' '))}">${inner}</article>`;
+  });
+  const data = `<!-- catalogue:start -->\n<script type="application/json" id="catalogue-groups">${JSON.stringify(GROUPS)}</script>\n<!-- catalogue:end -->`;
+  html = /<!-- catalogue:start -->[\s\S]*?<!-- catalogue:end -->/.test(html)
+    ? html.replace(/<!-- catalogue:start -->[\s\S]*?<!-- catalogue:end -->/, () => data)
+    : html.replace(/<main>/, () => data + '\n<main>');
+  return { html, exhibits };
+}
+
+export function tally(exhibits) {
+  const counts = new Map();
+  for (const e of exhibits) for (const t of e.tags) counts.set(t, (counts.get(t) || 0) + 1);
+  return counts;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const root = path.dirname(fileURLToPath(import.meta.url));
+  const file = path.join(root, 'index.html');
+  const { html, exhibits } = catalogue(root);
+  const stale = html !== fs.readFileSync(file, 'utf8');
+  if (process.argv.includes('--check')) {
+    console.log(stale ? '📚 The Catalogue is out of date. Run: node catalogue.mjs' : '📚 The Catalogue is in order.');
+    process.exit(stale ? 1 : 0);
+  }
+  if (stale) fs.writeFileSync(file, html);
+  const counts = tally(exhibits);
+  console.log(`\n📚 THE CATALOGUE  (${exhibits.length} exhibits${stale ? ', index.html updated' : ', nothing to change'})\n`);
+  for (const [group, tags] of Object.entries(GROUPS)) {
+    const row = tags.filter(t => counts.has(t)).sort((a, b) => counts.get(b) - counts.get(a)).map(t => `${t} ${counts.get(t)}`);
+    console.log(`  ${group.padEnd(10)} ${row.join(' · ')}`);
+  }
+  if (process.argv.includes('--list')) {
+    console.log('');
+    for (const e of exhibits) console.log(`  ${e.name.padEnd(20)} ${e.tags.join(' ')}`);
+  }
+  const bare = exhibits.filter(e => !e.tags.some(t => t.startsWith('by:'))).map(e => e.name);
+  console.log(`\n  ${bare.length} exhibits have no known maker: ${bare.join(', ') || 'none'}. The provenance is "the museum".\n`);
+}

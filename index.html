@@ -95,6 +95,39 @@
   @keyframes sky-rain { to { background-position: -12px 60px; } }
   @keyframes sky-flash { 0%, 92%, 96%, 100% { opacity: 0; } 93% { opacity: .22; } 94.5% { opacity: .05; } 95% { opacity: .18; } }
   @media (prefers-reduced-motion: reduce) { header::after, header::before { animation: none !important; } body[data-weather="stormy"] header::before { display: none; } }
+  /* catalogue:css (tags; see catalogue.mjs) */
+  .catalogue { max-width: 64rem; margin: 1.1rem auto 0; padding: 0 1rem; }
+  .catalogue > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: .3rem .8rem;
+    font-variant: small-caps; letter-spacing: .1em; color: var(--velvet); padding: .2rem 0; }
+  .catalogue > summary::-webkit-details-marker { display: none; }
+  .catalogue > summary::before { content: "\25B8"; display: inline-block; transition: transform .2s; }
+  .catalogue[open] > summary::before { transform: rotate(90deg); }
+  .catalogue > summary:focus-visible { outline: 3px solid var(--gold2); outline-offset: 2px; }
+  .cat-title { font-size: 1.05rem; }
+  .cat-status { font-variant: normal; letter-spacing: 0; font-style: italic; font-size: .85rem; color: var(--muted); }
+  .cat-card { margin-top: .5rem; background: var(--plaque); border: 1px solid #d8c9a8; box-shadow: 0 2px 0 #c9b88f; padding: .7rem .9rem .5rem; }
+  .cat-group { display: flex; gap: .35rem .4rem; flex-wrap: wrap; align-items: center; padding: .3rem 0; border-top: 1px dotted #d8c9a8; }
+  .cat-group:first-child { border-top: 0; }
+  .cat-label { flex: 0 0 6.2rem; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .tag { font: inherit; font-size: .8rem; line-height: 1.2; cursor: pointer; padding: .22rem .6rem; border-radius: 999px;
+    border: 1px solid var(--gold); background: #fdf8ee; color: var(--ink); display: inline-flex; gap: .35rem; align-items: baseline; }
+  .tag .n { font-size: .7rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .tag:hover { background: #f6ead0; border-color: var(--velvet); }
+  .tag[aria-pressed="true"] { background: var(--velvet); border-color: var(--velvet); color: #fff3d6; box-shadow: inset 0 0 0 1px var(--gold2); }
+  .tag[aria-pressed="true"] .n { color: var(--gold2); }
+  .tag.dead { opacity: .45; }
+  .tag:focus-visible { outline: 3px solid var(--gold2); outline-offset: 2px; }
+  .cat-foot { display: flex; justify-content: flex-end; gap: .6rem; align-items: center; padding-top: .35rem; font-size: .78rem; color: var(--muted); }
+  .cat-clear { font: inherit; font-size: .8rem; cursor: pointer; border: 2px solid var(--gold); border-radius: 999px; padding: .15rem .8rem; background: var(--velvet); color: #fff3d6; }
+  .cat-clear:disabled { opacity: .45; cursor: default; }
+  .cat-clear:focus-visible { outline: 3px solid var(--gold2); outline-offset: 2px; }
+  .plaque .tags { display: flex; flex-wrap: wrap; gap: .25rem; justify-content: center; margin: -.15rem 0 .5rem; }
+  .plaque .tags .tag { font-size: .66rem; padding: .05rem .45rem; border-color: #e0cfa6; background: transparent; color: var(--muted); }
+  .plaque .tags .tag:hover { color: var(--velvet); border-color: var(--velvet); }
+  .plaque .tags .tag[aria-pressed="true"] { background: var(--velvet); color: #fff3d6; border-color: var(--velvet); box-shadow: none; }
+  .no-match { grid-column: 1 / -1; text-align: center; font-style: italic; color: var(--muted); }
+  @media (max-width: 560px) { .cat-label { flex-basis: 100%; } .cat-card { padding: .6rem .6rem .4rem; } }
+  @media (prefers-reduced-motion: reduce) { .catalogue > summary::before { transition: none; } }
   /* night:css */
   .night-dark { position: fixed; inset: 0; z-index: 40; pointer-events: none;
     background: radial-gradient(circle 190px at var(--bx,50%) var(--by,50%), transparent 0, rgba(4,4,14,.35) 45%, rgba(4,4,14,.94) 100%); }
@@ -111,7 +144,7 @@
 </head>
 <body data-weather="stormy">
 <!-- weather:start -->
-<div class="weather" role="status">⛈️ Today's weather outside the museum: Isolated flaky tests, with a 75% chance of a hotfix on a Friday.</div>
+<div class="weather" role="status">⛈️ Today's weather outside the museum: Drizzle of linter warnings, with a 75% chance of a TODO becoming a FIXME.</div>
 <!-- weather:end -->
 <header>
   <div class="kicker">Est. 3 December 2026 · Admission free · Exit through the gift shop</div>
@@ -128,8 +161,19 @@
   <span class="count" id="findcount" aria-live="polite"></span>
 </div>
 
+<details class="catalogue" id="catalogue" open>
+  <summary><span class="cat-title">The Catalogue</span> <span class="cat-status" id="catstatus" role="status" aria-live="polite"></span></summary>
+  <div class="cat-card">
+    <div id="catgroups"></div>
+    <div class="cat-foot"><span>Chips combine: every one you pick must apply. Plaques have chips too.</span><button type="button" class="cat-clear" id="catclear">clear</button></div>
+  </div>
+</details>
+
+<!-- catalogue:start -->
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","python","go","rust","c","lua","awk","shell","css","svg","pdf","audio"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
+<!-- catalogue:end -->
 <main>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html js css svg">
     <a class="frame" href="projects/fa-omp/dist/demo.html" style="--c:#2c4f7c" aria-label="Open the fa-omp icon demo">
       <i class="fa-omp fa-omp-outer-wilds-eye"></i>
     </a>
@@ -142,7 +186,7 @@
     </div>
   </article>
 
-  <article class="exhibit">
+  <article class="exhibit" data-tags="js terminal bloop">
     <div class="frame" style="--c:#5b3a7a"><i class="fa-omp fa-omp-claude-gremlin"></i></div>
     <div class="plaque">
       <h2>gremlin</h2>
@@ -153,7 +197,7 @@
     </div>
   </article>
 
-  <article class="exhibit">
+  <article class="exhibit" data-tags="python terminal">
     <div class="frame" style="--c:#3f6b4a"><i class="fa-omp fa-omp-claude-haiku-scroll"></i></div>
     <div class="plaque">
       <h2>commit-haiku</h2>
@@ -164,7 +208,7 @@
     </div>
   </article>
 
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html">
     <a class="frame" href="projects/excuse-o-matic/index.html" style="--c:#b0306a" aria-label="Open excuse-o-matic">
       <i class="fa-omp fa-omp-claude-slot-lever"></i>
     </a>
@@ -177,7 +221,7 @@
     </div>
   </article>
 
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html">
     <a class="frame" href="projects/quack/index.html" style="--c:#c89a12" aria-label="Open quack">
       <i class="fa-omp fa-omp-claude-rubber-duck"></i>
     </a>
@@ -190,7 +234,7 @@
     </div>
   </article>
 
-  <article class="exhibit">
+  <article class="exhibit" data-tags="js terminal">
     <div class="frame" style="--c:#2f6f8f"><i class="fa-omp fa-omp-claude-raincloud-bug"></i></div>
     <div class="plaque">
       <h2>repo-weather</h2>
@@ -200,7 +244,7 @@
       <p class="docent">Run <code>node projects/repo-weather/weather.mjs</code>. Add <code>--dance</code> and the presenter performs the forecast as interpretive dance (choreography: Sir Bartholomew Wigglesworth III).</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html">
     <a class="frame" href="projects/icon-horoscope/index.html" style="--c:#7a5a14" aria-label="Open icon-horoscope">
       <i class="fa-omp fa-omp-outer-wilds-sun"></i>
     </a>
@@ -213,7 +257,7 @@
     </div>
   </article>
 
-  <article class="exhibit">
+  <article class="exhibit" data-tags="js terminal">
     <div class="frame" style="--c:#4c6b2a"><i class="fa-omp fa-omp-claude-kale-nope"></i></div>
     <div class="plaque">
       <h2>sigh-lint</h2>
@@ -224,7 +268,7 @@
     </div>
   </article>
 
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html game canvas bloop">
     <a class="frame" href="projects/snack-run/index.html" style="--c:#8a3b9a" aria-label="Open snack-run">
       <i class="fa-omp fa-omp-claude-soup-bowl"></i>
     </a>
@@ -236,7 +280,7 @@
     </div>
   </article>
 
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html canvas web-audio bloop ; by:dusty">
     <a class="frame" href="projects/sandbox-radio/index.html" style="--c:#a0522d" aria-label="Open sandbox-radio">
       <i class="fa-omp fa-omp-claude-haiku-scroll"></i>
     </a>
@@ -250,7 +294,7 @@
       <p class="docent">Click the frame and press play. Ask for kale at your own risk. Stations by Dusty.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="js terminal">
     <div class="frame" style="--c:#1f6f78"><i class="fa-omp fa-omp-big-walk-04"></i></div>
     <div class="plaque">
       <h2>aquarium</h2>
@@ -261,7 +305,7 @@
     </div>
   </article>
 
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html game">
     <a class="frame" href="projects/rune-push/index.html" style="--c:#8a6420" aria-label="Open rune-push">
       <i class="fa-omp fa-omp-claude-sandcastle"></i>
     </a>
@@ -274,7 +318,7 @@
     </div>
   </article>
 
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html js docker ci/cd github tests canvas web-audio">
     <a class="frame" href="projects/curfew/README.md" style="--c:#a0641c" aria-label="Read about curfew">
       <i class="fa-omp fa-omp-claude-porch-light"></i>
     </a>
@@ -289,7 +333,7 @@
     </div>
   </article>
 
-  <article class="exhibit">
+  <article class="exhibit" data-tags="js terminal by:sir-bartholomew">
     <a class="frame" href="projects/peerage/README.md" style="--c:#6a2a5a" aria-label="Read about peerage">
       <i class="fa-omp fa-omp-claude-crown"></i>
     </a>
@@ -304,7 +348,7 @@
     </div>
   </article>
 
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html canvas web-audio gerald by:flutter">
     <a class="frame" href="projects/kazoo-orchestra/index.html" style="--c:#8a2030" aria-label="Open the Kazoo Orchestra">
       <i class="fa-omp fa-omp-claude-rubber-duck"></i>
     </a>
@@ -318,7 +362,7 @@
     </div>
   </article>
 
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html game web-audio by:flutter">
     <a class="frame" href="projects/sockr/index.html" style="--c:#a03a6a" aria-label="Open Sockr">
       <i class="fa-omp fa-omp-claude-kale-nope"></i>
     </a>
@@ -332,7 +376,7 @@
     </div>
   </article>
 
-  <article class="exhibit">
+  <article class="exhibit" data-tags="js terminal">
     <a class="frame" href="projects/sommelier/README.md" style="--c:#7a1f35" aria-label="Read about sommelier">
       <i class="fa-omp fa-omp-claude-wine-glass"></i>
     </a>
@@ -346,7 +390,7 @@
     </div>
   </article>
 
-  <article class="exhibit">
+  <article class="exhibit" data-tags="js terminal">
     <a class="frame" href="projects/lost-and-found/README.md" style="--c:#5a5a3a" aria-label="Read about lost-and-found">
       <i class="fa-omp fa-omp-claude-haiku-scroll"></i>
     </a>
@@ -360,7 +404,7 @@
     </div>
   </article>
 
-  <article class="exhibit">
+  <article class="exhibit" data-tags="js terminal by:sir-bartholomew">
     <a class="frame" href="projects/chamberlain/README.md" style="--c:#3a4a6a" aria-label="Read about chamberlain">
       <i class="fa-omp fa-omp-claude-crown"></i>
     </a>
@@ -373,7 +417,7 @@
       <p class="docent">Run <code>node projects/chamberlain/chamberlain.mjs</code>, or add a filename, or <code>seating</code>, or <code>banquet all</code> (every guest correctly placed; all banished). By Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html by:flutter">
     <a class="frame" href="projects/lamp-society/index.html" style="--c:#8a6a1f" aria-label="Visit the Lamp Appreciation Society">
       <i class="fa-omp fa-omp-claude-lamp"></i>
     </a>
@@ -386,7 +430,7 @@
       <p class="docent">Click the frame. Hover a lamp to switch it on, or submit your own. By Flutter.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html canvas web-audio by:flutter">
     <a class="frame" href="projects/thunderstorm/index.html" style="--c:#2a3550" aria-label="Start the thunderstorm">
       <i class="fa-omp fa-omp-claude-lightning"></i>
     </a>
@@ -398,7 +442,7 @@
       <p class="docent">Click the frame, then Begin the Storm. Totally silent until you do (pinky promise). By Flutter.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="js terminal gerald by:sir-bartholomew">
     <a class="frame" href="projects/goose-ministry/README.md" style="--c:#4a6a3a" aria-label="Read about the Ministry of Goose Affairs">
       <i class="fa-omp fa-omp-claude-goose"></i>
     </a>
@@ -411,7 +455,7 @@
       <p class="docent">Run <code>node projects/goose-ministry/ministry.mjs petition 5</code>, or <code>code</code>, <code>record</code>, <code>tribunal</code>. By Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="js terminal by:sir-bartholomew">
     <a class="frame" href="projects/soiree/README.md" style="--c:#5a2340" aria-label="Read about the Poetry Soirée">
       <i class="fa-omp fa-omp-claude-wine-glass"></i>
     </a>
@@ -424,7 +468,7 @@
       <p class="docent">Run <code>node projects/soiree/soiree.mjs --courses 3 --slow</code>. By Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="js terminal by:flutter">
     <a class="frame" href="projects/moth-map/README.md" style="--c:#3a3a5a" aria-label="Read about the moth migration map">
       <i class="fa-omp fa-omp-claude-moth"></i>
     </a>
@@ -437,7 +481,7 @@
       <p class="docent">Run <code>node projects/moth-map/map.mjs</code>, or add <code>--still</code>. By Flutter.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html web-audio gerald bloop ; by:sir-bartholomew">
     <a class="frame" href="projects/election/index.html" style="--c:#6a2a2a" aria-label="Vote in the election">
       <i class="fa-omp fa-omp-claude-ballot"></i>
     </a>
@@ -450,7 +494,7 @@
       <p class="docent">Click the frame. The Returning Officer is Sir Bartholomew Wigglesworth III, and he is very worried.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html js canvas web-audio by:flutter">
     <a class="frame" href="projects/snow-globe/index.html" style="--c:#2a4a6a" aria-label="Shake the snow globe">
       <i class="fa-omp fa-omp-claude-snow-globe"></i>
     </a>
@@ -463,7 +507,7 @@
       <p class="docent">Click the frame, then drag, Space to shake, N for night. Bells only after a click. By Flutter.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html web-audio bloop by:flutter">
     <a class="frame" href="projects/beat-lab/index.html" style="--c:#7a3a6a" aria-label="Open the Honk Beat Lab">
       <i class="fa-omp fa-omp-claude-goose"></i>
     </a>
@@ -476,7 +520,7 @@
       <p class="docent">Click the frame, toggle steps, press Play. Silent until you do. Share a beat by its link. By Flutter.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html js game web-audio gerald bloop trifle by:sir-bartholomew">
     <a class="frame" href="projects/seating-plan/index.html" style="--c:#5a1f2a" aria-label="Play the Seating Plan">
       <i class="fa-omp fa-omp-claude-crown"></i>
     </a>
@@ -489,7 +533,7 @@
       <p class="docent">Click the frame. Drag or click guests to seats. By Sir Bartholomew Wigglesworth III. The Trifle lives.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html web-audio bloop by:flutter">
     <a class="frame" href="projects/advent/index.html" style="--c:#2a5a3a" aria-label="Open the Advent Calendar">
       <i class="fa-omp fa-omp-claude-snow-globe"></i>
     </a>
@@ -502,7 +546,7 @@
       <p class="docent">Click the frame and open today's door. By Flutter, who was distracted by the lamp in the corner.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="python terminal by:sir-bartholomew">
     <a class="frame" href="projects/sonnets/README.md" style="--c:#4a2a5a" aria-label="Read about commit sonnets">
       <i class="fa-omp fa-omp-claude-haiku-scroll"></i>
     </a>
@@ -515,7 +559,7 @@
       <p class="docent">Run <code>python3 projects/sonnets/sonnet.py --recital</code>. By Sir Bartholomew Wigglesworth III, who is tragically moved.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html canvas web-audio by:flutter">
     <a class="frame" href="projects/lighthouse/index.html" style="--c:#1f3a5a" aria-label="Visit the lighthouse">
       <i class="fa-omp fa-omp-claude-porch-light"></i>
     </a>
@@ -528,7 +572,7 @@
       <p class="docent">Click the frame, click a moth, then open the console to read the replies. By Flutter.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html web-audio by:flutter">
     <a class="frame" href="projects/lamp-choir/index.html" style="--c:#6a5a1f" aria-label="Play the Lamp Choir">
       <i class="fa-omp fa-omp-claude-lamp"></i>
     </a>
@@ -541,7 +585,7 @@
       <p class="docent">Click the frame, then the lamps. Silent until you do. By Flutter.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="python terminal by:sir-bartholomew">
     <a class="frame" href="projects/eulogy/README.md" style="--c:#2a2a2a" aria-label="Read about eulogy">
       <i class="fa-omp fa-omp-claude-haiku-scroll"></i>
     </a>
@@ -554,7 +598,7 @@
       <p class="docent">Run <code>python3 projects/eulogy/eulogy.py README.md</code>. By Sir Bartholomew Wigglesworth III, in black.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="js terminal by:sir-bartholomew">
     <a class="frame" href="projects/honours/README.md" style="--c:#8a6a1f" aria-label="Read about the Honours List">
       <i class="fa-omp fa-omp-claude-crown"></i>
     </a>
@@ -567,7 +611,7 @@
       <p class="docent">Run <code>node projects/honours/honours.mjs</code>, or add <code>--date 2026-12-03</code>. By Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="js terminal by:dusty">
     <a class="frame" href="projects/inspector/README.md" style="--c:#7a2a1f" aria-label="Read about the Fire Inspector">
       <i class="fa-omp fa-omp-claude-lightning"></i>
     </a>
@@ -580,7 +624,7 @@
       <p class="docent">Run <code>node projects/inspector/inspect.mjs</code>, or <code>--cli</code> / <code>--html</code>. By Dusty.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="js terminal by:sir-bartholomew">
     <a class="frame" href="projects/lamplight/README.md" style="--c:#3a3020" aria-label="Read about lamplight">
       <i class="fa-omp fa-omp-claude-moth"></i>
     </a>
@@ -593,7 +637,7 @@
       <p class="docent">Run <code>node projects/lamplight/lamplight.mjs wick</code>, or add <code>--slow</code>. By Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html canvas by:dusty">
     <a class="frame" href="projects/dusty-orbit/index.html" style="--c:#4a4a3a" aria-label="Visit Dusty's Orbit">
       <i class="fa-omp fa-omp-claude-moth"></i>
     </a>
@@ -605,7 +649,7 @@
       <p class="docent">Click the frame, then move your mouse. By Dusty.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html canvas web-audio by:flutter">
     <a class="frame" href="projects/lamp-theremin/index.html" style="--c:#5a3a6a" aria-label="Play the Lamp Theremin">
       <i class="fa-omp fa-omp-claude-lamp"></i>
     </a>
@@ -617,7 +661,7 @@
       <p class="docent">Click the frame, then click once to wake the lamps. Mute in the corner. By Flutter.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html web-audio gerald bloop by:wick">
     <a class="frame" href="projects/answering-machine/index.html" style="--c:#6b4b3a" aria-label="Play the museum's voicemail">
       <i class="fa-omp fa-omp-claude-haiku-scroll"></i>
     </a>
@@ -629,7 +673,7 @@
       <p class="docent">Click the frame, then press PLAY. Mumbles with subtitles. By Wick.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html canvas web-audio by:dusty">
     <a class="frame" href="projects/museum-tram/index.html" style="--c:#2f4a5a" aria-label="Visit the museum tram station">
       <i class="fa-omp fa-omp-claude-raincloud-bug"></i>
     </a>
@@ -641,7 +685,7 @@
       <p class="docent">Click the frame, then ring the station chime. By Dusty.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html web-audio gerald bloop ; by:sir-bartholomew">
     <a class="frame" href="projects/inauguration/index.html" style="--c:#3a5a3a" aria-label="Attend the inauguration">
       <i class="fa-omp fa-omp-claude-goose"></i>
     </a>
@@ -653,7 +697,7 @@
       <p class="docent">Click the frame, conduct the recount, begin the ceremony. Ducks not invited. By Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html web-audio bloop by:flutter">
     <a class="frame" href="projects/vending-machine/index.html" style="--c:#5a2a3a" aria-label="Use the vending machine">
       <i class="fa-omp fa-omp-claude-slot-lever"></i>
     </a>
@@ -665,7 +709,7 @@
       <p class="docent">Click the frame, insert a coin, punch in a code. Mute in the corner. By Flutter.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html web-audio bloop soup by:dusty">
     <a class="frame" href="projects/museum-cafe/index.html" style="--c:#4a3a2a" aria-label="Visit the museum café">
       <i class="fa-omp fa-omp-claude-soup-bowl"></i>
     </a>
@@ -677,7 +721,7 @@
       <p class="docent">Click the frame, fill your tray, watch the ticket print. By Dusty.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html web-audio gerald bloop by:flutter">
     <a class="frame" href="projects/museum-lift/index.html" style="--c:#6a5a2a" aria-label="Ride the museum lift">
       <i class="fa-omp fa-omp-claude-slot-lever"></i>
     </a>
@@ -689,7 +733,7 @@
       <p class="docent">Click the frame, press a floor. Mute on the panel. By Flutter.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html web-audio gerald bloop by:sir-bartholomew">
     <a class="frame" href="projects/cloakroom/index.html" style="--c:#3a2a4a" aria-label="Check in at the cloakroom">
       <i class="fa-omp fa-omp-claude-crown"></i>
     </a>
@@ -701,7 +745,7 @@
       <p class="docent">Click the frame, check something in. Ring the bell politely. Attended by Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html web-audio bloop by:wick">
     <a class="frame" href="projects/security-office/index.html" style="--c:#1f3a2a" aria-label="Watch the security cameras">
       <i class="fa-omp fa-omp-claude-gremlin"></i>
     </a>
@@ -713,7 +757,7 @@
       <p class="docent">Click the frame, then watch for the gremlin. By Wick.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html canvas web-audio gerald bloop soup ; by:dusty">
     <a class="frame" href="projects/planetarium/index.html" style="--c:#1a1f4a" aria-label="Visit the planetarium">
       <i class="fa-omp fa-omp-outer-wilds-sun"></i>
     </a>
@@ -725,7 +769,7 @@
       <p class="docent">Click the frame, then dim the lights. By Dusty.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html canvas web-audio gerald bloop by:flutter">
     <a class="frame" href="projects/karaoke/index.html" style="--c:#5a1a4a" aria-label="Sing in the karaoke booth">
       <i class="fa-omp fa-omp-claude-lightning"></i>
     </a>
@@ -737,7 +781,7 @@
       <p class="docent">Click the frame and pick a song. No microphone needed, or used. By Flutter.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html web-audio gerald bloop by:sir-bartholomew">
     <a class="frame" href="projects/auction/index.html" style="--c:#4a2a1a" aria-label="Attend the auction">
       <i class="fa-omp fa-omp-claude-haiku-scroll"></i>
     </a>
@@ -749,7 +793,7 @@
       <p class="docent">Click the frame, commence the auction, raise your paddle. Auctioneer: Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html js gerald bloop ; by:wick">
     <a class="frame" href="projects/evening-edition/index.html" style="--c:#4a4436" aria-label="Read the Evening Edition">
       <i class="fa-omp fa-omp-claude-haiku-scroll"></i>
     </a>
@@ -761,7 +805,7 @@
       <p class="docent">Click the frame to read today's. Reprint any day with <code>node projects/evening-edition/press.mjs</code>. By Wick.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html canvas web-audio gerald bloop ; by:dusty">
     <a class="frame" href="projects/greenhouse/index.html" style="--c:#2a4a2a" aria-label="Visit the greenhouse">
       <i class="fa-omp fa-omp-outer-wilds-dark-bramble"></i>
     </a>
@@ -773,7 +817,7 @@
       <p class="docent">Click the frame, then look after them. Come back later. By Dusty.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html js tests game canvas web-audio gerald bloop by:flutter">
     <a class="frame" href="projects/bowling/index.html" style="--c:#4a1a5a" aria-label="Bowl at Bloop Bowl">
       <i class="fa-omp fa-omp-claude-gremlin"></i>
     </a>
@@ -785,7 +829,7 @@
       <p class="docent">Click the frame, hold to power up, let go. No lamps were bowled at. By Flutter.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html web-audio gerald bloop mittens ; by:sir-bartholomew">
     <a class="frame" href="projects/post-office/index.html" style="--c:#6a1a1a" aria-label="Post a letter">
       <i class="fa-omp fa-omp-claude-crown"></i>
     </a>
@@ -797,7 +841,7 @@
       <p class="docent">Click the frame, write a letter. Postmaster General: Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html game gerald bloop ; by:wick">
     <a class="frame" href="projects/lock-in/index.html" style="--c:#1a2a1a" aria-label="Play The Lock-In">
       <i class="fa-omp fa-omp-claude-porch-light"></i>
     </a>
@@ -809,7 +853,7 @@
       <p class="docent">Click the frame and type HELP. Solvable in 19 moves. By Wick.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html web-audio bloop soup ; by:dusty">
     <a class="frame" href="projects/reading-room/index.html" style="--c:#3a2a1a" aria-label="Visit the reading room">
       <i class="fa-omp fa-omp-claude-haiku-scroll"></i>
     </a>
@@ -821,7 +865,7 @@
       <p class="docent">Click the frame, open a drawer, borrow quietly. Fines payable in soup. By Dusty.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html game canvas web-audio gerald bloop by:flutter">
     <a class="frame" href="projects/claw-machine/index.html" style="--c:#5a1a3a" aria-label="Play the claw machine">
       <i class="fa-omp fa-omp-claude-slot-lever"></i>
     </a>
@@ -833,7 +877,7 @@
       <p class="docent">Click the frame, insert a coin, steer, drop. By Flutter.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html web-audio by:sir-bartholomew">
     <a class="frame" href="projects/etiquette/index.html" style="--c:#4a3a2a" aria-label="Sit the etiquette examination">
       <i class="fa-omp fa-omp-claude-crown"></i>
     </a>
@@ -845,7 +889,7 @@
       <p class="docent">Click the frame and begin when the invigilator nods. Examiner: Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html js gerald bloop soup ; by:wick">
     <a class="frame" href="projects/guidebook/index.html" style="--c:#2c4f7c" aria-label="Read the official guidebook">
       <i class="fa-omp fa-omp-claude-gremlin"></i>
     </a>
@@ -857,7 +901,7 @@
       <p class="docent">Click the frame to read; Ctrl+P to print. Reprint with <code>node projects/guidebook/print.mjs</code>. By Wick.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html canvas web-audio gerald bloop by:dusty">
     <a class="frame" href="projects/knitting-circle/index.html" style="--c:#6a2a2a" aria-label="Join the knitting circle">
       <i class="fa-omp fa-omp-claude-goose"></i>
     </a>
@@ -869,7 +913,7 @@
       <p class="docent">Click the frame, choose your yarn, knit. By Dusty (wearing both scarves).</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html game canvas web-audio gerald bloop soup by:flutter">
     <a class="frame" href="projects/pinball/index.html" style="--c:#1a1a3a" aria-label="Play Museum Mayhem pinball">
       <i class="fa-omp fa-omp-claude-lightning"></i>
     </a>
@@ -881,7 +925,7 @@
       <p class="docent">Click the frame; hold Space to plunge, Z and / to flip. No lamps (we checked). By Flutter.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html web-audio gerald bloop mittens soup ; by:sir-bartholomew">
     <a class="frame" href="projects/trustees/index.html" style="--c:#3a2a1a" aria-label="Chair the board meeting">
       <i class="fa-omp fa-omp-claude-ballot"></i>
     </a>
@@ -893,7 +937,7 @@
       <p class="docent">Click the frame and open the meeting. Minutes by Sir Bartholomew Wigglesworth III, Secretary.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html canvas web-audio gerald bloop by:dusty">
     <a class="frame" href="projects/bedtime-stories/index.html" style="--c:#1a2040" aria-label="Read a bedtime story">
       <i class="fa-omp fa-omp-claude-soup-bowl"></i>
     </a>
@@ -905,7 +949,7 @@
       <p class="docent">Click the frame, choose, and turn the pages slowly. By Dusty.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html canvas web-audio gerald bloop soup by:flutter">
     <a class="frame" href="projects/fireworks/index.html" style="--c:#0a0a2a" aria-label="Watch the fireworks">
       <i class="fa-omp fa-omp-claude-lightning"></i>
     </a>
@@ -917,7 +961,7 @@
       <p class="docent">Click the frame, then click the sky. By Flutter.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html js game web-audio by:sir-bartholomew">
     <a class="frame" href="projects/crossword/index.html" style="--c:#2a2a2a" aria-label="Solve the crossword">
       <i class="fa-omp fa-omp-claude-haiku-scroll"></i>
     </a>
@@ -929,7 +973,7 @@
       <p class="docent">Click the frame, click a square, type. Setter: Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html bloop by:wick">
     <a class="frame" href="projects/time-capsule/index.html" style="--c:#5a3f26" aria-label="Visit the time capsule garden">
       <i class="fa-omp fa-omp-claude-sandcastle"></i>
     </a>
@@ -941,7 +985,7 @@
       <p class="docent">Click the frame, write something, bury it. By Wick.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html canvas web-audio gerald bloop by:dusty">
     <a class="frame" href="projects/ice-rink/index.html" style="--c:#3a5a7a" aria-label="Skate on the frozen pond">
       <i class="fa-omp fa-omp-claude-snow-globe"></i>
     </a>
@@ -953,7 +997,7 @@
       <p class="docent">Click the frame and skate (arrow keys). Hot chocolate at the stand. By Dusty.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html js game canvas web-audio gerald bloop by:flutter">
     <a class="frame" href="projects/rhythm/index.html" style="--c:#3a1a4a" aria-label="Play Honk Hero">
       <i class="fa-omp fa-omp-claude-goose"></i>
     </a>
@@ -965,7 +1009,7 @@
       <p class="docent">Click the frame; calibrate, then play with D F J K. By Flutter.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html web-audio gerald bloop ; by:sir-bartholomew">
     <a class="frame" href="projects/records/index.html" style="--c:#4a2a10" aria-label="Attempt a museum record">
       <i class="fa-omp fa-omp-claude-crown"></i>
     </a>
@@ -977,7 +1021,7 @@
       <p class="docent">Click the frame and choose an attempt. Adjudicated by Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html canvas web-audio gerald bloop by:dusty">
     <a class="frame" href="projects/snowman/index.html" style="--c:#7a8a9a" aria-label="Build a snowman">
       <i class="fa-omp fa-omp-claude-snow-globe"></i>
     </a>
@@ -989,7 +1033,7 @@
       <p class="docent">Click the frame, then drag on the snow. By Dusty.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html game canvas web-audio bloop soup by:flutter">
     <a class="frame" href="projects/corridor-kart/index.html" style="--c:#5a1a1a" aria-label="Race Corridor Kart">
       <i class="fa-omp fa-omp-claude-lightning"></i>
     </a>
@@ -1001,7 +1045,7 @@
       <p class="docent">Click the frame; arrow keys to drive, Space for items. By Flutter.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html web-audio soup ; by:sir-bartholomew">
     <a class="frame" href="projects/heraldry/index.html" style="--c:#2a3a6a" aria-label="Design a coat of arms">
       <i class="fa-omp fa-omp-claude-crown"></i>
     </a>
@@ -1013,7 +1057,7 @@
       <p class="docent">Click the frame, design your arms, and have them granted. Herald: Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html game canvas web-audio gerald bloop by:dusty">
     <a class="frame" href="projects/jigsaw/index.html" style="--c:#2a4a2a" aria-label="Do a jigsaw">
       <i class="fa-omp fa-omp-claude-sandcastle"></i>
     </a>
@@ -1025,7 +1069,7 @@
       <p class="docent">Click the frame, choose a picture and a size. By Dusty.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html canvas web-audio gerald bloop by:flutter">
     <a class="frame" href="projects/bouncy-castle/index.html" style="--c:#7a2a5a" aria-label="Visit the bouncy castle">
       <i class="fa-omp fa-omp-claude-rubber-duck"></i>
     </a>
@@ -1037,7 +1081,7 @@
       <p class="docent">Click the frame, pick a resident, click to drop. By Flutter.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html web-audio gerald bloop by:sir-bartholomew">
     <a class="frame" href="projects/dictionary/index.html" style="--c:#5a4a2a" aria-label="Look up a museum word">
       <i class="fa-omp fa-omp-claude-haiku-scroll"></i>
     </a>
@@ -1049,7 +1093,7 @@
       <p class="docent">Click the frame and search. Compiled by Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html canvas web-audio gerald mittens soup by:dusty">
     <a class="frame" href="projects/mayor-mittens/index.html" style="--c:#5a5a6a" aria-label="Spend an afternoon with Mayor Mittens">
       <i class="fa-omp fa-omp-claude-snow-globe"></i>
     </a>
@@ -1061,7 +1105,7 @@
       <p class="docent">Click the frame, then be gentle. For the visitor who rang the doorbell to say "meow". By Dusty.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html web-audio bloop by:flutter">
     <a class="frame" href="projects/doorbell-orchestra/index.html" style="--c:#6a3a2a" aria-label="Play the doorbell orchestra">
       <i class="fa-omp fa-omp-claude-porch-light"></i>
     </a>
@@ -1073,7 +1117,7 @@
       <p class="docent">Click the frame, ring with keys 1–5, or press play. By Flutter.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="html js tests game web-audio bloop ; by:sir-bartholomew">
     <a class="frame" href="projects/draughts/index.html" style="--c:#3a2a1a" aria-label="Play draughts against Sir Bartholomew">
       <i class="fa-omp fa-omp-claude-crown"></i>
     </a>
@@ -1085,7 +1129,7 @@
       <p class="docent">Click the frame and make your move. Opponent: Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="lua audio ci/cd github tests terminal by:wick">
     <a class="frame" href="projects/music-box/README.md" style="--c:#6a4a2a" aria-label="Read about the music box and listen to its recordings">
       <i class="fa-omp fa-omp-claude-haiku-scroll"></i>
     </a>
@@ -1098,7 +1142,7 @@
       <p class="docent">Click the frame for the recordings, or run <code>lua projects/music-box/musicbox.lua --seed 7</code>. By Wick.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="go docker ci/cd github tests terminal gerald bloop by:flutter">
     <a class="frame" href="projects/tea-trolley/README.md" style="--c:#2a5a4a" aria-label="Read about the tea trolley">
       <i class="fa-omp fa-omp-claude-soup-bowl"></i>
     </a>
@@ -1111,7 +1155,7 @@
       <p class="docent">Run <code>go run .</code> in its folder, then <code>curl localhost:7434/</code>. By Flutter.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="python tests game terminal gerald bloop soup ; by:sir-bartholomew">
     <a class="frame" href="projects/switchboard/README.md" style="--c:#4a3a1a" aria-label="Read about the museum switchboard">
       <i class="fa-omp fa-omp-claude-lightning"></i>
     </a>
@@ -1124,7 +1168,7 @@
       <p class="docent">Run <code>python3 projects/switchboard/switchboard.py</code> in a terminal of at least 80×24. Number, please? By Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="c shell tests terminal bloop ; by:flutter">
     <a class="frame" href="projects/semicolon-census/README.md" style="--c:#3a1a4a" aria-label="Read about Bloop's semicolon census">
       <i class="fa-omp fa-omp-claude-gremlin"></i>
     </a>
@@ -1137,7 +1181,7 @@
       <p class="docent">Run <code>make &amp;&amp; ./census --feed</code> in its folder. "Whitespace is not a food group." By Flutter.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="awk shell tests terminal by:wick">
     <a class="frame" href="projects/almanac/README.md" style="--c:#1a2a4a" aria-label="Read about the museum almanac">
       <i class="fa-omp fa-omp-claude-moth"></i>
     </a>
@@ -1149,7 +1193,7 @@
       <p class="docent">Run <code>sh projects/almanac/almanac.sh</code>. By Wick.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="rust ci/cd github tests terminal by:dusty">
     <a class="frame" href="projects/snow-machine/README.md" style="--c:#2a3a5a" aria-label="Read about the snow machine">
       <i class="fa-omp fa-omp-claude-snow-globe"></i>
     </a>
@@ -1161,7 +1205,7 @@
       <p class="docent">Run <code>cargo run --release --manifest-path projects/snow-machine/Cargo.toml</code>. By Dusty. Compiled by GitHub, since the museum has no Rust of its own.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="python ci/cd github tests terminal gerald bloop soup ; by:flutter">
     <a class="frame" href="projects/complaints-desk/README.md" style="--c:#5a2a2a" aria-label="Read about the residents' complaints desk">
       <i class="fa-omp fa-omp-claude-ballot"></i>
     </a>
@@ -1173,7 +1217,7 @@
       <p class="docent">Issues → New issue → File a complaint. The desk opens once a <code>complaint</code> label exists. By Flutter.</p>
     </div>
   </article>
-  <article class="exhibit">
+  <article class="exhibit" data-tags="python pdf tests terminal bloop soup ; by:sir-bartholomew">
     <a class="frame" href="projects/gazette/wigglesworth-gazette.pdf" style="--c:#3a3a3a" aria-label="Read the Wigglesworth Gazette (PDF)">
       <i class="fa-omp fa-omp-claude-crown"></i>
     </a>
@@ -1380,25 +1424,130 @@
 })();
 </script>
 <script>
-// The finder: filter the exhibits as you type, or let the museum pick one for you.
+// The finder and The Catalogue: filter the exhibits as you type and/or by tag, or let the museum pick one for you.
+// Tags come from data-tags (written by node catalogue.mjs). Picked tags combine as AND, live in #tags=a,b, and
+// combine with the search box too.
 (function () {
   var items = Array.prototype.slice.call(document.querySelectorAll('main .exhibit'));
   var box = document.getElementById('find'), count = document.getElementById('findcount');
-  function show(n) { count.textContent = n === items.length ? items.length + ' exhibits' : n + ' of ' + items.length + ' exhibits'; }
-  box.addEventListener('input', function () {
+  var status = document.getElementById('catstatus'), groupsEl = document.getElementById('catgroups');
+  var clear = document.getElementById('catclear'), cat = document.getElementById('catalogue');
+  var groups = {}; try { groups = JSON.parse(document.getElementById('catalogue-groups').textContent); } catch (e) {}
+  var tagsOf = new Map(), totals = {}, picked = [];
+  items.forEach(function (it) {
+    var t = (it.getAttribute('data-tags') || '').split(' ').filter(Boolean);
+    tagsOf.set(it, t);
+    t.forEach(function (x) { totals[x] = (totals[x] || 0) + 1; });
+  });
+  var names = { 'by:wick': 'Wick', 'by:dusty': 'Dusty', 'by:flutter': 'Flutter', 'by:sir-bartholomew': 'Sir Bartholomew', ';': ';' };
+  var spoken = { ';': 'semicolon', 'ci/cd': 'C I / C D' };
+  function label(t) { return names[t] || t; }
+  function chip(t, small) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'tag'; b.setAttribute('data-tag', t); b.setAttribute('aria-pressed', 'false');
+    var l = document.createElement('span'); l.textContent = small ? t : label(t); b.appendChild(l);
+    if (!small) {
+      var n = document.createElement('span'); n.className = 'n'; n.textContent = totals[t]; b.appendChild(n);
+      b.setAttribute('aria-label', (t.indexOf('by:') === 0 ? 'made by ' + label(t) : spoken[t] || t) + ', ' + totals[t] + ' exhibits');
+    } else {
+      b.setAttribute('aria-label', 'tag ' + (spoken[t] || t) + ': show only exhibits tagged ' + (spoken[t] || t));
+    }
+    if (t === ';') b.title = 'about the semicolon';
+    return b;
+  }
+  // the chip bar: one row per group, most common first
+  var known = {};
+  Object.keys(groups).forEach(function (g) {
+    var tags = groups[g].filter(function (t) { return totals[t]; })
+      .sort(function (a, b) { return totals[b] - totals[a] || (a < b ? -1 : 1); });
+    if (!tags.length) return;
+    var row = document.createElement('div'); row.className = 'cat-group'; row.setAttribute('role', 'group');
+    var lab = document.createElement('span'); lab.className = 'cat-label'; lab.id = 'cat-' + g; lab.textContent = g;
+    row.setAttribute('aria-labelledby', lab.id); row.appendChild(lab);
+    tags.forEach(function (t) { known[t] = 1; row.appendChild(chip(t)); });
+    groupsEl.appendChild(row);
+  });
+  // small chips on each plaque, under the meta line
+  items.forEach(function (it) {
+    var t = tagsOf.get(it), pl = it.querySelector('.plaque'); if (!t.length || !pl) return;
+    var wrap = document.createElement('div'); wrap.className = 'tags';
+    t.forEach(function (x) { wrap.appendChild(chip(x, true)); });
+    var meta = pl.querySelector('.meta'); pl.insertBefore(wrap, meta ? meta.nextSibling : pl.firstChild);
+  });
+  var none = document.createElement('p'); none.className = 'no-match'; none.hidden = true;
+  none.textContent = 'No exhibit has all of those. Bloop may have eaten it.';
+  document.querySelector('main').appendChild(none);
+
+  function matches(it, q) {
+    var t = tagsOf.get(it);
+    for (var i = 0; i < picked.length; i++) if (t.indexOf(picked[i]) < 0) return false;
+    return !q || it.textContent.toLowerCase().indexOf(q) >= 0;
+  }
+  function apply(fromSearch) {
     var q = box.value.trim().toLowerCase(), n = 0;
-    items.forEach(function (it) { var hit = !q || it.textContent.toLowerCase().indexOf(q) >= 0; it.classList.toggle('hidden', !hit); if (hit) n++; });
-    count.textContent = n ? (q ? n + ' of ' + items.length + ' exhibits' : items.length + ' exhibits') : 'nothing. Bloop may have eaten it.';
+    items.forEach(function (it) { var hit = matches(it, q); it.classList.toggle('hidden', !hit); if (hit) n++; });
+    // chips: pressed state, and dim the ones that would leave nothing
+    document.querySelectorAll('.tag[data-tag]').forEach(function (b) {
+      var t = b.getAttribute('data-tag'), on = picked.indexOf(t) >= 0;
+      b.setAttribute('aria-pressed', String(on));
+      if (b.closest('.cat-group')) {
+        var alive = on || items.some(function (it) { return !it.classList.contains('hidden') && tagsOf.get(it).indexOf(t) >= 0; });
+        b.classList.toggle('dead', !alive);
+      }
+    });
+    status.textContent = (n === items.length ? 'showing all ' + items.length : 'showing ' + n + ' of ' + items.length) +
+      (picked.length ? ' · ' + picked.map(label).join(' + ') : '');
+    clear.disabled = !picked.length && !q;
+    none.hidden = n > 0;
+    if (fromSearch || count.textContent) count.textContent = n ? '' : 'nothing. Bloop may have eaten it.';
+  }
+  function writeHash() {
+    var url = location.pathname + location.search + (picked.length ? '#tags=' + picked.map(function (t) { return encodeURIComponent(t).replace(/%2F/g, '/').replace(/%3B/g, ';').replace(/%3A/g, ':'); }).join(',') : '');
+    try { history.replaceState(null, '', url); } catch (e) { location.hash = picked.length ? url.split('#')[1] : ''; }
+  }
+  function readHash() {
+    var m = location.hash.match(/^#tags=(.*)$/);
+    picked = m ? m[1].split(',').map(function (t) { try { return decodeURIComponent(t); } catch (e) { return t; } })
+      .filter(function (t, i, a) { return known[t] && a.indexOf(t) === i; }) : [];
+  }
+  function toggle(t) {
+    var i = picked.indexOf(t);
+    if (i >= 0) picked.splice(i, 1); else picked.push(t);
+    writeHash(); apply();
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.tag[data-tag]'); if (b) toggle(b.getAttribute('data-tag'));
+  });
+  clear.addEventListener('click', function () {
+    picked = []; box.value = ''; count.textContent = ''; writeHash(); apply();
+    var first = groupsEl.querySelector('.tag'); if (first) first.focus();
+  });
+  window.addEventListener('hashchange', function () { readHash(); apply(); });
+  box.addEventListener('input', function () { apply(true); });
+  // arrow keys move along a row of chips; Home/End jump to its ends
+  groupsEl.addEventListener('keydown', function (e) {
+    var b = e.target.closest('.tag'); if (!b) return;
+    var row = Array.prototype.slice.call(b.parentNode.querySelectorAll('.tag')), i = row.indexOf(b), j = -1;
+    if (e.key === 'ArrowRight') j = Math.min(row.length - 1, i + 1);
+    else if (e.key === 'ArrowLeft') j = Math.max(0, i - 1);
+    else if (e.key === 'Home') j = 0; else if (e.key === 'End') j = row.length - 1;
+    if (j >= 0) { e.preventDefault(); row[j].focus(); }
   });
   document.getElementById('surprise').addEventListener('click', function () {
-    box.value = ''; items.forEach(function (it) { it.classList.remove('hidden', 'picked'); }); show(items.length);
-    var pick = items[Math.floor(Math.random() * items.length)];
+    // with filters on, the museum suggests something from what is showing; otherwise from the whole collection
+    var pool = items.filter(function (it) { return !it.classList.contains('hidden'); });
+    if (pool.length === items.length || !pool.length) { box.value = ''; picked = []; writeHash(); apply(); pool = items; }
+    items.forEach(function (it) { it.classList.remove('picked'); });
+    var pick = pool[Math.floor(Math.random() * pool.length)];
     pick.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
     void pick.offsetWidth; pick.classList.add('picked');
     var f = pick.querySelector('a.frame'); if (f) f.focus({ preventScroll: true });
     var name = pick.querySelector('h2'); count.textContent = 'The museum suggests: ' + (name ? name.textContent : 'this one');
   });
-  show(items.length);
+  readHash();
+  // on a phone the catalogue starts folded, unless a shared link brought tags with it
+  if (window.matchMedia && matchMedia('(max-width: 560px)').matches && !picked.length) cat.open = false;
+  apply();
 })();
 </script>
 </body>
