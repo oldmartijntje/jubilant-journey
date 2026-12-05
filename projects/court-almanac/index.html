@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The Herald needs no network: every tongue is already in the browser's own ICU. -->
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M6 26 L6 10 L16 4 L26 10 L26 26 Z' fill='%23472a6b'/%3E%3Ctext x='16' y='22' font-size='11' text-anchor='middle' fill='%23e8c66a' font-family='serif'%3EAl%3C/text%3E%3C/svg%3E">
+<title>The Court Almanac of Many Tongues</title>
+<!-- og:start -->
+<meta name="description" content="The Royal Herald announces the court news in fourteen tongues and any other you care to type: lists, plurals, ordinals (&quot;the 3rd bonk&quot;), relative times, durations, compact numbers, seven calendars and…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Sandbox Museum of Questionable Software">
+<meta property="og:title" content="The Court Almanac of Many Tongues">
+<meta property="og:description" content="The Royal Herald announces the court news in fourteen tongues and any other you care to type: lists, plurals, ordinals (&quot;the 3rd bonk&quot;), relative times, durations, compact numbers, seven calendars and…">
+<meta property="og:url" content="https://oldmartijntje.github.io/jubilant-journey/projects/court-almanac/">
+<meta property="og:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Court Almanac of Many Tongues">
+<meta name="twitter:description" content="The Royal Herald announces the court news in fourteen tongues and any other you care to type: lists, plurals, ordinals (&quot;the 3rd bonk&quot;), relative times, durations, compact numbers, seven calendars and…">
+<meta name="twitter:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta name="twitter:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="theme-color" content="#7a1f2b">
+<!-- og:end -->
+<style>
+  :root { --ink: #241a2e; --vellum: #f4eedf; --gold: #b8892b; --purple: #472a6b; --wine: #7d1420;
+          --green: #2f6b2f; --amber: #8a5a08; --rule: #d8c69d; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--vellum); color: var(--ink); font: 17px/1.55 Georgia, 'Times New Roman', serif;
+         background-image: radial-gradient(#e2d6b844 1px, #0000 1.5px); background-size: 18px 18px; }
+  header { background: var(--purple); color: #f3e6c4; padding: 1.5rem 1rem 1.2rem; border-bottom: .4rem double var(--gold); }
+  header .inner, main { max-width: 64rem; margin: 0 auto; }
+  h1 { margin: 0; font-size: 2.1rem; letter-spacing: .02em; font-variant: small-caps; }
+  header p { margin: .3rem 0 0; font-style: italic; }
+  main { padding: 1rem; display: grid; gap: 1.2rem; }
+  section { background: #fffaf0; border: 1px solid var(--rule); border-radius: .5rem; padding: 1rem 1.2rem;
+            box-shadow: 0 2px 0 #e0d2ae; }
+  h2 { margin: 0 0 .5rem; font-variant: small-caps; color: var(--purple); font-size: 1.35rem;
+       border-bottom: 1px solid var(--rule); padding-bottom: .2rem; }
+  h3 { margin: 1rem 0 .3rem; font-size: 1.05rem; color: var(--wine); }
+  .note { color: #5b4d3d; font-size: .92rem; font-style: italic; }
+  .picker { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: end; }
+  label { display: grid; gap: .2rem; font-size: .9rem; }
+  select, input, button { font: inherit; padding: .35rem .5rem; border: 1px solid #a8956a; border-radius: .3rem; background: #fff; color: inherit; }
+  button { background: var(--purple); color: #f3e6c4; border-color: var(--purple); cursor: pointer; }
+  button:hover { background: #5b3888; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .tongue { background: #f1e7fb; border-bottom: 2px solid #c9b3e3; padding: 0 .25em; border-radius: .2rem; quotes: none; unicode-bidi: isolate; }
+  ul.proclamation { list-style: none; padding: 0; margin: 0; display: grid; gap: .45rem; }
+  ul.proclamation li { padding-left: 1.4rem; position: relative; }
+  ul.proclamation li::before { content: '\2767'; position: absolute; left: 0; color: var(--gold); }
+  .via { font-size: .8rem; color: #6b5c48; font-family: ui-monospace, Menlo, monospace; }
+  table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+  th, td { border-bottom: 1px solid #eadfc4; padding: .3rem .5rem; text-align: left; vertical-align: top; }
+  th { color: var(--purple); font-weight: normal; font-variant: small-caps; }
+  .scroll { overflow-x: auto; }
+  .cat { font-family: ui-monospace, Menlo, monospace; font-size: .85rem; padding: .05rem .35rem; border-radius: .25rem; }
+  .cat-zero { background: #e8e8e8; } .cat-one { background: #dcefd9; } .cat-two { background: #d9e6f5; }
+  .cat-few { background: #fbe6c8; } .cat-many { background: #f6d5d5; } .cat-other { background: #efe8f6; }
+  .rolls { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; }
+  .rolls ol { margin: .2rem 0 0; padding-left: 1.8rem; }
+  .moved { color: var(--wine); font-weight: bold; }
+  #audit td:last-child { width: 9rem; }
+  .ok { color: var(--green); } .absent { color: var(--amber); }
+  .refusal { color: var(--wine); font-style: italic; }
+  dl.dossier { display: grid; grid-template-columns: max-content 1fr; gap: .1rem 1rem; margin: .6rem 0 0; font-size: .95rem; }
+  dl.dossier dt { color: var(--purple); font-variant: small-caps; }
+  dl.dossier dd { margin: 0; }
+  footer { text-align: center; padding: 1rem 1rem 2rem; font-size: .9rem; color: #5b4d3d; }
+  a { color: var(--purple); }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink: #ece2f5; --vellum: #17121d; --rule: #4a3d5a; }
+    section { background: #211a2a; box-shadow: none; }
+    h2, th, dl.dossier dt, a { color: #cdb6ef; }
+    h3, .moved, .refusal { color: #f0a0a8; }
+    .note, .via, footer { color: #b7a99a; }
+    .tongue { background: #3a2a52; border-color: #6c4e98; }
+    select, input { background: #2a2234; border-color: #5d4c72; }
+    th, td { border-color: #3a3046; }
+    .cat { color: #1a1420; }
+    .ok { color: #8fd18f; } .absent { color: #f0c070; }
+  }
+</style>
+</head>
+<body>
+<header><div class="inner">
+  <h1>The Court Almanac of Many Tongues</h1>
+  <p>In which the Royal Herald announces the court news in every locale, correctly, using nothing but the browser's own <code>Intl</code> and, where the browser permits, <code>Temporal</code>.</p>
+</div></header>
+
+<main>
+  <section aria-labelledby="h-picker">
+    <h2 id="h-picker">The Herald's Tongue</h2>
+    <form class="picker" id="picker">
+      <label>Announce in
+        <select id="locale-select"></select>
+      </label>
+      <label>or any BCP 47 tag
+        <input id="locale-input" placeholder="e.g. pt-BR, fa-IR, gsw" autocomplete="off" spellcheck="false" size="16">
+      </label>
+      <button type="submit">Proclaim</button>
+    </form>
+    <p id="picker-out" role="status" aria-live="polite"></p>
+    <dl class="dossier" id="dossier"></dl>
+    <noscript><p class="note">The Herald needs JavaScript to clear his throat. Without it he stands here in silence, splendidly dressed.</p></noscript>
+  </section>
+
+  <section aria-labelledby="h-news">
+    <h2 id="h-news">Hear Ye: The Court News</h2>
+    <p class="note">The Herald's framing is in English; the parts the browser formats are <span class="tongue">highlighted</span> and marked with their language.</p>
+    <ul class="proclamation" id="news"></ul>
+    <h3>The same three moths, in three tongues, for comparison</h3>
+    <ul class="proclamation" id="compare"></ul>
+  </section>
+
+  <section aria-labelledby="h-plurals">
+    <h2 id="h-plurals">The Table of Plural Categories</h2>
+    <p class="note"><code>Intl.PluralRules</code> knows which <em>category</em> a number belongs to. It does not know the word for "semicolon": that comes from the Herald's own small phrasebook.
+      English has two cardinal forms; Arabic and Welsh have six; Polish keeps four.</p>
+    <p id="categories"></p>
+    <h3>Cardinal (one semicolon, two semicolons)</h3>
+    <div class="scroll"><table id="cardinal"></table></div>
+    <h3>Ordinal (the 1st, 2nd, 3rd bonk)</h3>
+    <div class="scroll"><table id="ordinal"></table></div>
+  </section>
+
+  <section aria-labelledby="h-numbers">
+    <h2 id="h-numbers">The Royal Measures</h2>
+    <h3>Moth speeds, by <code>Intl.NumberFormat</code> with <code>unit: 'kilometer-per-hour'</code></h3>
+    <ul class="proclamation" id="speeds"></ul>
+    <h3>The Semicolon Census, in compact notation</h3>
+    <ul class="proclamation" id="census"></ul>
+  </section>
+
+  <section aria-labelledby="h-calendars">
+    <h2 id="h-calendars">The Founding, in Seven Calendars</h2>
+    <p class="note">The museum opened on 3 December 2026. Other courts count differently.</p>
+    <div class="scroll"><table id="calendars"></table></div>
+    <h3>The first birthday</h3>
+    <p id="birthday"></p>
+    <p class="via" id="birthday-via"></p>
+  </section>
+
+  <section aria-labelledby="h-roll">
+    <h2 id="h-roll">The Peerage Roll</h2>
+    <p class="note">The same twelve peers, sorted by <code>Intl.Collator</code>. Sweden files <span lang="sv">å, ä, ö</span> after <span lang="sv">z</span>; Germany files <span lang="de">ä</span> and <span lang="de">ö</span> with <span lang="de">a</span> and <span lang="de">o</span>. Peers who change place between the two are shown in red.</p>
+    <div class="rolls" id="rolls"></div>
+  </section>
+
+  <section aria-labelledby="h-audit">
+    <h2 id="h-audit">The Herald's Audit</h2>
+    <p class="note">What this browser can say, checked on arrival. Where something is absent, the Herald falls back with dignity and says so.</p>
+    <table id="audit"></table>
+  </section>
+</main>
+
+<footer>Part of The Sandbox Museum of Questionable Software. God save the lamp, in every tongue.
+  <a href="../../index.html">Back to the museum</a>.</footer>
+
+<script src="almanac.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
