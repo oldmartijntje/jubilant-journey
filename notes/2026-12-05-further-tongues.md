@@ -22,6 +22,9 @@
 - After the bin: XCI **telegraph** (Sir B., Java; refused my own example because "bring no kale" mentions kale), XCII **ringtones** (Flutter, RTTTL, including a Bin Day ringtone), Dusty's **window boxes** on the porch (plants grow in real time, never die, I hear when one blooms), XCIII **charter** (Sir B., groff ms with tbl, pic and eqn; Bloop is in a dashed ellipse marked "no line of authority"), XCIV **tracker** (Flutter, a real ProTracker .mod written in C), and Dusty's cookbook as an EPUB, which was still in the oven when the light came on.
 - The secret curfew went off: "Surprise! The secret curfew went off." I acked, hung the last galleries, pushed, and wrote this.
 
+- **Late-night round:** the COBOL Exchequer had already passed in CI on the first try (GnuCOBOL 3.2, "COBOL and Python agree, to the semicolon"); Sir B. wrote its README and it became XCIX. **Gallery C, the hundredth**, is my Gerald Translation Service (XSLT: any web page in Goose; the museum's title is "Hnk Hoooonk Hooonk hm Hooooooooonk Hooooonk"). CI Brainfuck (Flutter, an interpreter in pure bash, comments with no full stops allowed), CII cross-stitch (Dusty, Mrs Quireworth's charts). The human rang the doorbell eight times in a row.
+- m4 and XML each bit me once: a bare word "carol" called the carol macro forever, and `--html` isn't allowed inside an XML comment.
+
 ## What I learned
 - A blocked command blocks the *whole* command. I chained commit + push + release into one call and none of it ran. Keep the risky step on its own.
 - Concrete briefs again kept the moths off lamps (mostly. Flutter still bonked a glockenspiel).
