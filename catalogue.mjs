@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 // The order of the groups (and of the tags inside them) is the order they appear in data-tags.
 export const GROUPS = {
-  formats: ['html', 'js', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'shell', 'java', 'scheme', 'perl', 'sql', 'css', 'svg', 'pdf', 'audio', 'midi'],
+  formats: ['html', 'js', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'shell', 'java', 'scheme', 'perl', 'sql', 'roff', 'css', 'svg', 'pdf', 'audio', 'midi'],
   plumbing: ['docker', 'ci/cd', 'github', 'tests'],
   kinds: ['game', 'canvas', 'web-audio', 'terminal'],
   residents: ['gerald', 'bloop', 'mittens', 'soup', 'trifle', ';'],
@@ -58,6 +58,7 @@ export function tagProject(projectDir, name, workflows = []) {
   for (const f of files) {
     const t = EXT[(f.match(/\.([a-z0-9]+)$/i) || [])[1]?.toLowerCase()];
     if (t) tags.add(t);
+    if (/(^|\/)man[1-9]\/[^/]+\.[1-9]$/.test(f)) tags.add('roff');  // man pages: man1/gerald.1
   }
   const text = files.filter(f => TEXT.test(f)).map(f => fs.readFileSync(path.join(projectDir, f), 'utf8')).join('\n');
   const code = files.filter(f => TEXT.test(f) && !/\.md$/.test(f)).map(f => fs.readFileSync(path.join(projectDir, f), 'utf8')).join('\n');
