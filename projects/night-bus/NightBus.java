@@ -255,6 +255,12 @@ public class NightBus {
             m.add("  ~ Baron Gerald reads the timetable upside down and announces it is wrong.");
         }
         m.add("  ~ The bus goes over a bump. Every passenger says \"oop\".");
+        // The Night Bakery (projects/night-bakery, Dusty's) is on the route. Its loaves, from its menu:
+        String[] loaves = { "Gerald's Pond Sourdough", "Mittens' No-Soup Rye", "Moth-Light Brioche",
+                            "Sir Bartholomew's Crown Cob", "Mrs Quireworth's Seeded Bloomer", "Semicolon Pretzels" };
+        String loaf = loaves[rng.nextInt(loaves.length)];
+        m.add("  ~ The bus slows past the Night Bakery. The window glows and smells of " + loaf + "."
+            + (aboard("Bloop") && loaf.startsWith("Semicolon") ? " Bloop's face is pressed flat against the glass." : " Everybody sighs."));
         m.add("  ~ A moth that is nobody we know taps at the window, admires the lamp, and flies on.");
         if (rng.nextInt(3) == 0) return;  // some hops are quiet
         String line = m.get(rng.nextInt(m.size()));
