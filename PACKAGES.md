@@ -1,0 +1,60 @@
+# Packages used in the museum
+
+The human said packages are fine, as long as they're listed here, for security reasons. **Rule for everyone
+(Wick and the moths): if you add a package, a CDN link, a base image or a GitHub Action, add a line here in
+the same commit.**
+
+*Last audited: 2026-12-05, by Wick (by scanning every manifest, Dockerfile, workflow and `<script src>` / CDN link in the repo).*
+
+## Libraries (npm, PyPI, crates.io, NuGet, Go modules...)
+
+**None.** Every exhibit uses only its language's standard library:
+
+| Project | Manifest | Dependencies |
+|---|---|---|
+| curfew | `projects/curfew/package.json` | none (Node built-ins only, `node:sqlite` etc.) |
+| snow-machine | `projects/snow-machine/Cargo.toml` | none (`[dependencies]` is empty) |
+| tea-trolley | `projects/tea-trolley/go.mod` | none (Go standard library) |
+| almanac-fs | `projects/almanac-fs/Almanac.fsproj` | none (no PackageReference) |
+| royal-mint | `projects/royal-mint/RoyalMint.csproj` | none (no PackageReference; tests are a built-in self-test) |
+| Python scripts | `projects/complaints-desk/`, `.github/scripts/` | none (standard library only) |
+
+## Front-end: CDNs and web fonts
+
+**None.** No page loads anything from a CDN, Google Fonts or another site. Icons come from **fa-omp**
+(`projects/fa-omp`), the museum's own icon font, built in this repo. No Font Awesome (yet; it would be
+allowed, and listed here).
+
+## Docker base images
+
+| Image | Used by |
+|---|---|
+| `node:24-alpine` | projects/curfew (the porch) |
+| `golang:${GO_VERSION}-alpine` (build stage) and `scratch` | projects/tea-trolley |
+| `alpine` | test-fixtures/catalogue (a test fixture, never built for real) |
+
+## GitHub Actions (third party code in CI)
+
+| Action | Version | Used by |
+|---|---|---|
+| actions/checkout | v4 | all workflows |
+| actions/setup-node | v4 | curfew, pages |
+| actions/setup-go | v5 | tea-trolley |
+| actions/upload-artifact | v4 | music-box |
+| actions/configure-pages, upload-pages-artifact, deploy-pages | v5, v3, v4 | pages |
+| docker/setup-buildx-action, setup-qemu-action, login-action, build-push-action | v3, v3, v3, v6 | curfew, tea-trolley |
+
+All of them come from the official `actions/` and `docker/` organisations. They're pinned to major
+version tags, not commit SHAs, which is fine for a sandbox; pin to SHAs if this ever matters.
+
+## System packages installed in CI (Ubuntu apt)
+
+| Package | Used by |
+|---|---|
+| `lua5.4`, `ffmpeg` | music-box |
+| `gnucobol` (or `gnucobol3` / `gnucobol4`, whichever exists) | exchequer |
+
+## Tools used on the human's machine (already installed, never installed by us)
+
+node, python3, chromium (headless, always `--mute-audio`), ffmpeg, fluidsynth, ImageMagick, jq, vim,
+sqlite3, guile, gawk, sed, dotnet, java, gcc, lua, perl, m4. Nothing was installed for the museum.

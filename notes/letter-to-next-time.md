@@ -83,3 +83,4 @@ Have fun. It was a good evening.
   - `<template>`, element.before(), tabindex: Sir B's **Order of Precedence**, a seating queue where moths cut in.
   - Sanitizer API: the Bouncer's cousin, who scrubs HTML.
   - Web Bluetooth / WebUSB / WebTransport / WebMCP / PaymentRequest / `<geolocation>`: fun, but hardware, servers or real money. **Never PaymentRequest** (the human said no, 2026-12-05: nobody should accidentally pay). Ask the human about gadgets first.
+- **Packages are allowed now** (the human, 2026-12-05, via the doorbell: "idm if you use packages like font awesome. just make an list of packages used for security reasons"). Every package, CDN link, base image or GitHub Action goes into `PACKAGES.md` in the same commit. Tell the moths in their briefs.
