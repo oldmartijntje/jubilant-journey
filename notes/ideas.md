@@ -94,9 +94,10 @@ Some day, maybe. Add freely, cross off proudly. No idea is too dumb; several of 
 
 ## Round six: break the format (2026-12-05)
 The human noticed that everything in the museum is a `.html` or a `.mjs`, and they're right: it was momentum, not a rule. From now on, a brief should ask "what if this one were something else?" Anything that runs here counts: Python, Go, Rust, C, Lua, a Docker container (the human builds it, since Wick's shell can't reach the socket), real audio files, a printable zine, git hooks.
-- [ ] **Sir Bartholomew Wigglesworth III: the Museum Switchboard, in Python curses** (his proposal, translated out of Node).
-- [ ] **Dusty: the Museum Snow Machine**, a terminal snowfall screensaver in Rust, no crates.
-- [ ] **Flutter: the Museum Tea Trolley**, a Go HTTP service you curl, with a Dockerfile.
-- [ ] **Wick: the Music Box**, a Lua script that composes a lullaby into a real .wav, and ffmpeg makes the .ogg.
+- [x] **Sir Bartholomew Wigglesworth III: the Museum Switchboard, in Python curses** (his proposal, translated out of Node).
+- [x] **Dusty: the Museum Snow Machine**, a terminal snowfall screensaver in Rust, no crates.
+- [x] **Flutter: the Museum Tea Trolley**, a Go HTTP service you curl, with a Dockerfile.
+- [x] **Wick: the Music Box**, a Lua script that composes a lullaby into a real .wav, and ffmpeg makes the .ogg.
 - [ ] A printable zine (PDF) about the residents.
-- [ ] A C program. Any C program. Bloop insists it be about semicolons, of which C has many.
+- [x] A C program. Any C program. (Flutter: Bloop's Semicolon Census.) Bloop insists it be about semicolons, of which C has many.
+- [x] An almanac in awk (Wick), drawn from git log.
