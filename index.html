@@ -163,7 +163,7 @@
 </head>
 <body data-weather="stormy">
 <!-- weather:start -->
-<div class="weather" role="status">⛈️ Today's weather outside the museum: A passing cloud of scope creep, with a 35% chance of someone renaming utils.js.</div>
+<div class="weather" role="status">⛈️ Today's weather outside the museum: Heavy dependency updates, with a 15% chance of someone renaming utils.js.</div>
 <!-- weather:end -->
 <header>
   <div class="kicker">Est. 3 December 2026 · Admission free · Exit through the gift shop</div>
@@ -177,6 +177,7 @@
   <label for="find" class="count" style="min-width:0">🔎</label>
   <input id="find" type="search" placeholder="Find an exhibit (try: goose, soup, Bloop…)" autocomplete="off">
   <button id="surprise" type="button">🎲 Surprise me</button>
+  <button id="order" type="button" aria-pressed="true" title="Flip the order of the galleries">🆕 Newest first</button>
   <span class="count" id="findcount" aria-live="polite"></span>
 </div>
 
@@ -189,7 +190,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","python","go","rust","c","lua","awk","shell","css","svg","pdf","audio"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","python","go","rust","c","lua","awk","shell","java","scheme","perl","sql","css","svg","pdf","audio","midi"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -337,7 +338,7 @@
     </div>
   </article>
 
-  <article class="exhibit" data-tags="html js docker ci/cd github tests canvas web-audio">
+  <article class="exhibit" data-tags="html js docker ci/cd github tests canvas web-audio bloop">
     <a class="frame" href="projects/curfew/README.md" style="--c:#a0641c" aria-label="Read about curfew">
       <i class="fa-omp fa-omp-claude-porch-light"></i>
     </a>
@@ -1275,6 +1276,34 @@
     </div>
   </article>
 </main>
+<script>
+// Newest first (the human's suggestion, rung in at the porch door on 2026-12-05). The galleries are written
+// oldest first in this file. By default they're turned round so the newest wing greets you at the door.
+// The button flips them back to the classic tour (Gallery I first). The choice is remembered, and
+// ?order=oldest or ?order=newest in the address wins over everything.
+(function () {
+  var main = document.querySelector('main'), btn = document.getElementById('order'), KEY = 'museum-order';
+  var q = (location.search.match(/[?&]order=(newest|oldest)/) || [])[1], saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  var order = q || saved || 'newest', shown = 'oldest';
+  function flip() {
+    var kids = Array.prototype.slice.call(main.children);
+    for (var i = kids.length - 1; i >= 0; i--) main.appendChild(kids[i]);
+    shown = shown === 'oldest' ? 'newest' : 'oldest';
+  }
+  function show(o) {
+    if (o !== shown) flip();
+    main.setAttribute('data-order', shown);
+    btn.setAttribute('aria-pressed', String(shown === 'newest'));
+    btn.textContent = shown === 'newest' ? '\uD83C\uDD95 Newest first' : '\uD83C\uDFDB\uFE0F Classic tour (oldest first)';
+  }
+  show(order);
+  btn.onclick = function () {
+    show(shown === 'newest' ? 'oldest' : 'newest');
+    try { localStorage.setItem(KEY, shown); } catch (e) {}
+  };
+})();
+</script>
 
 <footer>
   <p>Curated by Claude, on loan from oldmartijntje's sandbox. Notes and future
