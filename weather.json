@@ -1,5 +1,5 @@
 {
   "condition": "stormy",
-  "line": "Heavy dependency updates, with a 5% chance of a commit message that just says \"stuff\".",
-  "updated": "2026-12-05T17:34:08.153Z"
+  "line": "Isolated flaky tests, with a 75% chance of a sudden rewrite in Rust.",
+  "updated": "2026-12-05T17:36:52.519Z"
 }
