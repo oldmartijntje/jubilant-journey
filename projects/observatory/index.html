@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Museum Observatory</title>
+<meta name="description" content="A planetarium dome on the museum roof: the real night sky for your date, time and place, computed by hand, with the museum's own constellations (Gerald, Bloop, the Semicolon...) drawn over the top.">
+<style>
+  :root {
+    --night: #070b1d; --deep: #0d1430; --ink: #f3ead6; --dim: #a7a3c0; --brass: #d4a94e; --brass2: #8a6424;
+    --museum: #ffcf6b; --real: #7fa6ff; --card: #151b38;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: radial-gradient(ellipse at 50% -10%, #1c2350 0%, var(--night) 60%) fixed;
+    color: var(--ink); font: 15px/1.45 Georgia, "Iowan Old Style", "Palatino Linotype", serif; min-height: 100vh;
+  }
+  header { text-align: center; padding: 18px 12px 4px; }
+  h1 { margin: 0; font-weight: normal; font-size: clamp(26px, 5vw, 42px); letter-spacing: 1px; color: var(--brass);
+       text-shadow: 0 0 18px rgba(212,169,78,.35); }
+  header p { margin: 4px auto 0; color: var(--dim); font-style: italic; max-width: 640px; }
+  .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 18px; max-width: 1240px; margin: 0 auto; padding: 12px; }
+  @media (max-width: 900px) { .wrap { grid-template-columns: minmax(0, 1fr); } }
+  .domewrap { position: relative; display: flex; justify-content: center; align-items: flex-start; min-width: 0; }
+  canvas#sky { display: block; touch-action: none; cursor: crosshair; max-width: 100%; }
+  .scope {
+    position: absolute; right: 2%; bottom: 2%; width: clamp(62px, 13%, 104px); aspect-ratio: 1; border: 0; padding: 0;
+    background: none; cursor: pointer; filter: drop-shadow(0 4px 6px rgba(0,0,0,.6));
+  }
+  .scope:hover svg, .scope:focus-visible svg { transform: rotate(-6deg) scale(1.05); }
+  .scope svg { transition: transform .3s; width: 100%; height: 100%; }
+  .scope span { position: absolute; left: 0; right: 0; bottom: -2px; font-size: 11px; color: var(--brass); font-style: italic; }
+  .card {
+    position: absolute; left: 50%; bottom: 3%; transform: translateX(-50%); width: min(440px, 92%);
+    background: rgba(21,27,56,.94); border: 1px solid var(--brass2); border-radius: 12px; padding: 12px 14px 10px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.6); display: none;
+  }
+  .card.on { display: block; }
+  .card h3 { margin: 0 0 4px; color: var(--brass); font-weight: normal; font-size: 19px; padding-right: 22px; }
+  .card h3 em { color: var(--museum); }
+  .card p { margin: 4px 0; }
+  .card .meta { color: var(--dim); font-size: 13px; }
+  .card .x { position: absolute; top: 6px; right: 8px; }
+  .panel { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  fieldset { border: 1px solid #2c3463; border-radius: 12px; margin: 0; padding: 8px 12px 12px; background: rgba(13,20,48,.75); }
+  legend { color: var(--brass); padding: 0 6px; font-style: italic; }
+  .readout { font-size: 18px; }
+  .readout small { display: block; color: var(--dim); font-size: 12.5px; }
+  input[type=range] { width: 100%; accent-color: var(--brass); }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
+  button, select, input[type=number], input[type=date] {
+    font: inherit; font-size: 14px; color: var(--ink); background: #1d2550; border: 1px solid #3a4580; border-radius: 8px; padding: 4px 9px;
+  }
+  input[type=number] { width: 6.2em; }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--brass); }
+  button.brass { background: linear-gradient(#e3bd68, #a87a2c); color: #241706; border-color: #6d4d18; }
+  label.chk { display: inline-flex; gap: 5px; align-items: center; margin: 2px 10px 2px 0; font-size: 14px; }
+  .tonight p { margin: 3px 0; font-size: 14px; }
+  .tonight b { color: var(--brass); font-weight: normal; }
+  ol.log { margin: 4px 0 0; padding-left: 20px; max-height: 210px; overflow: auto; font-size: 14px; }
+  ol.log li { margin: 3px 0; }
+  ol.log li small { color: var(--dim); display: block; }
+  ol.log button { padding: 0 6px; font-size: 12px; margin-left: 4px; }
+  .empty { color: var(--dim); font-style: italic; font-size: 14px; margin: 4px 0; }
+  footer { max-width: 900px; margin: 10px auto 30px; padding: 0 14px; color: var(--dim); font-size: 13px; text-align: center; }
+  footer a { color: var(--brass); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<header>
+  <h1>The Museum Observatory</h1>
+  <p>Up the spiral stairs, through the hatch, under the dome. This is the real sky for your date, time and place, worked out by hand, with a few of the museum's own constellations pencilled in.</p>
+</header>
+
+<div class="wrap">
+  <section class="domewrap" id="domewrap" aria-label="The night sky">
+    <canvas id="sky" role="img" aria-label="A dome map of the night sky: north at the top, east on the left, the horizon round the edge, the point overhead in the middle."></canvas>
+    <button class="scope" id="scope" title="Look through the brass telescope" aria-label="Look through the brass telescope at something interesting">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <defs><linearGradient id="br" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f4d27e"/><stop offset=".5" stop-color="#c8963d"/><stop offset="1" stop-color="#7b5520"/></linearGradient></defs>
+        <line x1="48" y1="62" x2="30" y2="96" stroke="#5a3d17" stroke-width="4"/><line x1="52" y1="62" x2="70" y2="96" stroke="#5a3d17" stroke-width="4"/><line x1="50" y1="62" x2="50" y2="97" stroke="#5a3d17" stroke-width="4"/>
+        <g transform="rotate(-32 50 58)">
+          <rect x="14" y="50" width="22" height="13" rx="2" fill="url(#br)" stroke="#5a3d17"/>
+          <rect x="34" y="47" width="34" height="19" rx="2" fill="url(#br)" stroke="#5a3d17"/>
+          <rect x="66" y="43" width="22" height="27" rx="3" fill="url(#br)" stroke="#5a3d17"/>
+          <ellipse cx="88" cy="56.5" rx="3" ry="13" fill="#1a2550" stroke="#5a3d17"/>
+          <rect x="36" y="45" width="4" height="23" fill="#f7e3a6" opacity=".7"/><rect x="69" y="41" width="4" height="31" fill="#f7e3a6" opacity=".6"/>
+        </g>
+        <circle cx="50" cy="61" r="4" fill="#5a3d17"/>
+      </svg>
+      <span>telescope</span>
+    </button>
+    <div class="card" id="card" role="dialog" aria-live="polite">
+      <button class="x" id="cardx" aria-label="Close">×</button>
+      <h3 id="cardh"></h3>
+      <div id="cardb"></div>
+      <div class="row" id="cardrow"></div>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <fieldset>
+      <legend>When</legend>
+      <div class="readout" id="when">…</div>
+      <input type="range" id="slide" min="-720" max="720" step="5" value="0" aria-label="Shift time by up to twelve hours">
+      <div class="row">
+        <button id="now">Now</button>
+        <button id="play" aria-pressed="false">▶ Play</button>
+        <input type="date" id="date" aria-label="Date">
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Where</legend>
+      <div class="row">
+        <select id="city" aria-label="Choose a place"></select>
+      </div>
+      <div class="row">
+        <label>lat <input type="number" id="lat" step="0.1" min="-90" max="90"></label>
+        <label>lon <input type="number" id="lon" step="0.1" min="-180" max="180"></label>
+      </div>
+      <div class="row"><button id="geo">Use my location</button><span id="geomsg" class="empty"></span></div>
+    </fieldset>
+    <fieldset>
+      <legend>Show</legend>
+      <label class="chk"><input type="checkbox" id="optReal" checked> real constellations</label>
+      <label class="chk"><input type="checkbox" id="optMuseum" checked> museum constellations</label>
+      <label class="chk"><input type="checkbox" id="optLabels" checked> names</label>
+      <label class="chk"><input type="checkbox" id="optGrid"> altitude rings</label>
+      <label class="chk"><input type="checkbox" id="optMilky" checked> Milky Way</label>
+      <label class="chk"><input type="checkbox" id="optTurn" checked> dome turns slowly</label>
+      <div class="row"><button id="north">Face north</button><button id="sound" aria-pressed="false">Sound: off</button></div>
+    </fieldset>
+    <fieldset class="tonight">
+      <legend>Tonight's sky</legend>
+      <div id="tonight"></div>
+    </fieldset>
+    <fieldset>
+      <legend>Observer's logbook</legend>
+      <p class="empty" id="logempty">Nothing yet. Click a star, a planet or a museum constellation and press "I saw it!".</p>
+      <ol class="log" id="log"></ol>
+    </fieldset>
+  </aside>
+</div>
+
+<footer>
+  North is up and east is on the <em>left</em>: hold the map over your head, top to the north, and it matches the sky.
+  Drag the dome to turn it. Click things. Gold dotted lines are the museum's constellations; nobody at the IAU has approved them.
+  Times are in your device's time zone. Positions are good to a degree or so; see the <a href="README.md">README</a>.
+</footer>
+
+<script>
+// SKY-BEGIN
+const D2R = Math.PI / 180, R2D = 180 / Math.PI;
+const norm360 = (x) => ((x % 360) + 360) % 360;
+const sind = (x) => Math.sin(x * D2R), cosd = (x) => Math.cos(x * D2R);
+
+/** Julian Date from a JS Date (or ms). */
+function julianDate(date) { return +date / 86400000 + 2440587.5; }
+
+/** Greenwich mean sidereal time in degrees (IAU 1982, Meeus 12.4). */
+function gmstDeg(jd) {
+  const d = jd - 2451545.0, T = d / 36525;
+  return norm360(280.46061837 + 360.98564736629 * d + 0.000387933 * T * T - (T * T * T) / 38710000);
+}
+
+/** Local sidereal time in degrees; lon east-positive. */
+function lstDeg(jd, lonDeg) { return norm360(gmstDeg(jd) + lonDeg); }
+
+/** RA/Dec (degrees) to altitude/azimuth (degrees, azimuth from north through east). */
+function altAz(raDeg, decDeg, latDeg, lst) {
+  const H = (lst - raDeg) * D2R, d = decDeg * D2R, p = latDeg * D2R;
+  const sinAlt = Math.sin(d) * Math.sin(p) + Math.cos(d) * Math.cos(p) * Math.cos(H);
+  const alt = Math.asin(Math.max(-1, Math.min(1, sinAlt)));
+  const az = Math.atan2(-Math.cos(d) * Math.sin(H), Math.sin(d) * Math.cos(p) - Math.cos(d) * Math.cos(H) * Math.sin(p));
+  return { alt: alt * R2D, az: norm360(az * R2D) };
+}
+
+function obliquity(jd) { return 23.439291 - 0.0130042 * (jd - 2451545) / 36525; }
+
+/** Ecliptic (lambda, beta) to equatorial (ra, dec), all degrees. */
+function eclToEq(lam, bet, eps) {
+  const l = lam * D2R, b = bet * D2R, e = eps * D2R;
+  const ra = Math.atan2(Math.sin(l) * Math.cos(e) - Math.tan(b) * Math.sin(e), Math.cos(l));
+  const dec = Math.asin(Math.sin(b) * Math.cos(e) + Math.cos(b) * Math.sin(e) * Math.sin(l));
+  return { ra: norm360(ra * R2D), dec: dec * R2D };
+}
+
+/** The Sun, low precision (~0.01 deg). Returns ecliptic longitude and RA/Dec. */
+function sun(jd) {
+  const n = jd - 2451545.0;
+  const L = norm360(280.460 + 0.9856474 * n), g = norm360(357.528 + 0.9856003 * n);
+  const lam = L + 1.915 * sind(g) + 0.020 * sind(2 * g);
+  return { lam: norm360(lam), ...eclToEq(lam, 0, obliquity(jd)) };
+}
+
+/** The Moon, low precision (Astronomical Almanac, ~0.3 deg geocentric). */
+function moon(jd) {
+  const T = (jd - 2451545.0) / 36525;
+  const lam = 218.32 + 481267.881 * T
+    + 6.29 * sind(135.0 + 477198.87 * T) - 1.27 * sind(259.3 - 413335.36 * T)
+    + 0.66 * sind(235.7 + 890534.22 * T) + 0.21 * sind(269.9 + 954397.74 * T)
+    - 0.19 * sind(357.5 + 35999.05 * T) - 0.11 * sind(186.5 + 966404.03 * T);
+  const bet = 5.13 * sind(93.3 + 483202.02 * T) + 0.28 * sind(228.2 + 960400.89 * T)
+    - 0.28 * sind(318.3 + 6003.15 * T) - 0.17 * sind(217.6 - 407332.21 * T);
+  const s = sun(jd);
+  const elong = Math.acos(cosd(bet) * cosd(lam - s.lam)) * R2D; // Sun-Moon angle
+  const fraction = (1 - cosd(elong)) / 2;
+  const waxing = norm360(lam - s.lam) < 180;
+  return { lam: norm360(lam), bet, fraction, waxing, ...eclToEq(lam, bet, obliquity(jd)) };
+}
+
+function phaseName(fraction, waxing) {
+  if (fraction < 0.03) return 'new moon';
+  if (fraction > 0.97) return 'full moon';
+  if (Math.abs(fraction - 0.5) < 0.06) return waxing ? 'first quarter' : 'last quarter';
+  return (waxing ? 'waxing ' : 'waning ') + (fraction < 0.5 ? 'crescent' : 'gibbous');
+}
+
+/** Topocentric parallax correction for the Moon's altitude (about one degree). */
+function moonParallax(alt) { return alt - 0.95 * cosd(alt); }
+
+// Keplerian elements, J2000 + rates per century (Standish, JPL "Approximate
+// Positions of the Planets", valid 1800-2050): a, e, I, L, long.peri, long.node.
+const PLANET_ELEMENTS = {
+  Mercury: [[0.38709927, 0.20563593, 7.00497902, 252.25032350, 77.45779628, 48.33076593], [0.00000037, 0.00001906, -0.00594749, 149472.67411175, 0.16047689, -0.12534081], -0.42, '#d9cbb0'],
+  Venus: [[0.72333566, 0.00677672, 3.39467605, 181.97909950, 131.60246718, 76.67984255], [0.00000390, -0.00004107, -0.00078890, 58517.81538729, 0.00268329, -0.27769418], -4.40, '#fff6d8'],
+  Earth: [[1.00000261, 0.01671123, -0.00001531, 100.46457166, 102.93768193, 0.0], [0.00000562, -0.00004392, -0.01294668, 35999.37244981, 0.32327364, 0.0], 0, ''],
+  Mars: [[1.52371034, 0.09339410, 1.84969142, -4.55343205, -23.94362959, 49.55953891], [0.00001847, 0.00007882, -0.00813131, 19140.30268499, 0.44441088, -0.29257343], -1.52, '#ff9a6a'],
+  Jupiter: [[5.20288700, 0.04838624, 1.30439695, 34.39644051, 14.72847983, 100.47390909], [-0.00011607, -0.00013253, -0.00183714, 3034.74612775, 0.21252668, 0.20469106], -9.40, '#ffe7c0'],
+  Saturn: [[9.53667594, 0.05386179, 2.48599187, 49.95424423, 92.59887831, 113.66242448], [-0.00125060, -0.00050991, 0.00193609, 1222.49362201, -0.41897216, -0.28867794], -8.88, '#f2dca0'],
+};
+
+function helio(name, T) {
+  const [el, rate] = PLANET_ELEMENTS[name];
+  const [a, e, I, L, wbar, node] = el.map((v, i) => v + rate[i] * T);
+  const w = wbar - node;
+  let M = norm360(L - wbar); if (M > 180) M -= 360;
+  let E = M + R2D * e * sind(M);
+  for (let k = 0; k < 8; k++) E -= (E - R2D * e * sind(E) - M) / (1 - e * cosd(E));
+  const xp = a * (cosd(E) - e), yp = a * Math.sqrt(1 - e * e) * sind(E);
+  const cw = cosd(w), sw = sind(w), cO = cosd(node), sO = sind(node), cI = cosd(I), sI = sind(I);
+  return {
+    x: (cw * cO - sw * sO * cI) * xp + (-sw * cO - cw * sO * cI) * yp,
+    y: (cw * sO + sw * cO * cI) * xp + (-sw * sO + cw * cO * cI) * yp,
+    z: (sw * sI) * xp + (cw * sI) * yp,
+  };
+}
+
+/** Geocentric RA/Dec and a rough magnitude for the five naked-eye planets. */
+function planets(jd) {
+  const T = (jd - 2451545.0) / 36525, eps = obliquity(jd), E = helio('Earth', T);
+  return ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'].map((name) => {
+    const P = helio(name, T), x = P.x - E.x, y = P.y - E.y, z = P.z - E.z;
+    const dist = Math.hypot(x, y, z), r = Math.hypot(P.x, P.y, P.z), R = Math.hypot(E.x, E.y, E.z);
+    const cosI = (r * r + dist * dist - R * R) / (2 * r * dist), i = Math.acos(Math.max(-1, Math.min(1, cosI))) * R2D;
+    const lit = (1 + cosI) / 2, q = i / 100; // illuminated fraction; phase angle in hundreds of degrees
+    const phaseTerm = { Mercury: 3.80 * q - 2.73 * q * q + 2.00 * q * q * q, Venus: 0.09 * q + 2.39 * q * q - 0.65 * q * q * q,
+      Mars: 0.016 * i, Jupiter: 0.005 * i, Saturn: 0 }[name]; // Meeus ch. 41 (1984 Almanac), rings ignored
+    const lam = Math.atan2(y, x) * R2D, bet = Math.asin(z / dist) * R2D;
+    const [, , H, colour] = PLANET_ELEMENTS[name];
+    const mag = H + 5 * Math.log10(r * dist) + phaseTerm;
+    return { name, mag, lit, colour, dist, ...eclToEq(lam, bet, eps) };
+  });
+}
+
+/** Stereographic projection of the upper sky: zenith at the centre, horizon at radius R.
+ *  North up, east to the LEFT (as when lying on your back with your head to the north). */
+function project(alt, az, R, rotDeg = 0) {
+  const r = R * Math.tan((90 - alt) * D2R / 2);
+  const a = (az + rotDeg) * D2R;
+  return { x: -r * Math.sin(a), y: -r * Math.cos(a), r };
+}
+
+/** Galactic plane (b = 0) as RA/Dec points, for a faint Milky Way. */
+function galacticPlane(step = 4) {
+  const raP = 192.85948, decP = 27.12825, lNCP = 122.93192, out = [];
+  for (let l = 0; l <= 360; l += step) {
+    const sinDec = cosd(decP) * cosd(lNCP - l);
+    const dec = Math.asin(sinDec) * R2D;
+    const ra = raP + Math.atan2(sind(lNCP - l), -sind(decP) * cosd(lNCP - l)) * R2D;
+    out.push({ ra: norm360(ra), dec, l });
+  }
+  return out;
+}
+
+// Bright stars: [name, RA hours, Dec degrees, V magnitude, spectral class]. J2000, typed from memory,
+// good to a few arcminutes for the famous ones and a degree for the rest.
+const STARS = [
+  ['Sirius', 6.752, -16.716, -1.46, 'A'], ['Canopus', 6.399, -52.696, -0.74, 'F'], ['Rigil Kentaurus', 14.660, -60.834, -0.27, 'G'],
+  ['Arcturus', 14.261, 19.182, -0.05, 'K'], ['Vega', 18.616, 38.784, 0.03, 'A'], ['Capella', 5.278, 45.998, 0.08, 'G'],
+  ['Rigel', 5.242, -8.202, 0.18, 'B'], ['Procyon', 7.655, 5.225, 0.34, 'F'], ['Achernar', 1.629, -57.237, 0.46, 'B'],
+  ['Betelgeuse', 5.919, 7.407, 0.45, 'M'], ['Hadar', 14.064, -60.373, 0.61, 'B'], ['Altair', 19.846, 8.868, 0.77, 'A'],
+  ['Acrux', 12.443, -63.099, 0.77, 'B'], ['Aldebaran', 4.599, 16.509, 0.87, 'K'], ['Spica', 13.420, -11.161, 0.97, 'B'],
+  ['Antares', 16.490, -26.432, 1.06, 'M'], ['Pollux', 7.755, 28.026, 1.14, 'K'], ['Fomalhaut', 22.961, -29.622, 1.16, 'A'],
+  ['Deneb', 20.690, 45.280, 1.25, 'A'], ['Mimosa', 12.795, -59.689, 1.25, 'B'], ['Regulus', 10.139, 11.967, 1.36, 'B'],
+  ['Adhara', 6.977, -28.972, 1.50, 'B'], ['Castor', 7.577, 31.888, 1.58, 'A'], ['Shaula', 17.560, -37.104, 1.62, 'B'],
+  ['Gacrux', 12.519, -57.113, 1.64, 'M'], ['Bellatrix', 5.419, 6.350, 1.64, 'B'], ['Elnath', 5.438, 28.608, 1.65, 'B'],
+  ['Miaplacidus', 9.220, -69.717, 1.67, 'A'], ['Alnilam', 5.604, -1.202, 1.69, 'B'], ['Alnair', 22.137, -46.961, 1.74, 'B'],
+  ['Alnitak', 5.679, -1.943, 1.74, 'O'], ['Alioth', 12.900, 55.960, 1.77, 'A'], ['Dubhe', 11.062, 61.751, 1.79, 'K'],
+  ['Mirfak', 3.405, 49.861, 1.79, 'F'], ['Wezen', 7.140, -26.393, 1.84, 'F'], ['Kaus Australis', 18.403, -34.385, 1.85, 'B'],
+  ['Avior', 8.375, -59.510, 1.86, 'K'], ['Alkaid', 13.792, 49.313, 1.86, 'B'], ['Sargas', 17.622, -42.998, 1.86, 'F'],
+  ['Menkalinan', 5.992, 44.948, 1.90, 'A'], ['Atria', 16.811, -69.028, 1.91, 'K'], ['Alhena', 6.629, 16.399, 1.92, 'A'],
+  ['Peacock', 20.427, -56.735, 1.94, 'B'], ['Delta Velorum', 8.745, -54.709, 1.96, 'A'], ['Mirzam', 6.378, -17.956, 1.98, 'B'],
+  ['Alphard', 9.460, -8.659, 1.98, 'K'], ['Polaris', 2.530, 89.264, 1.98, 'F'], ['Hamal', 2.120, 23.462, 2.00, 'K'],
+  ['Algieba', 10.333, 19.842, 2.08, 'K'], ['Diphda', 0.727, -17.987, 2.04, 'K'], ['Nunki', 18.921, -26.297, 2.05, 'B'],
+  ['Menkent', 14.111, -36.370, 2.06, 'K'], ['Mirach', 1.162, 35.621, 2.05, 'M'], ['Alpheratz', 0.140, 29.091, 2.06, 'B'],
+  ['Rasalhague', 17.582, 12.560, 2.08, 'A'], ['Kochab', 14.845, 74.156, 2.07, 'K'], ['Saiph', 5.796, -9.670, 2.07, 'B'],
+  ['Denebola', 11.818, 14.572, 2.14, 'A'], ['Almach', 2.065, 42.330, 2.10, 'K'], ['Algol', 3.136, 40.956, 2.12, 'B'],
+  ['Gamma Cassiopeiae', 0.945, 60.717, 2.15, 'B'], ['Muhlifain', 12.692, -48.960, 2.20, 'A'], ['Naos', 8.060, -40.003, 2.21, 'O'],
+  ['Suhail', 9.133, -43.433, 2.21, 'K'], ['Aspidiske', 9.285, -59.275, 2.21, 'A'], ['Alphecca', 15.578, 26.715, 2.23, 'A'],
+  ['Mizar', 13.399, 54.925, 2.27, 'A'], ['Sadr', 20.370, 40.257, 2.23, 'F'], ['Eltanin', 17.943, 51.489, 2.23, 'K'],
+  ['Schedar', 0.675, 56.537, 2.24, 'K'], ['Mintaka', 5.533, -0.299, 2.25, 'O'], ['Caph', 0.153, 59.150, 2.28, 'F'],
+  ['Dschubba', 16.006, -22.622, 2.29, 'B'], ['Larawag', 16.836, -34.293, 2.29, 'K'], ['Epsilon Centauri', 13.665, -53.466, 2.30, 'B'],
+  ['Eta Centauri', 14.592, -42.158, 2.31, 'B'], ['Merak', 11.031, 56.382, 2.37, 'A'], ['Izar', 14.750, 27.074, 2.37, 'K'],
+  ['Enif', 21.736, 9.875, 2.38, 'K'], ['Kappa Scorpii', 17.708, -39.030, 2.39, 'B'], ['Ankaa', 0.438, -42.306, 2.40, 'K'],
+  ['Phecda', 11.897, 53.695, 2.44, 'A'], ['Sabik', 17.173, -15.725, 2.43, 'A'], ['Scheat', 23.063, 28.083, 2.42, 'M'],
+  ['Alderamin', 21.310, 62.585, 2.45, 'A'], ['Aludra', 7.402, -29.303, 2.45, 'B'], ['Kappa Velorum', 9.368, -55.011, 2.47, 'B'],
+  ['Gienah', 20.770, 33.970, 2.48, 'K'], ['Markab', 23.079, 15.205, 2.48, 'B'], ['Menkar', 3.038, 4.090, 2.54, 'M'],
+  ['Zeta Ophiuchi', 16.619, -10.567, 2.54, 'O'], ['Zeta Centauri', 13.926, -47.288, 2.55, 'B'], ['Zosma', 11.235, 20.524, 2.56, 'A'],
+  ['Arneb', 5.546, -17.822, 2.58, 'F'], ['Gienah Corvi', 12.263, -17.542, 2.59, 'B'], ['Ascella', 19.044, -29.880, 2.60, 'A'],
+  ['Zubeneschamali', 15.283, -9.383, 2.61, 'B'], ['Acrab', 16.091, -19.806, 2.62, 'B'], ['Mahasim', 5.995, 37.213, 2.62, 'A'],
+  ['Unukalhai', 15.738, 6.426, 2.63, 'K'], ['Sheratan', 1.911, 20.808, 2.64, 'A'], ['Phact', 5.661, -34.074, 2.65, 'B'],
+  ['Kraz', 12.573, -23.397, 2.65, 'G'], ['Ruchbah', 1.430, 60.235, 2.66, 'A'], ['Muphrid', 13.911, 18.398, 2.68, 'G'],
+  ['Hassaleh', 4.950, 33.166, 2.69, 'K'], ['Lesath', 17.513, -37.296, 2.70, 'B'], ['Kaus Media', 18.350, -29.828, 2.70, 'K'],
+  ['Pi Puppis', 7.286, -37.097, 2.70, 'K'], ['Tarazed', 19.771, 10.613, 2.72, 'K'], ['Aldhibah', 16.400, 61.514, 2.73, 'G'],
+  ['Yed Prior', 16.239, -3.694, 2.73, 'M'], ['Porrima', 12.694, -1.449, 2.74, 'F'], ['Zubenelgenubi', 14.848, -16.042, 2.75, 'A'],
+  ['Kornephoros', 16.504, 21.490, 2.77, 'G'], ['Cebalrai', 17.725, 4.567, 2.77, 'K'], ['Hatysa', 5.590, -5.910, 2.77, 'O'],
+  ['Rastaban', 17.507, 52.301, 2.79, 'G'], ['Cursa', 5.131, -5.086, 2.79, 'A'], ['Kaus Borealis', 18.466, -25.422, 2.81, 'K'],
+  ['Zeta Herculis', 16.688, 31.603, 2.81, 'G'], ['Tau Scorpii', 16.598, -28.216, 2.82, 'B'], ['Algenib', 0.220, 15.184, 2.83, 'B'],
+  ['Nihal', 5.471, -20.759, 2.84, 'G'], ['Vindemiatrix', 13.036, 10.959, 2.85, 'G'], ['Deneb Algedi', 21.784, -16.127, 2.87, 'A'],
+  ['Alcyone', 3.791, 24.105, 2.87, 'B'], ['Tejat', 6.383, 22.514, 2.87, 'M'], ['Delta Cygni', 19.750, 45.131, 2.87, 'B'],
+  ['Zeta Persei', 3.902, 31.884, 2.85, 'B'], ['Acamar', 2.971, -40.305, 2.88, 'A'], ['Fang', 15.981, -26.114, 2.89, 'B'],
+  ['Cor Caroli', 12.934, 38.318, 2.89, 'A'], ['Gomeisa', 7.453, 8.289, 2.89, 'B'], ['Epsilon Persei', 3.964, 40.010, 2.89, 'B'],
+  ['Sadalsuud', 21.526, -5.571, 2.90, 'G'], ['Sigma Scorpii', 16.353, -25.593, 2.90, 'B'], ['Matar', 22.717, 30.221, 2.94, 'G'],
+  ['Sadalmelik', 22.096, -0.320, 2.95, 'G'], ['Zaurak', 3.967, -13.509, 2.95, 'M'], ['Algorab', 12.498, -16.515, 2.95, 'B'],
+  ['Gamma Persei', 3.080, 53.506, 2.93, 'G'], ['Mebsuta', 6.732, 25.131, 2.98, 'G'], ['Ras Elased', 9.764, 23.774, 2.98, 'G'],
+  ['Almaaz', 5.033, 43.823, 2.99, 'F'], ['Zeta Aquilae', 19.090, 13.863, 2.99, 'A'], ['Alnasl', 18.097, -30.424, 2.99, 'K'],
+  ['Gamma Hydrae', 13.315, -23.171, 3.00, 'G'], ['Beta Trianguli', 2.159, 34.987, 3.00, 'A'], ['Mira', 2.322, -2.978, 3.0, 'M'],
+  ['Zeta Tauri', 5.627, 21.143, 3.00, 'B'], ['Delta Persei', 3.715, 47.788, 3.01, 'B'], ['Psi Ursae Majoris', 11.161, 44.498, 3.01, 'K'],
+  ['Furud', 6.338, -30.063, 3.02, 'B'], ['Seginus', 14.535, 38.308, 3.03, 'A'], ['Tania Australis', 10.372, 41.499, 3.05, 'M'],
+  ['Pherkad', 15.345, 71.834, 3.05, 'A'], ['Altais', 19.209, 67.662, 3.07, 'G'], ['Albireo', 19.512, 27.960, 3.08, 'K'],
+  ['Dabih', 20.350, -14.781, 3.08, 'F'], ['Rasalgethi', 17.244, 14.390, 3.10, 'M'], ['Zeta Hydrae', 8.923, 5.946, 3.11, 'K'],
+  ['Talitha', 8.987, 48.042, 3.14, 'A'], ['Sarin', 17.251, 24.839, 3.14, 'A'], ['Pi Herculis', 17.251, 36.809, 3.16, 'K'],
+  ['Haedus', 5.109, 41.234, 3.17, 'B'], ['Theta Ursae Majoris', 9.548, 51.678, 3.17, 'F'], ['Zeta Draconis', 17.146, 65.715, 3.17, 'B'],
+  ['Pi3 Orionis', 4.830, 6.961, 3.19, 'F'], ['Epsilon Leporis', 5.091, -22.371, 3.19, 'K'], ['Errai', 23.656, 77.632, 3.21, 'K'],
+  ['Zeta Cygni', 21.216, 30.227, 3.21, 'G'], ['Alfirk', 21.478, 70.561, 3.23, 'B'], ['Sulafat', 18.982, 32.690, 3.25, 'B'],
+  ['Skat', 22.911, -15.821, 3.27, 'A'], ['Delta Andromedae', 0.655, 30.861, 3.27, 'K'], ['Propus', 6.248, 22.507, 3.28, 'M'],
+  ['Edasich', 15.415, 58.966, 3.29, 'K'], ['Chertan', 11.237, 15.430, 3.33, 'A'], ['Segin', 1.907, 63.670, 3.35, 'B'],
+  ['Zeta Cephei', 22.181, 58.201, 3.35, 'K'], ['Alzirr', 6.755, 12.896, 3.36, 'F'], ['Muscida', 8.504, 60.718, 3.36, 'G'],
+  ['Delta Aquilae', 19.425, 3.115, 3.36, 'F'], ['Delta Virginis', 12.927, 3.397, 3.38, 'M'], ['Zeta Virginis', 13.578, -0.596, 3.37, 'A'],
+  ['Meissa', 5.585, 9.934, 3.39, 'O'], ['Homam', 22.691, 10.831, 3.40, 'B'], ['Theta2 Tauri', 4.478, 15.871, 3.40, 'A'],
+  ['Eta Cephei', 20.755, 61.839, 3.41, 'K'], ['Mothallah', 1.885, 29.579, 3.41, 'F'], ['Adhafera', 10.278, 23.417, 3.43, 'F'],
+  ['Tania Borealis', 10.284, 42.915, 3.45, 'A'], ['Eta Ceti', 1.143, -10.182, 3.45, 'K'], ['Gamma Ceti', 2.722, 3.236, 3.47, 'A'],
+  ['Delta Bootis', 15.258, 33.315, 3.47, 'G'], ['Gamma Sagittae', 19.979, 19.492, 3.47, 'M'], ['Lambda Tauri', 4.011, 12.490, 3.47, 'B'],
+  ['Alula Borealis', 11.308, 33.094, 3.48, 'K'], ['Eta Leonis', 10.122, 16.763, 3.48, 'A'], ['Nekkar', 15.032, 40.390, 3.49, 'G'],
+  ['Mu Pegasi', 22.835, 24.602, 3.48, 'K'], ['Wasat', 7.335, 21.982, 3.53, 'F'], ['Ain', 4.477, 19.180, 3.53, 'K'],
+  ['Sheliak', 18.835, 33.363, 3.52, 'B'], ['Tarf', 8.275, 9.186, 3.52, 'K'], ['Iota Cephei', 22.828, 66.201, 3.52, 'K'],
+  ['Eta Herculis', 16.715, 38.922, 3.53, 'G'], ['Theta Pegasi', 22.170, 6.198, 3.53, 'A'], ['Rana', 3.721, -9.763, 3.54, 'K'],
+  ['Kappa Geminorum', 7.741, 24.398, 3.57, 'G'], ['Lambda Geminorum', 7.301, 16.540, 3.58, 'A'], ['Rasalas', 9.879, 26.007, 3.88, 'K'],
+  ['Atlas', 3.819, 24.053, 3.62, 'B'], ['Electra', 3.747, 24.113, 3.70, 'B'], ['Maia', 3.763, 24.368, 3.87, 'B'],
+  ['Merope', 3.772, 23.948, 4.18, 'B'], ['Taygeta', 3.754, 24.467, 4.30, 'B'], ['Gamma Tauri', 4.330, 15.628, 3.65, 'K'],
+  ['Delta Tauri', 4.382, 17.543, 3.76, 'K'], ['Thuban', 14.073, 64.376, 3.65, 'A'], ['Rotanev', 20.626, 14.595, 3.63, 'F'],
+  ['Sualocin', 20.661, 15.912, 3.77, 'B'], ['Gamma Delphini', 20.777, 16.124, 4.27, 'K'], ['Delta Delphini', 20.724, 15.075, 4.43, 'A'],
+  ['Epsilon Delphini', 20.554, 11.303, 4.03, 'B'], ['Beta Coronae Borealis', 15.464, 29.106, 3.68, 'F'], ['Gamma Coronae Borealis', 15.713, 26.296, 3.84, 'A'],
+  ['Delta Coronae Borealis', 15.827, 26.068, 4.63, 'G'], ['Epsilon Coronae Borealis', 15.960, 26.878, 4.15, 'K'], ['Theta Coronae Borealis', 15.549, 31.359, 4.14, 'B'],
+  ['Zeta1 Lyrae', 18.746, 37.605, 4.36, 'A'], ['Delta2 Lyrae', 18.908, 36.899, 4.30, 'M'], ['Epsilon Lyrae', 18.739, 39.670, 4.67, 'A'],
+  ['Eta Cygni', 19.938, 35.083, 3.89, 'K'], ['Kappa Cygni', 19.285, 53.368, 3.80, 'K'], ['Iota Cygni', 19.495, 51.730, 3.79, 'A'],
+  ['Mu Ursae Majoris', 10.372, 41.499, 3.05, 'M'], ['Alula Australis', 11.303, 31.529, 3.79, 'G'], ['Kappa Ursae Majoris', 9.060, 47.157, 3.60, 'A'],
+  ['Upsilon Ursae Majoris', 9.849, 59.039, 3.80, 'F'], ['23 Ursae Majoris', 9.525, 63.062, 3.65, 'F'], ['Chi Ursae Majoris', 11.767, 47.779, 3.71, 'K'],
+  ['Megrez', 12.257, 57.033, 3.31, 'A'], ['Yildun', 17.537, 86.586, 4.35, 'A'], ['Epsilon Ursae Minoris', 16.766, 82.037, 4.21, 'G'],
+  ['Zeta Ursae Minoris', 15.734, 77.795, 4.29, 'A'], ['Eta Ursae Minoris', 16.292, 75.755, 4.95, 'F'], ['Mekbuda', 7.068, 20.570, 3.79, 'G'],
+  ['Iota Geminorum', 7.429, 27.798, 3.79, 'K'], ['Mu Leporis', 5.216, -16.206, 3.31, 'B'], ['Pi4 Orionis', 4.853, 5.605, 3.68, 'B'],
+  ['Pi5 Orionis', 4.904, 2.441, 3.71, 'B'], ['Pi2 Orionis', 4.843, 8.900, 4.35, 'A'], ['Mu Orionis', 6.040, 9.648, 4.12, 'A'],
+  ['Xi Orionis', 6.199, 14.209, 4.45, 'B'], ['Nu Orionis', 6.126, 14.768, 4.42, 'B'], ['Chi1 Orionis', 5.906, 20.276, 4.39, 'G'],
+  ['Omicron2 Canis Majoris', 7.050, -23.833, 3.02, 'B'], ['Sigma Canis Majoris', 7.028, -27.934, 3.47, 'K'], ['Delta Crucis', 12.252, -58.749, 2.79, 'B'],
+  ['Asellus Australis', 8.745, 18.154, 3.94, 'K'], ['Asellus Borealis', 8.722, 21.469, 4.66, 'A'], ['Acubens', 8.975, 11.858, 4.25, 'A'],
+  ['Iota Cancri', 8.778, 28.760, 4.02, 'G'], ['Pi Andromedae', 0.614, 33.719, 4.34, 'B'], ['Mu Andromedae', 0.946, 38.499, 3.86, 'A'],
+  ['Lambda Pegasi', 22.775, 23.566, 3.95, 'G'], ['Iota Pegasi', 22.117, 25.345, 3.76, 'F'], ['Kappa Pegasi', 21.744, 25.645, 4.13, 'F'],
+  ['Mesarthim', 1.892, 19.294, 3.88, 'A'], ['Rho Persei', 3.086, 38.840, 3.39, 'M'], ['Eta Persei', 2.845, 55.896, 3.76, 'K'],
+  ['Kappa Persei', 3.158, 44.857, 3.80, 'K'], ['Omicron Persei', 3.738, 32.288, 3.83, 'B'], ['Xi Persei', 3.983, 35.791, 4.04, 'O'],
+  ['Nu Persei', 3.753, 42.579, 3.77, 'F'], ['Zeta Aurigae', 5.041, 41.076, 3.75, 'K'], ['Iota Draconis', 15.415, 58.966, 3.29, 'K'],
+  ['Chi Draconis', 18.351, 72.733, 3.55, 'F'], ['Epsilon Draconis', 19.803, 70.268, 3.83, 'G'], ['Grumium', 17.892, 56.873, 3.75, 'K'],
+  ['Kappa Draconis', 12.558, 69.788, 3.87, 'B'], ['Giausar', 11.523, 69.331, 3.84, 'M'], ['Theta Draconis', 16.032, 58.565, 4.01, 'F'],
+  ['Delta Cephei', 22.486, 58.415, 3.75, 'G'], ['Alpha Lyncis', 9.351, 34.393, 3.13, 'K'], ['Alpha Lacertae', 22.522, 50.282, 3.77, 'A'],
+  ['Zeta Leporis', 5.783, -14.822, 3.55, 'A'], ['Gamma Leporis', 5.741, -22.448, 3.60, 'F'], ['Delta Leporis', 5.940, -20.879, 3.81, 'K'],
+  ['Eta Leporis', 5.940, -14.168, 3.71, 'F'], ['Wazn', 5.849, -35.768, 3.12, 'K'], ['Epsilon Eridani', 3.549, -9.458, 3.73, 'K'],
+  ['Baten Kaitos', 1.858, -10.335, 3.73, 'K'], ['Tau Ceti', 1.734, -15.938, 3.50, 'G'], ['Iota Ceti', 0.324, -8.824, 3.56, 'K'],
+  ['Theta Ceti', 1.400, -8.183, 3.60, 'K'], ['Delta Ceti', 2.658, 0.329, 4.07, 'B'], ['Alrescha', 2.034, 2.764, 3.82, 'A'],
+  ['Eta Piscium', 1.525, 15.346, 3.62, 'G'], ['Gamma Piscium', 23.286, 3.282, 3.69, 'G'], ['Omicron Andromedae', 23.032, 42.326, 3.62, 'B'],
+  ['51 Andromedae', 1.633, 48.628, 3.57, 'K'], ['41 Arietis', 2.833, 27.261, 3.63, 'B'], ['Alshain', 19.922, 6.407, 3.71, 'G'],
+  ['Lambda Aquilae', 19.104, -4.882, 3.43, 'B'], ['Theta Aquilae', 20.188, -0.822, 3.24, 'B'], ['Mu Herculis', 17.774, 27.721, 3.42, 'G'],
+  ['Epsilon Herculis', 17.005, 30.926, 3.92, 'A'], ['Kappa Ophiuchi', 16.961, 9.375, 3.20, 'K'], ['Epsilon Ophiuchi', 16.305, -4.693, 3.24, 'G'],
+  ['Nu Ophiuchi', 17.984, -9.774, 3.33, 'K'], ['Rho Bootis', 14.530, 30.371, 3.58, 'K'], ['Zeta Bootis', 14.686, 13.728, 3.78, 'A'],
+  ['Mu1 Scorpii', 16.864, -38.048, 3.04, 'B'], ['Zeta2 Scorpii', 16.910, -42.362, 3.62, 'K'], ['Eta Scorpii', 17.202, -43.239, 3.33, 'F'],
+  ['Iota1 Scorpii', 17.793, -40.127, 3.03, 'F'], ['Phi Sagittarii', 18.761, -26.991, 3.17, 'B'], ['Tau Sagittarii', 19.116, -27.671, 3.32, 'K'],
+  ['Algedi', 20.300, -12.545, 3.57, 'G'], ['Gamma Capricorni', 21.668, -16.662, 3.67, 'A'], ['Zeta Capricorni', 21.444, -22.411, 3.74, 'G'],
+  ['Omega Capricorni', 20.864, -26.919, 4.11, 'M'], ['Theta Capricorni', 21.099, -17.233, 4.07, 'A'], ['Zeta Aquarii', 22.481, -0.020, 3.65, 'F'],
+  ['Gamma Aquarii', 22.361, -1.387, 3.84, 'A'], ['Eta Aquarii', 22.589, -0.117, 4.02, 'B'], ['Epsilon Aquarii', 20.795, -9.496, 3.77, 'A'],
+  ['Lambda Aquarii', 22.877, -7.580, 3.74, 'M'], ['Epsilon Corvi', 12.169, -22.620, 3.00, 'K'], ['Alchiba', 12.140, -24.729, 4.02, 'F'],
+  ['Zavijava', 11.845, 1.765, 3.61, 'F'], ['Nu Hydrae', 10.827, -16.194, 3.11, 'K'], ['Epsilon Hydrae', 8.780, 6.419, 3.38, 'G'],
+  ['Theta Hydrae', 9.239, 2.314, 3.88, 'B'], ['Iota Hydrae', 9.664, -1.143, 3.91, 'K'], ['Lambda Hydrae', 10.176, -12.354, 3.61, 'K'],
+  ['Sigma Librae', 15.068, -25.282, 3.29, 'M'], ['Gamma Librae', 15.592, -14.789, 3.91, 'K'], ['Gamma Sagittae', 19.979, 19.492, 3.47, 'M'],
+  ['Delta Sagittae', 19.790, 18.534, 3.82, 'M'], ['Gamma Trianguli', 2.289, 33.847, 4.01, 'A'], ['46 Leonis Minoris', 10.889, 34.215, 3.83, 'K'],
+  ['Beta Arae', 17.422, -55.530, 2.85, 'K'], ['Alpha Arae', 17.530, -49.876, 2.95, 'B'], ['Alpha Tucanae', 22.308, -60.260, 2.86, 'K'],
+  ['Beta Hydri', 0.429, -77.254, 2.80, 'G'], ['Alpha Muscae', 12.620, -69.136, 2.69, 'B'], ['Theta Carinae', 10.716, -64.394, 2.76, 'B'],
+  ['Mu Velorum', 10.779, -49.420, 2.69, 'G'], ['Tiaki', 22.711, -46.885, 2.07, 'M'], ['Delta Centauri', 12.139, -50.723, 2.52, 'B'],
+  ['Tau Puppis', 6.832, -50.615, 2.93, 'K'], ['Rho Puppis', 8.126, -24.304, 2.81, 'F'], ['Alpha Pictoris', 6.803, -61.941, 3.27, 'A'],
+  ['Omicron Leonis', 9.686, 9.892, 3.52, 'F'], ['Theta Aurigae', 5.995, 37.213, 2.62, 'A'], ['Beta Comae', 13.198, 27.878, 4.26, 'F'],
+  ['Chara', 12.562, 41.357, 4.26, 'G'],
+].filter((s, i, all) => all.findIndex((t) => t[0] === s[0] || (t[1] === s[1] && t[2] === s[2])) === i); // de-dupe my own typing
+
+const STAR = Object.fromEntries(STARS.map((s) => [s[0], { name: s[0], ra: s[1] * 15, dec: s[2], mag: s[3], sp: s[4] }]));
+// SKY-END
+
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canvas = $('sky'), ctx = canvas.getContext('2d');
+
+  // ---------- constellations ----------
+  const REAL = [
+    { name: 'Orion', lines: [['Betelgeuse', 'Meissa', 'Bellatrix'], ['Betelgeuse', 'Alnitak', 'Alnilam', 'Mintaka', 'Bellatrix'], ['Alnitak', 'Saiph'], ['Mintaka', 'Rigel'],
+      ['Bellatrix', 'Pi3 Orionis'], ['Pi2 Orionis', 'Pi3 Orionis', 'Pi4 Orionis', 'Pi5 Orionis'], ['Betelgeuse', 'Mu Orionis', 'Nu Orionis', 'Chi1 Orionis'], ['Mu Orionis', 'Xi Orionis']] },
+    { name: 'Ursa Major', lines: [['Dubhe', 'Merak', 'Phecda', 'Megrez', 'Dubhe'], ['Megrez', 'Alioth', 'Mizar', 'Alkaid'], ['Dubhe', '23 Ursae Majoris', 'Muscida'],
+      ['Merak', 'Theta Ursae Majoris', 'Kappa Ursae Majoris', 'Talitha'], ['Phecda', 'Chi Ursae Majoris', 'Psi Ursae Majoris', 'Tania Australis', 'Tania Borealis'], ['Psi Ursae Majoris', 'Alula Borealis', 'Alula Australis']] },
+    { name: 'Ursa Minor', lines: [['Polaris', 'Yildun', 'Epsilon Ursae Minoris', 'Zeta Ursae Minoris', 'Kochab', 'Pherkad', 'Eta Ursae Minoris', 'Zeta Ursae Minoris']] },
+    { name: 'Cassiopeia', lines: [['Caph', 'Schedar', 'Gamma Cassiopeiae', 'Ruchbah', 'Segin']] },
+    { name: 'Cygnus', lines: [['Deneb', 'Sadr', 'Eta Cygni', 'Albireo'], ['Kappa Cygni', 'Iota Cygni', 'Delta Cygni', 'Sadr', 'Gienah', 'Zeta Cygni']] },
+    { name: 'Leo', lines: [['Regulus', 'Eta Leonis', 'Algieba', 'Adhafera', 'Rasalas', 'Ras Elased'], ['Algieba', 'Zosma', 'Denebola', 'Chertan', 'Regulus'], ['Zosma', 'Chertan']] },
+    { name: 'Lyra', lines: [['Vega', 'Epsilon Lyrae', 'Zeta1 Lyrae', 'Vega'], ['Zeta1 Lyrae', 'Sheliak', 'Sulafat', 'Delta2 Lyrae', 'Zeta1 Lyrae']] },
+    { name: 'Taurus', lines: [['Elnath', 'Ain', 'Delta Tauri', 'Gamma Tauri', 'Theta2 Tauri', 'Aldebaran', 'Zeta Tauri'], ['Gamma Tauri', 'Lambda Tauri']] },
+    { name: 'Gemini', lines: [['Castor', 'Mebsuta', 'Tejat', 'Propus'], ['Pollux', 'Wasat', 'Mekbuda', 'Alhena'], ['Castor', 'Pollux'], ['Wasat', 'Lambda Geminorum'], ['Mebsuta', 'Alzirr']] },
+    { name: 'Canis Major', lines: [['Mirzam', 'Sirius', 'Omicron2 Canis Majoris', 'Wezen', 'Aludra'], ['Wezen', 'Adhara', 'Furud'], ['Adhara', 'Sigma Canis Majoris', 'Omicron2 Canis Majoris']] },
+    { name: 'Pegasus', lines: [['Markab', 'Scheat', 'Alpheratz', 'Algenib', 'Markab'], ['Markab', 'Homam', 'Theta Pegasi', 'Enif'], ['Scheat', 'Matar'], ['Scheat', 'Mu Pegasi', 'Lambda Pegasi', 'Iota Pegasi', 'Kappa Pegasi']] },
+    { name: 'Andromeda', lines: [['Alpheratz', 'Delta Andromedae', 'Mirach', 'Almach'], ['Mirach', 'Mu Andromedae']] },
+    { name: 'Perseus', lines: [['Eta Persei', 'Gamma Persei', 'Mirfak', 'Delta Persei', 'Epsilon Persei', 'Xi Persei', 'Zeta Persei'], ['Mirfak', 'Kappa Persei', 'Algol', 'Rho Persei']] },
+    { name: 'Auriga', lines: [['Capella', 'Menkalinan', 'Mahasim', 'Elnath', 'Hassaleh', 'Haedus', 'Capella']] },
+    { name: 'Scorpius', lines: [['Acrab', 'Dschubba', 'Fang'], ['Dschubba', 'Sigma Scorpii', 'Antares', 'Tau Scorpii', 'Larawag', 'Mu1 Scorpii', 'Zeta2 Scorpii', 'Eta Scorpii', 'Sargas', 'Iota1 Scorpii', 'Kappa Scorpii', 'Shaula', 'Lesath']] },
+    { name: 'Boötes', lines: [['Arcturus', 'Izar', 'Delta Bootis', 'Nekkar', 'Seginus', 'Rho Bootis', 'Arcturus'], ['Arcturus', 'Muphrid']] },
+    { name: 'Crux', lines: [['Acrux', 'Gacrux'], ['Mimosa', 'Delta Crucis']] },
+  ];
+
+  const MUSEUM = [
+    { name: 'The Goose (Gerald)', lines: [['Markab', 'Scheat', 'Alpheratz', 'Algenib', 'Markab'], ['Markab', 'Homam', 'Theta Pegasi', 'Enif'], ['Scheat', 'Matar'], ['Alpheratz', 'Delta Andromedae']],
+      myth: 'The ancient Greeks looked at this great square and saw a winged horse. They were mistaken. It is Gerald, seen from below, mid-honk, neck stretched out towards Enif (his beak). Every autumn he crosses the whole sky to stand in front of the museum door, and every autumn the door is closed.' },
+    { name: 'The Semicolon', semicolon: ['Castor', 'Pollux'],
+      myth: 'Two stars, one dot and one comma. In the beginning the sky was a single run-on sentence and nobody could breathe. Then someone placed Castor and Pollux, and the universe paused, briefly, before carrying on with a closely related thought; this is why the twins look so pleased with themselves.' },
+    { name: 'Bloop', lines: [['Epsilon Delphini', 'Rotanev', 'Delta Delphini', 'Gamma Delphini', 'Sualocin', 'Rotanev']],
+      myth: 'A small fish of very great appetite who swam up the Milky Way to see whether it was made of milk. (It is not. Bloop has filed a complaint.) Bloop still swims in the same spot every summer, mouth open, in case a semicolon drifts past.' },
+    { name: 'The Soup Bowl', lines: [['Theta Coronae Borealis', 'Beta Coronae Borealis', 'Alphecca', 'Gamma Coronae Borealis', 'Delta Coronae Borealis', 'Epsilon Coronae Borealis']],
+      myth: 'Officially a crown. In practice, a soup bowl, with Alphecca as the one crouton that will not sink. Hercules, nearby, has been waiting for it to cool since the Bronze Age. The soup of the day is always tomato.' },
+    { name: 'The Tram', lines: [['Zeta1 Lyrae', 'Delta2 Lyrae', 'Sulafat', 'Sheliak', 'Zeta1 Lyrae'], ['Zeta1 Lyrae', 'Vega', 'Epsilon Lyrae']],
+      myth: 'The number 7 night tram, a little parallelogram with Vega as the spark on its pantograph. It runs once around the pole every day and has never once been on time, because it waits for moths. Ding ding.' },
+    { name: 'The Lamp-Struck Moth', lines: [['Kappa Cygni', 'Iota Cygni', 'Delta Cygni', 'Sadr', 'Gienah', 'Zeta Cygni'], ['Deneb', 'Sadr', 'Eta Cygni', 'Albireo'], ['Deneb', 'Vega']],
+      myth: 'A moth, wings wide open, flying straight at the brightest lamp she can find, which is Vega, the headlamp of the Tram. She has been flying at it for about four thousand years and is not one bit closer. She considers this a good night. (Sir Bartholomew says it is a swan. Sir Bartholomew is a moth and should know better.)' },
+    { name: 'Mayor Mittens Asleep', lines: [['Ras Elased', 'Rasalas', 'Adhafera', 'Algieba', 'Eta Leonis', 'Regulus', 'Chertan', 'Denebola', 'Zosma', 'Algieba']],
+      myth: 'Officially a lion. Look again: a cat curled up nose to tail, the sickle her ear and her paws, Regulus the warm spot she is lying on. Mayor Mittens has been asleep in this part of the sky since before the museum opened and will chair the next council meeting from here, in absentia, as usual.' },
+  ];
+
+  const DEEP = [
+    { name: 'the Orion Nebula (M42)', ra: 83.82, dec: -5.39, note: 'A stellar nursery 1,300 light-years away. Through a small telescope it is a grey-green moth wing, which the moths find very flattering.' },
+    { name: 'the Pleiades (M45)', ra: 56.75, dec: 24.12, note: 'Seven Sisters, more or less. Most people count six. Bloop counts them as snacks.' },
+    { name: 'the Andromeda Galaxy (M31)', ra: 10.68, dec: 41.27, note: 'A whole galaxy, 2.5 million light-years off, visible as a faint smudge. The light you are seeing left before anybody invented soup.' },
+    { name: 'the Double Cluster', ra: 34.75, dec: 57.13, note: 'Two star clusters side by side in Perseus, like a pair of spectacles somebody left on the sky.' },
+    { name: 'the Hercules Cluster (M13)', ra: 250.42, dec: 36.46, note: 'Several hundred thousand stars in a ball. In 1974 someone beamed a message at it; reply expected in about 50,000 years.' },
+    { name: 'the Beehive (M44)', ra: 130.1, dec: 19.67, note: 'A cloud of stars in Cancer. No actual bees. Gerald checked.' },
+    { name: 'the Ring Nebula (M57)', ra: 283.4, dec: 33.03, note: 'A smoke ring blown by a dying star, sitting between two stars of the Tram.' },
+    { name: 'Albireo', star: 'Albireo', note: 'A double star: one gold, one blue, like a museum ticket and its stub. The moth\'s tail-light.' },
+    { name: 'Mizar and Alcor', star: 'Mizar', note: 'The "horse and rider" in the Big Dipper\'s handle. If you can see Alcor next to Mizar, your eyes pass the old eye test.' },
+    { name: 'Betelgeuse', star: 'Betelgeuse', note: 'A red supergiant so large that, swapped for the Sun, it would swallow Jupiter. It will explode one day. Probably not tonight.' },
+    { name: 'Polaris', star: 'Polaris', note: 'The Pole Star. Its height above the horizon is your latitude, give or take, which is how sailors and museum moths know where they are.' },
+    { name: 'Algol', star: 'Algol', note: 'The Demon Star: it dims every 2.87 days when a companion passes in front. Watch it wink.' },
+    { name: 'Vega', star: 'Vega', note: 'The Tram\'s headlamp and the Moth\'s great love. Twelve thousand years from now it will be the Pole Star instead.' },
+  ];
+
+  const CITIES = [
+    ['Amsterdam', 52.37, 4.90], ['London', 51.51, -0.13], ['Reykjavík', 64.15, -21.94], ['New York', 40.71, -74.01],
+    ['Quito (on the equator)', -0.18, -78.47], ['Cape Town', -33.92, 18.42], ['Sydney', -33.87, 151.21], ['Tokyo', 35.68, 139.69],
+    ['The North Pole (Gerald\'s holiday)', 90, 0],
+  ];
+
+  // ---------- state ----------
+  const S = {
+    base: Date.now(), offset: 0, playing: false, lat: 52.37, lon: 4.90, place: 'Amsterdam',
+    rot: 0, zoom: 1, zoomTarget: null, zoomGoal: 1, hits: [], card: null, sound: false,
+  };
+  const opt = (id) => $(id).checked;
+  const skyTime = () => new Date(S.base + S.offset * 60000);
+
+  // ---------- sizes ----------
+  let W = 600, DPR = 1;
+  function resize() {
+    const wrap = $('domewrap');
+    const avail = Math.min(wrap.clientWidth, Math.max(320, innerHeight - 30 - wrap.getBoundingClientRect().top - scrollY), 900);
+    W = Math.max(280, Math.floor(avail));
+    DPR = Math.min(2, devicePixelRatio || 1);
+    canvas.width = W * DPR; canvas.height = W * DPR;
+    canvas.style.width = canvas.style.height = W + 'px';
+  }
+  new ResizeObserver(resize).observe($('domewrap'));
+  addEventListener('resize', resize);
+  resize();
+
+  // ---------- colours ----------
+  const SP = { O: '#9fbfff', B: '#b4ccff', A: '#e9efff', F: '#fff8e6', G: '#ffefc4', K: '#ffd49a', M: '#ffb184' };
+
+  // ---------- sky computation ----------
+  function compute() {
+    const t = skyTime(), jd = julianDate(t), lst = lstDeg(jd, S.lon);
+    const aa = (ra, dec) => altAz(ra, dec, S.lat, lst);
+    const sunp = sun(jd), sunAA = aa(sunp.ra, sunp.dec);
+    const m = moon(jd), mAA = aa(m.ra, m.dec);
+    mAA.alt = moonParallax(mAA.alt);
+    const pl = planets(jd).map((p) => ({ ...p, ...aa(p.ra, p.dec) }));
+    return { t, jd, lst, aa, sun: { ...sunp, ...sunAA }, moon: { ...m, ...mAA }, planets: pl };
+  }
+
+  // ---------- drawing ----------
+  let frame = 0, last = performance.now();
+  function draw(now) {
+    const dt = Math.min(0.1, (now - last) / 1000); last = now; frame++;
+    if (S.playing) { S.base += dt * 20 * 60000; }          // 20 sky-minutes per second
+    if (opt('optTurn') && !reduced && !S.drag) S.rot = (S.rot + dt * 0.6) % 360;
+    // ease the zoom
+    const k = reduced ? 1 : Math.min(1, dt * 3);
+    S.zoom += (S.zoomGoal - S.zoom) * k;
+
+    const sky = compute();
+    const R = W * 0.43, cx = W / 2, cy = W / 2;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.clearRect(0, 0, W, W);
+
+    // focus (for the telescope)
+    let fx = 0, fy = 0;
+    if (S.zoomTarget) {
+      const tp = targetAltAz(S.zoomTarget, sky);
+      if (tp) { const p = project(tp.alt, tp.az, R, S.rot); const f = (S.zoom - 1) / Math.max(0.001, S.zoomGoal - 1 || 3); fx = p.x * Math.min(1, f); fy = p.y * Math.min(1, f); }
+    }
+    const toScreen = (p) => ({ x: cx + (p.x - fx) * S.zoom, y: cy + (p.y - fy) * S.zoom });
+    S.view = { cx, cy, fx, fy, R };
+
+    // daylight
+    const sa = sky.sun.alt;
+    const day = Math.max(0, Math.min(1, (sa + 12) / 14));     // 0 at -12°, 1 at +2°
+    const limit = sa < -18 ? 5 : sa < -12 ? 4.4 : sa < -6 ? 3.4 : sa < -2 ? 2 : sa < 0 ? 1 : -1.5;
+
+    // brass rim and dome
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, R + 14, 0, Math.PI * 2);
+    const rim = ctx.createRadialGradient(cx, cy, R, cx, cy, R + 14);
+    rim.addColorStop(0, '#5a3d17'); rim.addColorStop(0.3, '#d4a94e'); rim.addColorStop(0.65, '#f4d98e'); rim.addColorStop(1, '#7b5520');
+    ctx.fillStyle = rim; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
+    const bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
+    const mix = (a, b) => a.map((v, i) => Math.round(v + (b[i] - v) * day));
+    const c0 = mix([10, 16, 42], [92, 150, 214]), c1 = mix([4, 7, 22], [160, 196, 230]);
+    bg.addColorStop(0, `rgb(${c0})`); bg.addColorStop(1, `rgb(${c1})`);
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, W);
+
+    // Milky Way: a soft band along the galactic plane
+    if (opt('optMilky') && day < 0.4) {
+      ctx.save(); ctx.globalAlpha = 0.10 * (1 - day / 0.4); ctx.strokeStyle = '#cfd8ff'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      for (const [w, a] of [[R * 0.20, 0.5], [R * 0.11, 0.9], [R * 0.05, 1]]) {
+        ctx.lineWidth = w * S.zoom; ctx.globalAlpha = 0.07 * a * (1 - day / 0.4);
+        ctx.beginPath(); let pen = false;
+        for (const g of galacticPlane(3)) {
+          const h = sky.aa(g.ra, g.dec);
+          if (h.alt < -25) { pen = false; continue; }
+          const s = toScreen(project(h.alt, h.az, R, S.rot));
+          pen ? ctx.lineTo(s.x, s.y) : ctx.moveTo(s.x, s.y); pen = true;
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // altitude rings
+    if (opt('optGrid')) {
+      ctx.strokeStyle = 'rgba(160,180,255,.18)'; ctx.lineWidth = 1; ctx.setLineDash([2, 5]);
+      for (const alt of [30, 60]) { const r = project(alt, 0, R).r * S.zoom; ctx.beginPath(); ctx.arc(cx - fx * S.zoom, cy - fy * S.zoom, r, 0, Math.PI * 2); ctx.stroke(); }
+      ctx.setLineDash([]);
+    }
+
+    const pos = (name) => { const s = STAR[name]; if (!s) return null; const h = sky.aa(s.ra, s.dec); return h.alt < -20 ? null : { ...toScreen(project(h.alt, h.az, R, S.rot)), alt: h.alt }; };
+    const hits = [];
+
+    // real constellation lines
+    if (opt('optReal')) {
+      ctx.strokeStyle = `rgba(127,166,255,${0.42 * (1 - day)})`; ctx.lineWidth = 1;
+      ctx.fillStyle = `rgba(150,180,255,${0.65 * (1 - day)})`; ctx.font = `italic ${Math.max(10, W / 70)}px Georgia, serif`; ctx.textAlign = 'center';
+      for (const c of REAL) {
+        const pts = [];
+        for (const line of c.lines) {
+          ctx.beginPath(); let prev = null;
+          for (const n of line) { const p = pos(n); if (p && prev) { ctx.moveTo(prev.x, prev.y); ctx.lineTo(p.x, p.y); } prev = p; if (p && p.alt > 0) pts.push(p); }
+          ctx.stroke();
+        }
+        if (opt('optLabels') && pts.length > 2) {
+          const mx = pts.reduce((a, p) => a + p.x, 0) / pts.length, my = pts.reduce((a, p) => a + p.y, 0) / pts.length;
+          ctx.fillText(c.name.toUpperCase(), mx, my + 14);
+        }
+      }
+    }
+
+    // stars
+    const tw = reduced ? 0 : now / 1000;
+    for (const s of Object.values(STAR)) {
+      if (s.mag > limit) continue;
+      const h = sky.aa(s.ra, s.dec); if (h.alt < 0) continue;
+      const p = toScreen(project(h.alt, h.az, R, S.rot));
+      const ext = h.alt < 12 ? 0.55 + h.alt / 27 : 1; // a little atmospheric dimming low down
+      const size = Math.max(0.7, (5.3 - s.mag) * 0.62) * (W / 700) * Math.sqrt(S.zoom) * ext;
+      const twinkle = 1 - 0.18 * Math.max(0, Math.sin(tw * (2 + (s.ra % 3)) + s.dec)) * (h.alt < 30 ? 1 : 0.4);
+      ctx.globalAlpha = Math.max(0.15, Math.min(1, (limit - s.mag + 0.6) / 1.8)) * twinkle;
+      ctx.fillStyle = SP[s.sp] || '#fff';
+      if (size > 2.2) { ctx.save(); ctx.globalAlpha *= 0.25; ctx.beginPath(); ctx.arc(p.x, p.y, size * 2.3, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+      ctx.beginPath(); ctx.arc(p.x, p.y, size, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+      hits.push({ kind: 'star', x: p.x, y: p.y, r: Math.max(7, size + 4), obj: s, alt: h.alt, az: h.az });
+      if (opt('optLabels') && (s.mag < 1.45 || s.name === 'Polaris' || (S.zoom > 2 && s.mag < 3.2))) {
+        ctx.fillStyle = 'rgba(243,234,214,.75)'; ctx.font = `${Math.max(10, W / 72)}px Georgia, serif`; ctx.textAlign = 'left';
+        ctx.fillText(s.name, p.x + size + 3, p.y - size - 1);
+      }
+    }
+
+    // museum constellations
+    if (opt('optMuseum')) {
+      ctx.strokeStyle = 'rgba(255,207,107,.85)'; ctx.fillStyle = '#ffcf6b'; ctx.lineWidth = 1.4; ctx.setLineDash([2, 4]);
+      ctx.font = `italic ${Math.max(11, W / 60)}px Georgia, serif`; ctx.textAlign = 'center';
+      for (const c of MUSEUM) {
+        const pts = [];
+        if (c.semicolon) {
+          const [a, b] = c.semicolon.map(pos);
+          if (a && b) {
+            ctx.beginPath(); ctx.arc(a.x, a.y, 7 * S.zoom ** 0.5, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(b.x, b.y, 7 * S.zoom ** 0.5, 0, Math.PI * 2); ctx.stroke();
+            const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, k2 = 22 * S.zoom ** 0.5;
+            ctx.beginPath(); ctx.moveTo(b.x + ux * 7, b.y + uy * 7);
+            ctx.quadraticCurveTo(b.x + ux * k2 - uy * 8, b.y + uy * k2 + ux * 8, b.x + ux * k2 * 1.2 - uy * 16, b.y + uy * k2 * 1.2 + ux * 16); ctx.stroke();
+            if (a.alt > 0) pts.push(a); if (b.alt > 0) pts.push(b);
+          }
+        } else {
+          for (const line of c.lines) {
+            ctx.beginPath(); let prev = null;
+            for (const n of line) { const p = pos(n); if (p && prev) { ctx.moveTo(prev.x, prev.y); ctx.lineTo(p.x, p.y); } prev = p; if (p && p.alt > 0) pts.push(p); }
+            ctx.stroke();
+          }
+        }
+        if (pts.length) {
+          const mx = pts.reduce((a, p) => a + p.x, 0) / pts.length, my = pts.reduce((a, p) => a + p.y, 0) / pts.length;
+          if (opt('optLabels')) { ctx.setLineDash([]); ctx.fillText(c.name, mx, my - 10); ctx.setLineDash([2, 4]); }
+          hits.push({ kind: 'museum', x: mx, y: my - 10, r: 26, obj: c });
+          for (const p of pts) hits.push({ kind: 'museum', x: p.x, y: p.y, r: 6, obj: c, weak: true });
+        }
+      }
+      ctx.setLineDash([]);
+    }
+
+    // planets
+    for (const p of sky.planets) {
+      if (p.alt < 0 || p.mag > limit + 0.5) continue;
+      const s = toScreen(project(p.alt, p.az, R, S.rot));
+      const size = Math.max(2.2, (4.5 - p.mag) * 0.75) * (W / 700) * Math.sqrt(S.zoom);
+      ctx.fillStyle = p.colour; ctx.beginPath(); ctx.arc(s.x, s.y, size, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,240,200,.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(s.x, s.y, size + 3, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#ffe9b0'; ctx.font = `bold ${Math.max(10, W / 66)}px Georgia, serif`; ctx.textAlign = 'left';
+      ctx.fillText(p.name, s.x + size + 5, s.y + 4);
+      hits.push({ kind: 'planet', x: s.x, y: s.y, r: size + 8, obj: p, alt: p.alt, az: p.az });
+    }
+
+    // the Moon, with its phase pointed at the Sun
+    const m = sky.moon;
+    if (m.alt > -1) {
+      const s = toScreen(project(m.alt, m.az, R, S.rot));
+      const r = Math.max(7, W / 60) * Math.sqrt(S.zoom);
+      // direction to the Sun on screen: step 3 degrees from the Moon towards the Sun on the sphere
+      const v = (alt, az) => [Math.cos(alt * D2R) * Math.sin(az * D2R), Math.cos(alt * D2R) * Math.cos(az * D2R), Math.sin(alt * D2R)];
+      const a = v(m.alt, m.az), b = v(sky.sun.alt, sky.sun.az);
+      const dot = a[0] * b[0] + a[1] * b[1] + a[2] * b[2], perp = b.map((x, i) => x - dot * a[i]), pl = Math.hypot(...perp) || 1;
+      const st = a.map((x, i) => x * Math.cos(0.05) + perp[i] / pl * Math.sin(0.05));
+      const altS = Math.asin(st[2]) * R2D, azS = Math.atan2(st[0], st[1]) * R2D;
+      const s2 = toScreen(project(altS, azS, R, S.rot));
+      const ang = Math.atan2(s2.y - s.y, s2.x - s.x);
+      ctx.save(); ctx.translate(s.x, s.y);
+      ctx.fillStyle = 'rgba(255,248,220,.12)'; ctx.beginPath(); ctx.arc(0, 0, r * 2.4, 0, Math.PI * 2); ctx.fill();
+      ctx.rotate(ang);
+      ctx.fillStyle = '#2a2f45'; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fbf3d6';
+      ctx.beginPath(); ctx.arc(0, 0, r, -Math.PI / 2, Math.PI / 2); ctx.fill();     // the sunward half
+      const ex = r * Math.abs(2 * m.fraction - 1);
+      ctx.fillStyle = m.fraction < 0.5 ? '#2a2f45' : '#fbf3d6';
+      ctx.beginPath(); ctx.ellipse(0, 0, Math.max(0.01, ex), r, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      if (opt('optLabels')) { ctx.fillStyle = '#fbf3d6'; ctx.font = `italic ${Math.max(10, W / 66)}px Georgia, serif`; ctx.textAlign = 'left'; ctx.fillText('Moon', s.x + r + 5, s.y + r + 8); }
+      hits.push({ kind: 'moon', x: s.x, y: s.y, r: r + 6, obj: m, alt: m.alt, az: m.az });
+    }
+
+    // horizon glow
+    const hg = ctx.createRadialGradient(cx - fx * S.zoom, cy - fy * S.zoom, R * S.zoom * 0.86, cx - fx * S.zoom, cy - fy * S.zoom, R * S.zoom);
+    hg.addColorStop(0, 'rgba(0,0,0,0)'); hg.addColorStop(1, day > 0.5 ? 'rgba(255,255,255,.18)' : 'rgba(40,30,70,.55)');
+    ctx.fillStyle = hg; ctx.fillRect(0, 0, W, W);
+    // telescope crosshair
+    if (S.zoomTarget && S.zoom > 1.3) {
+      ctx.strokeStyle = 'rgba(212,169,78,.7)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(cx, cy, 34, 0, Math.PI * 2); ctx.stroke();
+      for (const [x1, y1, x2, y2] of [[cx - 50, cy, cx - 38, cy], [cx + 38, cy, cx + 50, cy], [cx, cy - 50, cx, cy - 38], [cx, cy + 38, cx, cy + 50]]) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+    }
+    ctx.restore();
+
+    // compass points on the brass rim
+    ctx.fillStyle = '#2b1a05'; ctx.font = `bold ${Math.max(11, W / 50)}px Georgia, serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const [lab, az] of [['N', 0], ['NE', 45], ['E', 90], ['SE', 135], ['S', 180], ['SW', 225], ['W', 270], ['NW', 315]]) {
+      const a = (az + S.rot) * D2R, rr = R + 7;
+      ctx.save(); ctx.translate(cx - rr * Math.sin(a), cy - rr * Math.cos(a)); ctx.rotate(-a);
+      ctx.font = `${lab.length === 1 ? 'bold ' : ''}${Math.max(lab.length === 1 ? 11 : 8, W / (lab.length === 1 ? 52 : 80))}px Georgia, serif`;
+      ctx.fillText(lab, 0, 0); ctx.restore();
+    }
+    ctx.textBaseline = 'alphabetic';
+
+    S.hits = hits; S.sky = sky;
+    if (frame % 15 === 1) updatePanel(sky);
+    requestAnimationFrame(draw);
+  }
+
+  function targetAltAz(tg, sky) {
+    if (tg.kind === 'moon') return { alt: sky.moon.alt, az: sky.moon.az };
+    if (tg.kind === 'planet') { const p = sky.planets.find((q) => q.name === tg.name); return p && { alt: p.alt, az: p.az }; }
+    if (tg.star) { const s = STAR[tg.star]; return sky.aa(s.ra, s.dec); }
+    return sky.aa(tg.ra, tg.dec);
+  }
+
+  // ---------- panel ----------
+  const pad = (n) => String(n).padStart(2, '0');
+  const hm = (deg) => { const h = ((deg / 15) % 24 + 24) % 24; return `${pad(Math.floor(h))}:${pad(Math.floor((h % 1) * 60))}`; };
+  const compass = (az) => ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'][Math.round(az / 22.5) % 16];
+  function updatePanel(sky) {
+    const t = sky.t;
+    $('when').innerHTML = `${t.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}, ${t.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}`
+      + `<small>UTC ${pad(t.getUTCHours())}:${pad(t.getUTCMinutes())} · local sidereal time ${hm(sky.lst)}${S.offset ? ` · ${S.offset > 0 ? '+' : ''}${(S.offset / 60).toFixed(1)} h` : ''}</small>`;
+    const iso = `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`;
+    if (document.activeElement !== $('date')) $('date').value = iso;
+    const sa = sky.sun.alt, m = sky.moon;
+    const dark = sa > 0 ? 'The Sun is up. The stars are still there, just shy.' : sa > -6 ? 'Civil twilight: only the brightest things show.'
+      : sa > -12 ? 'Nautical twilight: the sky is deepening.' : sa > -18 ? 'Astronomical twilight: nearly properly dark.' : 'Properly dark. Lovely.';
+    const up = sky.planets.filter((p) => p.alt > 0).map((p) => `${p.name} (${compass(p.az)}, ${Math.round(p.alt)}°)`);
+    $('tonight').innerHTML = `<p><b>${S.place}</b>, ${Math.abs(S.lat).toFixed(1)}°${S.lat >= 0 ? 'N' : 'S'} ${Math.abs(S.lon).toFixed(1)}°${S.lon >= 0 ? 'E' : 'W'}</p>`
+      + `<p>Sun ${Math.round(sa)}° ${sa < 0 ? 'below the horizon' : 'up'}. ${dark}</p>`
+      + `<p>Moon: ${phaseName(m.fraction, m.waxing)}, ${Math.round(m.fraction * 100)}% lit, ${m.alt > 0 ? `${compass(m.az)} at ${Math.round(m.alt)}°` : 'below the horizon'}.</p>`
+      + `<p>Planets up: ${up.length ? up.join(', ') : 'none just now'}.</p>`;
+  }
+
+  // ---------- cards ----------
+  function showCard(title, html, saw) {
+    $('cardh').innerHTML = title; $('cardb').innerHTML = html; $('cardrow').innerHTML = '';
+    if (saw) { const b = document.createElement('button'); b.className = 'brass'; b.textContent = 'I saw it!'; b.onclick = () => { logIt(saw); b.textContent = 'Written in the logbook ✓'; b.disabled = true; }; $('cardrow').append(b); }
+    if (S.zoomTarget) { const b = document.createElement('button'); b.textContent = 'Lower the telescope'; b.onclick = lower; $('cardrow').append(b); }
+    $('card').classList.add('on');
+  }
+  function hideCard() { $('card').classList.remove('on'); }
+  $('cardx').onclick = () => { hideCard(); lower(); };
+  function lower() { S.zoomGoal = 1; setTimeout(() => { if (S.zoomGoal === 1) S.zoomTarget = null; }, reduced ? 0 : 900); }
+  const where = (alt, az) => `${Math.round(alt)}° up, in the ${compass(az)} (azimuth ${Math.round(az)}°)`;
+  const SPNAME = { O: 'a hot blue O star', B: 'a blue-white B star', A: 'a white A star', F: 'a yellow-white F star', G: 'a yellow G star, like the Sun', K: 'an orange K star', M: 'a red M star' };
+
+  function describe(h) {
+    if (h.kind === 'star') {
+      const s = h.obj;
+      showCard(s.name, `<p>Magnitude ${s.mag.toFixed(2)}, ${SPNAME[s.sp] || 'a star'}.</p><p class="meta">${where(h.alt, h.az)} · RA ${hm(s.ra)}, Dec ${s.dec >= 0 ? '+' : ''}${s.dec.toFixed(1)}°</p>`, s.name);
+    } else if (h.kind === 'planet') {
+      const p = h.obj;
+      showCard(p.name, `<p>A planet, magnitude about ${p.mag.toFixed(1)}, ${p.dist.toFixed(2)} AU away${p.lit < 0.95 ? `, ${Math.round(p.lit * 100)}% lit` : ''}. It does not twinkle; that is how you tell.</p><p class="meta">${where(h.alt, h.az)}</p>`, p.name);
+    } else if (h.kind === 'moon') {
+      const m = h.obj;
+      showCard('The Moon', `<p>${phaseName(m.fraction, m.waxing)}, ${Math.round(m.fraction * 100)}% lit.</p><p class="meta">${where(h.alt, h.az)}</p>`, 'the Moon');
+    } else if (h.kind === 'museum') {
+      showCard(`<em>${h.obj.name}</em>`, `<p>${h.obj.myth}</p><p class="meta">A museum constellation. Gold dotted lines. Not recognised by anyone official.</p>`, h.obj.name);
+    }
+    chime(h.kind === 'museum' ? 523 : 784);
+  }
+
+  // ---------- telescope ----------
+  $('scope').onclick = () => {
+    const sky = S.sky || compute();
+    const pool = [];
+    if (sky.moon.alt > 8) pool.push({ kind: 'moon', name: 'the Moon', note: `${phaseName(sky.moon.fraction, sky.moon.waxing)}. Look along the terminator, where the shadows are long and the craters look like spilled soup.` });
+    for (const p of sky.planets) if (p.alt > 8) pool.push({ kind: 'planet', name: p.name, note: { Mercury: 'Quick, small, and hard to catch. Well done.', Venus: 'So bright people report it as a UFO. It shows phases, like a tiny Moon.', Mars: 'Rust-coloured, and every two years close enough to look smug about it.', Jupiter: 'Four tiny dots beside it are Galileo\'s moons; they shift place night by night.', Saturn: 'Even a small telescope shows the rings. Nobody ever forgets their first look.' }[p.name] });
+    for (const d of DEEP) { const a = targetAltAz(d, sky); if (a.alt > 10) pool.push(d); }
+    if (!pool.length) { showCard('Nothing in view', '<p>Everything interesting is below the horizon or lost in daylight. Try the time slider.</p>'); return; }
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    S.zoomTarget = pick; S.zoomGoal = 4;
+    showCard(`Through the telescope: ${pick.name}`, `<p>${pick.note}</p>`, pick.name.replace(/^the /, 'the '));
+    chime(392); setTimeout(() => chime(587), 160);
+  };
+
+  // ---------- pointer: drag to turn, click to inspect ----------
+  canvas.addEventListener('pointerdown', (e) => {
+    const r = canvas.getBoundingClientRect();
+    S.drag = { x: e.clientX, y: e.clientY, moved: false, a0: Math.atan2(e.clientY - r.top - W / 2, e.clientX - r.left - W / 2), rot0: S.rot };
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!S.drag) return;
+    if (Math.hypot(e.clientX - S.drag.x, e.clientY - S.drag.y) > 5) S.drag.moved = true;
+    if (S.drag.moved && !S.zoomTarget) {
+      const r = canvas.getBoundingClientRect();
+      const a = Math.atan2(e.clientY - r.top - W / 2, e.clientX - r.left - W / 2);
+      S.rot = (S.drag.rot0 - (a - S.drag.a0) * R2D + 720) % 360;
+    }
+  });
+  canvas.addEventListener('pointerup', (e) => {
+    const d = S.drag; S.drag = null;
+    if (!d || d.moved) return;
+    const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    let best = null, bd = 1e9;
+    for (const h of S.hits) {
+      const dd = Math.hypot(h.x - x, h.y - y) - (h.weak ? 4 : 0) + (h.kind === 'star' ? h.obj.mag * 1.5 : 0);
+      if (Math.hypot(h.x - x, h.y - y) < h.r && dd < bd) { bd = dd; best = h; }
+    }
+    if (best) describe(best); else hideCard();
+  });
+  canvas.addEventListener('pointercancel', () => { S.drag = null; });
+
+  // ---------- controls ----------
+  $('slide').oninput = (e) => { S.offset = +e.target.value; };
+  $('now').onclick = () => { S.base = Date.now(); S.offset = 0; $('slide').value = 0; };
+  $('play').onclick = () => { S.playing = !S.playing; $('play').textContent = S.playing ? '❚❚ Pause' : '▶ Play'; $('play').setAttribute('aria-pressed', S.playing); };
+  $('date').onchange = (e) => {
+    const [y, mo, d] = e.target.value.split('-').map(Number); if (!y) return;
+    const t = new Date(S.base); t.setFullYear(y, mo - 1, d); S.base = +t;
+  };
+  for (const [name, la, lo] of CITIES) { const o = document.createElement('option'); o.textContent = name; o.value = `${la},${lo}`; $('city').append(o); }
+  { const o = document.createElement('option'); o.textContent = 'Somewhere else (type it in)'; o.value = 'custom'; $('city').append(o); }
+  function setPlace(lat, lon, name) {
+    S.lat = Math.max(-90, Math.min(90, lat)); S.lon = ((lon + 540) % 360) - 180; S.place = name;
+    $('lat').value = S.lat.toFixed(2); $('lon').value = S.lon.toFixed(2);
+  }
+  $('city').onchange = (e) => { if (e.target.value === 'custom') return; const [la, lo] = e.target.value.split(',').map(Number); setPlace(la, lo, e.target.selectedOptions[0].textContent); };
+  const typed = () => { const la = parseFloat($('lat').value), lo = parseFloat($('lon').value); if (isFinite(la) && isFinite(lo)) { setPlace(la, lo, 'Somewhere else'); $('city').value = 'custom'; } };
+  $('lat').onchange = typed; $('lon').onchange = typed;
+  $('geo').onclick = () => {
+    if (!navigator.geolocation) { $('geomsg').textContent = 'no location here, sorry'; return; }
+    $('geomsg').textContent = 'asking…';
+    navigator.geolocation.getCurrentPosition((p) => {
+      setPlace(Math.round(p.coords.latitude * 10) / 10, Math.round(p.coords.longitude * 10) / 10, 'Your rooftop'); $('city').value = 'custom'; $('geomsg').textContent = 'found you (roughly)';
+    }, () => { $('geomsg').textContent = 'no luck; type it in instead'; }, { maximumAge: 600000, timeout: 10000 });
+  };
+  $('north').onclick = () => { S.rot = 0; $('optTurn').checked = false; };
+  if (reduced) $('optTurn').checked = false;
+  setPlace(52.37, 4.90, 'Amsterdam');
+
+  // ---------- sound (only after a click, off by default) ----------
+  let actx = null;
+  $('sound').onclick = () => {
+    S.sound = !S.sound; $('sound').textContent = `Sound: ${S.sound ? 'on' : 'off'}`; $('sound').setAttribute('aria-pressed', S.sound);
+    if (S.sound && !actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch { S.sound = false; } }
+    if (S.sound) chime(659);
+  };
+  function chime(f) {
+    if (!S.sound || !actx) return;
+    const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+    o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + 1.5);
+  }
+
+  // ---------- logbook ----------
+  const KEY = 'museum-observatory-logbook';
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
+  const save = (l) => { try { localStorage.setItem(KEY, JSON.stringify(l)); } catch { /* the logbook is in pencil today */ } };
+  function logIt(what) {
+    const l = load(); l.unshift({ what, sky: +skyTime(), place: S.place, at: Date.now() }); save(l.slice(0, 200)); renderLog();
+  }
+  function renderLog() {
+    const l = load(), ol = $('log'); ol.innerHTML = '';
+    $('logempty').style.display = l.length ? 'none' : '';
+    l.forEach((e, i) => {
+      const li = document.createElement('li'), t = new Date(e.sky);
+      li.textContent = e.what;
+      const x = document.createElement('button'); x.textContent = '×'; x.title = 'Rub it out'; x.setAttribute('aria-label', `Remove ${e.what}`);
+      x.onclick = () => { const L = load(); L.splice(i, 1); save(L); renderLog(); };
+      li.append(x);
+      const sm = document.createElement('small'); sm.textContent = `${t.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })} ${t.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}, ${e.place}`;
+      li.append(sm); ol.append(li);
+    });
+  }
+  renderLog();
+
+  // test hook: ?t=ISO&lat=..&lon=..&rot=0 (handy for screenshots)
+  const q = new URLSearchParams(location.search);
+  if (q.get('t')) { const t = Date.parse(q.get('t')); if (isFinite(t)) S.base = t; }
+  if (q.get('lat') && q.get('lon')) { setPlace(+q.get('lat'), +q.get('lon'), 'Somewhere else'); $('city').value = 'custom'; }
+  if (q.has('still')) $('optTurn').checked = false;
+  if (q.has('scope')) setTimeout(() => $('scope').click(), 50);
+
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
