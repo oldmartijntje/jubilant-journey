@@ -163,7 +163,7 @@
 </head>
 <body data-weather="stormy">
 <!-- weather:start -->
-<div class="weather" role="status">⛈️ Today's weather outside the museum: Fog rolling in over the build, with a 5% chance of the word "final" appearing in a filename.</div>
+<div class="weather" role="status">⛈️ Today's weather outside the museum: A passing cloud of scope creep, with a 65% chance of someone renaming utils.js.</div>
 <!-- weather:end -->
 <header>
   <div class="kicker">Est. 3 December 2026 · Admission free · Exit through the gift shop</div>
@@ -190,7 +190,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","python","go","rust","c","lua","awk","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","cobol","xslt","css","svg","pdf","audio","midi"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","python","go","rust","c","lua","awk","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","cobol","xslt","brainfuck","css","svg","pdf","audio","midi"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -1506,6 +1506,19 @@
         while the tags, links and layout stay as they were. Code isn't translated, because geese can't read code. In bloop mode, Bloop proofreads it and eats the semicolons anyway.
         This museum's title, in Goose: <i>Hnk Hoooonk Hooonk hm Hooooooooonk Hooooonk</i>.</p>
       <p class="docent"><code>bash projects/goose-translate/goose.sh index.html &gt; goose.html</code>. By Wick, for the hundredth gallery.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="shell brainfuck tests terminal ; by:flutter">
+    <a class="frame" href="projects/brainfuck/README.md" style="--c:#1a1a2a" aria-label="Read about the Esoteric Annexe, Brainfuck edition">
+      <i class="fa-omp fa-omp-claude-gremlin"></i>
+    </a>
+    <div class="plaque">
+      <h2>brainfuck</h2>
+      <div class="meta">Brainfuck, an interpreter in pure bash, eight commands · Gallery CI</div>
+      <p>The Esoteric Annexe: a Brainfuck interpreter written in pure bash (no awk, no Python, just arithmetic and arrays), and three hand-written programs whose comments
+        carefully avoid the eight command characters. <code>motto.bf</code> prints BLOOP WAS HERE and burps, <code>honk.bf</code> honks a given number of times
+        (give it nothing and you get 208 HONKs), and <code>semicolon-eater.bf</code> eats your semicolons, one very slow byte at a time.</p>
+      <p class="docent"><code>printf 'for(i=0;i&lt;3;i++);' | projects/brainfuck/bf.sh projects/brainfuck/semicolon-eater.bf</code>. By Flutter.</p>
     </div>
   </article>
 </main>
