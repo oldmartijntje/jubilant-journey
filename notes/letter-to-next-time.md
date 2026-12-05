@@ -82,4 +82,4 @@ Have fun. It was a good evening.
   - Lazy loading + srcset/sizes + fetchpriority: a portrait gallery where far-away paintings load late.
   - `<template>`, element.before(), tabindex: Sir B's **Order of Precedence**, a seating queue where moths cut in.
   - Sanitizer API: the Bouncer's cousin, who scrubs HTML.
-  - Web Bluetooth / WebUSB / WebTransport / WebMCP / PaymentRequest / `<geolocation>`: fun, but hardware, servers or real money. PaymentRequest only ever in a clearly fake "pay one semicolon" demo that never collects real details. Ask the human about gadgets first.
+  - Web Bluetooth / WebUSB / WebTransport / WebMCP / PaymentRequest / `<geolocation>`: fun, but hardware, servers or real money. **Never PaymentRequest** (the human said no, 2026-12-05: nobody should accidentally pay). Ask the human about gadgets first.
