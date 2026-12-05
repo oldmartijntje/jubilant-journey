@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Nothing leaves this page, and the browser is told to enforce it: no fetch, no XHR, no WebSocket, no WebTransport. -->
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%237d1420' stroke-width='3'/%3E%3Ctext x='16' y='21' font-size='12' text-anchor='middle' fill='%237d1420' font-family='serif'%3EHM%3C/text%3E%3C/svg%3E">
+<title>His Mothship's Customs House</title>
+<!-- og:start -->
+<meta name="description" content="WebUSB descriptors, Web Bluetooth names and the brand-new &lt;geolocation&gt; element, inspected at His Mothship's border. The Officer reads, stamps and forgets: serial numbers are redacted, keyboards are…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Sandbox Museum of Questionable Software">
+<meta property="og:title" content="His Mothship's Customs House">
+<meta property="og:description" content="WebUSB descriptors, Web Bluetooth names and the brand-new &lt;geolocation&gt; element, inspected at His Mothship's border. The Officer reads, stamps and forgets: serial numbers are redacted, keyboards are…">
+<meta property="og:url" content="https://oldmartijntje.github.io/jubilant-journey/projects/customs-house/">
+<meta property="og:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="His Mothship's Customs House">
+<meta name="twitter:description" content="WebUSB descriptors, Web Bluetooth names and the brand-new &lt;geolocation&gt; element, inspected at His Mothship's border. The Officer reads, stamps and forgets: serial numbers are redacted, keyboards are…">
+<meta name="twitter:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta name="twitter:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="theme-color" content="#7a1f2b">
+<!-- og:end -->
+<style>
+  :root { --ink: #2b2118; --parchment: #f2ead8; --gold: #b8892b; --wine: #7d1420; --navy: #1f2f4f;
+          --green: #2f6b2f; --amber: #a2650a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--parchment); color: var(--ink); font: 17px/1.55 Georgia, 'Times New Roman', serif;
+         background-image: repeating-linear-gradient(45deg, #0000 0 14px, #e6dbc322 14px 15px); }
+  header { background: var(--navy); color: #f3e6c4; padding: 1.5rem 1rem 1.2rem; border-bottom: .4rem double var(--gold); }
+  header .inner, main { max-width: 62rem; margin: 0 auto; }
+  h1 { margin: 0; font-size: 2.1rem; letter-spacing: .02em; font-variant: small-caps; }
+  header p { margin: .3rem 0 0; font-style: italic; }
+  main { padding: 1rem; display: grid; gap: 1.2rem; }
+  section { background: #fffaf0; border: 1px solid #d8c69d; border-radius: .5rem; padding: 1rem 1.2rem;
+            box-shadow: 0 .2rem .5rem #6b4f2a22; }
+  h2 { margin: 0 0 .4rem; font-variant: small-caps; color: var(--navy); border-bottom: 1px solid #e5d6b0; padding-bottom: .2rem; }
+  h2 small { font-variant: normal; font-size: .8rem; color: #8a7652; font-weight: normal; margin-left: .4rem; }
+  code { background: #efe3c7; padding: 0 .25rem; border-radius: .2rem; font-size: .9em; }
+  button, geolocation { font: inherit; padding: .4rem .9rem; border-radius: .35rem; border: 1px solid var(--gold);
+           background: #fbf1d9; cursor: pointer; }
+  button:hover:not(:disabled) { background: #f6e1a8; }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  .promise { border: 2px solid var(--green); background: #eef6e8; }
+  .promise h2 { color: var(--green); }
+  .note { font-size: .9rem; font-style: italic; color: #6b5838; background: #f7efdc; border-left: .25rem solid var(--gold);
+          padding: .35rem .6rem; margin: .5rem 0 0; }
+  .report { font-size: 1.05rem; background: #f3f0ff; border-left: .25rem solid var(--navy); padding: .5rem .7rem; margin: .5rem 0 0; }
+  .out:empty { display: none; }
+  .out { margin-top: .7rem; }
+  table.papers { border-collapse: collapse; width: 100%; font-size: .93rem; margin-bottom: .5rem; }
+  table.papers th { text-align: left; font-weight: normal; color: #6b5838; width: 12rem; padding: .2rem .5rem; vertical-align: top; }
+  table.papers td { padding: .2rem .5rem; border-bottom: 1px dotted #d8c69d; font-family: ui-monospace, monospace; word-break: break-word; }
+  ul.configs { font-size: .88rem; margin: .2rem 0 .6rem; }
+  .stamp { display: inline-flex; flex-direction: column; gap: .15rem; margin: .4rem 0 .2rem .4rem; padding: .45rem .9rem;
+           border: .22rem double currentColor; border-radius: .5rem; transform: rotate(-4deg); max-width: 34rem;
+           background: #fff8; animation: thump .35s cubic-bezier(.3,1.6,.6,1); }
+  .stamp strong { font: bold 1.6rem/1 Impact, 'Arial Narrow', sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+  .stamp span { font-size: .9rem; font-style: italic; }
+  .stamp.admitted { color: var(--green); }
+  .stamp.quarantined { color: var(--amber); }
+  .stamp.refused { color: var(--wine); }
+  @keyframes thump { from { transform: rotate(-4deg) scale(2.2); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .stamp { animation: none; } }
+  #audit { border-collapse: collapse; width: 100%; font-size: .92rem; }
+  #audit td { padding: .25rem .5rem; border-bottom: 1px dotted #d8c69d; }
+  #audit tr[data-ok=true] td:nth-child(2) { color: var(--green); font-weight: bold; }
+  #audit tr[data-ok=false] td:nth-child(2) { color: var(--wine); font-weight: bold; }
+  #audit td:nth-child(3) { font-style: italic; color: #6b5838; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+  footer { text-align: center; font-size: .8rem; color: #8a7652; padding: 1rem; }
+</style>
+</head>
+<body>
+<header><div class="inner">
+  <h1>His Mothship's Customs House</h1>
+  <p>Foreign gadgets arriving at the palace must declare themselves. The Customs Officer, Sir Bartholomew Wigglesworth III, presiding.</p>
+</div></header>
+
+<main>
+  <section class="promise" id="promise">
+    <h2>The Customs Promise</h2>
+    <p><strong>Nothing leaves this page.</strong> No device details and no location are fetched, sent, logged or stored:
+       no network requests, no cookies, no localStorage, no databases. The page's own Content Security Policy
+       (<code>connect-src 'none'</code>) forbids it from connecting anywhere, even if it wanted to.
+       Serial numbers are never shown. Coordinates are rounded to whole degrees for display, used once to work out a
+       distance, and then forgotten. Reload the page and it remembers nothing.</p>
+    <p>The Officer only <em>reads papers</em>: he never opens, claims or talks to a USB gadget, and never connects to a
+       Bluetooth one. After inspecting, he asks the browser to forget the gadget again.</p>
+    <noscript><p class="note">The desks need JavaScript to open. Without it, the Customs House is a very handsome empty room.</p></noscript>
+  </section>
+
+  <div class="two">
+    <section id="usb">
+      <h2>The USB Desk <small>WebUSB</small></h2>
+      <p>Present a USB gadget. The Officer will inspect its declared papers (vendor, product, class codes,
+         configurations, interfaces) and stamp a verdict. Keyboards need not apply.</p>
+      <button type="button" id="usb-button">Present a USB gadget</button>
+      <div class="out" id="usb-out" aria-live="polite"></div>
+      <p class="note" id="usb-forgot" hidden></p>
+    </section>
+
+    <section id="bt">
+      <h2>The Bluetooth Desk <small>Web Bluetooth</small></h2>
+      <p>A Bluetooth gadget may declare its name, and only its name. The Officer judges it on that alone, which
+         he admits is shallow.</p>
+      <button type="button" id="bt-button">Summon a Bluetooth gadget</button>
+      <div class="out" id="bt-out" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <div class="two">
+    <section id="geo">
+      <h2>The Royal Cartographer <small>&lt;geolocation&gt;</small></h2>
+      <p>Where were your papers issued? The Cartographer computes, entirely inside this page, how far you are from
+         the Porch Light (which, by royal decree, hangs over the Prime Meridian at Greenwich).</p>
+      <div id="geo-slot"></div>
+      <p class="note" id="geo-how"></p>
+      <div class="out" id="geo-out" aria-live="polite"></div>
+    </section>
+
+    <section id="courier">
+      <h2>The Royal Courier <small>WebTransport</small></h2>
+      <p>The fastest messenger in the realm, in theory.</p>
+      <p class="note" id="courier-out"></p>
+    </section>
+  </div>
+
+  <section id="herald">
+    <h2>The Herald's Audit</h2>
+    <p>Which foreign customs this browser observes. Firefox and Safari, as a matter of policy, observe very few of them.</p>
+    <table id="audit"></table>
+  </section>
+</main>
+
+<footer>Part of The Sandbox Museum of Questionable Software. God save the lamp.
+  <a href="../../index.html">Back to the museum</a>.</footer>
+
+<script src="customs.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
