@@ -1,5 +1,5 @@
 {
   "condition": "stormy",
-  "line": "Isolated flaky tests, with a 75% chance of a hotfix on a Friday.",
-  "updated": "2026-12-05T08:48:53.350Z"
+  "line": "Heavy dependency updates, with a 25% chance of a TODO becoming a FIXME.",
+  "updated": "2026-12-05T09:47:31.172Z"
 }

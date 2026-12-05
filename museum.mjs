@@ -69,6 +69,21 @@ try {
   ok('icons rebuilt');
 } catch { bad('fa-omp build failed. The icons are on strike.'); }
 
+console.log('\nUpdating the catalogue and the share cards…');
+try {
+  execFileSync('node', ['catalogue.mjs'], { cwd: root, stdio: 'ignore' });
+  ok('catalogue tags fresh');
+} catch { bad('catalogue.mjs failed. Sir Bartholomew is filing the cards by hand.'); }
+try {
+  execFileSync('node', ['og/meta.mjs'], { cwd: root, stdio: 'ignore' });
+  // the root page's share block is kept in step with the snippet meta.mjs writes
+  const snip = fs.readFileSync(path.join(root, 'og/root-snippet.html'), 'utf8').trim();
+  const ix = path.join(root, 'index.html'), cur = fs.readFileSync(ix, 'utf8');
+  const next = cur.replace(/<!-- og:start -->[\s\S]*?<!-- og:end -->/, () => snip);
+  if (next !== cur) fs.writeFileSync(ix, next);
+  ok('share cards fresh');
+} catch { bad('og/meta.mjs failed. The postcards are blank.'); }
+
 console.log('\nChecking the sky outside…');
 let weather = { condition: 'cloudy', line: 'Mostly cloudy with a chance of refactor.', updated: new Date().toISOString() };
 try {
