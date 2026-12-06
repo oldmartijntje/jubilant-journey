@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pocket Moth</title>
+<!-- og:start -->
+<meta name="description" content="Tilt to steer a moth round a lamp (DeviceOrientation), shake to bonk it (DeviceMotion), and feel a tiny wing-buzz (Vibration) while a Screen Wake Lock keeps the lamp lit. Turn the phone and the lamp…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Sandbox Museum of Questionable Software">
+<meta property="og:title" content="Pocket Moth">
+<meta property="og:description" content="Tilt to steer a moth round a lamp (DeviceOrientation), shake to bonk it (DeviceMotion), and feel a tiny wing-buzz (Vibration) while a Screen Wake Lock keeps the lamp lit. Turn the phone and the lamp…">
+<meta property="og:url" content="https://oldmartijntje.github.io/jubilant-journey/projects/pocket-moth/">
+<meta property="og:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Pocket Moth">
+<meta name="twitter:description" content="Tilt to steer a moth round a lamp (DeviceOrientation), shake to bonk it (DeviceMotion), and feel a tiny wing-buzz (Vibration) while a Screen Wake Lock keeps the lamp lit. Turn the phone and the lamp…">
+<meta name="twitter:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta name="twitter:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="theme-color" content="#7a1f2b">
+<!-- og:end -->
+<meta name="description" content="A moth that lives in your phone. Tilt it and the moth flutters round a lamp; shake it and the moth bonks. Wing-buzz vibration, a wake lock to keep the lamp on, a fullscreen lamp mode, and Bloop, who steals lamps.">
+<meta name="theme-color" content="#0d0b14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="pocket.css">
+<script type="module" src="pocket.js"></script>
+</head>
+<body>
+<div id="app" class="app">
+  <header class="top">
+    <div class="title">
+      <p class="kicker">The Sandbox Museum of Questionable Software</p>
+      <h1>Pocket Moth</h1>
+    </div>
+    <div class="stats" aria-live="polite">
+      <p class="stat"><span class="num" id="bonks">0</span><span class="lbl">bonks</span></p>
+      <p class="stat mood" id="mood-wrap"><span class="num" id="mood">calm</span><span class="lbl">temperament</span></p>
+    </div>
+  </header>
+
+  <section id="stage" class="stage" aria-label="The lamp and the moth. Tilt your phone, or move your pointer, to steer the moth.">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <p id="toast" class="toast" role="status" hidden></p>
+    <p id="steer-note" class="steer-note"></p>
+    <button id="wake" class="wake" type="button">
+      <span class="wake-big">Tap to wake the moth</span>
+      <span class="wake-small" id="wake-small">turns on the sound (quietly) and the wing-buzz</span>
+    </button>
+  </section>
+
+  <nav class="controls" aria-label="Moth controls">
+    <button id="shake" type="button" class="btn primary" title="Shake (S)"><span class="ico" aria-hidden="true">&#x301C;</span>Shake!</button>
+    <button id="mute" type="button" class="btn" aria-pressed="false" title="Mute (M)"><span class="ico" aria-hidden="true">&#x266A;</span><span class="t">Sound on</span></button>
+    <button id="buzz" type="button" class="btn" aria-pressed="true"><span class="ico" aria-hidden="true">&#x224B;</span><span class="t">Buzz on</span></button>
+    <button id="keep" type="button" class="btn" aria-pressed="false"><span class="ico" aria-hidden="true">&#x2600;</span><span class="t">Keep the lamp on</span></button>
+    <button id="lampmode" type="button" class="btn" aria-pressed="false"><span class="ico" aria-hidden="true">&#x26F6;</span><span class="t">Lamp mode</span></button>
+    <button id="level" type="button" class="btn" title="Treat the way you're holding the phone now as level"><span class="ico" aria-hidden="true">&#x2296;</span><span class="t">Level here</span></button>
+  </nav>
+</div>
+
+<section class="notes" aria-labelledby="notes-h">
+  <h2 id="notes-h">What your device can do</h2>
+  <p class="lede">Pocket Moth is made for phones and uses the phone's own bits. It works on a desktop too; some of it just quietly does nothing there.</p>
+  <dl class="caps">
+    <div><dt>Tilt</dt><dd id="cap-tilt">checking&hellip;</dd></div>
+    <div><dt>Shake</dt><dd id="cap-shake">checking&hellip;</dd></div>
+    <div><dt>Wing-buzz</dt><dd id="cap-buzz">checking&hellip;</dd></div>
+    <div><dt>Keep the lamp on</dt><dd id="cap-wake">checking&hellip;</dd></div>
+    <div><dt>Lamp mode</dt><dd id="cap-full">checking&hellip;</dd></div>
+    <div><dt>Turning the phone</dt><dd id="cap-orient">checking&hellip;</dd></div>
+    <div><dt>Sound</dt><dd id="cap-sound">Asleep until you tap. Very quiet when awake (the loudest it gets is 8% volume), and the Sound button mutes it.</dd></div>
+  </dl>
+  <h2>The moth's temperament</h2>
+  <p><b>calm</b> &rarr; <b>giddy</b> &rarr; <b>seeing stars</b>. Every shake winds it up; every bonk a little. Leave it alone and it calms
+    back down, about a temperament a minute. A moth seeing stars flies very wonkily.</p>
+  <h2>Bloop</h2>
+  <p>Now and then, Bloop the gremlin sneaks in and runs off with the lamp. The moth follows it, obviously. Tap Bloop to make him give it back.</p>
+  <p class="back"><a href="../../index.html">&larr; back to the museum</a> &middot; <a href="README.md">placard</a></p>
+</section>
+</body>
+</html>

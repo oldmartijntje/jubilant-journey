@@ -1,0 +1,123 @@
+:root {
+  --night: #0d0b14;
+  --night-2: #17131f;
+  --ink: #f3ead8;
+  --dim: #a99f8d;
+  --lamp: #ffd27a;
+  --lamp-hot: #fff3cf;
+  --accent: #ff9f6b;
+  --bloop: #7be3a4;
+  --line: #2c2535;
+  --sat: env(safe-area-inset-top, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--night); color: var(--ink); }
+body { font: 16px/1.5 ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+
+.app {
+  position: relative; background: var(--night);
+  height: 100vh; height: 100dvh;
+  display: grid; grid-template-rows: auto 1fr auto;
+  padding: calc(var(--sat) + 8px) calc(var(--sar) + 12px) calc(var(--sab) + 10px) calc(var(--sal) + 12px);
+  gap: 8px;
+}
+
+.top { display: flex; align-items: end; justify-content: space-between; gap: 12px; }
+.kicker { margin: 0; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+h1 { margin: 0; font-size: clamp(24px, 7vw, 34px); line-height: 1.05; color: var(--lamp); font-weight: 800; letter-spacing: -.01em; }
+.stats { display: flex; gap: 14px; margin: 0; }
+.stat { margin: 0; display: flex; flex-direction: column; align-items: end; }
+.stat .num { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.stat .lbl { font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: .06em; }
+.mood .num { font-size: 16px; padding-top: 4px; }
+.mood[data-mood="giddy"] .num { color: var(--accent); }
+.mood[data-mood="seeing stars"] .num { color: var(--lamp-hot); text-shadow: 0 0 8px var(--lamp); }
+
+.stage {
+  position: relative; overflow: hidden; border-radius: 22px; min-height: 240px;
+  background: radial-gradient(120% 90% at 50% 30%, #231c2c 0%, var(--night-2) 55%, #09070d 100%);
+  border: 1px solid var(--line);
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.wake {
+  position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%);
+  width: min(86%, 340px); min-height: 64px; padding: 12px 18px; border-radius: 999px;
+  border: 0; background: var(--lamp); color: #2a1d05; font: inherit; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  box-shadow: 0 0 0 6px rgba(255, 210, 122, .15), 0 0 40px rgba(255, 210, 122, .35);
+  animation: breathe 2.6s ease-in-out infinite;
+}
+.wake-big { font-size: 18px; font-weight: 800; }
+.wake-small { font-size: 12px; opacity: .8; }
+.wake[hidden] { display: none; }
+@keyframes breathe { 50% { box-shadow: 0 0 0 10px rgba(255, 210, 122, .08), 0 0 60px rgba(255, 210, 122, .45); } }
+
+.steer-note {
+  position: absolute; top: 10px; left: 12px; right: 12px; margin: 0; text-align: center;
+  font-size: 12px; color: var(--dim); pointer-events: none;
+}
+.toast {
+  position: absolute; top: 58px; left: 50%; transform: translateX(-50%); margin: 0;
+  max-width: 90%; padding: 8px 14px; border-radius: 14px; text-align: center;
+  background: rgba(23, 19, 31, .9); border: 1px solid var(--line); font-size: 14px; pointer-events: none;
+}
+.toast.bloop { border-color: var(--bloop); color: var(--bloop); }
+
+.controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.btn {
+  min-height: 52px; padding: 6px 8px; border-radius: 16px; border: 1px solid var(--line);
+  background: var(--night-2); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; line-height: 1.15;
+  touch-action: manipulation;
+}
+.btn .ico { font-size: 18px; line-height: 1; color: var(--lamp); }
+.btn:active { transform: scale(.97); }
+.btn:focus-visible, .wake:focus-visible { outline: 3px solid var(--lamp); outline-offset: 2px; }
+.btn.primary { background: var(--accent); color: #2b1206; border-color: transparent; }
+.btn.primary .ico { color: #2b1206; }
+.btn[aria-pressed="true"] { border-color: var(--lamp); box-shadow: inset 0 0 0 1px var(--lamp); }
+#mute[aria-pressed="true"] .ico, #buzz[aria-pressed="false"] .ico { color: var(--dim); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+
+.notes {
+  max-width: 640px; margin: 0 auto;
+  padding: 24px calc(var(--sar) + 18px) calc(var(--sab) + 32px) calc(var(--sal) + 18px);
+  color: var(--ink);
+}
+.notes h2 { font-size: 18px; color: var(--lamp); margin: 22px 0 6px; }
+.notes .lede, .notes p { color: #d8ceba; }
+.caps { margin: 0; display: grid; gap: 8px; }
+.caps div { padding: 10px 12px; border-radius: 14px; background: var(--night-2); border: 1px solid var(--line); }
+.caps dt { font-weight: 800; font-size: 14px; }
+.caps dd { margin: 2px 0 0; font-size: 14px; color: #d8ceba; }
+.back a { color: var(--lamp); }
+
+/* landscape phones: put the controls down the right-hand side */
+@media (orientation: landscape) and (max-height: 520px) {
+  .app { grid-template-columns: 1fr 200px; grid-template-rows: auto 1fr; }
+  .top { grid-column: 1 / -1; }
+  .kicker { display: none; }
+  .controls { grid-template-columns: 1fr 1fr; align-content: start; }
+  .btn { min-height: 46px; }
+}
+
+/* lamp mode: fullscreen, nothing but the lamp, the moth and a bonk count */
+.app.lamp-mode { padding: var(--sat) var(--sar) var(--sab) var(--sal); grid-template-columns: 1fr; grid-template-rows: 1fr; }
+.app.lamp-mode .top .title, .app.lamp-mode .controls > :not(#lampmode):not(#shake) { display: none; }
+.app.lamp-mode .top { position: absolute; z-index: 2; top: calc(var(--sat) + 10px); right: calc(var(--sar) + 14px); }
+.app.lamp-mode .stage { border-radius: 0; border: 0; grid-row: 1; grid-column: 1; }
+.app.lamp-mode .controls { position: absolute; z-index: 2; bottom: calc(var(--sab) + 12px); right: calc(var(--sar) + 12px); display: flex; gap: 8px; }
+.app.lamp-mode .controls .btn { min-width: 84px; background: rgba(23, 19, 31, .75); }
+.app.lamp-mode .controls .btn.primary { background: var(--accent); }
+
+@media (prefers-reduced-motion: reduce) { .wake { animation: none; } }
+@media (min-width: 720px) and (min-height: 521px) {
+  .app { max-width: 900px; margin: 0 auto; }
+  .controls { grid-template-columns: repeat(6, 1fr); }
+}

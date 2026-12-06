@@ -163,7 +163,7 @@
 </head>
 <body data-weather="stormy">
 <!-- weather:start -->
-<div class="weather" role="status">⛈️ Today's weather outside the museum: Light merge conflicts, with a 75% chance of somebody discovering the README exists.</div>
+<div class="weather" role="status">⛈️ Today's weather outside the museum: Patchy documentation, with a 15% chance of a TODO becoming a FIXME.</div>
 <!-- weather:end -->
 <header>
   <div class="kicker">Est. 3 December 2026 · Admission free · Exit through the gift shop</div>
@@ -1848,6 +1848,19 @@
         Take a book off the shelf and its spine becomes the cover (View Transitions); a bookmark ribbon grows as you read (scroll-driven animations); the bookcase rearranges itself to fit
         whatever alcove you push it into (container queries). Borrow a book and every other tab knows it's on loan (BroadcastChannel). Seven books, including <em>Gerald: A Life in Honks</em>.</p>
       <p class="docent">Click the frame, read a book, then go offline and reload. Tests: <code>node projects/night-library/test/browser.test.mjs</code>. By Dusty.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="html js shell css tests canvas web-audio bloop by:flutter">
+    <a class="frame" href="projects/pocket-moth/index.html" style="--c:#12202a" aria-label="Play Pocket Moth">
+      <i class="fa-omp fa-omp-claude-gremlin"></i>
+    </a>
+    <div class="plaque">
+      <h2>pocket-moth</h2>
+      <div class="meta">The museum's first toy built for phones · Gallery CXXVII</div>
+      <p>Tilt to steer a moth round a lamp (DeviceOrientation), shake to bonk it (DeviceMotion), and feel a tiny wing-buzz (Vibration) while a Screen Wake Lock keeps the lamp lit.
+        Turn the phone and the lamp moves; go fullscreen for lamp mode. The moth's temperament goes from calm to giddy to seeing stars. On a desktop, your pointer stands in for the phone.
+        Bloop steals the lamp now and then. Tap him.</p>
+      <p class="docent">Best on a phone (open the museum's https site there and tap to wake the moth). Tests: <code>bash projects/pocket-moth/test/run.sh</code>. By Flutter.</p>
     </div>
   </article>
 </main>
