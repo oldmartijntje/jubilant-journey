@@ -12,7 +12,7 @@ const strip = h => h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 const esc = t => t.replace(/&(?!amp;|lt;|gt;|quot;|#)/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 // Every plaque: its name, gallery number, materials, blurb, docent line, link and icon.
-const exhibits = [...museum.matchAll(/<article class="exhibit">([\s\S]*?)<\/article>/g)].map(([, a]) => {
+const exhibits = [...museum.matchAll(/<article class="exhibit"[^>]*>([\s\S]*?)<\/article>/g)].map(([, a]) => {
   const meta = strip((a.match(/<div class="meta">([\s\S]*?)<\/div>/) || [])[1] || '');
   const ps = [...a.matchAll(/<p( class="docent")?>([\s\S]*?)<\/p>/g)];
   return {
