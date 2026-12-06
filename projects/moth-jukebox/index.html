@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Moth Jukebox</title>
+<!-- og:start -->
+<meta name="description" content="The MIDI Forge records (Gallery CV), played by the Moth Synth (Gallery CXX): one 612-byte WebAssembly module, instantiated twelve times, singing in harmony on the audio thread, with a scrolling piano…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Sandbox Museum of Questionable Software">
+<meta property="og:title" content="The Moth Jukebox">
+<meta property="og:description" content="The MIDI Forge records (Gallery CV), played by the Moth Synth (Gallery CXX): one 612-byte WebAssembly module, instantiated twelve times, singing in harmony on the audio thread, with a scrolling piano…">
+<meta property="og:url" content="https://oldmartijntje.github.io/jubilant-journey/projects/moth-jukebox/">
+<meta property="og:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Moth Jukebox">
+<meta name="twitter:description" content="The MIDI Forge records (Gallery CV), played by the Moth Synth (Gallery CXX): one 612-byte WebAssembly module, instantiated twelve times, singing in harmony on the audio thread, with a scrolling piano…">
+<meta name="twitter:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta name="twitter:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="theme-color" content="#7a1f2b">
+<!-- og:end -->
+<meta name="description" content="A jukebox that plays Flutter's MIDI records through the Moth Synth's 612-byte WebAssembly voice, twelve moths at once, in an AudioWorklet. Plug in a MIDI keyboard to play the moth live, or drop your own .mid on it.">
+<meta name="theme-color" content="#14110d">
+<link rel="stylesheet" href="jukebox.css">
+<script type="module" src="jukebox.js"></script>
+</head>
+<body>
+<header class="marquee">
+  <p class="kicker">The Sandbox Museum of Questionable Software &middot; a moth exhibit</p>
+  <h1>The Moth Jukebox</h1>
+  <p class="sub">Flutter's MIDI records, played by Flutter's hand-assembled WebAssembly moth. Twelve moths, actually: one
+    tiny wasm module, instantiated twelve times, singing together on the audio thread. The drums are all the lamp bonk.</p>
+</header>
+
+<main>
+  <p id="notice" class="notice" hidden></p>
+
+  <section class="panel cabinet" aria-labelledby="records-h">
+    <div class="arch" aria-hidden="true"></div>
+    <h2 id="records-h">Pick a record</h2>
+    <div id="records" class="records" role="group" aria-label="Records"></div>
+    <p class="dropzone" id="dropzone">Or drop your own <code>.mid</code> on the jukebox, or
+      <label class="filepick">choose one<input type="file" id="file" accept=".mid,.midi,audio/midi,audio/x-midi"></label>.
+      It stays in your browser.</p>
+    <p id="needle" class="needle" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="deck-h">
+    <h2 id="deck-h">Now playing: <span id="now-title">nothing yet</span></h2>
+    <p id="now-info" class="small">Silence, the best-loved record of all. Nothing makes a sound until you press something.</p>
+    <div class="transport">
+      <button type="button" id="play" disabled>&#9654; Play</button>
+      <button type="button" id="stop" disabled>&#9632; Stop</button>
+      <button type="button" id="mute" aria-pressed="false">Mute <kbd>M</kbd></button>
+      <label class="knob">Tempo <input type="range" id="tempo" min="0.5" max="1.75" step="0.05" value="1"> <output id="tempo-out">100%</output></label>
+      <label class="knob">Volume <input type="range" id="volume" min="0" max="0.25" step="0.005" value="0.05"> <output id="volume-out">20%</output></label>
+    </div>
+    <div class="roll-wrap">
+      <canvas id="roll" width="960" height="300" aria-label="Piano roll: the notes scroll past the needle line as the record plays"></canvas>
+      <p class="roll-time"><span id="pos">0:00.0</span> / <span id="dur">0:00.0</span> &middot; <span id="marker" class="marker"></span></p>
+    </div>
+    <h3>Channels</h3>
+    <p class="small">Each instrument is sung by one of the four moth voices. Change the voice, or mute a channel.</p>
+    <div id="channels" class="channels"></div>
+    <p id="status" class="status" role="status" aria-live="polite">The jukebox is asleep.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="midi-h">
+    <h2 id="midi-h">Cables (Web MIDI)</h2>
+    <p class="small">Have a MIDI keyboard? It can play the moth live. Have a real synth? The jukebox can send the record to it
+      instead of (or as well as) the moths. The browser will ask first; the jukebox never asks for sysex.</p>
+    <div class="transport">
+      <button type="button" id="midi-connect">Plug in the MIDI cables</button>
+      <label class="knob">Live voice
+        <select id="live-voice"></select></label>
+      <label class="knob">Send the record to
+        <select id="midi-out" disabled><option value="">(the moths only)</option></select></label>
+    </div>
+    <p id="midi-status" class="small" role="status" aria-live="polite">No cables plugged in.</p>
+  </section>
+</main>
+<footer class="foot"><a href="../../">&larr; back to the museum</a> &middot; the voice is <a href="../moth-synth/">the Moth Synth</a>,
+  the records are from <a href="../midi-forge/README.md">the MIDI Forge</a></footer>
+</body>
+</html>

@@ -1,0 +1,2 @@
+# throwaway headless Chromium profiles from the browser tests
+test/.chromium-profile*/
