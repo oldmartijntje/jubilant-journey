@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Royal Banquet</title>
+<!-- og:start -->
+<meta name="description" content="Each guest's gossip is pinned to their chair with CSS anchor positioning and politely moves to the other side when the wall is in the way; Gerald's honking stops at the edge of his seat, by royal…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Sandbox Museum of Questionable Software">
+<meta property="og:title" content="The Royal Banquet">
+<meta property="og:description" content="Each guest's gossip is pinned to their chair with CSS anchor positioning and politely moves to the other side when the wall is in the way; Gerald's honking stops at the edge of his seat, by royal…">
+<meta property="og:url" content="https://oldmartijntje.github.io/jubilant-journey/projects/royal-banquet/">
+<meta property="og:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Royal Banquet">
+<meta name="twitter:description" content="Each guest's gossip is pinned to their chair with CSS anchor positioning and politely moves to the other side when the wall is in the way; Gerald's honking stops at the edge of his seat, by royal…">
+<meta name="twitter:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta name="twitter:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="theme-color" content="#7a1f2b">
+<!-- og:end -->
+<meta name="description" content="The Royal Banquet, hosted by Sir Bartholomew Wigglesworth III: a long table seen from above, built from modern CSS and no JavaScript at all. Gossip bubbles anchored to each chair, seats styled with @scope, a table that gasps with :has(), candles flickering on @property, day and night with light-dark(), and a menu of exclusive details.">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="banquet.css">
+</head>
+<body>
+
+<a class="skip" href="#hall">Proceed directly to the table</a>
+
+<header class="herald">
+  <p class="crest" aria-hidden="true">&#x2766; &#x2766; &#x2766;</p>
+  <p class="est">The Sandbox Museum of Questionable Software &middot; The Great Hall, east wing &middot; Dress: formal, or wings</p>
+  <h1>The Royal <span>Banquet</span></h1>
+  <p class="tagline">Hosted by Sir Bartholomew Wigglesworth III, who insists on the full name, and on the trifle</p>
+  <p class="intro">Ten guests, one long table, no soup. You are watching from the minstrels' gallery,
+    so you see the table <em>from above</em>. Hover over a guest, or Tab to their chair, and their
+    gossip will float up beside them. If there is no room on one side, the gossip politely moves to
+    the other. Nothing on this page is JavaScript; the Steward would not permit it at table.</p>
+</header>
+
+<main>
+
+<!-- ============================================================ the controls: plan and hour -->
+<section class="controls" aria-label="Arrangements">
+  <fieldset class="plan">
+    <legend>Seating plan</legend>
+    <label><input type="radio" name="plan" id="plan-protocol" value="protocol" checked> Royal protocol</label>
+    <label><input type="radio" name="plan" id="plan-feud" value="feud"> Keep Gerald and the Mayor apart</label>
+    <label><input type="radio" name="plan" id="plan-bloop" value="bloop"> Bloop at the head (an accident)</label>
+  </fieldset>
+  <fieldset class="hour">
+    <legend>The hour</legend>
+    <label><input type="radio" name="hour" id="hour-clock" value="clock" checked> As the palace clock says</label>
+    <label><input type="radio" name="hour" id="hour-day" value="day"> Luncheon (day)</label>
+    <label><input type="radio" name="hour" id="hour-night" value="night"> Candlelight (night)</label>
+  </fieldset>
+</section>
+
+<!-- ============================================================ the hall -->
+<section class="hall" id="hall" tabindex="-1" aria-labelledby="hall-h">
+  <h2 id="hall-h" class="visually-hidden">The table, from the minstrels' gallery</h2>
+
+  <!-- numerals painted on the floor; they line up with the chairs because the seating is a subgrid of the hall -->
+  <ol class="numerals" aria-hidden="true">
+    <li>West</li><li>I</li><li>II</li><li>III</li><li>IV</li><li>East</li>
+  </ol>
+
+  <div class="seating">
+    <div class="tablecloth" aria-hidden="true">
+      <span class="runner"></span>
+      <span class="candle"></span><span class="candle"></span><span class="candle"></span>
+      <span class="trifle-centrepiece"></span>
+    </div>
+
+    <p class="gasp" aria-live="polite"><span>The whole table gasps.</span></p>
+
+    <div class="seat seat--bartholomew">
+      <button class="chair" type="button" aria-describedby="say-bartholomew"><span class="sitter" aria-hidden="true">&#x1F98B;</span><span class="visually-hidden">Sir Bartholomew Wigglesworth III</span></button>
+      <div class="setting" aria-hidden="true"><span class="dish">trifle</span><span class="card">Sir Bartholomew Wigglesworth III</span></div>
+      <p class="bubble" id="say-bartholomew" role="tooltip"><b>Sir Bartholomew Wigglesworth III</b> (host): &ldquo;I am informed the Mayor has a ladle up his sleeve. I shall say nothing. <i>Nil admirari.</i>&rdquo;</p>
+    </div>
+
+    <div class="seat seat--gerald">
+      <button class="chair" type="button" aria-describedby="say-gerald"><span class="sitter" aria-hidden="true">&#x1FABF;</span><span class="visually-hidden">Gerald</span></button>
+      <div class="setting" aria-hidden="true"><span class="dish">bread</span><span class="card">Gerald</span></div>
+      <p class="bubble" id="say-gerald" role="tooltip"><b>Gerald</b>: &ldquo;HONK.&rdquo; <span class="aside">(The Royal Interpreter: &ldquo;The trifle has been looking at me.&rdquo;)</span></p>
+    </div>
+
+    <div class="seat seat--dusty">
+      <button class="chair" type="button" aria-describedby="say-dusty"><span class="sitter" aria-hidden="true">&#x1F98B;</span><span class="visually-hidden">Dusty</span></button>
+      <div class="setting" aria-hidden="true"><span class="dish">trifle</span><span class="card">Dusty</span></div>
+      <p class="bubble" id="say-dusty" role="tooltip"><b>Dusty</b> whispers that the Haberdashery's lost sock has been seen under this very table. Grey. Left foot.</p>
+    </div>
+
+    <div class="seat seat--bloop">
+      <button class="chair" type="button" aria-describedby="say-bloop"><span class="sitter" aria-hidden="true">&#x1F47E;</span><span class="visually-hidden">Bloop</span></button>
+      <div class="setting" aria-hidden="true"><span class="dish">; ; ;</span><span class="card">Bloop</span><span class="crumbs"></span></div>
+      <p class="bubble" id="say-bloop" role="tooltip"><b>Bloop</b> says nothing. Bloop is eating the semicolons. Bloop has also eaten a corner of the place card, and is looking at yours.</p>
+    </div>
+
+    <div class="seat seat--quireworth">
+      <button class="chair" type="button" aria-describedby="say-quireworth"><span class="sitter" aria-hidden="true">&#x1F9F5;</span><span class="visually-hidden">Mrs Quireworth</span></button>
+      <div class="setting" aria-hidden="true"><span class="dish">trifle</span><span class="card">Mrs Quireworth</span></div>
+      <p class="bubble" id="say-quireworth" role="tooltip"><b>Mrs Quireworth</b> notes that the tablecloth is Soup-Ban Beige, that the hem is crooked, and that she was not consulted.</p>
+    </div>
+
+    <div class="seat seat--mittens">
+      <button class="chair" type="button" aria-describedby="say-mittens"><span class="sitter" aria-hidden="true">&#x1F408;</span><span class="visually-hidden">Mayor Mittens</span></button>
+      <div class="setting" aria-hidden="true"><span class="dish">soup</span><span class="card">Mayor Mittens</span></div>
+      <p class="bubble" id="say-mittens" role="tooltip"><b>Mayor Mittens</b> wishes it known that he did not request soup, and that the ladle in his sleeve is purely ceremonial.</p>
+    </div>
+
+    <div class="seat seat--flutter">
+      <button class="chair" type="button" aria-describedby="say-flutter"><span class="sitter" aria-hidden="true">&#x1F98B;</span><span class="visually-hidden">Flutter</span></button>
+      <div class="setting" aria-hidden="true"><span class="dish">trifle</span><span class="card">Flutter</span></div>
+      <p class="bubble" id="say-flutter" role="tooltip"><b>Flutter</b> has heard the Jukebox will play at the after-party. Twelve wasm moths! Flutter is overjoyed, in four-four time.</p>
+    </div>
+
+    <div class="seat seat--archivist">
+      <button class="chair" type="button" aria-describedby="say-archivist"><span class="sitter" aria-hidden="true">&#x1F4DC;</span><span class="visually-hidden">The Archivist</span></button>
+      <div class="setting" aria-hidden="true"><span class="dish">trifle</span><span class="card">The Archivist</span></div>
+      <p class="bubble" id="say-archivist" role="tooltip"><b>The Archivist</b> has sealed tonight's seating plan in gzip, with a CRC. Bloop has already nibbled it. The seal is broken.</p>
+    </div>
+
+    <div class="seat seat--wick">
+      <button class="chair" type="button" aria-describedby="say-wick"><span class="sitter" aria-hidden="true">&#x1FA94;</span><span class="visually-hidden">Wick</span></button>
+      <div class="setting" aria-hidden="true"><span class="dish">oil</span><span class="card">Wick</span></div>
+      <p class="bubble" id="say-wick" role="tooltip"><b>Wick</b> is attending as a guest, and also as the lighting. Wick is very busy, and glowing politely.</p>
+    </div>
+
+    <div class="seat seat--violets">
+      <button class="chair" type="button" aria-describedby="say-violets"><span class="sitter" aria-hidden="true">&#x1F49C;</span><span class="visually-hidden">Her Serene Patience, the Lady of Violets</span></button>
+      <div class="setting" aria-hidden="true"><span class="dish">trifle</span><span class="card">Her Serene Patience</span></div>
+      <p class="bubble" id="say-violets" role="tooltip"><b>Her Serene Patience, the Lady of Violets</b> (guest of honour) has seen everything, is surprised by none of it, and would like seconds of trifle.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ the place-card ledger -->
+<section class="ledger-wrap" aria-labelledby="ledger-h">
+  <h2 id="ledger-h">The Steward's ledger</h2>
+  <ul class="ledger">
+    <li class="ledger-head" aria-hidden="true"><span>Guest</span><span>Station</span><span>Dietary note</span></li>
+    <li><span>Sir Bartholomew Wigglesworth III</span><span>Head of the table (west)</span><span>Trifle, in moderation; moderation, in trifle</span></li>
+    <li><span>Gerald</span><span>Gallery side, I</span><span>Bread. Will honk at anything else</span></li>
+    <li><span>Dusty</span><span>Gallery side, II</span><span>Trifle, a little dust on top</span></li>
+    <li><span>Bloop</span><span>Gallery side, III</span><span>Semicolons (exclusively); place cards (unofficially)</span></li>
+    <li><span>Mrs Quireworth</span><span>Gallery side, IV</span><span>Trifle, if the custard is properly hemmed</span></li>
+    <li><span>Mayor Mittens</span><span>Window side, I</span><span>NOT SOUP</span></li>
+    <li><span>Flutter</span><span>Window side, II</span><span>Trifle, and dancing</span></li>
+    <li><span>The Archivist</span><span>Window side, III</span><span>Trifle, compressed</span></li>
+    <li><span>Wick</span><span>Window side, IV</span><span>Lamp oil; no draughts</span></li>
+    <li><span>Her Serene Patience, the Lady of Violets</span><span>Head of the table (east), guest of honour</span><span>Seconds</span></li>
+  </ul>
+</section>
+
+<!-- ============================================================ the menu -->
+<section class="menu" aria-labelledby="menu-h">
+  <h2 id="menu-h">Bill of fare</h2>
+  <p class="menu-note">Three courses. Only one may be read at a time, by order of the Steward.</p>
+
+  <details name="course" class="course course--soup">
+    <summary><span class="numeral">I.</span> Soup <em>(banned)</em></summary>
+    <ul>
+      <li><span class="dish dish--menu">soup</span> By the Soup Ban, sealed in the Royal Archive, no soup shall be served.</li>
+      <li>The bowl is laid out of habit. It remains empty, and dignified.</li>
+      <li>The Mayor's ladle is to be checked at the cloakroom.</li>
+    </ul>
+  </details>
+
+  <details name="course" class="course course--semicolons">
+    <summary><span class="numeral">II.</span> Semicolons <em>(Bloop only)</em></summary>
+    <ul>
+      <li>A dish of fresh semicolons, lightly toasted&#x3B; served to Bloop alone.</li>
+      <li>Other guests may admire them from a distance of one comma.</li>
+      <li>Any semicolons found in the gossip afterwards are Bloop's leftovers.</li>
+    </ul>
+  </details>
+
+  <details name="course" class="course course--trifle">
+    <summary><span class="numeral">III.</span> Trifle</summary>
+    <ul>
+      <li>Sponge, then jelly, then custard, then cream, in that order, as the Royal Archive records.</li>
+      <li>A cherry for the guest of honour.</li>
+      <li>Gerald's portion is bread, arranged to look like trifle. Gerald is not fooled.</li>
+    </ul>
+  </details>
+</section>
+
+<!-- ============================================================ the toasts -->
+<section class="toasts" aria-labelledby="toasts-h">
+  <h2 id="toasts-h">Toasts</h2>
+  <figure class="toast">
+    <blockquote>
+      <h3>To our host, whose name is long and whose patience is longer</h3>
+      <p>May his trifle never wobble, may his gallery never leak, and may every guest who calls him &ldquo;Barty&rdquo; be seated beside the goose.</p>
+    </blockquote>
+    <figcaption>The Archivist, rising slightly</figcaption>
+  </figure>
+  <figure class="toast">
+    <blockquote>
+      <h3>HONK</h3>
+      <p>HONK HONK. HONK, honk honk HONK; HONK. (The Royal Interpreter declines to translate, on advice.)</p>
+    </blockquote>
+    <figcaption>Gerald, standing on the table</figcaption>
+  </figure>
+  <figure class="toast">
+    <blockquote>
+      <h3>To the Lady of Violets, who has seen it all</h3>
+      <p>Her portrait hangs in the gallery, her patience holds up the ceiling, and her plate is the only one Bloop has never dared to approach.</p>
+    </blockquote>
+    <figcaption>Sir Bartholomew Wigglesworth III, with a small bow</figcaption>
+  </figure>
+
+  <div class="your-toast" role="group" aria-labelledby="your-toast-h">
+    <h3 id="your-toast-h">Propose your own toast</h3>
+    <label for="toast-words">The box grows with your words. No one will read it but you; the Steward is discreet.</label>
+    <textarea id="toast-words" name="toast" placeholder="To the trifle&hellip;" maxlength="600"></textarea>
+    <p class="toast-hint">Raise your glass: the glass below fills while you write.</p>
+    <span class="glass" aria-hidden="true"></span>
+  </div>
+</section>
+
+</main>
+
+<!-- ============================================================ the footnote -->
+<footer class="footnote" aria-labelledby="fn-h">
+  <h2 id="fn-h">A footnote, from the Steward</h2>
+  <p>This banquet runs <strong>no JavaScript at all</strong>: no <code>&lt;script&gt;</code>, no
+    <code>on&hellip;=</code> attribute, no <code>.js</code> file. All of it is HTML and CSS. In an
+    older browser the dinner still goes ahead; the guests just do fewer tricks.</p>
+  <div class="fn-scroll" tabindex="0" role="region" aria-label="Features table">
+  <table>
+    <thead><tr><th scope="col">Feature</th><th scope="col">At this table</th><th scope="col">If your browser lacks it</th></tr></thead>
+    <tbody>
+      <tr><td>Anchor positioning: <code>anchor-name</code>, <code>position-anchor</code>, <code>position-area</code>, <code>anchor()</code>, <code>position-try-fallbacks</code>, <code>anchor-scope</code></td><td>Gossip bubbles and place settings sit beside each chair; a bubble with no room flips to the other side. Every chair has the same anchor name, kept apart by <code>anchor-scope</code></td><td><code>@supports not (anchor-name: --x)</code>: settings and gossip sit underneath the chair, in the normal flow</td></tr>
+      <tr><td><code>@scope</code>, with a lower boundary (<code>to (.bubble)</code>)</td><td>Gerald's seat honks in its own colours, Bloop's has crumbs and a nibbled card, the Mayor's soup is struck out, Wick glows. Nothing leaks into their gossip or the menu's soup bowl</td><td>The <code>@scope</code> blocks are skipped: everyone sits on a plain chair, and the soup is merely unpopular</td></tr>
+      <tr><td>Container style queries, <code>@container style(--row: 1)</code></td><td>Each seat knows which side of the table it is on, so its plate faces the table and its gossip faces away</td><td>Every plate faces down the page</td></tr>
+      <tr><td>CSS nesting</td><td>Most flourishes are nested inside their element's rule</td><td>Nested flourishes are skipped; the layout is written flat, so the table still stands</td></tr>
+      <tr><td><code>:has()</code></td><td>The whole table gasps when Bloop's seat is hovered or focused; the seating plan and the hour are chosen with radio buttons</td><td><code>@supports selector(:has(a))</code>: no gasp, and the controls are hidden; royal protocol and the palace clock apply</td></tr>
+      <tr><td>CSS grid and <code>subgrid</code></td><td>The seating plan (rearranged by the radios); the floor numerals and the ledger columns line up through <code>subgrid</code></td><td>The ledger rows align on their own; the numerals may drift a little</td></tr>
+      <tr><td><code>text-wrap: balance</code> and <code>pretty</code></td><td>Toast headings are balanced; toast bodies avoid lonely last words</td><td>Ordinary wrapping, and an occasional orphan</td></tr>
+      <tr><td><code>field-sizing: content</code></td><td>The toast box grows as you write</td><td><code>@supports not (field-sizing: content)</code>: a fixed box you can resize by its corner</td></tr>
+      <tr><td><code>@property</code></td><td>Typed <code>--flicker</code> and <code>--fill</code> properties, animated, for the candles and the glass</td><td>The candles stand still (the flames are still lit)</td></tr>
+      <tr><td><code>light-dark()</code> and <code>color-scheme</code></td><td>Luncheon by day or candlelight by night, following your system or the radio buttons</td><td><code>@supports (color: light-dark(...))</code>: older browsers get luncheon</td></tr>
+      <tr><td><code>@starting-style</code> and <code>transition-behavior: allow-discrete</code></td><td>Gossip fades in; the courses arrive one by one when a menu section opens</td><td>Things simply appear, without ceremony</td></tr>
+      <tr><td><code>&lt;details name="course"&gt;</code></td><td>The exclusive bill of fare</td><td>Several courses can be open at once. Unseemly, but edible</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p class="legend">For comparison, an unclaimed chair from the store room, with no seat to scope it:
+    <span class="chair chair--spare" aria-hidden="true"></span> It does not honk.</p>
+
+  <p class="small">Tried in headless Chromium, muted. Gallery of the Sandbox Museum of Questionable
+    Software; Sir Bartholomew Wigglesworth III, host; the Steward, everything else.</p>
+</footer>
+
+</body>
+</html>

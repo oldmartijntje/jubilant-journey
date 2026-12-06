@@ -1,0 +1,677 @@
+/* The Royal Banquet. Modern CSS, no JavaScript.
+   Laid by the Steward for Sir Bartholomew Wigglesworth III.
+
+   Arrangement of this stylesheet, as of a well-run table:
+     I.    registered properties (@property)
+     II.   the palette (light-dark(), with a luncheon fallback)
+     III.  the room (page furniture)
+     IV.   the hall: grid, subgrid, seats and the seating plans
+     V.    chairs, settings and gossip (anchor positioning, style queries)
+     VI.   the tablecloth and candles
+     VII.  each guest's seat (@scope)
+     VIII. the gasp (:has())
+     IX.   ledger, menu, toasts, footnote
+     X.    graceful degradation (@supports) and quiet motion
+   The essentials are written flat; flourishes are nested, so a browser that skips nesting
+   still sets the table. */
+
+/* ============================================================ I. registered properties */
+@property --flicker {           /* the candle flames: a typed number, so it can be animated */
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@property --fill {              /* the toast glass, filling */
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --gasp {              /* how scandalised the table is, from 0 to 1 */
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+/* ============================================================ II. the palette */
+:root {
+  color-scheme: light dark;
+  /* luncheon, for browsers without light-dark() */
+  --paper: #f7f1e3;
+  --ink: #2b1d14;
+  --muted: #6b5848;
+  --velvet: #7a1f2b;
+  --gilt: #9a7428;
+  --floor: #e8dbc0;
+  --floor-line: #dccdae;
+  --cloth: #fffaf0;
+  --cloth-weave: #f0e5cc;
+  --runner: #7a1f2b;
+  --chair: #8d2a37;
+  --chair-back: #5c1620;
+  --bubble: #ffffff;
+  --bubble-ink: #2b1d14;
+  --card: #fffdf7;
+  --plate: #ffffff;
+  --plate-rim: #c9b68a;
+  --glow: rgb(255 196 90 / 0.18);
+  --wax: #f4ecd8;
+}
+@supports (color: light-dark(red, red)) {
+  :root {
+    --paper: light-dark(#f7f1e3, #16111d);
+    --ink: light-dark(#2b1d14, #f0e7d5);
+    --muted: light-dark(#6b5848, #b9aa90);
+    --velvet: light-dark(#7a1f2b, #d0647a);
+    --gilt: light-dark(#9a7428, #e3bd62);
+    --floor: light-dark(#e8dbc0, #0e0a13);
+    --floor-line: light-dark(#dccdae, #1b1424);
+    --cloth: light-dark(#fffaf0, #2a2135);
+    --cloth-weave: light-dark(#f0e5cc, #352a44);
+    --runner: light-dark(#7a1f2b, #5a1622);
+    --chair: light-dark(#8d2a37, #6a1f2b);
+    --chair-back: light-dark(#5c1620, #3d0f18);
+    --bubble: light-dark(#ffffff, #2b2335);
+    --bubble-ink: light-dark(#2b1d14, #f0e7d5);
+    --card: light-dark(#fffdf7, #3a3046);
+    --plate: light-dark(#ffffff, #d9d2c4);
+    --plate-rim: light-dark(#c9b68a, #8f7b52);
+    --glow: light-dark(rgb(255 196 90 / 0.18), rgb(255 186 70 / 0.6));
+    --wax: light-dark(#f4ecd8, #e9dcc0);
+  }
+}
+/* The hour radios overrule the palace clock (the system setting). */
+:root:has(#hour-day:checked) { color-scheme: light; }
+:root:has(#hour-night:checked) { color-scheme: dark; }
+
+/* ============================================================ III. the room */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { background: var(--paper); }
+
+body {
+  margin: 0 auto;
+  max-inline-size: 72rem;
+  padding: 0 1rem 3rem;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1.0625rem/1.55 "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  transition: background-color 0.6s, color 0.6s;
+}
+
+h1, h2, h3 { line-height: 1.15; text-wrap: balance; }
+h2 {
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+  color: var(--velvet);
+  margin-block: 2.5rem 0.75rem;
+}
+code { font-size: 0.88em; }
+a { color: var(--velvet); }
+
+.skip {
+  position: absolute;
+  inset-inline-start: 1rem;
+  inset-block-start: -4rem;
+  background: var(--velvet);
+  color: var(--paper);
+  padding: 0.5rem 1rem;
+  z-index: 100;
+  &:focus { inset-block-start: 1rem; }
+}
+
+.visually-hidden {
+  position: absolute !important;
+  inline-size: 1px; block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.herald {
+  text-align: center;
+  padding-block: 2rem 0.5rem;
+  .crest { color: var(--gilt); letter-spacing: 1em; margin: 0; font-size: 1.3rem; }
+  .est { font-size: 0.8rem; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-block: 0.5rem; }
+  h1 {
+    font-size: clamp(2.4rem, 7vw, 4.6rem);
+    margin: 0.25rem 0;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    span { color: var(--velvet); font-style: italic; }
+  }
+  .tagline { font-style: italic; color: var(--muted); margin-block: 0.25rem 1rem; }
+  .intro { max-inline-size: 44rem; margin-inline: auto; text-align: start; text-wrap: pretty; }
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem 1.5rem;
+  margin-block: 1.5rem;
+  fieldset {
+    border: 1px solid var(--gilt);
+    border-radius: 0.5rem;
+    padding: 0.4rem 0.9rem 0.6rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    font-size: 0.92rem;
+  }
+  legend { font-variant: small-caps; letter-spacing: 0.05em; color: var(--velvet); padding-inline: 0.3rem; }
+  label { cursor: pointer; white-space: nowrap; }
+  input { accent-color: var(--velvet); }
+}
+
+/* ============================================================ IV. the hall */
+.hall {
+  position: relative;                 /* the containing block for every anchored bubble */
+  display: grid;
+  grid-template-columns:
+    [west] minmax(3.5rem, 7rem)
+    repeat(4, [seat] minmax(3rem, 1fr))
+    [east] minmax(3.5rem, 7rem);
+  padding: 8rem 0.25rem 8rem;
+  margin-inline: -0.25rem;
+  border-radius: 1rem;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 4rem, var(--floor-line) 4rem calc(4rem + 1px)),
+    repeating-linear-gradient(0deg, transparent 0 4rem, var(--floor-line) 4rem calc(4rem + 1px)),
+    var(--floor);
+  transition: background-color 0.6s;
+  &:focus { outline: none; }
+}
+
+.numerals {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;    /* the numerals share the hall's columns, so they sit above the chairs */
+  list-style: none;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  font-variant: small-caps;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  text-align: center;
+}
+
+.seating {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;    /* ...and so do the seats */
+  grid-template-rows: 4.75rem 12rem 4.75rem;
+}
+
+/* Every seat says where it is with two numbers; the plans below change the numbers. */
+.seat {
+  grid-column: var(--col);
+  grid-row: var(--row);
+  display: grid;
+  place-items: center;
+  anchor-scope: --chair;             /* each seat's chair is "--chair" to its own setting and gossip only */
+}
+.seat--bartholomew { --col: 1; --row: 2; }
+.seat--gerald      { --col: 2; --row: 1; }
+.seat--dusty       { --col: 3; --row: 1; }
+.seat--bloop       { --col: 4; --row: 1; }
+.seat--quireworth  { --col: 5; --row: 1; }
+.seat--mittens     { --col: 2; --row: 3; }
+.seat--flutter     { --col: 3; --row: 3; }
+.seat--archivist   { --col: 4; --row: 3; }
+.seat--wick        { --col: 5; --row: 3; }
+.seat--violets     { --col: 6; --row: 2; }
+
+/* The seating plans: chosen with radios, read with :has(). */
+body:has(#plan-feud:checked) {
+  .seat--gerald     { --col: 5; }     /* as far from the Mayor as the gallery side allows */
+  .seat--quireworth { --col: 2; }     /* Mrs Quireworth volunteers; she has opinions about cats */
+}
+body:has(#plan-bloop:checked) {
+  .seat--bloop       { --col: 1; --row: 2; }
+  .seat--bartholomew { --col: 4; --row: 1; }   /* the host takes it with dignity */
+}
+
+/* ============================================================ V. chairs, settings and gossip */
+.chair {
+  --size: clamp(2.6rem, 6.5vw, 3.5rem);
+  anchor-name: --chair;
+  position: relative;
+  inline-size: var(--size);
+  block-size: var(--size);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: solid var(--chair-back);
+  border-width: 0.6rem 0.2rem 0.2rem;           /* the back of the chair; turned by the style queries below */
+  border-radius: 0.6rem;
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--chair) 70%, white) 0 30%, var(--chair) 70%);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  box-shadow: 0 0.2rem 0.4rem rgb(0 0 0 / 0.25);
+  transition: translate 0.25s, rotate 0.25s, box-shadow 0.3s;
+  &:focus-visible { outline: 3px solid var(--gilt); outline-offset: 3px; }
+  .sitter { font-size: calc(var(--size) * 0.5); line-height: 1; }
+}
+
+.setting, .bubble {
+  position: absolute;
+  position-anchor: --chair;
+}
+
+/* A place setting: a plate and a place card, on the table side of the chair. */
+.setting {
+  position-area: bottom;
+  inline-size: clamp(3.4rem, 12vw, 6.5rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding-block: 0.35rem;
+  pointer-events: none;
+  z-index: 2;
+}
+.dish {
+  display: grid;
+  place-items: center;
+  inline-size: 2.6rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--plate) 0 52%, var(--plate-rim) 53% 58%, var(--plate) 59% 100%);
+  box-shadow: 0 0.1rem 0.25rem rgb(0 0 0 / 0.2);
+  color: #6b5848;
+  font-size: 0.6rem;
+  font-style: italic;
+}
+.card {
+  max-inline-size: 100%;
+  background: var(--card);
+  border: 1px solid var(--plate-rim);
+  border-radius: 2px;
+  padding: 0.05rem 0.35rem;
+  font-size: 0.6rem;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+  box-shadow: 0 0.1rem 0 var(--plate-rim);
+}
+.crumbs { display: none; }
+
+/* The gossip: anchored above-and-right of the chair; if that will not fit, it tries the other side,
+   then below, then below on the other side. */
+.bubble {
+  position-area: top span-right;
+  position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+  inline-size: min(14rem, 68vw);
+  margin: 0.4rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.9rem;
+  background: var(--bubble);
+  color: var(--bubble-ink);
+  border: 2px solid var(--gilt);
+  box-shadow: 0 0.4rem 1.2rem rgb(0 0 0 / 0.25);
+  font-size: 0.88rem;
+  line-height: 1.4;
+  text-wrap: pretty;
+  z-index: 10;
+  display: none;
+  opacity: 0;
+  transition: opacity 0.25s, translate 0.25s, display 0.25s allow-discrete;
+  b { color: var(--velvet); }
+  .aside { font-style: italic; color: var(--muted); }
+}
+.seat:is(:hover, :focus-within) .bubble {
+  display: block;
+  opacity: 1;
+  @starting-style { opacity: 0; translate: 0 0.5rem; }
+}
+
+/* Each seat knows its side of the table (container style queries on --row and --col). */
+@container style(--row: 3) {
+  .chair { border-width: 0.2rem 0.2rem 0.6rem; }
+  .setting { position-area: top; flex-direction: column-reverse; }
+  .bubble { position-area: bottom span-right; }
+}
+@container style(--row: 2) {
+  .chair { border-width: 0.2rem 0.2rem 0.2rem 0.6rem; }
+  .setting { position-area: right; inline-size: auto; flex-direction: row; gap: 0.3rem; padding-inline: 0.35rem; }
+  .setting .card { max-inline-size: 4.5rem; }
+  .bubble { position-area: right span-all; }   /* gossip flows east... unless the east wall is in the way */
+}
+@container style(--col: 6) {
+  .chair { border-width: 0.2rem 0.6rem 0.2rem 0.2rem; }
+  .setting { position-area: left; flex-direction: row-reverse; }
+}
+
+/* ============================================================ VI. the tablecloth and candles */
+.tablecloth {
+  anchor-name: --tablecloth;
+  grid-column: 2 / -2;
+  grid-row: 2;
+  position: relative;
+  border-radius: 0.6rem;
+  background:
+    repeating-linear-gradient(45deg, transparent 0 0.7rem, var(--cloth-weave) 0.7rem 0.8rem),
+    repeating-linear-gradient(-45deg, transparent 0 0.7rem, var(--cloth-weave) 0.7rem 0.8rem),
+    var(--cloth);
+  border: 0.35rem solid color-mix(in srgb, var(--cloth) 80%, var(--gilt));
+  box-shadow: 0 0.6rem 1.4rem rgb(0 0 0 / 0.25), inset 0 0 0 0.25rem var(--cloth);
+  transition: rotate 0.3s, scale 0.3s, background-color 0.6s;
+}
+.runner {
+  position: absolute;
+  inset: calc(50% - 1.1rem) 6% auto;
+  block-size: 2.2rem;
+  background: repeating-linear-gradient(90deg, var(--runner) 0 1.6rem, color-mix(in srgb, var(--runner) 80%, var(--gilt)) 1.6rem 1.8rem);
+  border-block: 2px solid var(--gilt);
+}
+.candle {
+  --flicker: 1;
+  position: absolute;
+  inset-block-start: calc(50% - 0.55rem);
+  inline-size: 1.1rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--wax) 0 55%, #c9a24a 56% 70%, #8f6d22 71%);
+  animation: flicker 1.9s ease-in-out infinite alternate;
+  &:nth-of-type(2) { inset-inline-start: 18%; animation-duration: 1.3s; }
+  &:nth-of-type(3) { inset-inline-start: 50%; animation-duration: 2.3s; animation-delay: -0.7s; }
+  &:nth-of-type(4) { inset-inline-start: 78%; animation-duration: 1.7s; animation-delay: -0.3s; }
+  /* the flame, seen from above, and its light on the cloth */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0.2rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff7d0 0 25%, #ffc43a 45%, #ff7a1a 75%, transparent 76%);
+    scale: var(--flicker);
+    rotate: calc((var(--flicker) - 1) * 40deg);
+    box-shadow: 0 0 calc(var(--flicker) * (1.2rem + var(--gasp) * 1rem)) calc(var(--flicker) * 0.6rem) var(--glow);
+  }
+}
+@keyframes flicker {
+  0%   { --flicker: 1; }
+  30%  { --flicker: 0.82; }
+  55%  { --flicker: 1.12; }
+  80%  { --flicker: 0.9; }
+  100% { --flicker: 1.05; }
+}
+.trifle-centrepiece {
+  position: absolute;
+  inset-block-start: calc(50% - 1rem);
+  inset-inline-start: calc(34% - 1rem);
+  inline-size: 2rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #d9233b 0 12%, #fffaf0 13% 35%, #f3d16b 36% 55%, #c2364c 56% 75%, #e9c899 76% 88%, #b8a88a 89%);
+  box-shadow: 0 0.15rem 0.4rem rgb(0 0 0 / 0.3);
+}
+
+/* ============================================================ VII. each guest's seat (@scope) */
+/* Gerald honks in his own colours. The lower boundary keeps the honking out of his gossip. */
+@scope (.seat--gerald) to (.bubble) {
+  .chair {
+    background: repeating-linear-gradient(45deg, #f39a1e 0 0.4rem, #fffdf5 0.4rem 0.8rem);
+    border-color: #c76100;
+    &::after {
+      content: "HONK";
+      position: absolute;
+      inset-block-start: -1.3rem;
+      inset-inline-end: -1.4rem;
+      rotate: 12deg;
+      padding: 0 0.25rem;
+      background: #f39a1e;
+      color: #1d1208;
+      font: 900 0.6rem/1.4 system-ui, sans-serif;
+      letter-spacing: 0.08em;
+      border-radius: 0.2rem;
+    }
+  }
+  b, .card { color: #c76100; }
+  .card { background: #fff3df; border-color: #f39a1e; font-weight: 800; text-transform: uppercase; }
+  .dish { color: #c76100; }
+}
+
+/* Bloop: crumbs, and a nibbled place card. */
+@scope (.seat--bloop) to (.bubble) {
+  .chair { background: radial-gradient(circle at 50% 45%, #9be36b 0 30%, #3f8f2f 70%); border-color: #24581b; }
+  .dish { font-weight: 900; font-style: normal; font-size: 0.75rem; color: #24581b; letter-spacing: -0.05em; }
+  .card { clip-path: polygon(0 0, 78% 0, 84% 22%, 92% 8%, 100% 30%, 100% 100%, 0 100%); }
+  .crumbs {
+    display: block;
+    position: absolute;
+    inset: -0.5rem -1rem;
+    z-index: -1;
+    background:
+      radial-gradient(circle at 12% 30%, #c9a46a 0 2px, transparent 3px),
+      radial-gradient(circle at 80% 20%, #b48a4e 0 2px, transparent 3px),
+      radial-gradient(circle at 30% 85%, #c9a46a 0 1.5px, transparent 2.5px),
+      radial-gradient(circle at 90% 70%, #b48a4e 0 2.5px, transparent 3.5px),
+      radial-gradient(circle at 55% 95%, #c9a46a 0 1.5px, transparent 2.5px),
+      radial-gradient(circle at 5% 65%, #2b1d14 0 1px, transparent 2px),
+      radial-gradient(circle at 68% 50%, #2b1d14 0 1px, transparent 2px);
+  }
+}
+
+/* Mayor Mittens: the soup is struck out. (The menu's soup bowl, outside his seat, is not.) */
+@scope (.seat--mittens) {
+  .chair { background: radial-gradient(circle at 50% 45%, #f2f2f2 0 30%, #5d5d66 70%); border-color: #2e2e35; }
+  .dish {
+    text-decoration: line-through 3px #b3122a;
+    color: #b3122a;
+    font-style: normal;
+    font-weight: 700;
+    background:
+      linear-gradient(45deg, transparent calc(50% - 1.5px), #b3122a calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px)),
+      radial-gradient(circle, var(--plate) 0 52%, var(--plate-rim) 53% 58%, var(--plate) 59% 100%);
+  }
+  .card::after { content: " (no soup)"; color: #b3122a; }
+}
+
+/* Wick glows, being the lighting. */
+@scope (.seat--wick) {
+  .chair {
+    background: radial-gradient(circle at 50% 45%, #fff3b0 0 25%, #f0a92a 70%);
+    border-color: #8a5a10;
+    box-shadow: 0 0 1.2rem 0.4rem var(--glow), 0 0 0.3rem #ffd36a;
+  }
+}
+
+/* The host and the guest of honour. */
+@scope (.seat--bartholomew) to (.bubble) {
+  .chair { border-color: var(--gilt); background: radial-gradient(circle at 50% 45%, #d4a64a 0 25%, var(--velvet) 72%); }
+  .card { font-style: italic; border-color: var(--gilt); }
+}
+@scope (.seat--violets) to (.bubble) {
+  .chair { border-color: #3c1f5c; background: radial-gradient(circle at 50% 45%, #e2c8ff 0 28%, #6a3c99 72%); }
+  .card { color: #5b2d8a; border-color: #8e5cc2; font-style: italic; }
+  .dish::after { content: ""; inline-size: 0.5rem; aspect-ratio: 1; border-radius: 50%; background: #d9233b; translate: 0.6rem -0.55rem; grid-area: 1 / 1; }
+  .dish { grid-template-areas: "x"; }
+}
+
+/* ============================================================ VIII. the gasp */
+.gasp {
+  /* anchored to the tablecloth itself with anchor(): it stretches across the cloth, over its middle */
+  position: absolute;
+  position-anchor: --tablecloth;
+  left: anchor(left);
+  right: anchor(right);
+  top: anchor(top);
+  margin: 0.4rem 0 0;
+  text-align: center;
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0;
+  scale: 0.6;
+  transition: opacity 0.2s, scale 0.25s;
+  span {
+    display: inline-block;
+    background: var(--velvet);
+    color: #fff8ea;
+    padding: 0.15rem 0.8rem;
+    border-radius: 1rem;
+    font-style: italic;
+    font-size: 0.85rem;
+  }
+}
+@supports selector(:has(a)) {
+  .seating:has(.seat--bloop:is(:hover, :focus-within)) {
+    --gasp: 1;
+    .tablecloth { rotate: -1.2deg; scale: 1.015; }
+    .gasp { opacity: 1; scale: 1; }
+    .seat:not(.seat--bloop, .seat--violets) .chair { rotate: -8deg; translate: 0 -0.2rem; }   /* Her Serene Patience does not gasp */
+  }
+}
+.seating { transition: --gasp 0.4s; }
+
+/* ============================================================ IX. ledger, menu, toasts, footnote */
+.ledger {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.4fr);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.92rem;
+  li {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;   /* every row shares the ledger's columns */
+    gap: 1rem;
+    padding: 0.35rem 0.5rem;
+    border-block-end: 1px dotted var(--plate-rim);
+    &:nth-child(even) { background: color-mix(in srgb, var(--paper) 85%, var(--gilt)); }
+  }
+  .ledger-head { font-variant: small-caps; letter-spacing: 0.06em; color: var(--velvet); border-block-end: 2px solid var(--gilt); }
+  li > span:first-child { font-weight: 600; }
+}
+
+.menu {
+  max-inline-size: 44rem;
+  .menu-note { color: var(--muted); font-style: italic; margin-block-start: 0; }
+}
+.course {
+  border: 1px solid var(--gilt);
+  border-radius: 0.5rem;
+  margin-block: 0.5rem;
+  background: color-mix(in srgb, var(--paper) 92%, var(--gilt));
+  summary {
+    cursor: pointer;
+    padding: 0.5rem 0.9rem;
+    font-size: 1.15rem;
+    .numeral { color: var(--gilt); display: inline-block; min-inline-size: 2.2rem; }
+    em { color: var(--muted); font-size: 0.9em; }
+  }
+  ul { margin: 0; padding: 0 1rem 0.75rem 3.2rem; }
+  li { margin-block: 0.3rem; text-wrap: pretty; }
+}
+/* The courses arrive one by one. */
+.course[open] li {
+  transition: opacity 0.45s, translate 0.45s;
+  @starting-style { opacity: 0; translate: 1.5rem 0; }
+  &:nth-child(2) { transition-delay: 0.15s; }
+  &:nth-child(3) { transition-delay: 0.3s; }
+}
+.dish--menu {
+  display: inline-grid;
+  vertical-align: middle;
+  inline-size: 2rem;
+  margin-inline-end: 0.4rem;
+  font-size: 0.5rem;
+  opacity: 0.8;
+}
+
+.toasts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  h2 { grid-column: 1 / -1; }
+}
+.toast {
+  margin: 0;
+  padding: 1rem 1.2rem;
+  border-radius: 0.6rem;
+  background: color-mix(in srgb, var(--paper) 90%, var(--velvet));
+  border-inline-start: 4px solid var(--velvet);
+  blockquote { margin: 0; }
+  h3 { font-size: 1.15rem; margin: 0 0 0.4rem; text-wrap: balance; color: var(--velvet); }
+  p { margin: 0; text-wrap: pretty; }
+  figcaption { margin-block-start: 0.6rem; font-size: 0.85rem; color: var(--muted); font-style: italic; &::before { content: "\2014\00a0"; } }
+}
+.your-toast {
+  grid-column: 1 / -1;
+  display: grid;
+  justify-items: start;
+  gap: 0.4rem;
+  position: relative;
+  padding: 1rem 1.2rem;
+  border: 1px dashed var(--gilt);
+  border-radius: 0.6rem;
+  h3 { margin: 0; color: var(--velvet); }
+  label { font-size: 0.9rem; color: var(--muted); text-wrap: pretty; }
+  textarea {
+    field-sizing: content;            /* the box grows with the toast */
+    min-inline-size: min(18rem, 100%);
+    max-inline-size: 100%;
+    min-block-size: 2lh;
+    padding: 0.5rem 0.7rem;
+    font: inherit;
+    font-style: italic;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--gilt);
+    border-radius: 0.4rem;
+    resize: none;
+    &:focus-visible { outline: 3px solid var(--gilt); outline-offset: 2px; }
+  }
+  .toast-hint { margin: 0; font-size: 0.8rem; color: var(--muted); }
+  .glass {
+    inline-size: 1.6rem;
+    block-size: 2.6rem;
+    border: 2px solid var(--gilt);
+    border-block-start: none;
+    border-radius: 0 0 0.8rem 0.8rem;
+    background: linear-gradient(to top, #b3122a calc(var(--fill) * 100%), transparent calc(var(--fill) * 100%));
+    transition: --fill 1.2s ease-out;
+  }
+  &:has(textarea:not(:placeholder-shown)) .glass { --fill: 0.85; }
+}
+
+.footnote {
+  margin-block-start: 3rem;
+  padding-block-start: 1rem;
+  border-block-start: 2px solid var(--gilt);
+  font-size: 0.9rem;
+  h2 { margin-block-start: 0.5rem; }
+  .fn-scroll { overflow-x: auto; }
+  table { border-collapse: collapse; inline-size: 100%; min-inline-size: 36rem; }
+  th, td { text-align: start; vertical-align: top; padding: 0.4rem 0.6rem; border-block-end: 1px solid var(--floor-line); text-wrap: pretty; }
+  th { color: var(--velvet); font-variant: small-caps; letter-spacing: 0.05em; }
+  .small { font-size: 0.8rem; color: var(--muted); }
+  .legend { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; }
+  .chair--spare { --size: 2.2rem; cursor: default; }
+}
+
+/* ============================================================ X. graceful degradation, quiet motion */
+/* No anchor positioning: the settings and gossip sit under the chair in the ordinary flow. */
+@supports not (anchor-name: --x) {
+  .seating { grid-template-rows: auto auto auto; }
+  .seat { gap: 0.25rem; padding-block: 0.5rem; }
+  .setting, .bubble, .gasp { position: static; }
+  .bubble { inline-size: auto; margin: 0; font-size: 0.75rem; }
+  .gasp { grid-column: 2 / -2; grid-row: 2; align-self: start; }
+  .tablecloth { min-block-size: 8rem; }
+}
+/* No :has(): the radios could not do anything, so they are not offered. */
+@supports not selector(:has(a)) {
+  .controls { display: none; }
+}
+/* No field-sizing: a fixed box, resizable by its corner. */
+@supports not (field-sizing: content) {
+  .your-toast textarea { inline-size: 100%; min-block-size: 5lh; resize: vertical; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; transition-delay: 0s !important; }
+  .candle { animation: none; }
+}

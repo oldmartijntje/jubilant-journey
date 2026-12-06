@@ -1,0 +1,3 @@
+# the Steward's throwaway browser profiles and screenshots (headless chromium, test runs only)
+test/.profile*/
+test/.shots/
