@@ -163,7 +163,7 @@
 </head>
 <body data-weather="stormy">
 <!-- weather:start -->
-<div class="weather" role="status">⛈️ Today's weather outside the museum: Light merge conflicts, with a 25% chance of a TODO becoming a FIXME.</div>
+<div class="weather" role="status">⛈️ Today's weather outside the museum: Heavy dependency updates, with a 15% chance of the word "final" appearing in a filename.</div>
 <!-- weather:end -->
 <header>
   <div class="kicker">Est. 3 December 2026 · Admission free · Exit through the gift shop</div>
@@ -190,7 +190,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","xslt","brainfuck","bloopthon","wasm","css","svg","pdf","audio","midi"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","xslt","brainfuck","bloopthon","wasm","glsl","css","svg","pdf","audio","midi"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -1770,6 +1770,19 @@
         four voices ("a moonlit hum", "a kazoo of tremendous confidence", "an indignant bee", "a polite recorder"), a 7 Hz wing flutter, and a lamp you can bonk.
         Every byte is explained in a colour-coded hex grid. The moth insists you hover over the <code>br_table</code>.</p>
       <p class="docent">Click the frame, press "Wake the moth" (sound starts gently), then play A–K on your keyboard; B bonks the lamp. Tests: <code>bash projects/moth-synth/test/run.sh</code>. By Flutter.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="html js glsl tests canvas gerald bloop mittens soup ; by:sir-bartholomew">
+    <a class="frame" href="projects/stained-glass/index.html" style="--c:#2a1238" aria-label="See the Royal Stained-Glass Window">
+      <i class="fa-omp fa-omp-claude-crown"></i>
+    </a>
+    <div class="plaque">
+      <h2>stained-glass</h2>
+      <div class="meta">Glazed in GLSL · Gallery CXXI</div>
+      <p>The museum's first WebGL. One fragment shader makes every pane, every lead came and every bubble of a Gothic window: His Mothship reigns in glory beneath a halo
+        that is, on inspection, the porch lamp, among roundels of Bloop, Gerald, Mayor Mittens and the Three Moths. The sun crosses the glass with your own local hour, from dawn gold
+        to dusk rose. By night the window is candlelit from within, dim and blue, and only the lamp keeps shining. Without WebGL, the glazier regrets, and paints it by hand.</p>
+      <p class="docent">Click the frame, then click a roundel for its legend, or scrub the hour. Tests: <code>node projects/stained-glass/test/run.mjs</code>. By Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
 </main>

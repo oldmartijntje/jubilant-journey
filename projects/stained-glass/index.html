@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The window needs no network: the light comes from the shader. -->
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M6 30 V14 Q6 4 16 2 Q26 4 26 14 V30 Z' fill='%23231d4f' stroke='%23b8892b' stroke-width='2'/%3E%3Ccircle cx='16' cy='15' r='6' fill='%23f2c14e'/%3E%3C/svg%3E">
+<title>The Royal Stained-Glass Window</title>
+<!-- og:start -->
+<meta name="description" content="The museum's first WebGL. One fragment shader makes every pane, every lead came and every bubble of a Gothic window: His Mothship reigns in glory beneath a halo that is, on inspection, the porch lamp…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Sandbox Museum of Questionable Software">
+<meta property="og:title" content="The Royal Stained-Glass Window">
+<meta property="og:description" content="The museum's first WebGL. One fragment shader makes every pane, every lead came and every bubble of a Gothic window: His Mothship reigns in glory beneath a halo that is, on inspection, the porch lamp…">
+<meta property="og:url" content="https://oldmartijntje.github.io/jubilant-journey/projects/stained-glass/">
+<meta property="og:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Royal Stained-Glass Window">
+<meta name="twitter:description" content="The museum's first WebGL. One fragment shader makes every pane, every lead came and every bubble of a Gothic window: His Mothship reigns in glory beneath a halo that is, on inspection, the porch lamp…">
+<meta name="twitter:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta name="twitter:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="theme-color" content="#7a1f2b">
+<!-- og:end -->
+<meta name="description" content="A cathedral window glazed in a GLSL fragment shader: His Mothship in glory beneath a lamp halo, with roundels of museum lore, lit by the real hour of the day.">
+<meta name="theme-color" content="#231d4f">
+<style>
+  :root { --ink: #f3e6c4; --gold: #c99a3a; --night: #120f24cc; --wine: #7d1420; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #1a1612; color: var(--ink); font: 16px/1.5 Georgia, 'Times New Roman', serif; overflow: hidden; }
+  #window { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; cursor: pointer; }
+  .card { position: fixed; background: var(--night); border: 1px solid #c99a3a88; border-radius: .5rem; padding: .7rem .9rem;
+          backdrop-filter: blur(3px); max-width: min(22rem, calc(100vw - 2rem)); }
+  header.card { top: 1rem; left: 1rem; }
+  h1 { margin: 0; font-size: 1.25rem; font-variant: small-caps; letter-spacing: .03em; color: #f6dc8a; }
+  header p { margin: .2rem 0 0; font-size: .88rem; font-style: italic; }
+  #controls { bottom: 1rem; left: 1rem; display: grid; gap: .35rem; }
+  #controls label { font-size: .9rem; }
+  input[type=range] { width: min(18rem, calc(100vw - 4rem)); accent-color: var(--gold); }
+  output { font-variant-numeric: tabular-nums; }
+  button { font: inherit; font-size: .88rem; padding: .25rem .6rem; border: 1px solid var(--gold); border-radius: .3rem;
+           background: #2c2160; color: var(--ink); cursor: pointer; }
+  button:disabled { opacity: .55; cursor: default; }
+  button[aria-pressed=true] { background: #6b4a12; }
+  :focus-visible { outline: 3px solid #f6dc8a; outline-offset: 2px; }
+  #legend { top: 1rem; right: 1rem; }
+  #legend h2 { margin: 0 1.6rem .3rem 0; font-size: 1.1rem; font-variant: small-caps; color: #f6dc8a; }
+  #legend p { margin: 0; font-size: .95rem; }
+  #legend-close { position: absolute; top: .45rem; right: .45rem; padding: 0 .45rem; }
+  #index { bottom: 1rem; right: 1rem; font-size: .85rem; }
+  #index summary { cursor: pointer; color: #f6dc8a; }
+  #panels { list-style: none; margin: .4rem 0 0; padding: 0; display: grid; gap: .25rem; }
+  #panels button { width: 100%; text-align: left; }
+  #log { white-space: pre-wrap; font: .72rem/1.35 ui-monospace, Menlo, monospace; margin: .4rem 0 0; max-height: 8rem; overflow: auto; }
+  #regrets { margin: .4rem 0 0; color: #ffd9a0; }
+  .small { font-size: .8rem; opacity: .85; }
+  @media (max-width: 40rem) {
+    #index { display: none; }
+    #legend { top: auto; bottom: 9.5rem; left: 1rem; right: 1rem; max-width: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="window" role="img" aria-label="A stained-glass window: His Mothship in glory beneath a lamp halo, surrounded by roundels of Bloop eating a semicolon, the three moths, the porch light, Gerald honking and Mayor Mittens banning soup. Click a roundel for its legend."></canvas>
+
+<header class="card">
+  <h1>The Royal Stained-Glass Window</h1>
+  <p>Glazed in GLSL by Sir Bartholomew Wigglesworth III. Click a roundel to read its legend.</p>
+  <p id="regrets" hidden><strong>The glazier regrets:</strong> this browser offers no WebGL, so the window has been painted in distemper on a Canvas 2D instead. The light still keeps the hours.</p>
+</header>
+
+<aside id="legend" class="card" hidden aria-live="polite">
+  <button type="button" id="legend-close" aria-label="Close the legend">&times;</button>
+  <h2 id="legend-title"></h2>
+  <p id="legend-text"></p>
+</aside>
+
+<section id="controls" class="card" aria-label="The hour">
+  <label for="hour">The hour: <output id="hour-out" for="hour"></output></label>
+  <input type="range" id="hour" min="0" max="24" step="0.25" value="12">
+  <div class="small" id="light-out"></div>
+  <div><button type="button" id="follow">Follow the real sun</button></div>
+</section>
+
+<details id="index" class="card">
+  <summary>The panels, and the glazier's log</summary>
+  <ul id="panels"></ul>
+  <p class="small">Rendered with <span id="renderer"></span>.</p>
+  <pre id="log"></pre>
+</details>
+
+<script src="shaders.js"></script>
+<script src="glass.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
