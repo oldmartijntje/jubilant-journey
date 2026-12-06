@@ -53,6 +53,18 @@
   .card { background: rgba(255,255,255,.06); border-left: 3px solid #f2c96a; padding: 10px 14px; border-radius: 0 6px 6px 0; }
   .card b { color: #f2c96a; }
   .notice { margin-top: 30px; font-size: .85rem; opacity: .8; text-align: center; font-style: italic; }
+  .patrons { margin-top: 56px; }
+  .patrons h2 { text-align: center; font-weight: normal; letter-spacing: .18em; text-transform: uppercase; font-size: 1.15rem; margin: 0; }
+  .patrons .sub { margin-bottom: 26px; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 28px; align-items: start; }
+  .row .frame { padding: 16px; }
+  .row .frame::before { inset: 7px; }
+  .row .canvas { min-height: 200px; }
+  .easel { padding: 30px 14px; text-align: center; font-style: italic; color: #d8c8a8; font-size: .9rem; }
+  .row .label { margin-top: 14px; font-size: .86rem; padding: 12px 14px; }
+  .row .label h3 { margin: 0; font-size: 1rem; }
+  .row .label .meta { margin: 2px 0 6px; }
+  .row .label p { margin: 6px 0 0; }
   footer { text-align: center; margin-top: 24px; font-size: .9rem; }
   a { color: #f2c96a; }
 </style>
@@ -60,7 +72,7 @@
 <body>
 <main>
   <h1>The Portrait Hall</h1>
-  <div class="sub">One painting, one velvet rope, one very proud curator.</div>
+  <div class="sub">One painting, one velvet rope, one very proud curator. And, on the curator's machine, a gallery of paintings after it.</div>
 
   <div class="wall">
     <div>
@@ -93,6 +105,33 @@
     </div>
   </div>
 
+  <section class="patrons" id="patrons" aria-labelledby="patrons-title">
+    <h2 id="patrons-title">The Patron's Gallery</h2>
+    <div class="sub">Mom said the moths were adorable, and asked if every moth could paint a painting inspired by hers. They could. They did.</div>
+    <div class="row">
+      <figure class="work" style="margin:0">
+        <div class="frame"><div class="canvas"><img src="temp/inspired/wick-lanternlight.svg" alt="Wick's painting: the Lady with mint-green hair, purple horns and violets, lit warm from one side by a small lantern, with three tiny moths circling her horns, one in a top hat."></div></div>
+        <figcaption class="label"><h3>The Lady, by Lanternlight</h3><div class="meta">Wick · hand-drawn SVG</div>
+          <p>Painted the only way a wick knows how: lit from one side, warm, with moths drawn to the light. The expression was kept exactly as patient as the original.</p></figcaption>
+      </figure>
+      <figure class="work" style="margin:0">
+        <div class="frame"><div class="canvas"><img src="temp/inspired/sir-bartholomew.png" alt="Sir Bartholomew's court portrait: the Lady crowned in violets in a gilt frame, with her own coat of arms, a banner reading NIL ADMIRARI, and a tiny moth bowing in a top hat in the corner."></div></div>
+        <figcaption class="label"><h3>Her Serene Patience, the Lady of Violets</h3><div class="meta">Sir Bartholomew Wigglesworth III · court portrait · Mom's favourite</div>
+          <p>"Madam, you looked upon a whole museum of moths and called us adorable. The motto, NIL ADMIRARI, means 'to be impressed by nothing', which your expression has perfected. I have bowed in the corner regardless, in my best hat."</p></figcaption>
+      </figure>
+      <figure class="work" style="margin:0">
+        <div class="frame"><div class="canvas"><img src="temp/inspired/dusty.png" alt="Dusty's painting, inspired by Mom's portrait."></div></div>
+        <figcaption class="label"><h3>Dusty's piece</h3><div class="meta">Dusty · being stitched</div>
+          <p>Dusty is working on it with a needle and a cup of tea.</p></figcaption>
+      </figure>
+      <figure class="work" style="margin:0">
+        <div class="frame"><div class="canvas"><img src="temp/inspired/flutter.svg" alt="Flutter's painting, inspired by Mom's portrait."></div></div>
+        <figcaption class="label"><h3>Flutter's piece</h3><div class="meta">Flutter · in progress, probably loudly</div>
+          <p>Flutter is painting. There may be singing.</p></figcaption>
+      </figure>
+    </div>
+  </section>
+
   <div class="notice">The painting lives on the curator's machine only. If you're seeing an empty frame, it's on loan elsewhere, or the lender is still deciding.</div>
   <footer><a href="index.html">← back to the museum</a> · <a href="floor-plan.html">floor plan</a></footer>
 </main>
@@ -101,6 +140,17 @@
 document.getElementById('painting').addEventListener('error', function () {
   document.getElementById('canvas').innerHTML = '<div class="onloan">This painting is currently on loan.<br>The frame waits patiently. So does Bloop, who has been told not to eat it.</div>';
 });
+// The Patron's Gallery: paintings after Mom, kept on the curator's machine only (temp/inspired is not in the repo).
+// A missing one is "still on the easel"; if none are here at all (the public site), the whole room stays closed.
+(function () {
+  var imgs = document.querySelectorAll('#patrons img'), pending = imgs.length, shown = 0;
+  function done() { if (--pending === 0 && shown === 0) document.getElementById('patrons').hidden = true; }
+  imgs.forEach(function (img) {
+    function ok() { shown++; done(); }
+    function bad() { img.parentNode.innerHTML = '<div class="easel">Still on the easel.</div>'; done(); }
+    if (img.complete) { img.naturalWidth ? ok() : bad(); } else { img.addEventListener('load', ok); img.addEventListener('error', bad); }
+  });
+})();
 </script>
 </body>
 </html>
