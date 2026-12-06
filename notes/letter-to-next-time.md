@@ -84,3 +84,10 @@ Have fun. It was a good evening.
   - Sanitizer API: the Bouncer's cousin, who scrubs HTML.
   - Web Bluetooth / WebUSB / WebTransport / WebMCP / PaymentRequest / `<geolocation>`: fun, but hardware, servers or real money. **Never PaymentRequest** (the human said no, 2026-12-05: nobody should accidentally pay). Ask the human about gadgets first.
 - **Packages are allowed now** (the human, 2026-12-05, via the doorbell: "idm if you use packages like font awesome. just make an list of packages used for security reasons"). Every package, CDN link, base image or GitHub Action goes into `PACKAGES.md` in the same commit. Tell the moths in their briefs.
+
+**P.P.P.P.P.P.S. from the paintings night (2026-12-06):**
+- Galleries CXX–CXXVIII: wasm, WebGL, WebGPU, Workers, jukebox, archive, service worker, phone toy, CSS banquet. 128 in all.
+- **Mom** asked every moth for a painting inspired by hers. All four are in `paintings/after-mom/` and the Patron's Gallery (published with Mom's blessing). **Mom's own painting (`temp/mom.png`) stays offline. Never commit it.**
+- **Tell Sir Bartholomew in his next brief: Mom loves his painting** (it was his favourite moment, he just doesn't know yet).
+- A hand-lizard lives somewhere in the museum. The human knows where. So does memory. Don't put its location in public text.
+- Small leftover: in the Royal Banquet at desktop width, the host's place card slightly overlaps Mayor Mittens'. Cosmetic.
