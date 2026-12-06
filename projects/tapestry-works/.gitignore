@@ -1,0 +1,2 @@
+# the loom inspector's throwaway browser profiles (headless chromium, test runs only)
+test/.profile*/

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Royal Tapestry Works</title>
+<!-- og:start -->
+<meta name="description" content="Weaver-moths, each in a Web Worker of her own, weave the Mandelbrot set in wool and silk (a 2/2 twill, with the odd knot) onto canvases handed over whole with transferControlToOffscreen(). Meanwhile…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Sandbox Museum of Questionable Software">
+<meta property="og:title" content="The Royal Tapestry Works">
+<meta property="og:description" content="Weaver-moths, each in a Web Worker of her own, weave the Mandelbrot set in wool and silk (a 2/2 twill, with the odd knot) onto canvases handed over whole with transferControlToOffscreen(). Meanwhile…">
+<meta property="og:url" content="https://oldmartijntje.github.io/jubilant-journey/projects/tapestry-works/">
+<meta property="og:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Royal Tapestry Works">
+<meta name="twitter:description" content="Weaver-moths, each in a Web Worker of her own, weave the Mandelbrot set in wool and silk (a 2/2 twill, with the odd knot) onto canvases handed over whole with transferControlToOffscreen(). Meanwhile…">
+<meta name="twitter:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta name="twitter:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="theme-color" content="#7a1f2b">
+<!-- og:end -->
+<style>
+  :root {
+    --hall: #1c1410; --wood: #3a2618; --wood-hi: #5a3c24; --gilt: #c9a24a; --gilt-dim: #8a6d2c;
+    --parchment: #efe3c4; --ink: #2b1d12; --text: #ecdfc2; --muted: #b8a582; --accent: #9b5fc0;
+  }
+  html[data-palette="gerald"] { --accent: #e08a2a; }
+  html[data-palette="porch"] { --accent: #f2c063; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--hall); color: var(--text);
+    font: 16px/1.5 Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+    background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 2px, transparent 2px 7px),
+                      radial-gradient(ellipse at 50% 0%, #34241a 0%, var(--hall) 70%);
+    min-height: 100vh;
+  }
+  main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 48px; }
+  header { text-align: center; margin-bottom: 14px; }
+  h1 { font-weight: normal; letter-spacing: .08em; font-size: clamp(1.6rem, 4vw, 2.4rem); margin: 0; color: var(--gilt); font-variant: small-caps; }
+  .sub { color: var(--muted); font-style: italic; margin: 2px 0 0; }
+
+  /* the shuttle: flies on the main thread while the weavers work in theirs */
+  #track { position: relative; height: 34px; margin: 10px auto 14px; max-width: 760px; }
+  #track::before { content: ""; position: absolute; left: 0; right: 0; top: 16px; height: 2px; background: repeating-linear-gradient(90deg, var(--gilt-dim) 0 6px, transparent 6px 10px); }
+  #thread { position: absolute; left: 0; top: 16px; height: 2px; background: var(--accent); width: 0; }
+  #shuttle { position: absolute; left: 0; top: 6px; width: 64px; height: 22px; will-change: transform; }
+  #shuttle svg { display: block; }
+  .passes { position: absolute; right: 0; top: -14px; font-size: 12px; color: var(--muted); }
+
+  /* the tapestry, hung in a gilt frame */
+  .frame { padding: 14px; background: linear-gradient(135deg, #6b4a1e, var(--gilt) 30%, #7a5a22 55%, var(--gilt) 80%, #5a3e16);
+    border-radius: 4px; box-shadow: 0 18px 40px rgba(0,0,0,.6), inset 0 0 0 2px rgba(0,0,0,.35); }
+  .rod { height: 10px; margin: -4px -8px 6px; border-radius: 6px; background: linear-gradient(#e4c675, #8a6d2c); box-shadow: 0 2px 4px rgba(0,0,0,.5); }
+  #tapestry { position: relative; cursor: zoom-in; background: #2a1d14; line-height: 0; touch-action: manipulation; }
+  .strip { position: relative; }
+  .strip canvas { display: block; width: 100%; height: auto; }
+  .strip + .strip { box-shadow: 0 -1px 0 rgba(0,0,0,.25); }
+  .tag { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font: italic 12px/1 Georgia, serif; color: var(--parchment);
+    background: rgba(28,20,16,.62); padding: 3px 6px; border-radius: 3px; pointer-events: none; letter-spacing: .03em; }
+  .fringe { height: 12px; margin: 6px 0 -6px; background: repeating-linear-gradient(90deg, #e9d9b0 0 2px, transparent 2px 6px); opacity: .8; }
+
+  #status { text-align: center; min-height: 1.5em; margin: 14px 0 4px; color: var(--parchment); }
+  #where { text-align: center; color: var(--muted); font-size: 14px; margin: 0; font-variant-numeric: tabular-nums; }
+  #seed-row { text-align: center; color: var(--muted); font-size: 14px; margin: 0; }
+  #notice { margin: 12px auto; max-width: 760px; padding: 10px 14px; border: 1px solid var(--gilt-dim); background: #2c2018; color: var(--parchment); border-radius: 4px; font-style: italic; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 10px 22px; justify-content: center; align-items: center; margin: 16px 0; }
+  .group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .group > span { color: var(--muted); font-size: 13px; font-style: italic; margin-right: 2px; }
+  button { font: inherit; font-size: 14px; color: var(--text); background: var(--wood); border: 1px solid var(--wood-hi); border-radius: 3px; padding: 5px 10px; cursor: pointer; }
+  button:hover { background: var(--wood-hi); }
+  button[aria-pressed="true"] { border-color: var(--gilt); color: var(--gilt); box-shadow: inset 0 0 0 1px var(--gilt-dim); }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--gilt); outline-offset: 2px; }
+  label { font-size: 14px; color: var(--muted); }
+
+  /* the roster */
+  .roster-wrap { overflow-x: auto; margin-top: 8px; }
+  #roster { width: 100%; border-collapse: collapse; background: var(--parchment); color: var(--ink); border-radius: 3px; overflow: hidden; font-size: 14px; min-width: 560px; }
+  #roster caption { caption-side: top; text-align: left; color: var(--gilt); font-variant: small-caps; letter-spacing: .06em; padding: 0 0 6px; font-size: 1.05rem; }
+  #roster th { text-align: left; font-weight: normal; font-style: italic; color: #6b5538; padding: 6px 10px; border-bottom: 1px solid #cdbb94; }
+  #roster td { padding: 6px 10px; border-bottom: 1px solid #e0d2b0; vertical-align: middle; }
+  #roster .who b { display: block; font-weight: bold; }
+  #roster .who small { color: #7a6548; font-style: italic; }
+  #roster .rows, #roster .ms { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .bar { width: 110px; height: 8px; background: #d8c8a2; border-radius: 4px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--accent); }
+  html[data-palette="royal"] .bar i, html:not([data-palette]) .bar i { background: #7b3fa0; }
+  tr.finished .ms { color: #3d6b2a; }
+  #roster .remark { color: #8a3b2a; font-style: italic; }
+
+  footer { margin-top: 22px; color: var(--muted); font-size: 13px; text-align: center; }
+  footer p { margin: 4px 0; }
+  #log { white-space: pre-wrap; font: 11px/1.4 ui-monospace, monospace; color: #8c7a5c; text-align: left; max-width: 760px; margin: 10px auto 0; }
+  @media (max-width: 600px) { .tag { font-size: 10px; } .frame { padding: 8px; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>The Royal Tapestry Works</h1>
+    <p class="sub">A team of weaver-moths weaves the Mandelbrot and Julia sets in wool and silk, each in a room of her own.</p>
+  </header>
+
+  <div id="track" aria-hidden="true">
+    <div id="thread"></div>
+    <div id="shuttle"><svg width="64" height="22" viewBox="0 0 64 22"><path d="M2 11 C14 1, 50 1, 62 11 C50 21, 14 21, 2 11 Z" fill="#8b5a2b" stroke="#3a2618" stroke-width="1.5"/><ellipse cx="32" cy="11" rx="14" ry="4.5" fill="#2a1a0e"/><rect x="22" y="8" width="20" height="6" rx="3" fill="var(--accent)"/></svg></div>
+    <span class="passes">the shuttle, on the main thread: <b id="passes">0</b> passes</span>
+  </div>
+
+  <div class="frame">
+    <div class="rod"></div>
+    <div id="tapestry" role="img" aria-label="A woven fractal tapestry. Click to commission a detail (zoom in); right-click or shift-click to unpick (zoom out)."></div>
+    <div class="fringe"></div>
+  </div>
+
+  <p id="status">Hiring weavers…</p>
+  <p id="where"></p>
+  <p id="seed-row" hidden>Julia seed <span id="seed"></span>, following your pointer, gently</p>
+  <p id="notice" hidden></p>
+
+  <div class="controls">
+    <div class="group" role="group" aria-label="Pattern">
+      <span>Pattern</span>
+      <button data-kind="mandelbrot" aria-pressed="true">Mandelbrot</button>
+      <button data-kind="julia" aria-pressed="false">Julia</button>
+    </div>
+    <div class="group" role="group" aria-label="Skeins">
+      <span>Skeins</span>
+      <button data-palette="royal" aria-pressed="true">Royal Purple</button>
+      <button data-palette="gerald" aria-pressed="false">Gerald Grey</button>
+      <button data-palette="porch" aria-pressed="false">Porch Light</button>
+    </div>
+    <div class="group">
+      <button id="unpick">Unpick (zoom out)</button>
+      <button id="home">Start afresh</button>
+      <label><input type="checkbox" id="follow" checked> Julia seed follows the pointer</label>
+    </div>
+  </div>
+
+  <div class="roster-wrap">
+    <table id="roster">
+      <caption>The day's roster: who wove which strip</caption>
+      <thead><tr><th>Weaver</th><th>Strip</th><th>Progress</th><th>Time</th><th>Remarks</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <footer>
+    <p>Click the tapestry to commission a detail (×3). Right-click or shift-click to unpick. <kbd>+</kbd> and <kbd>−</kbd> work too.</p>
+    <p>Each strip is its own canvas, handed to its weaver's Worker with <code>transferControlToOffscreen()</code>. Gallery of Sir Bartholomew Wigglesworth III.</p>
+    <div id="log"></div>
+  </footer>
+</main>
+<script src="weave.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
