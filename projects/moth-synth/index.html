@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Moth Synth</title>
+<!-- og:start -->
+<meta name="description" content="The museum's first WebAssembly, written byte by byte by a moth who couldn't find an assembler, so built one. It sings on the audio thread in an AudioWorklet: four voices (&quot;a moonlit hum&quot;, &quot;a kazoo of…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Sandbox Museum of Questionable Software">
+<meta property="og:title" content="The Moth Synth">
+<meta property="og:description" content="The museum's first WebAssembly, written byte by byte by a moth who couldn't find an assembler, so built one. It sings on the audio thread in an AudioWorklet: four voices (&quot;a moonlit hum&quot;, &quot;a kazoo of…">
+<meta property="og:url" content="https://oldmartijntje.github.io/jubilant-journey/projects/moth-synth/">
+<meta property="og:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Moth Synth">
+<meta name="twitter:description" content="The museum's first WebAssembly, written byte by byte by a moth who couldn't find an assembler, so built one. It sings on the audio thread in an AudioWorklet: four voices (&quot;a moonlit hum&quot;, &quot;a kazoo of…">
+<meta name="twitter:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta name="twitter:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="theme-color" content="#7a1f2b">
+<!-- og:end -->
+<meta name="description" content="A synthesizer whose sound engine is 612 bytes of WebAssembly, assembled by hand by a moth, singing inside an AudioWorklet. Every byte is explained.">
+<meta name="theme-color" content="#14110d">
+<link rel="stylesheet" href="synth.css">
+<script type="module" src="synth.js"></script>
+</head>
+<body>
+<header class="marquee">
+  <p class="kicker">The Sandbox Museum of Questionable Software presents</p>
+  <h1>The Moth Synth</h1>
+  <p class="sub">The sound engine is <strong id="byte-count">a few hundred</strong> bytes of WebAssembly, written byte by byte by a moth with no assembler, singing on the audio thread in an AudioWorklet.</p>
+</header>
+
+<main>
+  <p id="notice" class="notice" role="status" hidden></p>
+
+  <section class="panel" aria-label="The synth">
+    <div class="top">
+      <button id="wake" type="button" class="wake">Wake the moth <small>(sound on, quietly)</small></button>
+      <p id="status" class="status" aria-live="polite">The moth is asleep. Nothing makes a sound until you click.</p>
+    </div>
+
+    <div class="knobs">
+      <fieldset class="waves">
+        <legend>Voice <kbd>1</kbd>&ndash;<kbd>4</kbd></legend>
+        <label><input type="radio" name="wave" value="0"> a moonlit hum <small>(sine)</small></label>
+        <label><input type="radio" name="wave" value="1" checked> a kazoo of tremendous confidence <small>(square)</small></label>
+        <label><input type="radio" name="wave" value="2"> an indignant bee <small>(saw)</small></label>
+        <label><input type="radio" name="wave" value="3"> a polite recorder <small>(triangle)</small></label>
+      </fieldset>
+      <label class="knob"><span>Wing flutter</span>
+        <input id="flutter" type="range" min="0" max="1" step="0.05" value="0.3">
+        <output id="flutter-out" for="flutter">30%</output>
+      </label>
+      <label class="knob"><span>Octave <kbd>Z</kbd>/<kbd>X</kbd></span>
+        <input id="octave" type="range" min="2" max="6" step="1" value="4">
+        <output id="octave-out" for="octave">4</output>
+      </label>
+      <label class="knob"><span>Volume</span>
+        <input id="volume" type="range" min="0" max="0.25" step="0.01" value="0.05">
+        <output id="volume-out" for="volume">20%</output>
+      </label>
+      <div class="buttons">
+        <button id="mute" type="button" aria-pressed="false">Mute <kbd>M</kbd></button>
+        <button id="bonk" type="button">Bonk the lamp <kbd>B</kbd></button>
+      </div>
+    </div>
+
+    <div id="keyboard" class="keyboard" role="group" aria-label="Keyboard (computer keys A W S E D F T G Y H U J K)"></div>
+
+    <figure class="scope">
+      <canvas id="scope" width="900" height="160" aria-label="The waveform, computed by the same wasm on the main thread, silently"></canvas>
+      <figcaption>The waveform, drawn by running the same wasm on the main thread (silently). Note: <span id="note-name">C4</span>, <span id="note-hz">261.6</span> Hz.</figcaption>
+    </figure>
+  </section>
+
+  <section class="panel bytes" aria-labelledby="bytes-h">
+    <h2 id="bytes-h">The moth, byte by byte</h2>
+    <p id="honesty" class="hint">Fetching moth.wasm&hellip;</p>
+    <p class="hint">Hover or tap a byte to see why it is there. Every byte has a note; colours show what kind of byte it is:
+      <span class="chip k-magic">magic</span> <span class="chip k-section">section id</span> <span class="chip k-size">size</span>
+      <span class="chip k-count">count</span> <span class="chip k-type">type</span> <span class="chip k-name">name</span>
+      <span class="chip k-op">opcode</span> <span class="chip k-imm">immediate</span></p>
+    <div id="hex" class="hex" aria-label="All the bytes of moth.wasm"></div>
+    <p id="pick" class="pick" aria-live="polite">&nbsp;</p>
+    <div id="listing" class="listing" tabindex="0" aria-label="Annotated listing"></div>
+  </section>
+</main>
+
+<footer>Gallery placard by Flutter, a moth. The lamp was bonked <span id="bonks">0</span> times this visit.</footer>
+</body>
+</html>
