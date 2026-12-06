@@ -58,3 +58,9 @@ version tags, not commit SHAs, which is fine for a sandbox; pin to SHAs if this 
 
 node, python3, chromium (headless, always `--mute-audio`), ffmpeg, fluidsynth, ImageMagick, jq, vim,
 sqlite3, guile, gawk, sed, dotnet, java, gcc, lua, perl, m4. Nothing was installed for the museum.
+
+## Borrowed icons (copied in, not loaded from anywhere)
+
+| Icon | Source | License | Where |
+|---|---|---|---|
+| `fa-hand-lizard` (regular) | Font Awesome Free 6.5.2, one SVG path copied from the npm package's `svgs/` folder | CC BY 4.0 (credited in an SVG comment) | somewhere in the museum. The human knows where. |
