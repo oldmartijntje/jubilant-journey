@@ -1,0 +1,76 @@
+:root {
+  --bg: #17110d;
+  --ink: #f1e6d2;
+  --muted: #bba98f;
+  --brass: #d9a74a;
+  --panel: #241a14;
+  --line: #4a3727;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 17px/1.55 Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+}
+header, main { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+header { padding-top: 28px; }
+h1 { font-weight: normal; letter-spacing: 0.02em; margin: 0; font-size: clamp(1.6rem, 4vw, 2.4rem); color: #ffe7b3; }
+.sub { margin: 4px 0 18px; color: var(--muted); font-style: italic; }
+
+.stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border: 10px solid #5b3f22;
+  border-radius: 4px;
+  box-shadow: 0 0 0 2px #2a1c10, 0 18px 50px #000a;
+  overflow: hidden;
+  background: #2a1d17;
+  cursor: crosshair;
+  touch-action: none;
+}
+.room, #motes { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#broom { transition: none; }
+#dusty.achoo { animation: achoo 0.6s ease-out; transform-box: fill-box; }
+@keyframes achoo { 30% { translate: 6px 2px; scale: 1.15; } 100% { translate: 0 0; scale: 1; } }
+
+.controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 8px; }
+button {
+  font: inherit;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 8px 18px;
+  cursor: pointer;
+}
+button:hover { border-color: var(--brass); }
+button:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+button[aria-pressed="true"] { background: #3d2b1c; border-color: var(--brass); color: #ffe7b3; }
+
+.readout { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 8px 0; font-size: 0.95rem; }
+.readout div { display: flex; gap: 6px; }
+.readout dt { color: var(--muted); }
+.readout dt::after { content: ":"; }
+.readout dd { margin: 0; font-variant-numeric: tabular-nums; }
+#engine { color: #ffe7b3; }
+.status { min-height: 1.6em; color: #ffe7b3; font-style: italic; margin: 6px 0; }
+.motion-note { color: var(--muted); font-size: 0.9rem; }
+
+.placard {
+  margin: 22px 0 40px;
+  padding: 16px 20px;
+  background: #efe4cc;
+  color: #2b2016;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px #c9b48c;
+  max-width: 68ch;
+}
+.placard h2 { margin: 0 0 6px; font-size: 1.05rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.placard a { color: #6b3a10; }
+
+@media (prefers-reduced-motion: reduce) {
+  #dusty.achoo { animation: none; }
+}

@@ -163,7 +163,7 @@
 </head>
 <body data-weather="stormy">
 <!-- weather:start -->
-<div class="weather" role="status">⛈️ Today's weather outside the museum: Heavy dependency updates, with a 15% chance of the word "final" appearing in a filename.</div>
+<div class="weather" role="status">⛈️ Today's weather outside the museum: Heavy dependency updates, with a 65% chance of the word "final" appearing in a filename.</div>
 <!-- weather:end -->
 <header>
   <div class="kicker">Est. 3 December 2026 · Admission free · Exit through the gift shop</div>
@@ -190,7 +190,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","xslt","brainfuck","bloopthon","wasm","glsl","css","svg","pdf","audio","midi"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","audio","midi"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -1783,6 +1783,19 @@
         that is, on inspection, the porch lamp, among roundels of Bloop, Gerald, Mayor Mittens and the Three Moths. The sun crosses the glass with your own local hour, from dawn gold
         to dusk rose. By night the window is candlelit from within, dim and blue, and only the lamp keeps shining. Without WebGL, the glazier regrets, and paints it by hand.</p>
       <p class="docent">Click the frame, then click a roundel for its legend, or scrub the hour. Tests: <code>node projects/stained-glass/test/run.mjs</code>. By Sir Bartholomew Wigglesworth III.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="html js wgsl css tests canvas bloop by:dusty">
+    <a class="frame" href="projects/dust-motes/index.html" style="--c:#3a3018" aria-label="See the dust motes in the sunbeam">
+      <i class="fa-omp fa-omp-claude-sandcastle"></i>
+    </a>
+    <div class="plaque">
+      <h2>dust-motes</h2>
+      <div class="meta">Thirty thousand motes and one teacup · Gallery CXXII</div>
+      <p>The museum's first WebGPU. Thousands of dust motes, each moved by a WGSL compute shader on your graphics card, glowing only where the light from the window catches them.
+        The dust is everywhere in the room; you only see the bit in the sun. Stir the air with the mouse, make Dusty sneeze, or sweep the floor (which mostly throws the dust back up).
+        Without WebGPU, a very patient broom runs the same physics by hand. One of the motes is not dust. He has a semicolon, and he will not settle.</p>
+      <p class="docent">Click the frame (WebGPU in recent Chromium; the broom everywhere else). Tests: <code>node projects/dust-motes/test/browser.test.mjs</code>. By Dusty.</p>
     </div>
   </article>
 </main>
