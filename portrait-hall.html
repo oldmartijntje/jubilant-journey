@@ -72,7 +72,7 @@
 <body>
 <main>
   <h1>The Portrait Hall</h1>
-  <div class="sub">One painting, one velvet rope, one very proud curator. And, on the curator's machine, a gallery of paintings after it.</div>
+  <div class="sub">One painting, one velvet rope, one very proud curator. And a gallery of paintings after it, by the moths.</div>
 
   <div class="wall">
     <div>
@@ -107,25 +107,25 @@
 
   <section class="patrons" id="patrons" aria-labelledby="patrons-title">
     <h2 id="patrons-title">The Patron's Gallery</h2>
-    <div class="sub">Mom said the moths were adorable, and asked if every moth could paint a painting inspired by hers. They could. They did.</div>
+    <div class="sub">Mom said the moths were adorable, and asked if every moth could paint a painting inspired by hers. They could. They did. Mom kindly let the paintings go on display; her own stays at home.</div>
     <div class="row">
       <figure class="work" style="margin:0">
-        <div class="frame"><div class="canvas"><img src="temp/inspired/wick-lanternlight.svg" alt="Wick's painting: the Lady with mint-green hair, purple horns and violets, lit warm from one side by a small lantern, with three tiny moths circling her horns, one in a top hat."></div></div>
+        <div class="frame"><div class="canvas"><img src="paintings/after-mom/wick-lanternlight.svg" alt="Wick's painting: the Lady with mint-green hair, purple horns and violets, lit warm from one side by a small lantern, with three tiny moths circling her horns, one in a top hat."></div></div>
         <figcaption class="label"><h3>The Lady, by Lanternlight</h3><div class="meta">Wick · hand-drawn SVG</div>
           <p>Painted the only way a wick knows how: lit from one side, warm, with moths drawn to the light. The expression was kept exactly as patient as the original.</p></figcaption>
       </figure>
       <figure class="work" style="margin:0">
-        <div class="frame"><div class="canvas"><img src="temp/inspired/sir-bartholomew.png" alt="Sir Bartholomew's court portrait: the Lady crowned in violets in a gilt frame, with her own coat of arms, a banner reading NIL ADMIRARI, and a tiny moth bowing in a top hat in the corner."></div></div>
+        <div class="frame"><div class="canvas"><img src="paintings/after-mom/sir-bartholomew.png" alt="Sir Bartholomew's court portrait: the Lady crowned in violets in a gilt frame, with her own coat of arms, a banner reading NIL ADMIRARI, and a tiny moth bowing in a top hat in the corner."></div></div>
         <figcaption class="label"><h3>Her Serene Patience, the Lady of Violets</h3><div class="meta">Sir Bartholomew Wigglesworth III · court portrait · Mom's favourite</div>
           <p>"Madam, you looked upon a whole museum of moths and called us adorable. The motto, NIL ADMIRARI, means 'to be impressed by nothing', which your expression has perfected. I have bowed in the corner regardless, in my best hat."</p></figcaption>
       </figure>
       <figure class="work" style="margin:0">
-        <div class="frame"><div class="canvas"><img src="temp/inspired/dusty.png" alt="Dusty's painting, inspired by Mom's portrait."></div></div>
-        <figcaption class="label"><h3>Dusty's piece</h3><div class="meta">Dusty · being stitched</div>
-          <p>Dusty is working on it with a needle and a cup of tea.</p></figcaption>
+        <div class="frame"><div class="canvas"><img src="paintings/after-mom/dusty.png" alt="Dusty's cross-stitch sampler: the Lady charted in stitches with mint hair, purple horns, violets and ivy, inside a border of ivy and violets, above the words FOR MOM, WITH LOVE FROM THE MOTHS, with a tiny moth holding a duster in the corner."></div></div>
+        <figcaption class="label"><h3>The Lady, in Cross-Stitch</h3><div class="meta">Dusty · a sampler · 8,104 stitches in 42 threads</div>
+          <p>"Dear Mom, I charted your Lady one stitch at a time. I kept that patient, unimpressed look exactly as you painted it. I think she's waiting for me to finish my tea. The little moth in the corner with the duster is me."</p></figcaption>
       </figure>
       <figure class="work" style="margin:0">
-        <div class="frame"><div class="canvas"><img src="temp/inspired/flutter.svg" alt="Flutter's album cover: the Lady of Violets with drifting mint hair and swaying violets, music notes floating, Dusty and Sir Bartholomew looping round her horns, and Flutter bonking into her green gem, seeing stars. A sticker reads PATIENT ADVISORY: contains one unimpressed look."></div></div>
+        <div class="frame"><div class="canvas"><img src="paintings/after-mom/flutter.svg" alt="Flutter's album cover: the Lady of Violets with drifting mint hair and swaying violets, music notes floating, Dusty and Sir Bartholomew looping round her horns, and Flutter bonking into her green gem, seeing stars. A sticker reads PATIENT ADVISORY: contains one unimpressed look."></div></div>
         <figcaption class="label"><h3>The Lady of Violets (a song for Mom, in three-quarter time)</h3><div class="meta">Flutter · an album cover that moves · comes with a waltz (flutter.mid)</div>
           <p>"Dear Mom: your lady was so lovely that I flew straight into her gem, and she gave me exactly the look you painted. So I made her an album cover that moves, and a little harp-and-flute waltz, which ends with a BONK and some stars. Thank you for thinking we're adorable. We think she's wonderful."</p></figcaption>
       </figure>
@@ -140,7 +140,7 @@
 document.getElementById('painting').addEventListener('error', function () {
   document.getElementById('canvas').innerHTML = '<div class="onloan">This painting is currently on loan.<br>The frame waits patiently. So does Bloop, who has been told not to eat it.</div>';
 });
-// The Patron's Gallery: paintings after Mom, kept on the curator's machine only (temp/inspired is not in the repo).
+// The Patron's Gallery: the moths' paintings after Mom (published with her blessing; her own painting stays offline).
 // A missing one is "still on the easel"; if none are here at all (the public site), the whole room stays closed.
 (function () {
   var imgs = document.querySelectorAll('#patrons img'), pending = imgs.length, shown = 0;

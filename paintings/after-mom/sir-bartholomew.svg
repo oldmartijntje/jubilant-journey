@@ -1,0 +1,352 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+  <title>Her Serene Patience, the Lady of Violets. A court portrait by Sir Bartholomew Wigglesworth III, after Mom's painting.</title>
+  <defs>
+    <linearGradient id="gilt" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff0a8"/>
+      <stop offset=".22" stop-color="#d4a238"/>
+      <stop offset=".45" stop-color="#8a5a12"/>
+      <stop offset=".62" stop-color="#e8c060"/>
+      <stop offset=".8" stop-color="#9a6a1c"/>
+      <stop offset="1" stop-color="#f6dc84"/>
+    </linearGradient>
+    <linearGradient id="giltV" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f8e08a"/>
+      <stop offset=".5" stop-color="#b8862a"/>
+      <stop offset="1" stop-color="#7a4e10"/>
+    </linearGradient>
+    <radialGradient id="bg" cx="50%" cy="40%" r="70%">
+      <stop offset="0" stop-color="#4a2648"/>
+      <stop offset=".55" stop-color="#2a1430"/>
+      <stop offset="1" stop-color="#120814"/>
+    </radialGradient>
+    <pattern id="damask" width="60" height="60" patternUnits="userSpaceOnUse">
+      <path d="M30 6 C38 18 38 24 30 30 C22 24 22 18 30 6 Z M30 54 C38 42 38 36 30 30 C22 36 22 42 30 54 Z" fill="#5a3060" opacity=".22"/>
+      <circle cx="0" cy="0" r="3" fill="#5a3060" opacity=".25"/>
+      <circle cx="60" cy="0" r="3" fill="#5a3060" opacity=".25"/>
+      <circle cx="0" cy="60" r="3" fill="#5a3060" opacity=".25"/>
+      <circle cx="60" cy="60" r="3" fill="#5a3060" opacity=".25"/>
+    </pattern>
+    <linearGradient id="curtain" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1e3a2a"/>
+      <stop offset=".3" stop-color="#2f5a40"/>
+      <stop offset=".55" stop-color="#173022"/>
+      <stop offset=".8" stop-color="#2a5038"/>
+      <stop offset="1" stop-color="#10241a"/>
+    </linearGradient>
+    <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c4f4d6"/>
+      <stop offset=".5" stop-color="#94dcb4"/>
+      <stop offset="1" stop-color="#5eae88"/>
+    </linearGradient>
+    <linearGradient id="hairBack" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7ccaa0"/>
+      <stop offset="1" stop-color="#3e8a68"/>
+    </linearGradient>
+    <linearGradient id="horn" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9a6cc8"/>
+      <stop offset=".6" stop-color="#5e3486"/>
+      <stop offset="1" stop-color="#3a1c58"/>
+    </linearGradient>
+    <radialGradient id="skin" cx="45%" cy="40%" r="65%">
+      <stop offset="0" stop-color="#ffe4cc"/>
+      <stop offset=".7" stop-color="#f6c8a8"/>
+      <stop offset="1" stop-color="#e2a888"/>
+    </radialGradient>
+    <linearGradient id="gown" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6a3494"/>
+      <stop offset=".5" stop-color="#4a2070"/>
+      <stop offset="1" stop-color="#2e1048"/>
+    </linearGradient>
+    <radialGradient id="gem" cx="38%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#d8ffe8"/>
+      <stop offset=".35" stop-color="#4cc88a"/>
+      <stop offset="1" stop-color="#0e5a36"/>
+    </radialGradient>
+    <radialGradient id="vignette" cx="50%" cy="45%" r="70%">
+      <stop offset=".6" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".55"/>
+    </radialGradient>
+    <g id="violet">
+      <ellipse cx="0" cy="-7" rx="5.5" ry="7" fill="#b45aa8"/>
+      <ellipse cx="0" cy="-7" rx="5.5" ry="7" fill="#c86cbc" transform="rotate(72)"/>
+      <ellipse cx="0" cy="-7" rx="5.5" ry="7" fill="#b45aa8" transform="rotate(144)"/>
+      <ellipse cx="0" cy="-7" rx="5.5" ry="7" fill="#a04c96" transform="rotate(216)"/>
+      <ellipse cx="0" cy="-7" rx="5.5" ry="7" fill="#c86cbc" transform="rotate(288)"/>
+      <circle r="3" fill="#ffe27a"/>
+    </g>
+    <path id="ivy" d="M0 0 C-7 -4 -11 -12 -8 -18 C-4 -15 -2 -17 0 -22 C2 -17 4 -15 8 -18 C11 -12 7 -4 0 0 Z" fill="#2f7a3e" stroke="#1a4a24" stroke-width="1"/>
+    <path id="leaf" d="M0 0 C6 -8 6 -20 0 -30 C-6 -20 -6 -8 0 0 Z" fill="#3e8a4a" stroke="#1d4a26" stroke-width="1.2"/>
+    <clipPath id="canvas"><rect x="62" y="62" width="676" height="876"/></clipPath>
+  </defs>
+
+  <!-- ===== the gilt frame ===== -->
+  <rect x="0" y="0" width="800" height="1000" fill="#2a1a08"/>
+  <rect x="6" y="6" width="788" height="988" fill="url(#gilt)"/>
+  <rect x="22" y="22" width="756" height="956" fill="none" stroke="#6a420c" stroke-width="3"/>
+  <rect x="30" y="30" width="740" height="940" fill="none" stroke="#fff2b0" stroke-width="2" opacity=".7"/>
+  <g fill="none" stroke="#7a4e10" stroke-width="2" opacity=".75">
+    <path d="M40 40 h720 v920 h-720 Z" stroke-dasharray="2 9"/>
+  </g>
+  <rect x="50" y="50" width="700" height="900" fill="url(#giltV)"/>
+  <rect x="58" y="58" width="684" height="884" fill="#3a2408"/>
+  <!-- corner rosettes -->
+  <g fill="#fff0a8" stroke="#7a4e10" stroke-width="1.5">
+    <circle cx="26" cy="26" r="13"/><circle cx="774" cy="26" r="13"/>
+    <circle cx="26" cy="974" r="13"/><circle cx="774" cy="974" r="13"/>
+  </g>
+  <g fill="#9a6a1c">
+    <circle cx="26" cy="26" r="5"/><circle cx="774" cy="26" r="5"/>
+    <circle cx="26" cy="974" r="5"/><circle cx="774" cy="974" r="5"/>
+  </g>
+
+  <g clip-path="url(#canvas)">
+    <!-- ===== the painted ground ===== -->
+    <rect x="62" y="62" width="676" height="876" fill="url(#bg)"/>
+    <rect x="62" y="62" width="676" height="876" fill="url(#damask)"/>
+
+    <!-- swagged ivy-green curtain, top right -->
+    <path d="M738 62 L420 62 C470 110 560 150 640 170 C690 182 720 200 738 240 Z" fill="url(#curtain)"/>
+    <path d="M738 62 L420 62 C470 110 560 150 640 170 C690 182 720 200 738 240" fill="none" stroke="#d4a238" stroke-width="3"/>
+    <path d="M738 240 C730 300 724 420 738 560 L738 240 Z" fill="#173022"/>
+    <!-- tassel -->
+    <g transform="translate(640 172)">
+      <path d="M0 0 v16" stroke="#d4a238" stroke-width="2"/>
+      <circle cx="0" cy="20" r="6" fill="#e8c060" stroke="#7a4e10"/>
+      <path d="M-7 24 L-9 50 L9 50 L7 24 Z" fill="#d4a238" stroke="#7a4e10"/>
+      <path d="M-5 28 v20 M0 28 v20 M5 28 v20" stroke="#8a5a12" stroke-width="1"/>
+    </g>
+
+    <!-- ===== hair, back mass ===== -->
+    <path d="M300 250 C230 280 196 360 222 420 C190 460 236 510 206 560 C176 610 230 650 196 700 C170 750 222 790 188 840 C176 880 200 920 196 940 L604 940
+             C600 920 624 880 612 840 C578 790 630 750 604 700 C570 650 624 610 594 560 C564 510 610 460 578 420 C604 360 570 280 500 250 Z" fill="url(#hairBack)" stroke="#2f6e50" stroke-width="2"/>
+    <g fill="none" stroke="#2f6e50" stroke-width="2.5" opacity=".7">
+      <path d="M236 420 C214 500 250 560 222 640 C200 710 236 780 214 880"/>
+      <path d="M574 420 C594 500 560 560 590 640 C610 710 572 790 594 880"/>
+    </g>
+
+    <!-- ===== horns (behind the head, curling) ===== -->
+    <g fill="none" stroke-linecap="round">
+      <path d="M338 262 C320 200 252 182 224 232 C200 278 230 336 282 330 C318 324 318 284 292 276" stroke="#2a1040" stroke-width="40"/>
+      <path d="M338 262 C320 200 252 182 224 232 C200 278 230 336 282 330 C318 324 318 284 292 276" stroke="url(#horn)" stroke-width="34"/>
+      <path d="M338 262 C320 200 252 182 224 232 C200 278 230 336 282 330 C318 324 318 284 292 276" stroke="#2a1040" stroke-width="34" stroke-dasharray="2 13" opacity=".55"/>
+      <path d="M330 236 C306 202 258 198 238 236" stroke="#c8a0ec" stroke-width="5" opacity=".6"/>
+
+      <path d="M462 262 C480 200 548 182 576 232 C600 278 570 336 518 330 C482 324 482 284 508 276" stroke="#2a1040" stroke-width="40"/>
+      <path d="M462 262 C480 200 548 182 576 232 C600 278 570 336 518 330 C482 324 482 284 508 276" stroke="url(#horn)" stroke-width="34"/>
+      <path d="M462 262 C480 200 548 182 576 232 C600 278 570 336 518 330 C482 324 482 284 508 276" stroke="#2a1040" stroke-width="34" stroke-dasharray="2 13" opacity=".55"/>
+      <path d="M470 236 C494 202 542 198 562 236" stroke="#c8a0ec" stroke-width="5" opacity=".6"/>
+    </g>
+
+    <!-- ===== neck & shoulders ===== -->
+    <path d="M368 480 L366 590 L434 590 L432 480 Z" fill="#eab896"/>
+    <path d="M370 520 C390 540 410 540 430 520 L432 560 C410 572 390 572 368 560 Z" fill="#d49a7c" opacity=".6"/>
+
+    <!-- ===== the gown: square neckline, lilac frills ===== -->
+    <path d="M150 940 C150 760 190 680 270 640 C310 620 340 606 366 600 L434 600 C460 606 490 620 530 640 C610 680 650 760 650 940 Z" fill="url(#gown)" stroke="#1e0830" stroke-width="3"/>
+    <!-- bodice panel & square neckline -->
+    <path d="M318 640 L482 640 L470 940 L330 940 Z" fill="#552a80" stroke="#1e0830" stroke-width="2"/>
+    <path d="M330 600 L470 600 L482 642 L318 642 Z" fill="#f2c4a4"/>
+    <path d="M366 600 L434 600 L440 620 L360 620 Z" fill="#e6b090" opacity=".7"/>
+    <!-- frill along neckline -->
+    <path d="M314 640 q8 -10 16 0 q8 -10 16 0 q8 -10 16 0 q8 -10 16 0 q8 -10 16 0 q8 -10 16 0 q8 -10 16 0 q8 -10 16 0 q8 -10 16 0 q8 -10 16 0 q8 -10 16 0 v10 h-176 Z" fill="#d8b0ec" stroke="#8a5aae" stroke-width="1.5"/>
+    <!-- gold lacing down the bodice -->
+    <g stroke="#e8c060" stroke-width="3" fill="none">
+      <path d="M352 680 L448 720 M448 680 L352 720 M352 740 L448 780 M448 740 L352 780 M352 800 L448 840 M448 800 L352 840"/>
+    </g>
+    <g fill="#fff0a8">
+      <circle cx="352" cy="680" r="4"/><circle cx="448" cy="680" r="4"/>
+      <circle cx="352" cy="720" r="4"/><circle cx="448" cy="720" r="4"/>
+      <circle cx="352" cy="780" r="4"/><circle cx="448" cy="780" r="4"/>
+      <circle cx="352" cy="840" r="4"/><circle cx="448" cy="840" r="4"/>
+    </g>
+    <!-- puffed lilac shoulder caps -->
+    <path d="M180 700 C190 650 240 626 286 636 C300 660 290 700 270 720 C240 730 200 724 180 700 Z" fill="#c9a0e2" stroke="#6a3c8e" stroke-width="2"/>
+    <path d="M620 700 C610 650 560 626 514 636 C500 660 510 700 530 720 C560 730 600 724 620 700 Z" fill="#c9a0e2" stroke="#6a3c8e" stroke-width="2"/>
+    <g fill="none" stroke="#8a5aae" stroke-width="1.5">
+      <path d="M210 650 C220 680 230 700 236 722 M250 636 C256 670 258 700 256 724"/>
+      <path d="M590 650 C580 680 570 700 564 722 M550 636 C544 670 542 700 544 724"/>
+    </g>
+    <!-- leaf tassels hanging from the shoulders -->
+    <g>
+      <use href="#leaf" transform="translate(222 724) rotate(180)"/>
+      <use href="#leaf" transform="translate(240 726) rotate(170) scale(.85)"/>
+      <use href="#leaf" transform="translate(206 718) rotate(192) scale(.8)"/>
+      <use href="#leaf" transform="translate(578 724) rotate(180)"/>
+      <use href="#leaf" transform="translate(560 726) rotate(190) scale(.85)"/>
+      <use href="#leaf" transform="translate(594 718) rotate(168) scale(.8)"/>
+    </g>
+
+    <!-- ===== front hair locks over the shoulders ===== -->
+    <path d="M306 330 C262 380 290 430 256 480 C226 530 274 580 246 630 C222 680 270 720 240 770 C226 800 250 830 236 860 C276 820 266 790 284 760 C304 720 270 680 296 640 C320 600 282 560 304 520 C322 480 300 420 332 360 Z" fill="url(#hair)" stroke="#3e8a68" stroke-width="2"/>
+    <path d="M494 330 C538 380 510 430 544 480 C574 530 526 580 554 630 C578 680 530 720 560 770 C574 800 550 830 564 860 C524 820 534 790 516 760 C496 720 530 680 504 640 C480 600 518 560 496 520 C478 480 500 420 468 360 Z" fill="url(#hair)" stroke="#3e8a68" stroke-width="2"/>
+    <g fill="none" stroke="#5eae88" stroke-width="2">
+      <path d="M296 400 C286 450 300 490 272 540 C252 590 290 630 266 680 C250 720 276 750 262 790"/>
+      <path d="M504 400 C514 450 500 490 528 540 C548 590 510 630 534 680 C550 720 524 750 538 790"/>
+    </g>
+
+    <!-- ===== ears ===== -->
+    <path d="M318 380 C300 368 270 346 248 322 C262 352 278 392 312 420 Z" fill="#f2c4a4" stroke="#b07a60" stroke-width="2"/>
+    <path d="M482 380 C500 368 530 346 552 322 C538 352 522 392 488 420 Z" fill="#f2c4a4" stroke="#b07a60" stroke-width="2"/>
+    <path d="M490 392 C506 380 526 362 540 344" fill="none" stroke="#d49a7c" stroke-width="2"/>
+    <!-- gold chains on her right ear (viewer's right) -->
+    <g fill="none" stroke="#e8c060" stroke-width="2.4">
+      <path d="M498 374 C512 392 530 384 540 352" stroke-dasharray="3 2"/>
+      <path d="M494 392 C512 420 538 404 546 340" stroke-dasharray="3 2"/>
+      <path d="M520 384 v26 M534 376 v30" stroke-dasharray="2 2"/>
+    </g>
+    <circle cx="520" cy="413" r="3.5" fill="#4cc88a" stroke="#c8962a"/>
+    <circle cx="534" cy="409" r="3.5" fill="#b45aa8" stroke="#c8962a"/>
+    <circle cx="544" cy="340" r="4" fill="#e8c060" stroke="#7a4e10"/>
+
+    <!-- ===== the face ===== -->
+    <path d="M312 330 C306 410 318 470 360 506 C380 522 420 522 440 506 C482 470 494 410 488 330 C470 300 330 300 312 330 Z" fill="url(#skin)" stroke="#b07a60" stroke-width="2"/>
+    <!-- cheek blush -->
+    <ellipse cx="350" cy="452" rx="18" ry="9" fill="#f29a9a" opacity=".3"/>
+    <ellipse cx="450" cy="452" rx="18" ry="9" fill="#f29a9a" opacity=".3"/>
+    <!-- brows: straight, a touch lowered at the centre. Unimpressed. -->
+    <path d="M334 384 C350 378 366 380 384 388" fill="none" stroke="#4e8a6a" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M466 384 C450 378 434 380 416 388" fill="none" stroke="#4e8a6a" stroke-width="3.5" stroke-linecap="round"/>
+    <!-- eyes: heavy lids, gaze slid to the side -->
+    <g>
+      <path d="M338 412 C350 404 372 404 384 412 C374 422 350 424 338 412 Z" fill="#fff8f0"/>
+      <circle cx="366" cy="414" r="8" fill="#7a68a8"/>
+      <circle cx="367" cy="414" r="4" fill="#2a1a40"/>
+      <circle cx="369" cy="411" r="1.8" fill="#fff"/>
+      <path d="M334 410 C348 403 372 403 388 410" fill="none" stroke="#2a1a2a" stroke-width="4" stroke-linecap="round"/>
+      <path d="M338 412 C346 406 374 406 384 412 L384 409 C372 401 348 401 338 409 Z" fill="#e2a888"/>
+      <path d="M344 420 C354 424 370 424 380 419" fill="none" stroke="#b07a60" stroke-width="1.2"/>
+
+      <path d="M416 412 C428 404 450 404 462 412 C452 422 428 424 416 412 Z" fill="#fff8f0"/>
+      <circle cx="444" cy="414" r="8" fill="#7a68a8"/>
+      <circle cx="445" cy="414" r="4" fill="#2a1a40"/>
+      <circle cx="447" cy="411" r="1.8" fill="#fff"/>
+      <path d="M412 410 C428 403 452 403 466 410" fill="none" stroke="#2a1a2a" stroke-width="4" stroke-linecap="round"/>
+      <path d="M416 412 C426 406 454 406 462 412 L462 409 C452 401 428 401 416 409 Z" fill="#e2a888"/>
+      <path d="M420 419 C430 424 446 424 456 420" fill="none" stroke="#b07a60" stroke-width="1.2"/>
+    </g>
+    <!-- nose -->
+    <path d="M402 430 C404 446 406 456 398 460" fill="none" stroke="#c08868" stroke-width="2" stroke-linecap="round"/>
+    <!-- mouth: small, flat, faintly turned down -->
+    <path d="M388 484 C396 481 404 481 412 484" fill="none" stroke="#8a4a4a" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M392 490 C398 492 402 492 408 490" fill="none" stroke="#d49a7c" stroke-width="1.4" stroke-linecap="round"/>
+
+    <!-- ===== choker with the green gem ===== -->
+    <path d="M366 540 C390 552 410 552 434 540 L434 556 C410 568 390 568 366 556 Z" fill="#141018" stroke="#000" stroke-width="1"/>
+    <path d="M384 552 C392 556 408 556 416 552" fill="none" stroke="#e8c060" stroke-width="2"/>
+    <rect x="391" y="548" width="18" height="12" rx="3" fill="#d4a238" stroke="#7a4e10"/>
+    <path d="M400 560 v8" stroke="#d4a238" stroke-width="2"/>
+    <ellipse cx="400" cy="580" rx="11" ry="13" fill="#d4a238" stroke="#7a4e10" stroke-width="1.5"/>
+    <ellipse cx="400" cy="580" rx="7.5" ry="9.5" fill="url(#gem)"/>
+
+    <!-- ===== fringe, swept across the brow ===== -->
+    <path d="M300 344 C290 270 340 236 400 236 C470 236 512 272 500 344 C492 320 476 300 452 296 C462 320 456 340 444 356 C440 330 420 306 394 302 C384 326 360 348 336 360 C344 340 346 320 340 306 C320 316 308 332 300 344 Z" fill="url(#hair)" stroke="#3e8a68" stroke-width="2"/>
+    <g fill="none" stroke="#5eae88" stroke-width="2">
+      <path d="M330 280 C356 270 380 280 392 300"/>
+      <path d="M410 262 C440 268 456 284 452 296"/>
+      <path d="M318 320 C330 300 352 290 370 292"/>
+    </g>
+    <path d="M360 256 C390 246 430 248 456 262" fill="none" stroke="#e8fff0" stroke-width="4" opacity=".55" stroke-linecap="round"/>
+
+    <!-- ===== a crown of violets and ivy ===== -->
+    <g>
+      <path d="M318 290 C340 250 380 236 400 236 C430 236 466 250 486 290" fill="none" stroke="#1d4a26" stroke-width="2.5"/>
+      <use href="#ivy" transform="translate(324 286) rotate(-60)"/>
+      <use href="#ivy" transform="translate(346 260) rotate(-30)"/>
+      <use href="#ivy" transform="translate(452 256) rotate(30)"/>
+      <use href="#ivy" transform="translate(478 280) rotate(62)"/>
+      <use href="#ivy" transform="translate(410 238) rotate(8) scale(.9)"/>
+      <use href="#violet" transform="translate(338 270) scale(1.15)"/>
+      <use href="#violet" transform="translate(372 248)"/>
+      <use href="#violet" transform="translate(432 246) scale(1.2)"/>
+      <use href="#violet" transform="translate(466 266)"/>
+      <use href="#violet" transform="translate(398 240) scale(.8)"/>
+    </g>
+    <!-- trailing ivy from the right horn -->
+    <path d="M556 300 C566 340 560 380 572 420" fill="none" stroke="#1d4a26" stroke-width="2"/>
+    <use href="#ivy" transform="translate(560 330) rotate(-100) scale(.8)"/>
+    <use href="#ivy" transform="translate(564 362) rotate(100) scale(.8)"/>
+    <use href="#ivy" transform="translate(566 396) rotate(-100) scale(.75)"/>
+    <use href="#ivy" transform="translate(572 424) rotate(180) scale(.7)"/>
+    <use href="#violet" transform="translate(262 222) scale(.9)"/>
+    <use href="#ivy" transform="translate(250 236) rotate(-70) scale(.8)"/>
+
+    <!-- ===== the coat of arms, top left ===== -->
+    <g transform="translate(150 196)">
+      <!-- little crown -->
+      <path d="M-34 -78 L-34 -96 L-20 -86 L0 -104 L20 -86 L34 -96 L34 -78 Z" fill="#e8c060" stroke="#7a4e10" stroke-width="1.5"/>
+      <circle cx="0" cy="-88" r="4" fill="url(#gem)"/>
+      <circle cx="-22" cy="-84" r="2.5" fill="#b45aa8"/><circle cx="22" cy="-84" r="2.5" fill="#b45aa8"/>
+      <path d="M-48 -74 L48 -74 L48 0 C48 44 20 64 0 76 C-20 64 -48 44 -48 0 Z" fill="#e8c060" stroke="#5a3a08" stroke-width="3"/>
+      <path d="M-48 -74 L0 -74 L0 76 C-20 64 -48 44 -48 0 Z" fill="#4a2070" opacity="0"/>
+      <!-- quarterly -->
+      <path d="M0 -74 L48 -74 L48 0 L0 0 Z" fill="#4a2070"/>
+      <path d="M-48 0 L0 0 L0 76 C-20 64 -48 44 -48 0 Z" fill="#4a2070"/>
+      <path d="M-48 -74 L48 -74 L48 0 C48 44 20 64 0 76 C-20 64 -48 44 -48 0 Z" fill="none" stroke="#5a3a08" stroke-width="3"/>
+      <path d="M0 -74 V76 M-48 0 H48" stroke="#5a3a08" stroke-width="2"/>
+      <!-- I: a violet on gold -->
+      <use href="#violet" transform="translate(-24 -36) scale(1.6)"/>
+      <!-- II: a curled horn on purple -->
+      <path d="M12 -20 C10 -50 40 -60 40 -38 C40 -24 24 -24 26 -36" fill="none" stroke="#c8a0ec" stroke-width="7" stroke-linecap="round"/>
+      <!-- III: an ivy leaf on purple -->
+      <use href="#ivy" transform="translate(-24 46) scale(1.5)"/>
+      <!-- IV: the green gem on gold -->
+      <path d="M24 12 L36 26 L24 44 L12 26 Z" fill="url(#gem)" stroke="#0e5a36" stroke-width="1.5"/>
+      <!-- supporters' ribbon -->
+      <path d="M-62 84 L62 84 L54 98 L62 112 L-62 112 L-54 98 Z" fill="#f2e2c4" stroke="#7a4e10" stroke-width="1.5"/>
+      <text x="0" y="103" text-anchor="middle" font-family="Liberation Serif, DejaVu Serif, serif" font-size="12" font-style="italic" fill="#4a2070" letter-spacing="1">Patientia</text>
+    </g>
+
+    <!-- ===== inscription, top right in the old manner ===== -->
+    <g font-family="Liberation Serif, DejaVu Serif, serif" fill="#e8c060" text-anchor="middle" font-style="italic">
+      <text x="600" y="282" font-size="15" letter-spacing="2">ÆTATIS SVÆ</text>
+      <text x="600" y="302" font-size="15" letter-spacing="2">ÆTERNA</text>
+      <text x="600" y="324" font-size="13" letter-spacing="2">A° MMXXVI</text>
+    </g>
+
+    <!-- ===== the motto banner ===== -->
+    <g>
+      <path d="M96 860 L150 846 L150 896 L96 904 L114 880 Z" fill="#a06cc8" stroke="#3a1858" stroke-width="2"/>
+      <path d="M704 860 L650 846 L650 896 L704 904 L686 880 Z" fill="#a06cc8" stroke="#3a1858" stroke-width="2"/>
+      <path d="M140 846 C260 830 540 830 660 846 L660 896 C540 880 260 880 140 896 Z" fill="#d8b0ec" stroke="#3a1858" stroke-width="2.5"/>
+      <path d="M150 896 L140 896 L150 906 Z M650 896 L660 896 L650 906 Z" fill="#5e3486"/>
+      <text x="400" y="878" text-anchor="middle" font-family="Liberation Serif, DejaVu Serif, serif" font-size="26" font-weight="bold" fill="#3a1858" letter-spacing="7">NIL ADMIRARI</text>
+    </g>
+
+    <!-- ===== Sir Bartholomew, very small, bowing, lower right ===== -->
+    <g transform="translate(686 770) scale(1.6)">
+      <!-- shadow -->
+      <ellipse cx="0" cy="36" rx="24" ry="4" fill="#000" opacity=".4"/>
+      <!-- wings, half-folded in courtesy -->
+      <path d="M-2 4 C-26 -16 -36 6 -24 20 C-16 28 -6 20 -2 10 Z" fill="#b89a6c" stroke="#5a4428" stroke-width="1.2"/>
+      <path d="M2 4 C22 -20 36 2 26 18 C18 28 8 20 2 10 Z" fill="#c8aa7c" stroke="#5a4428" stroke-width="1.2"/>
+      <circle cx="-20" cy="8" r="3" fill="#6a5034"/><circle cx="22" cy="6" r="3" fill="#6a5034"/>
+      <!-- body, bent forward in a bow -->
+      <path d="M-4 34 C-8 22 -6 8 2 0 C8 -4 12 2 10 10 C8 20 6 28 4 34 Z" fill="#8a6a44" stroke="#4a341c" stroke-width="1.2"/>
+      <!-- head, lowered -->
+      <circle cx="10" cy="-2" r="6" fill="#9a7a50" stroke="#4a341c" stroke-width="1.2"/>
+      <circle cx="13" cy="-1" r="1.3" fill="#1a1008"/>
+      <!-- feathery antennae -->
+      <path d="M12 -7 C18 -14 22 -12 26 -16 M9 -8 C10 -16 14 -18 16 -24" fill="none" stroke="#4a341c" stroke-width="1.2"/>
+      <!-- a dignified monocle -->
+      <circle cx="13" cy="-1" r="3" fill="none" stroke="#e8c060" stroke-width="1"/>
+      <path d="M13 2 C12 8 10 12 8 14" fill="none" stroke="#e8c060" stroke-width=".6"/>
+      <!-- arm sweeping the top hat low -->
+      <path d="M4 12 C-4 18 -12 22 -18 26" fill="none" stroke="#4a341c" stroke-width="2" stroke-linecap="round"/>
+      <g transform="translate(-24 27) rotate(-28)">
+        <rect x="-6" y="-14" width="12" height="14" fill="#141018" stroke="#000"/>
+        <rect x="-6" y="-5" width="12" height="2.5" fill="#6a3494"/>
+        <rect x="-10" y="-1" width="20" height="3" rx="1" fill="#141018"/>
+      </g>
+    </g>
+
+    <!-- vignette -->
+    <rect x="62" y="62" width="676" height="876" fill="url(#vignette)"/>
+  </g>
+
+  <!-- ===== the brass plaque on the frame ===== -->
+  <g>
+    <rect x="270" y="954" width="260" height="34" rx="4" fill="#f6dc84" stroke="#6a420c" stroke-width="2"/>
+    <circle cx="282" cy="971" r="3" fill="#8a5a12"/><circle cx="518" cy="971" r="3" fill="#8a5a12"/>
+    <text x="400" y="976" text-anchor="middle" font-family="Liberation Serif, DejaVu Serif, serif" font-size="13" fill="#3a2408" letter-spacing="1.5">THE LADY OF VIOLETS</text>
+  </g>
+</svg>
