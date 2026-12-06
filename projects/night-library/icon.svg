@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>The Night Library: an open book lit by a candle</title>
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="38%" r="55%">
+      <stop offset="0" stop-color="#ffcf6b" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#ffcf6b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="#141a2e"/>
+  <circle cx="256" cy="200" r="230" fill="url(#glow)"/>
+  <g fill="#f3ead6">
+    <circle cx="96" cy="86" r="3"/><circle cx="420" cy="70" r="2.5"/><circle cx="440" cy="160" r="2"/><circle cx="70" cy="190" r="2"/>
+  </g>
+  <!-- the candle -->
+  <path d="M232 280v-108q24 8 48 0v108z" fill="#f3ead6"/>
+  <rect x="254" y="150" width="4" height="22" fill="#2a2118"/>
+  <path d="M256 92c18 24 20 40 0 60-20-20-18-36 0-60z" fill="#ffb43a"/>
+  <path d="M256 116c8 12 8 20 0 30-8-10-8-18 0-30z" fill="#fff4c2"/>
+  <!-- the open book -->
+  <path d="M96 300q80-30 160 6v130q-80-34-160-6z" fill="#f4ead2"/>
+  <path d="M416 300q-80-30-160 6v130q80-34 160-6z" fill="#e9dcbc"/>
+  <path d="M96 430q80-28 160 8 80-36 160-8v18q-80-26-160 8-80-34-160-8z" fill="#7a1f2b"/>
+  <g stroke="#b9a882" stroke-width="5" stroke-linecap="round">
+    <path d="M120 326q50-14 112 2M120 352q50-14 112 2M120 378q50-14 112 2M120 404q50-14 80 0"/>
+    <path d="M392 326q-50-14-112 2M392 352q-50-14-112 2M392 378q-50-14-112 2"/>
+  </g>
+  <path d="M256 306v132" stroke="#b9a882" stroke-width="4"/>
+  <!-- a bookmark ribbon -->
+  <path d="M332 296v84l14-14 14 14v-88z" fill="#c23b3b"/>
+</svg>

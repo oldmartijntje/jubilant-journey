@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" data-power="on" data-view="shelf">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Night Library</title>
+<!-- og:start -->
+<meta name="description" content="The museum's first service worker keeps every book in a cupboard, so when the internet goes out the librarian simply lights a candle and the library stays open. Take a book off the shelf and its spine…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Sandbox Museum of Questionable Software">
+<meta property="og:title" content="The Night Library">
+<meta property="og:description" content="The museum's first service worker keeps every book in a cupboard, so when the internet goes out the librarian simply lights a candle and the library stays open. Take a book off the shelf and its spine…">
+<meta property="og:url" content="https://oldmartijntje.github.io/jubilant-journey/projects/night-library/">
+<meta property="og:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Night Library">
+<meta name="twitter:description" content="The museum's first service worker keeps every book in a cupboard, so when the internet goes out the librarian simply lights a candle and the library stays open. Take a book off the shelf and its spine…">
+<meta name="twitter:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta name="twitter:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="theme-color" content="#7a1f2b">
+<!-- og:end -->
+<meta name="description" content="A small lending library of museum books that stays open when the internet goes out: a service worker keeps the books, and the librarian lights a candle.">
+<meta name="theme-color" content="#141a2e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="library.css">
+</head>
+<body>
+<a class="skip" href="#shelf">Skip to the shelves</a>
+<header class="masthead">
+  <h1>The Night Library</h1>
+  <p class="sub">A lending library of the Sandbox Museum of Questionable Software. Kept by Dusty, who keeps a hanky in every bookmark.</p>
+</header>
+
+<main>
+  <aside class="desk" id="desk" aria-label="The librarian's desk">
+    <div class="light" aria-hidden="true">
+      <svg class="lamp" viewBox="0 0 120 120">
+        <ellipse cx="60" cy="112" rx="30" ry="5" fill="#000" opacity=".3"/>
+        <path d="M44 110h32l-4-6H48z" fill="#3b4a35"/>
+        <rect x="57" y="52" width="6" height="54" fill="#c9a24a"/>
+        <path d="M30 56 44 18h32l14 38z" fill="#2f6b3a"/>
+        <path d="M30 56 44 18h32l14 38z" fill="url(#lampglow)" opacity=".5"/>
+        <ellipse cx="60" cy="58" rx="30" ry="6" fill="#ffe7a3"/>
+        <defs><linearGradient id="lampglow" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+      </svg>
+      <svg class="candle" viewBox="0 0 120 120">
+        <ellipse cx="60" cy="112" rx="34" ry="6" fill="#000" opacity=".35"/>
+        <ellipse cx="60" cy="106" rx="28" ry="6" fill="#b08a3e"/>
+        <path d="M46 104V62q14 5 28 0v42z" fill="#f3ead6"/>
+        <path d="M46 62q14 5 28 0" fill="none" stroke="#e2d6bb" stroke-width="2"/>
+        <path d="M66 63q2 14-1 22" fill="none" stroke="#e8dcc0" stroke-width="3" stroke-linecap="round"/>
+        <rect x="59" y="50" width="2" height="12" fill="#2a2118"/>
+        <g class="flame"><path d="M60 22c9 12 10 20 0 30-10-10-9-18 0-30z" fill="#ffb43a"/><path d="M60 34c4 6 4 10 0 15-4-5-4-9 0-15z" fill="#fff4c2"/></g>
+      </svg>
+    </div>
+    <p class="power" id="power" role="status" aria-live="polite">The lamp is on. The library is open.</p>
+    <p class="porter" id="porter">The night porter (a service worker) is getting the keys&hellip;</p>
+    <button type="button" id="install" class="pill" hidden>Take the library home (install)</button>
+
+    <h2 class="card-h">Your lending card</h2>
+    <ul class="card" id="card"><li class="empty">Nothing borrowed yet.</li></ul>
+
+    <label class="alcove">Move the bookcase into a smaller alcove
+      <input type="range" id="alcove" min="12" max="100" value="100" step="1" aria-describedby="shape">
+    </label>
+    <p class="shape" id="shape">This shelf is: wide.</p>
+  </aside>
+
+  <section class="shelf-view" id="shelf-view" aria-labelledby="shelf-h">
+    <h2 id="shelf-h" class="visually-hidden">The shelves</h2>
+    <div class="bookcase" id="bookcase">
+      <ul class="shelf" id="shelf"></ul>
+      <div class="stool" aria-hidden="true"></div>
+    </div>
+    <p class="hint">Take a book off the shelf to read it. Borrowing stamps your lending card, and every other open tab of the library hears about it.</p>
+  </section>
+
+  <article class="reader" id="reader" hidden aria-labelledby="reader-title">
+    <div class="ribbon" aria-hidden="true"></div>
+    <div class="cover" id="reader-cover">
+      <p class="cover-author" id="reader-author"></p>
+      <h2 class="cover-title" id="reader-title"></h2>
+    </div>
+    <div class="reader-tools">
+      <button type="button" class="pill" id="back">Put it back on the shelf</button>
+      <button type="button" class="pill stamp" id="borrow">Borrow this book</button>
+      <p class="loan-note" id="loan-note" role="status" aria-live="polite"></p>
+    </div>
+    <div class="pages" id="pages"></div>
+    <p class="the-end">The End. <a href="#reader-title" id="to-top">Back to the first page</a>.</p>
+  </article>
+</main>
+
+<footer>
+  <p><a href="README.md">How it works</a> · <a href="../../index.html">Back to the museum</a></p>
+</footer>
+<script type="module" src="library.js"></script>
+</body>
+</html>
