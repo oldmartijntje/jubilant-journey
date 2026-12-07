@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Porch Seed Catalogue · Gallery CXXXVI</title>
+  <!-- og:start -->
+  <meta name="description" content="Dusty's mail-order catalogue for the porch window boxes and their stranger cousins: lamp-lilies, goose-grass that honks at dawn, and a trifle-vine that fruits in layers. Pick your packet from a fancy…">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Sandbox Museum of Questionable Software">
+  <meta property="og:title" content="The Porch Seed Catalogue · Gallery CXXXVI">
+  <meta property="og:description" content="Dusty's mail-order catalogue for the porch window boxes and their stranger cousins: lamp-lilies, goose-grass that honks at dawn, and a trifle-vine that fruits in layers. Pick your packet from a fancy…">
+  <meta property="og:url" content="https://oldmartijntje.github.io/jubilant-journey/projects/seed-catalogue/">
+  <meta property="og:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="The Porch Seed Catalogue · Gallery CXXXVI">
+  <meta name="twitter:description" content="Dusty's mail-order catalogue for the porch window boxes and their stranger cousins: lamp-lilies, goose-grass that honks at dawn, and a trifle-vine that fruits in layers. Pick your packet from a fancy…">
+  <meta name="twitter:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+  <meta name="twitter:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+  <meta name="theme-color" content="#7a1f2b">
+  <!-- og:end -->
+  <meta name="description" content="An old-fashioned mail-order seed catalogue for the porch window boxes, payable in buttons and acorns.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 36'%3E%3Crect x='1' y='3' width='26' height='32' rx='2' fill='%23efe2bf' stroke='%233b2a1a'/%3E%3Ccircle cx='14' cy='19' r='5' fill='%23f2b544'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="catalogue.css">
+</head>
+<body>
+  <a class="skip" href="#order">Skip to the order form</a>
+
+  <header class="masthead">
+    <p class="masthead__est">Est. by Dusty · Winter Edition · Post free by moth over 40 buttons</p>
+    <h1>The Porch <em>Seed</em> Catalogue</h1>
+    <p class="masthead__sub">Choice seeds for discerning window boxes, moths, geese &amp; one gremlin</p>
+    <!-- The five window boxes on the porch, fanned out with sibling-index() / sibling-count(). -->
+    <ul class="fan" id="fan" aria-label="The five window boxes on the porch"></ul>
+    <p class="masthead__note">Payment in <strong>buttons</strong> (coat), <strong>acorns</strong> (1 acorn = 4 buttons) or
+      <strong>Gerald's IOUs</strong>. No real money is taken, ever: this is a pretend catalogue.</p>
+  </header>
+
+  <!-- Sticky order slip. container-type: scroll-state lets it change outfit when it is stuck to the top. -->
+  <div class="stuck-sentinel" id="stuck-sentinel" aria-hidden="true"></div>
+  <div class="order-bar" id="order-bar">
+    <div class="order-bar__inner">
+      <span class="order-bar__moth" aria-hidden="true">
+        <svg viewBox="0 0 40 24" width="40" height="24"><path d="M20 12 C10 0 2 2 3 10 C4 16 12 16 20 12 C28 16 36 16 37 10 C38 2 30 0 20 12Z" fill="currentColor" opacity=".85"/><rect x="19" y="6" width="2" height="14" rx="1" fill="currentColor"/></svg>
+      </span>
+      <span class="order-bar__title">Your order slip</span>
+      <span class="order-bar__summary" id="bar-summary" aria-live="polite">empty, like a pocket before payday</span>
+      <a class="order-bar__go" href="#order">To the order form &darr;</a>
+    </div>
+  </div>
+
+  <main>
+    <section class="favourites" aria-labelledby="fav-h">
+      <h2 id="fav-h">The Gardener's Favourites</h2>
+      <p class="section-note">A rack of packets. Scroll or swipe sideways: each one snaps to the middle and stands up straight.</p>
+      <div class="shelf" id="shelf" tabindex="0" aria-label="Seed packets, scroll sideways">
+        <span class="shelf__edge shelf__edge--start" aria-hidden="true">&larr;</span>
+        <ol class="shelf__track" id="shelf-track"></ol>
+        <span class="shelf__edge shelf__edge--end" aria-hidden="true">&rarr;</span>
+      </div>
+      <p class="shelf__caption" id="now-showing" aria-live="polite">On the counter: Moonflower</p>
+    </section>
+
+    <section class="catalogue" aria-labelledby="cat-h">
+      <h2 id="cat-h">The Catalogue Proper</h2>
+      <p class="section-note">Numbers 1 to 5 are already growing on the porch. Choose a packet size and add it to your slip.</p>
+      <ol class="plants" id="plants"></ol>
+    </section>
+
+    <section class="order" id="order" aria-labelledby="order-h">
+      <h2 id="order-h">Order Form</h2>
+      <p class="section-note">Please write clearly. The moths read by lamplight.</p>
+      <form id="order-form" class="order-form" novalidate>
+        <table class="lines" id="order-lines">
+          <caption class="visually-hidden">Seeds on your order</caption>
+          <thead><tr><th scope="col">Seed</th><th scope="col">Size</th><th scope="col">Qty</th><th scope="col">Price</th><th scope="col"><span class="visually-hidden">Remove</span></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="lines__empty" id="order-empty">Nothing on the slip yet. The catalogue is just above.</p>
+
+        <div class="order-form__grid">
+          <div class="field">
+            <label for="currency">Pay in</label>
+            <select class="fancy" id="currency" name="currency"></select>
+          </div>
+          <div class="field">
+            <label for="postage">Postage</label>
+            <select class="fancy" id="postage" name="postage"></select>
+          </div>
+          <div class="field">
+            <label for="customer">Your name</label>
+            <input id="customer" name="customer" autocomplete="off" placeholder="e.g. Mayor Mittens" required>
+          </div>
+          <div class="field">
+            <label for="porch">Deliver to</label>
+            <input id="porch" name="porch" autocomplete="off" value="The porch with the five window boxes">
+          </div>
+        </div>
+
+        <dl class="sums" id="sums">
+          <div><dt>Seeds</dt><dd id="sum-seeds">0 buttons</dd></div>
+          <div><dt>Postage</dt><dd id="sum-postage">0 buttons</dd></div>
+          <div class="sums__total"><dt>Total</dt><dd id="sum-total">0 buttons</dd></div>
+        </dl>
+
+        <p class="order-form__error" id="order-error" role="alert"></p>
+        <button class="stamp-button" type="submit">Post my order by moth</button>
+        <p class="small-print">Nothing is charged, sent or stored. No buttons will actually leave your coat.</p>
+      </form>
+      <output class="receipt" id="receipt" for="order-form" aria-live="polite"></output>
+    </section>
+  </main>
+
+  <footer class="colophon">
+    <p>The Porch Seed Catalogue · Gallery CXXXVI of the Sandbox Museum of Questionable Software · set in whatever serif your browser keeps in the drawer.</p>
+  </footer>
+
+  <script src="seed-core.js"></script>
+  <script src="catalogue.js"></script>
+</body>
+</html>
