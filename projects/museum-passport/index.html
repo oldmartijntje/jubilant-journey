@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" data-size="a6">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Museum Passport · Gallery CXXXIX</title>
+<!-- og:start -->
+<meta name="description" content="A visitor's passport for the museum, made with CSS Paged Media: it prints as a 20-page A6 booklet that folds, with a running header for every wing and page numbers on the outer corners. Click a…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Sandbox Museum of Questionable Software">
+<meta property="og:title" content="The Museum Passport · Gallery CXXXIX">
+<meta property="og:description" content="A visitor's passport for the museum, made with CSS Paged Media: it prints as a 20-page A6 booklet that folds, with a running header for every wing and page numbers on the outer corners. Click a…">
+<meta property="og:url" content="https://oldmartijntje.github.io/jubilant-journey/projects/museum-passport/">
+<meta property="og:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Museum Passport · Gallery CXXXIX">
+<meta name="twitter:description" content="A visitor's passport for the museum, made with CSS Paged Media: it prints as a 20-page A6 booklet that folds, with a running header for every wing and page numbers on the outer corners. Click a…">
+<meta name="twitter:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta name="twitter:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="theme-color" content="#7a1f2b">
+<!-- og:end -->
+<link rel="stylesheet" href="passport.css">
+<style id="page-size"></style>
+</head>
+<body>
+<header class="desk">
+  <div class="desk-title">
+    <h1>The Museum Passport</h1>
+    <p>Gallery CXXXIX · issued at the front desk by Dusty. Click a gallery in a visa page to stamp it, fill in your details, then print and fold.</p>
+  </div>
+  <div class="desk-tools">
+    <span class="tally" id="tally" aria-live="polite">0 stamps</span>
+    <label>Page size
+      <select id="size">
+        <option value="a6">A6 booklet pages</option>
+        <option value="a5">A5 booklet pages</option>
+      </select>
+    </label>
+    <button type="button" id="wash">Wash off the ink</button>
+    <button type="button" id="print" class="primary">Print the passport</button>
+  </div>
+  <p class="desk-note" id="desk-note" role="status"></p>
+</header>
+
+<main id="book" aria-label="Passport booklet, print preview"></main>
+
+<footer class="desk-foot">
+  <a href="../../index.html">← Back to the museum</a> · Print tip: choose “Booklet” in your printer settings, or print and staple at the fold. Headers and footers off; background graphics on.
+</footer>
+
+<!-- shared ink: a rough edge and blotchy coverage, used by every rubber stamp -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="ink" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="grain"/>
+      <feDisplacementMap in="SourceGraphic" in2="grain" scale="2.2" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="2" seed="3" result="blotch"/>
+      <feColorMatrix in="blotch" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.9" result="mask"/>
+      <feComposite in="rough" in2="mask" operator="in"/>
+    </filter>
+  </defs>
+</svg>
+
+<script src="wings.js"></script>
+<script src="passport.js"></script>
+</body>
+</html>
