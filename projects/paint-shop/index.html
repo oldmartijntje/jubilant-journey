@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Wing-Paint Shop · Gallery CXXIX</title>
+  <!-- og:start -->
+  <meta name="description" content="In a lamplit shop on the porch, Dusty repaints moths' wings while you wait. Pick a colour from the native colour book (showPicker()) or ask for a house colour by name from a &lt;datalist&gt;, and the SVG…">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Sandbox Museum of Questionable Software">
+  <meta property="og:title" content="The Wing-Paint Shop · Gallery CXXIX">
+  <meta property="og:description" content="In a lamplit shop on the porch, Dusty repaints moths' wings while you wait. Pick a colour from the native colour book (showPicker()) or ask for a house colour by name from a &lt;datalist&gt;, and the SVG…">
+  <meta property="og:url" content="https://oldmartijntje.github.io/jubilant-journey/projects/paint-shop/">
+  <meta property="og:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="The Wing-Paint Shop · Gallery CXXIX">
+  <meta name="twitter:description" content="In a lamplit shop on the porch, Dusty repaints moths' wings while you wait. Pick a colour from the native colour book (showPicker()) or ask for a house colour by name from a &lt;datalist&gt;, and the SVG…">
+  <meta name="twitter:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+  <meta name="twitter:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+  <meta name="theme-color" content="#7a1f2b">
+  <!-- og:end -->
+  <meta name="description" content="A little shop where moths get their wings repainted. Colour pickers, a colour book, a mixing tub and postcards.">
+  <link rel="stylesheet" href="shop.css">
+  <script src="colours.js" defer></script>
+  <script src="shop.js" defer></script>
+</head>
+<body>
+  <a class="back" href="../../index.html">&larr; back to the museum</a>
+
+  <header class="sign">
+    <p class="est">est. last Tuesday · proprietor: Dusty</p>
+    <h1>The Wing-Paint Shop</h1>
+    <p class="tagline">Wings repainted while you wait. Fuzz touched up. No refunds on Electric Porch Bulb.</p>
+  </header>
+
+  <main class="shop">
+    <!-- ============================================================ the stool -->
+    <section class="stool" aria-labelledby="stool-h">
+      <h2 id="stool-h" class="visually-hidden">The customer on the painting stool</h2>
+      <figure class="easel">
+        <svg id="moth" viewBox="0 30 400 230" role="img" aria-labelledby="moth-title moth-desc">
+          <title id="moth-title">The customer, mid-repaint</title>
+          <desc id="moth-desc">A moth with four wings, eye-spots and fuzz. Click a part to choose it for painting.</desc>
+          <g id="moth-body"></g>
+        </svg>
+        <figcaption id="moth-caption" aria-live="polite"></figcaption>
+      </figure>
+      <div class="shopkeeper" role="status" aria-live="polite">
+        <span class="who" aria-hidden="true">Dusty:</span>
+        <p id="remark">Hop up on the stool, love. Pick a bit to paint, then pick a colour.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================ the counter -->
+    <section class="counter" aria-labelledby="counter-h">
+      <h2 id="counter-h">The counter</h2>
+
+      <label class="field">
+        <span>Customer's name</span>
+        <input id="customer" type="text" maxlength="40" value="A moth" autocomplete="off">
+      </label>
+
+      <fieldset class="parts">
+        <legend>Which bit are we painting?</legend>
+        <label><input type="radio" name="part" value="fore" checked> Forewings</label>
+        <label><input type="radio" name="part" value="hind"> Hindwings</label>
+        <label><input type="radio" name="part" value="spots"> Eye-spots</label>
+        <label><input type="radio" name="part" value="fuzz"> Fuzz</label>
+      </fieldset>
+
+      <div class="brush">
+        <label class="field pot-field">
+          <span>The brush</span>
+          <input id="colour" type="color" list="house-swatches" value="#b49a7d">
+        </label>
+        <button id="fetch-book" type="button" class="btn">Fetch the colour book</button>
+      </div>
+
+      <label class="field">
+        <span>…or ask for a house colour by name</span>
+        <input id="colour-name" type="text" list="house-names" placeholder="e.g. Gerald Goose-Grey" autocomplete="off">
+      </label>
+      <p class="hint" id="name-hint"></p>
+
+      <!-- Filled from the colour book by shop.js: hex values (swatches) and names. -->
+      <datalist id="house-swatches"></datalist>
+      <datalist id="house-names"></datalist>
+
+      <div class="swatches" id="swatch-shelf" aria-label="House colours on the shelf"></div>
+    </section>
+
+    <!-- ============================================================ the tub -->
+    <section class="tub-room" aria-labelledby="tub-h">
+      <h2 id="tub-h">The mixing tub</h2>
+      <p class="hint">Add dollops of the brush colour (up to five), give it a stir, and see what happens. Results not guaranteed.</p>
+      <div class="tub-wrap">
+        <div class="tub" id="tub" aria-live="polite">
+          <div class="paint" id="tub-paint"></div>
+          <div class="dollops" id="dollops"></div>
+        </div>
+        <div class="tub-buttons">
+          <button id="add-dollop" type="button" class="btn">Add a dollop</button>
+          <button id="stir" type="button" class="btn" disabled>Stir</button>
+          <button id="use-mix" type="button" class="btn" disabled>Load the brush</button>
+          <button id="rinse" type="button" class="btn quiet">Rinse the tub</button>
+        </div>
+      </div>
+      <p class="tub-result" id="tub-result">The tub is empty and slightly echoey.</p>
+    </section>
+
+    <!-- ============================================================ the postbox -->
+    <section class="postbox" aria-labelledby="post-h">
+      <h2 id="post-h">Send a postcard</h2>
+      <p class="hint">Show off your new wings. If your browser can share, it will; otherwise the postcard is downloaded and the words are copied for you.</p>
+      <div class="postcard-preview" id="postcard-preview" aria-label="Postcard preview"></div>
+      <div class="post-buttons">
+        <button id="share" type="button" class="btn big">Send a postcard</button>
+        <button id="download-svg" type="button" class="btn quiet">Download (SVG)</button>
+        <button id="download-png" type="button" class="btn quiet">Download (PNG)</button>
+        <button id="copy-words" type="button" class="btn quiet">Copy the words</button>
+      </div>
+      <p class="post-status" id="post-status" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer class="small-print">
+    <p>Gallery CXXIX · <code>&lt;input type="color"&gt;</code> + <code>showPicker()</code>, <code>&lt;datalist&gt;</code>, the Web Share API (with a fallback), and an SVG moth. No build, no packages, no payment of any kind: the shop runs on crumbs.</p>
+  </footer>
+</body>
+</html>
