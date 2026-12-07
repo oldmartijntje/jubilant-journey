@@ -1,0 +1,114 @@
+# The Night Shift Radio Play, Episode 1: "Dead Air"
+# A screenplay for play.sh. One thing per line:
+#   NAME: dialogue        (stage direction)        [SFX: ...]  [MUSIC: ...]
+#   [BONK: MOTH]          [PAUSE: seconds]          == SCENE ==   @title: / @subtitle:
+# Words in *asterisks* are emphasised; when Mayor Mittens says them, they are banned.
+
+@title: THE NIGHT SHIFT
+@subtitle: Episode 1: Dead Air
+
+== SCENE ONE: THE STUDIO, 11:58 PM ==
+
+[MUSIC: a jaunty kazoo theme, played by someone who has never seen a kazoo]
+ANNOUNCER: Good evening, night owls, insomniacs and moths. This is Radio Lamplight, 87.3 FM, broadcasting live from the basement of the Sandbox Museum of Questionable Software.
+ANNOUNCER: It is two minutes to midnight. Your host for the night shift is the keeper of the studio lamp himself. Take it away, Wick.
+WICK: Thank you, thank you. Tonight's programme: the Midnight Hour of Questionable Software. We have a goose, a gremlin, a mayor, and three moths who promised to behave.
+[SFX: a studio lamp, humming warmly]
+(Dusty and Flutter circle the studio lamp. Sir Bartholomew pretends not to look at it.)
+[BONK: FLUTTER]
+WICK: Flutter. We talked about this.
+FLUTTER: It was *looking* at me, Wick! It was glowing *on purpose*!
+GERALD: honk. is this thing on.
+WICK: It is, Gerald. You do not need to shout.
+GERALD: i am not shouting. i have never shouted. this is my indoor honk.
+[SFX: a microphone wincing]
+
+== SCENE TWO: MIDNIGHT ==
+
+[SFX: a clock striking twelve, the twelfth bong slightly embarrassed]
+BLOOP: hello listeners; i am bloop; i am not eating anything; this is a normal amount of crumbs;
+WICK: Bloop, what is that in your hand?
+BLOOP: nothing; it is a snack; it was in the generator; it looked lonely;
+DUSTY: Bloop. Is that the semicolon from the end of the generator's config file?
+BLOOP: it was;
+(Bloop swallows. Everyone hears it.)
+[SFX: a semicolon going down the wrong way]
+[SFX: a generator reading a config file with no semicolon at the end, and quietly giving up]
+[SFX: every light in the basement going out at once: fwump]
+[PAUSE: 1.5]
+(Silence. A very expensive kind of silence. The kind that radio people call dead air.)
+WICK: Nobody panic. We are still on the emergency battery. The transmitter works. The microphones work. It is only the sound effects machine that has gone dark.
+FLUTTER: And the studio lamp! My lamp! Where did it go?
+[BONK: FLUTTER]
+FLUTTER: Oh. There it is.
+
+== SCENE THREE: AN EMERGENCY MEETING IN THE DARK ==
+
+[SFX: a door opening; a dignified cat entering; the door closing because the cat does not do doors]
+MAYOR MITTENS: As Mayor of this museum, I am calling an emergency session. First item of business: I hereby ban *the dark*.
+WICK: Madam Mayor, I am not sure that is how it works.
+MAYOR MITTENS: It is how everything works. I also ban *dead air*, and while I am at it, *Tuesdays*.
+DUSTY: It is Monday.
+MAYOR MITTENS: Then it will be a very short Tuesday.
+WICK: The trouble is, we have thirty listeners and a whole hour of programme, and every sound effect lives in the machine that just switched off.
+SIR BARTHOLOMEW WIGGLESWORTH III: If I may, my dear Wick, and I assure you I shall be brief, as brevity has always been, alongside the gentle art of the well-placed comma and the occasional lantern of a summer evening, among the very dearest of my many and varied enthusiasms, I should like to propose, in the humblest possible terms, that we simply make the sounds ourselves, with our mouths, as the great radio players of old once did, before the age of machines, and lamps, and that dreadful business with the generator.
+WICK: You mean do the sound effects by mouth.
+SIR BARTHOLOMEW WIGGLESWORTH III: That is precisely, exactly and to the letter what I said.
+GERALD: I CAN DO A GOOSE.
+WICK: Gerald, you are a goose.
+GERALD: THEN IT WILL BE VERY CONVINCING.
+
+== SCENE FOUR: WE ARE BACK ON THE AIR ==
+
+[MUSIC: the jaunty kazoo theme, now hummed by five mouths in three different keys]
+ANNOUNCER: And we are back. Tonight's radio play: The Haunted Lighthouse. Sound effects performed live, entirely by mouth, by the night shift.
+WICK: It was a dark and stormy night.
+(Dusty does the wind. It is a very methodical wind, on a strict schedule.)
+DUSTY: Whooooo. Whooooo. Whooooo, at two second intervals, as agreed.
+(Flutter does the rain, which is mostly the word rain, said very fast.)
+FLUTTER: Pitter patter pitter patter rain rain rain *raaaain* pitter BONK
+[BONK: FLUTTER]
+FLUTTER: Sorry. That was not a rain noise. That was me.
+WICK: The old lighthouse keeper climbed the creaking stairs.
+BLOOP: creak; creak; creeeeak; creak;
+WICK: Bloop, the creaks are very good, but you keep eating the gaps between them.
+BLOOP: the gaps were delicious;
+WICK: Far out at sea, a lonely foghorn sounded.
+GERALD: HOOOOOOONK.
+[SFX: Gerald, as a foghorn, honking in 4/4, distantly, then not distantly at all]
+WICK: Lovely. A ship approached through the fog.
+GERALD: HONK HONK. THAT WAS THE SHIP. HONK. THAT WAS ANOTHER SHIP. THEY ARE BOTH GEESE.
+MAYOR MITTENS: I ban *ships that are geese*. It is too confusing for the listeners.
+GERALD: YOU CANNOT BAN ME. I HAVE A PASSPORT.
+WICK: And then, from the top of the lighthouse, came a sinister sound.
+[MUSIC: sinister kazoo]
+(Nobody owns a kazoo. Everyone looks at Sir Bartholomew.)
+SIR BARTHOLOMEW WIGGLESWORTH III: I confess, with the deepest humility and a certain amount of pride, that the sinister kazoo was indeed my own work, performed upon nothing more than a folded programme and a strong sense of occasion, a technique I first acquired during a long and largely uneventful winter spent in the lampshade of a seaside guest house, where the only entertainment was the wind, the gulls and, on alternate Thursdays, a retired brass band.
+MAYOR MITTENS: I ban *kazoos*.
+WICK: It was a folded programme.
+MAYOR MITTENS: I ban *folded programmes*, and then I unban kazoos, because I liked it.
+
+== SCENE FIVE: THE BIG FINISH ==
+
+WICK: The lighthouse lamp flickered. Would it ever shine again?
+[BONK: DUSTY]
+[BONK: FLUTTER]
+[BONK: SIR BARTHOLOMEW WIGGLESWORTH III]
+(Three moths, unable to resist a dramatic lamp, fly into the studio lamp at once. It wobbles into the generator. The generator wobbles into Bloop.)
+[SFX: a gremlin, hiccuping]
+BLOOP: hic; oh no; oh dear; hic;
+(Something small and slightly damp flies out of Bloop and lands neatly at the end of the generator's config file.)
+[SFX: a semicolon landing exactly where it belongs: plink]
+[SFX: a generator reading its config file, finding it valid, and roaring back to life]
+[SFX: every light in the basement coming on at once: fwomp]
+FLUTTER: THE LAMP! THE LAMP IS BACK! Hello lamp! I missed you so much!
+[BONK: FLUTTER]
+WICK: The machine is back on. We could use the proper sound effects again.
+GERALD: OR.
+DUSTY: Or we could keep doing them by mouth. The phones are lighting up. Listeners say it is the best night shift we have ever done.
+MAYOR MITTENS: I ban *the sound effects machine*. By popular demand.
+BLOOP: i will guard it; i will not eat it; i will only eat the parts that look like semicolons;
+WICK: That has been the Midnight Hour of Questionable Software. Good night, night owls. Mind the lamp on your way out.
+[MUSIC: the jaunty kazoo theme, by mouth, one last time, with a goose on percussion]
+[SFX: a goose, distantly, honking in 4/4]
+ANNOUNCER: You have been listening to Radio Lamplight, 87.3 FM. Stay questionable.
