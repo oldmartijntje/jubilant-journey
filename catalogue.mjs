@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 // The order of the groups (and of the tags inside them) is the order they appear in data-tags.
 export const GROUPS = {
-  formats: ['html', 'js', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'sed', 'jq', 'vim', 'shell', 'java', 'scheme', 'perl', 'sql', 'roff', 'make', 'm4', 'asm', 'fsharp', 'csharp', 'cobol', 'fortran', 'ruby', 'xslt', 'brainfuck', 'bloopthon', 'wasm', 'glsl', 'wgsl', 'css', 'svg', 'pdf', 'audio', 'midi'],
+  formats: ['html', 'js', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'sed', 'jq', 'vim', 'shell', 'java', 'scheme', 'perl', 'sql', 'roff', 'make', 'm4', 'asm', 'fsharp', 'csharp', 'cobol', 'fortran', 'prolog', 'ruby', 'xslt', 'brainfuck', 'bloopthon', 'wasm', 'glsl', 'wgsl', 'css', 'svg', 'pdf', 'audio', 'midi'],
   plumbing: ['docker', 'ci/cd', 'github', 'tests'],
   kinds: ['game', 'canvas', 'web-audio', 'terminal'],
   residents: ['gerald', 'bloop', 'mittens', 'soup', 'trifle', ';'],
@@ -20,7 +20,7 @@ const ORDER = Object.values(GROUPS).flat();
 
 const EXT = { html: 'html', htm: 'html', mjs: 'js', js: 'js', cjs: 'js', py: 'python', go: 'go', rs: 'rust', c: 'c', h: 'c',
   lua: 'lua', awk: 'awk', sed: 'sed', jq: 'jq', vim: 'vim', sh: 'shell', java: 'java', scm: 'scheme', ss: 'scheme', pl: 'perl', pm: 'perl', sql: 'sql', m4: 'm4', fs: 'fsharp', fsproj: 'fsharp', cs: 'csharp', csproj: 'csharp', cbl: 'cobol', cob: 'cobol', f90: 'fortran', rb: 'ruby', f95: 'fortran', f03: 'fortran', f08: 'fortran', xsl: 'xslt', xslt: 'xslt', bf: 'brainfuck', b: 'brainfuck', bl: 'bloopthon', s: 'asm', S: 'asm', asm: 'asm', css: 'css', svg: 'svg', pdf: 'pdf', ogg: 'audio', wav: 'audio', mp3: 'audio', mid: 'midi', midi: 'midi', wasm: 'wasm', frag: 'glsl', vert: 'glsl', glsl: 'glsl', wgsl: 'wgsl' };
-const CODE = new Set(['js', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'sed', 'jq', 'vim', 'shell', 'java', 'scheme', 'perl', 'sql', 'm4', 'asm', 'fsharp', 'csharp', 'cobol', 'fortran', 'ruby', 'xslt', 'brainfuck', 'bloopthon', 'glsl', 'wgsl']);
+const CODE = new Set(['js', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'sed', 'jq', 'vim', 'shell', 'java', 'scheme', 'perl', 'sql', 'm4', 'asm', 'fsharp', 'csharp', 'cobol', 'fortran', 'prolog', 'ruby', 'xslt', 'brainfuck', 'bloopthon', 'glsl', 'wgsl']);
 const TEXT = /\.(html?|m?js|cjs|py|go|rs|[ch]|lua|awk|sed|jq|vim|sh|java|scm|ss|pl|pm|t|sql|m4|s|asm|fs|cs|cbl|cob|xsl|xslt|bf|bl|frag|vert|glsl|wgsl|css|json|ya?ml|toml|md|mod)$|(^|\/)(Dockerfile|Makefile)$/;
 const SKIP_DIRS = new Set(['node_modules', 'target', '__pycache__', '.git', 'data', 'work', 'build', 'bin', 'obj']);
 // A resident earns its tag when it turns up this often; Bloop is in nearly everything, so the bar is not low.
@@ -56,7 +56,9 @@ export function tagProject(projectDir, name, workflows = []) {
   const files = walk(projectDir).map(f => path.relative(projectDir, f).split(path.sep).join('/'));
   const tags = new Set();
   for (const f of files) {
-    const t = EXT[(f.match(/\.([a-z0-9]+)$/i) || [])[1]?.toLowerCase()];
+    let t = EXT[(f.match(/\.([a-z0-9]+)$/i) || [])[1]?.toLowerCase()];
+    // .pl is Perl or Prolog. Prolog has directives (:- ...) or clauses ending in a full stop; Perl has neither habit.
+    if (t === 'perl' && /\.pl$/i.test(f) && /^:-\s|^[a-z]\w*(\(.*\))?\s*(:-|-->)/m.test(fs.readFileSync(path.join(projectDir, f), 'utf8'))) t = 'prolog';
     if (t) tags.add(t);
     if (/(^|\/)man[1-9]\/[^/]+\.[1-9]$/.test(f)) tags.add('roff');  // man pages: man1/gerald.1
     if (/(^|\/)(GNU)?[Mm]akefile$/.test(f) && /^[a-z][\w.-]*:/m.test(fs.readFileSync(path.join(projectDir, f), 'utf8'))) tags.add('make');
