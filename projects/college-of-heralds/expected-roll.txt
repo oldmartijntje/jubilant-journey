@@ -1,0 +1,147 @@
+THE COLLEGE OF HERALDS
+The Roll of Arms of the Sandbox Museum of Questionable Software
+settled by pure logic, in SWI-Prolog, by Sir Bartholomew Wigglesworth III
+==========================================================================
+
+THE ROLL OF ARMS, in order of precedence
+
+ 1. Gerald, a goose, exempt from rank
+      Arms:     Or, a goose Argent
+      Honours:  Freedom of the Pond, from Mayor Mittens, 29 September 2021
+      Rank:     beyond rank, by the Exemption of the Pond
+      Note:     the goose Argent lies metal upon metal (Or); tolerated by the Exemption
+
+ 2. Mom, the Patron, fount of all honour
+      Arms:     Per pale Purpure and Or, a heart Gules between three keys Argent
+      Honours:  none received; the fount of honour
+      Rank:     outranks 9, outranked by 0
+
+ 3. The Porch Lamp, a lamp, holder of the oldest patent in the museum
+      Arms:     Sable, a lamp Or between two moths Argent
+      Honours:  Lamp Ordinary to the Porch, from Mom, 21 June 1975
+      Rank:     outranks 0, outranked by 1
+
+ 4. Mayor Mittens, a cat, who banned soup
+      Arms:     Argent, a bowl Sable between three mittens Gules
+      Honours:  Mayoralty of the Sandbox, from Mom, 1 April 2019
+      Rank:     outranks 1, outranked by 1
+
+ 5. Wick, a moth, the Curator
+      Arms:     Azure, a lamp Or between three moths Argent
+      Honours:  Curatorship of the Museum, from Mom, 3 December 2026
+      Rank:     outranks 5, outranked by 1
+
+ 6. Bloop, a gremlin, who eats semicolons
+      Arms:     Azure, an inkpot Or between three semicolons Sable
+      Honours:  Licence to Eat Semicolons, from Mayor Mittens, 29 February 2024
+      Rank:     outranks 0, outranked by 2
+      Note:     the semicolons Sable lie colour upon colour (Azure); contested (see the Rulings)
+
+ 7. Sir Bartholomew Wigglesworth III, a moth of considerable dignity
+      Arms:     Sable, a telescope Or between three mullets Argent
+      Honours:  Knighthood of the Lampshade, from Wick, 3 December 2026
+      Rank:     outranks 2, outranked by 2
+
+ 8. Flutter, a moth, who rides lamps
+      Arms:     Gules, a lamp Or between four horseshoes Argent
+      Honours:  Mastership of the Lamp Rodeo, from Wick, 4 December 2026
+      Rank:     outranks 1, outranked by 2
+
+ 9. Dusty, a moth, who keeps the kettle
+      Arms:     Vert, a kettle Argent between two teacups Or
+      Honours:  Clerkship of the Staff Kitchen, from Wick, 4 December 2026
+                Companionship of the Exchequer, from Sir Bartholomew Wigglesworth III, 5 December 2026
+      Rank:     outranks 1, outranked by 3
+
+10. The Bucking Lamp, a lamp, that bucks
+      Arms:     Purpure, a lamp Argent between two spurs Or
+      Honours:  Championship of the Rodeo, from Flutter, 6 December 2026
+      Rank:     outranks 0, outranked by 3
+
+11. The Staff Kettle, a kettle, suspected of soup
+      Arms:     Gules, a kettle Argent
+      Honours:  Kettleship in Ordinary, from Dusty, 6 December 2026
+      Rank:     outranks 0, outranked by 4
+
+THE ORDER OF PROCESSION
+
+   1. Gerald (leads, by the Exemption, honking)
+   2. Mom
+   3. the Porch Lamp
+   4. Mayor Mittens
+   5. Wick
+   6. Bloop
+   7. Sir Bartholomew Wigglesworth III
+   8. Flutter
+   9. Dusty
+  10. the Bucking Lamp
+  11. the Staff Kettle
+
+THE ROUND TABLE
+
+  Seated in order of precedence, the College backtracking past every quarrel:
+
+   1. Gerald
+   2. Mom
+   3. the Porch Lamp
+   4. Mayor Mittens
+   5. Wick
+   6. Bloop
+   7. Flutter
+   8. Sir Bartholomew Wigglesworth III
+   9. Dusty
+  10. the Bucking Lamp
+  11. the Staff Kettle
+  ...and the Staff Kettle sits beside Gerald again, the table being round.
+
+NEVER SIDE BY SIDE
+
+  Bloop and Sir Bartholomew Wigglesworth III: Sir Bartholomew punctuates his conversation with semicolons, and Bloop eats them.
+  The Bucking Lamp and the Porch Lamp: two lamps at one table outshine each other, and the moths are torn.
+  Gerald and Mayor Mittens: the Mayor banned soup, and Gerald has not forgiven her.
+  The Staff Kettle and Mayor Mittens: the Kettle is suspected of soup.
+
+THE LAMP COUSINAGE
+
+  The Bucking Lamp is cousin to Dusty and Flutter.
+  The Porch Lamp is cousin to the Staff Kettle, Sir Bartholomew Wigglesworth III and Wick.
+  Dusty and Flutter are kin through the Bucking Lamp.
+  The Staff Kettle and Sir Bartholomew Wigglesworth III are kin through the Porch Lamp.
+  The Staff Kettle and Wick are kin through the Porch Lamp.
+  Sir Bartholomew Wigglesworth III and Wick are kin through the Porch Lamp.
+
+THE BLAZONS READ BACK
+
+  The College's grammar read 11 of 11 blazons back into the arms they were drawn from.
+  A blazon arrived by post: "Azure, a lamp Or between three semicolons Sable"
+  It reads as arms(azure,charge(1,lamp,or),charge(3,semicolon,sable))
+  and the semicolons Sable lie colour upon colour (Azure). The College suspects Bloop.
+
+RULINGS OF THE COLLEGE
+
+  I. Dusty claims to walk before Sir Bartholomew Wigglesworth III.
+     DISALLOWED. Sir Bartholomew Wigglesworth III granted Dusty the Companionship of the Exchequer on 5 December 2026, and the hand that grants outranks the hand that receives.
+
+  II. Mayor Mittens claims to outrank Gerald.
+     DISALLOWED. No one outranks Gerald, by the Exemption of the Pond: not even Mayor Mittens, who granted Gerald the Freedom of the Pond on 29 September 2021.
+
+  III. Sir Bartholomew Wigglesworth III claims to outrank Flutter.
+     NOT PROVEN. Neither holds rank from the other's line. Sir Bartholomew Wigglesworth III walks first in procession, by seniority of patent, but precedence is not rank.
+
+  IV. Bloop asks that the arms "Azure, an inkpot Or between three semicolons Sable" be entered as lawful.
+     DISALLOWED. The semicolons Sable lie colour upon colour (Azure), which the rule of tincture forbids. Strike out the semicolons Sable, and the arms may be entered as "Azure, an inkpot Or". Bloop has offered to eat them.
+
+  V. Gerald asks that the arms "Or, a goose Argent" be entered as lawful.
+     ALLOWED. The goose Argent lies metal upon metal (Or), which the rule of tincture forbids; but the Exemption of the Pond covers arms as well as rank, and the College looks the other way.
+
+  VI. Flutter asks that the Porch Lamp and the Bucking Lamp sit side by side.
+     DISALLOWED. Two lamps at one table outshine each other, and the moths are torn.
+
+  VII. Wick claims to outrank the Staff Kettle.
+     ALLOWED. Wick outranks the Staff Kettle by a line of patents: Wick > Sir Bartholomew Wigglesworth III > Dusty > the Staff Kettle.
+
+  VIII. Gerald claims to walk before Mom.
+     ALLOWED. By the Exemption of the Pond, Gerald leads every procession; Mom walks behind, as everyone does.
+
+Given under our wing and seal at the College of Heralds.
+S.B.W. III, Garter King of Arms (acting)

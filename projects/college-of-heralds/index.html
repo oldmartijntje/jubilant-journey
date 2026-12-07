@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The College of Heralds</title>
+<!-- og:start -->
+<meta name="description" content="The College of Heralds settles every question of rank, precedence and arms in the museum by pure logic. A tabled outranks/2 honours Gerald's ancient exemption (nobody outranks him and he outranks…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Sandbox Museum of Questionable Software">
+<meta property="og:title" content="The College of Heralds">
+<meta property="og:description" content="The College of Heralds settles every question of rank, precedence and arms in the museum by pure logic. A tabled outranks/2 honours Gerald's ancient exemption (nobody outranks him and he outranks…">
+<meta property="og:url" content="https://oldmartijntje.github.io/jubilant-journey/projects/college-of-heralds/">
+<meta property="og:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The College of Heralds">
+<meta name="twitter:description" content="The College of Heralds settles every question of rank, precedence and arms in the museum by pure logic. A tabled outranks/2 honours Gerald's ancient exemption (nobody outranks him and he outranks…">
+<meta name="twitter:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta name="twitter:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="theme-color" content="#7a1f2b">
+<!-- og:end -->
+<meta name="description" content="The College of Heralds settles rank, precedence, seating and arms in the Sandbox Museum by pure logic, in SWI-Prolog: a tabled outranks/2 with Gerald's exemption clause, a DCG that writes blazons and reads them back, and eight rulings.">
+<meta name="color-scheme" content="light">
+<style>
+  :root { --vellum: #f4ecd8; --ink: #2a1f14; --faint: #6b5a44; --gilt: #b08a2e; --rouge: #7a1f2b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #3b1d22 radial-gradient(ellipse at top, #5a2a31, #2a1418 70%) fixed; color: var(--ink);
+         font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+  main { max-width: 64rem; margin: 2rem auto; padding: 2rem clamp(1rem, 4vw, 3rem); background: var(--vellum);
+         border: 3px double var(--gilt); box-shadow: 0 1rem 3rem #0008; }
+  h1 { font-variant: small-caps; letter-spacing: .08em; text-align: center; color: var(--rouge); margin: 0 0 .25rem; font-size: clamp(1.8rem, 5vw, 2.8rem); }
+  .sub { text-align: center; color: var(--faint); font-style: italic; margin: 0 0 1.5rem; }
+  .shields { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 1.25rem 1rem; margin: 1.5rem 0 2rem; padding: 0; list-style: none; }
+  .shields li { text-align: center; font-size: .85rem; line-height: 1.3; }
+  .shields svg { width: 6.5rem; height: 7.8rem; display: block; margin: 0 auto .4rem; filter: drop-shadow(0 2px 2px #0004); }
+  .shields b { display: block; font-variant: small-caps; font-size: .95rem; }
+  .shields i { color: var(--faint); }
+  h2 { font-variant: small-caps; color: var(--rouge); border-bottom: 1px solid var(--gilt); padding-bottom: .2rem; }
+  pre { white-space: pre-wrap; font: .82rem/1.45 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; background: #fbf6ea;
+        border: 1px solid #d9c9a3; padding: 1rem; overflow-x: auto; }
+  footer { text-align: center; color: var(--faint); font-size: .85rem; margin-top: 1.5rem; }
+  a { color: var(--rouge); }
+</style>
+</head>
+<body>
+<main>
+  <h1>The College of Heralds</h1>
+  <p class="sub">Rank, lineage and arms in the Sandbox Museum, settled by pure logic in SWI-Prolog. Gallery CXXXVIII.</p>
+
+  <h2>The shields</h2>
+  <p>Each shield is drawn by reading its blazon back out of the Roll below, the way the College's DCG reads it. Nobody drew these by hand.</p>
+  <ul class="shields" id="shields"></ul>
+
+  <h2>The Roll of Arms, as SWI-Prolog prints it</h2>
+  <pre id="roll"><!-- roll:start -->THE COLLEGE OF HERALDS
+The Roll of Arms of the Sandbox Museum of Questionable Software
+settled by pure logic, in SWI-Prolog, by Sir Bartholomew Wigglesworth III
+==========================================================================
+
+THE ROLL OF ARMS, in order of precedence
+
+ 1. Gerald, a goose, exempt from rank
+      Arms:     Or, a goose Argent
+      Honours:  Freedom of the Pond, from Mayor Mittens, 29 September 2021
+      Rank:     beyond rank, by the Exemption of the Pond
+      Note:     the goose Argent lies metal upon metal (Or); tolerated by the Exemption
+
+ 2. Mom, the Patron, fount of all honour
+      Arms:     Per pale Purpure and Or, a heart Gules between three keys Argent
+      Honours:  none received; the fount of honour
+      Rank:     outranks 9, outranked by 0
+
+ 3. The Porch Lamp, a lamp, holder of the oldest patent in the museum
+      Arms:     Sable, a lamp Or between two moths Argent
+      Honours:  Lamp Ordinary to the Porch, from Mom, 21 June 1975
+      Rank:     outranks 0, outranked by 1
+
+ 4. Mayor Mittens, a cat, who banned soup
+      Arms:     Argent, a bowl Sable between three mittens Gules
+      Honours:  Mayoralty of the Sandbox, from Mom, 1 April 2019
+      Rank:     outranks 1, outranked by 1
+
+ 5. Wick, a moth, the Curator
+      Arms:     Azure, a lamp Or between three moths Argent
+      Honours:  Curatorship of the Museum, from Mom, 3 December 2026
+      Rank:     outranks 5, outranked by 1
+
+ 6. Bloop, a gremlin, who eats semicolons
+      Arms:     Azure, an inkpot Or between three semicolons Sable
+      Honours:  Licence to Eat Semicolons, from Mayor Mittens, 29 February 2024
+      Rank:     outranks 0, outranked by 2
+      Note:     the semicolons Sable lie colour upon colour (Azure); contested (see the Rulings)
+
+ 7. Sir Bartholomew Wigglesworth III, a moth of considerable dignity
+      Arms:     Sable, a telescope Or between three mullets Argent
+      Honours:  Knighthood of the Lampshade, from Wick, 3 December 2026
+      Rank:     outranks 2, outranked by 2
+
+ 8. Flutter, a moth, who rides lamps
+      Arms:     Gules, a lamp Or between four horseshoes Argent
+      Honours:  Mastership of the Lamp Rodeo, from Wick, 4 December 2026
+      Rank:     outranks 1, outranked by 2
+
+ 9. Dusty, a moth, who keeps the kettle
+      Arms:     Vert, a kettle Argent between two teacups Or
+      Honours:  Clerkship of the Staff Kitchen, from Wick, 4 December 2026
+                Companionship of the Exchequer, from Sir Bartholomew Wigglesworth III, 5 December 2026
+      Rank:     outranks 1, outranked by 3
+
+10. The Bucking Lamp, a lamp, that bucks
+      Arms:     Purpure, a lamp Argent between two spurs Or
+      Honours:  Championship of the Rodeo, from Flutter, 6 December 2026
+      Rank:     outranks 0, outranked by 3
+
+11. The Staff Kettle, a kettle, suspected of soup
+      Arms:     Gules, a kettle Argent
+      Honours:  Kettleship in Ordinary, from Dusty, 6 December 2026
+      Rank:     outranks 0, outranked by 4
+
+THE ORDER OF PROCESSION
+
+   1. Gerald (leads, by the Exemption, honking)
+   2. Mom
+   3. the Porch Lamp
+   4. Mayor Mittens
+   5. Wick
+   6. Bloop
+   7. Sir Bartholomew Wigglesworth III
+   8. Flutter
+   9. Dusty
+  10. the Bucking Lamp
+  11. the Staff Kettle
+
+THE ROUND TABLE
+
+  Seated in order of precedence, the College backtracking past every quarrel:
+
+   1. Gerald
+   2. Mom
+   3. the Porch Lamp
+   4. Mayor Mittens
+   5. Wick
+   6. Bloop
+   7. Flutter
+   8. Sir Bartholomew Wigglesworth III
+   9. Dusty
+  10. the Bucking Lamp
+  11. the Staff Kettle
+  ...and the Staff Kettle sits beside Gerald again, the table being round.
+
+NEVER SIDE BY SIDE
+
+  Bloop and Sir Bartholomew Wigglesworth III: Sir Bartholomew punctuates his conversation with semicolons, and Bloop eats them.
+  The Bucking Lamp and the Porch Lamp: two lamps at one table outshine each other, and the moths are torn.
+  Gerald and Mayor Mittens: the Mayor banned soup, and Gerald has not forgiven her.
+  The Staff Kettle and Mayor Mittens: the Kettle is suspected of soup.
+
+THE LAMP COUSINAGE
+
+  The Bucking Lamp is cousin to Dusty and Flutter.
+  The Porch Lamp is cousin to the Staff Kettle, Sir Bartholomew Wigglesworth III and Wick.
+  Dusty and Flutter are kin through the Bucking Lamp.
+  The Staff Kettle and Sir Bartholomew Wigglesworth III are kin through the Porch Lamp.
+  The Staff Kettle and Wick are kin through the Porch Lamp.
+  Sir Bartholomew Wigglesworth III and Wick are kin through the Porch Lamp.
+
+THE BLAZONS READ BACK
+
+  The College's grammar read 11 of 11 blazons back into the arms they were drawn from.
+  A blazon arrived by post: "Azure, a lamp Or between three semicolons Sable"
+  It reads as arms(azure,charge(1,lamp,or),charge(3,semicolon,sable))
+  and the semicolons Sable lie colour upon colour (Azure). The College suspects Bloop.
+
+RULINGS OF THE COLLEGE
+
+  I. Dusty claims to walk before Sir Bartholomew Wigglesworth III.
+     DISALLOWED. Sir Bartholomew Wigglesworth III granted Dusty the Companionship of the Exchequer on 5 December 2026, and the hand that grants outranks the hand that receives.
+
+  II. Mayor Mittens claims to outrank Gerald.
+     DISALLOWED. No one outranks Gerald, by the Exemption of the Pond: not even Mayor Mittens, who granted Gerald the Freedom of the Pond on 29 September 2021.
+
+  III. Sir Bartholomew Wigglesworth III claims to outrank Flutter.
+     NOT PROVEN. Neither holds rank from the other's line. Sir Bartholomew Wigglesworth III walks first in procession, by seniority of patent, but precedence is not rank.
+
+  IV. Bloop asks that the arms "Azure, an inkpot Or between three semicolons Sable" be entered as lawful.
+     DISALLOWED. The semicolons Sable lie colour upon colour (Azure), which the rule of tincture forbids. Strike out the semicolons Sable, and the arms may be entered as "Azure, an inkpot Or". Bloop has offered to eat them.
+
+  V. Gerald asks that the arms "Or, a goose Argent" be entered as lawful.
+     ALLOWED. The goose Argent lies metal upon metal (Or), which the rule of tincture forbids; but the Exemption of the Pond covers arms as well as rank, and the College looks the other way.
+
+  VI. Flutter asks that the Porch Lamp and the Bucking Lamp sit side by side.
+     DISALLOWED. Two lamps at one table outshine each other, and the moths are torn.
+
+  VII. Wick claims to outrank the Staff Kettle.
+     ALLOWED. Wick outranks the Staff Kettle by a line of patents: Wick &gt; Sir Bartholomew Wigglesworth III &gt; Dusty &gt; the Staff Kettle.
+
+  VIII. Gerald claims to walk before Mom.
+     ALLOWED. By the Exemption of the Pond, Gerald leads every procession; Mom walks behind, as everyone does.
+
+Given under our wing and seal at the College of Heralds.
+S.B.W. III, Garter King of Arms (acting)
+<!-- roll:end --></pre>
+
+  <footer>Set down by Sir Bartholomew Wigglesworth III, Garter King of Arms (acting).
+    The Prolog runs in the cloud (<code>.github/workflows/college-of-heralds.yml</code>); the page above is the Roll it must print.</footer>
+</main>
+<script>
+"use strict";
+const TINCTURE = { or: "#d4a72c", argent: "#f6f4ee", azure: "#1f4e9c", gules: "#b0232e", vert: "#2f7a3a", sable: "#1c1a18", purpure: "#6b2d73" };
+const NOUNS = { heart: "hearts", key: "keys", goose: "geese", lamp: "lamps", moth: "moths", bowl: "bowls", mitten: "mittens",
+  inkpot: "inkpots", semicolon: "semicolons", telescope: "telescopes", mullet: "mullets", horseshoe: "horseshoes",
+  kettle: "kettles", teacup: "teacups", spur: "spurs" };
+const COUNT = { a: 1, an: 1, two: 2, three: 3, four: 4 };
+
+// The same grammar as shield//1 in heralds.pl, read in one direction only.
+function parseBlazon(text) {
+  const w = text.replace(/,/g, " , ").toLowerCase().split(/\s+/).filter(Boolean);
+  let i = 0;
+  const take = () => { if (i >= w.length) throw 0; return w[i++]; };
+  const tincture = () => { const t = take(); if (!(t in TINCTURE)) throw 0; return t; };
+  const charge = () => {
+    const q = take(), n = COUNT[q]; if (!n) throw 0;
+    const word = take();
+    let noun = n === 1 ? word : Object.keys(NOUNS).find(k => NOUNS[k] === word);
+    if (!noun || !(noun in NOUNS)) throw 0;
+    if (n === 1 && (q === "an") !== /^[aeiou]/.test(word)) throw 0;
+    return { n, noun, t: tincture() };
+  };
+  try {
+    let field;
+    if (w[0] === "per" && w[1] === "pale") { i = 2; const a = tincture(); if (take() !== "and") throw 0; field = [a, tincture()]; }
+    else field = [tincture()];
+    if (take() !== ",") throw 0;
+    const principal = charge();
+    let flank = null;
+    if (i < w.length) { if (take() !== "between") throw 0; flank = charge(); }
+    if (i !== w.length) throw 0;
+    return { field, principal, flank };
+  } catch { return null; }
+}
+
+// Simple glyphs, centred on 0,0, roughly 40 units tall.
+function glyph(noun, fill) {
+  const s = `fill="${fill}" stroke="#0007" stroke-width="1.5"`;
+  switch (noun) {
+    case "lamp": return `<path ${s} d="M-14 -4 L-8 -20 H8 L14 -4 Z"/><rect ${s} x="-2" y="-4" width="4" height="16"/><rect ${s} x="-10" y="12" width="20" height="5"/>`;
+    case "moth": return `<path ${s} d="M0 -10 C-18 -26 -24 -4 -6 2 C-20 10 -10 22 0 8 C10 22 20 10 6 2 C24 -4 18 -26 0 -10 Z"/>`;
+    case "heart": return `<path ${s} d="M0 16 C-30 -4 -16 -26 0 -10 C16 -26 30 -4 0 16 Z"/>`;
+    case "key": return `<circle ${s} cx="0" cy="-12" r="7"/><rect ${s} x="-2" y="-5" width="4" height="22"/><rect ${s} x="2" y="9" width="6" height="3"/><rect ${s} x="2" y="14" width="5" height="3"/>`;
+    case "goose": return `<path ${s} d="M-16 14 C-20 0 -6 -2 2 4 C2 -8 0 -16 6 -18 C10 -19 12 -16 16 -15 L10 -12 C6 -10 8 0 12 6 C16 14 6 18 -16 14 Z"/>`;
+    case "bowl": return `<path ${s} d="M-18 -2 H18 C18 12 8 16 0 16 C-8 16 -18 12 -18 -2 Z"/>`;
+    case "mitten": return `<path ${s} d="M-8 16 V-4 C-8 -16 6 -18 8 -6 L8 -2 C12 -8 18 -4 14 2 L8 10 V16 Z"/>`;
+    case "inkpot": return `<rect ${s} x="-12" y="-4" width="24" height="18" rx="3"/><rect ${s} x="-5" y="-11" width="10" height="7"/><path ${s} d="M2 -11 L14 -24 L15 -22 L5 -10 Z"/>`;
+    case "semicolon": return `<text x="0" y="14" text-anchor="middle" font-size="44" font-weight="bold" font-family="Georgia,serif" fill="${fill}" stroke="#0007" stroke-width="1">;</text>`;
+    case "telescope": return `<path ${s} d="M-18 8 L14 -12 L18 -6 L-14 14 Z"/><path ${s} d="M-2 6 L-8 20 M2 6 L8 20" fill="none"/>`;
+    case "mullet": return `<path ${s} d="M0 -18 L5 -6 L18 -6 L8 2 L12 15 L0 7 L-12 15 L-8 2 L-18 -6 L-5 -6 Z"/>`;
+    case "horseshoe": return `<path ${s} d="M-12 14 L-14 -2 C-14 -22 14 -22 14 -2 L12 14 L6 14 L8 -2 C8 -12 -8 -12 -8 -2 L-6 14 Z"/>`;
+    case "kettle": return `<path ${s} d="M-14 14 C-16 -2 -10 -8 0 -8 C10 -8 16 -2 14 14 Z"/><path ${s} d="M14 4 L22 -4" stroke-width="4" stroke="${fill}"/><path d="M-8 -8 C-8 -20 8 -20 8 -8" fill="none" stroke="#0007" stroke-width="3"/>`;
+    case "teacup": return `<path ${s} d="M-12 -6 H12 C12 8 6 12 0 12 C-6 12 -12 8 -12 -6 Z"/><path d="M12 -2 C20 -2 20 8 10 6" fill="none" stroke="${fill}" stroke-width="3"/><rect ${s} x="-16" y="12" width="32" height="3"/>`;
+    case "spur": return `<path ${s} d="M-16 -2 C-16 12 6 12 8 0 L4 0 C2 6 -12 6 -12 -2 Z"/><circle ${s} cx="12" cy="0" r="5"/>`;
+  }
+  return `<circle ${s} r="10"/>`;
+}
+
+const SHIELD = "M10 8 H110 V60 C110 105 60 135 60 135 C60 135 10 105 10 60 Z";
+const SPOTS = { 2: [[30, 72], [90, 72]], 3: [[32, 34], [88, 34], [60, 110]], 4: [[30, 30], [90, 30], [32, 96], [88, 96]] };
+
+function drawShield(arms, label) {
+  const field = arms.field.length === 1
+    ? `<path d="${SHIELD}" fill="${TINCTURE[arms.field[0]]}"/>`
+    : `<path d="${SHIELD}" fill="${TINCTURE[arms.field[0]]}"/><path d="M60 8 H110 V60 C110 105 60 135 60 135 Z" fill="${TINCTURE[arms.field[1]]}"/>`;
+  let charges = `<g transform="translate(60 66) scale(1.05)">${glyph(arms.principal.noun, TINCTURE[arms.principal.t])}</g>`;
+  if (arms.principal.n > 1) charges = "";
+  if (arms.flank) for (const [x, y] of SPOTS[arms.flank.n] || [])
+    charges += `<g transform="translate(${x} ${y}) scale(.5)">${glyph(arms.flank.noun, TINCTURE[arms.flank.t])}</g>`;
+  return `<svg viewBox="0 0 120 140" role="img" aria-label="${label}">${field}${charges}<path d="${SHIELD}" fill="none" stroke="#b08a2e" stroke-width="4"/></svg>`;
+}
+
+const roll = document.getElementById("roll").textContent;
+const list = document.getElementById("shields");
+const entry = /^\s*\d+\. ([^,]+), [^\n]*\n\s+Arms:\s+(.+)$/gm;
+for (const m of roll.matchAll(entry)) {
+  const [, who, blazon] = m;
+  const arms = parseBlazon(blazon);
+  const li = document.createElement("li");
+  li.innerHTML = (arms ? drawShield(arms, blazon) : "") + `<b></b><i></i>`;
+  li.querySelector("b").textContent = who;
+  li.querySelector("i").textContent = blazon;
+  list.append(li);
+}
+</script>
+</body>
+</html>

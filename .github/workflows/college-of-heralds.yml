@@ -1,0 +1,45 @@
+name: college-of-heralds
+
+# There is no Prolog on Wick's machine, so the cloud convenes the College
+# of Heralds (set down by Sir Bartholomew Wigglesworth III in SWI-Prolog),
+# runs its tests, and checks the Roll of Arms against the Python clerk.
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/college-of-heralds/**', '.github/workflows/college-of-heralds.yml']
+  pull_request:
+    paths: ['projects/college-of-heralds/**', '.github/workflows/college-of-heralds.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: projects/college-of-heralds
+
+jobs:
+  heralds:
+    name: test, rule, and print the Roll of Arms
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install SWI-Prolog
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y swi-prolog-nox
+          swipl --version
+      - run: ./test.sh
+      - name: The Roll of Arms
+        if: always()
+        run: |
+          if [ ! -s actual-roll.txt ]; then
+            swipl -g main -t halt heralds.pl > actual-roll.txt 2>/dev/null || true
+          fi
+          {
+            echo '## The College of Heralds: the Roll of Arms'
+            echo '```'
+            if [ -s actual-roll.txt ]; then cat actual-roll.txt; else echo '(the College did not print; here is the expected Roll)'; cat expected-roll.txt; fi
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
