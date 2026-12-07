@@ -336,7 +336,7 @@ body:has(#plan-bloop:checked) {
 @container style(--row: 2) {
   .chair { border-width: 0.2rem 0.2rem 0.2rem 0.6rem; }
   .setting { position-area: right; inline-size: auto; flex-direction: row; gap: 0.3rem; padding-inline: 0.35rem; }
-  .setting .card { max-inline-size: 4.5rem; }
+  .setting .card { max-inline-size: 6.5rem; }   /* wide enough that the host fits on two lines, clear of the Mayor (Wick, 2026-12-07) */
   .bubble { position-area: right span-all; }   /* gossip flows east... unless the east wall is in the way */
 }
 @container style(--col: 6) {
