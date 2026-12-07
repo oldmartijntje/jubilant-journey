@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Museum Laundry · Gallery CXXXII</title>
+<!-- og:start -->
+<meta name="description" content="Bring your dirty HTML: Gerald's coat (an onerror that honks), the Mayor's sash (an iframe from the soup lobby), Bloop's bib (mostly semicolons). The machines wash it with the browser's own…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Sandbox Museum of Questionable Software">
+<meta property="og:title" content="The Museum Laundry · Gallery CXXXII">
+<meta property="og:description" content="Bring your dirty HTML: Gerald's coat (an onerror that honks), the Mayor's sash (an iframe from the soup lobby), Bloop's bib (mostly semicolons). The machines wash it with the browser's own…">
+<meta property="og:url" content="https://oldmartijntje.github.io/jubilant-journey/projects/laundry/">
+<meta property="og:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Museum Laundry · Gallery CXXXII">
+<meta name="twitter:description" content="Bring your dirty HTML: Gerald's coat (an onerror that honks), the Mayor's sash (an iframe from the soup lobby), Bloop's bib (mostly semicolons). The machines wash it with the browser's own…">
+<meta name="twitter:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta name="twitter:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="theme-color" content="#7a1f2b">
+<!-- og:end -->
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧺</text></svg>">
+<style>
+  :root {
+    --tile: #e9f1f2; --tile2: #d7e5e7; --steel: #b8c4c9; --steel-dk: #6d7b82; --ink: #1f2a30;
+    --suds: #ffffff; --bloop: #4fa66a; --warn: #c8553d; --amber: #f2a541;
+    --mono: ui-monospace, "JetBrains Mono", "Cascadia Mono", Menlo, monospace;
+    --round: "Avenir Next", "Nunito", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink); font: 16px/1.5 var(--round);
+    background:
+      linear-gradient(90deg, transparent 47px, rgba(0,0,0,.05) 48px) 0 0 / 48px 48px,
+      linear-gradient(transparent 47px, rgba(0,0,0,.05) 48px) 0 0 / 48px 48px,
+      var(--tile);
+  }
+  header { text-align: center; padding: 1.5rem 1rem .5rem; }
+  header .sign {
+    display: inline-block; background: #1f2a30; color: #9ff0ff; padding: .4rem 1.2rem; border-radius: .4rem;
+    font: 700 clamp(1.4rem, 4vw, 2.2rem)/1.2 var(--round); letter-spacing: .08em;
+    text-shadow: 0 0 8px #3fd6f5, 0 0 18px #3fd6f5; box-shadow: 0 4px 0 #0b1013;
+  }
+  header p { max-width: 44rem; margin: .8rem auto 0; color: #44545c; }
+  .back { position: absolute; top: .6rem; left: .8rem; color: #44545c; font-size: .9rem; }
+  main { max-width: 1100px; margin: 0 auto; padding: 1rem; display: grid; gap: 1.2rem;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+  .panel { background: var(--suds); border: 3px solid var(--steel); border-radius: 1rem; padding: 1rem; box-shadow: 0 6px 0 var(--steel); }
+  h2 { margin: 0 0 .5rem; font-size: 1.1rem; }
+  .baskets { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .6rem; }
+  button, select {
+    font: inherit; border: 2px solid var(--steel-dk); background: var(--tile2); border-radius: .6rem; padding: .3rem .7rem; cursor: pointer;
+  }
+  button:hover, button:focus-visible { background: #fff; }
+  button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+  textarea { width: 100%; min-height: 13rem; font: .85rem/1.45 var(--mono); border: 2px solid var(--steel); border-radius: .6rem; padding: .6rem; resize: vertical; }
+  .cycles { display: grid; gap: .4rem; margin: .6rem 0; }
+  .cycles label { display: flex; gap: .5rem; align-items: baseline; padding: .3rem .5rem; border-radius: .5rem; cursor: pointer; }
+  .cycles label:has(input:checked) { background: #e3f6fa; outline: 2px solid #3fb6d0; }
+  .cycles small { color: #5b6a71; }
+  .wash { width: 100%; font-weight: 700; font-size: 1.1rem; background: #3fb6d0; color: #fff; border-color: #2a8aa0; padding: .6rem; }
+  .wash:hover, .wash:focus-visible { background: #2fa3bd; }
+  .machine { display: grid; place-items: center; margin: .2rem 0 .8rem; }
+  .drum {
+    width: 150px; height: 150px; border-radius: 50%; border: 14px solid var(--steel); background: radial-gradient(circle at 35% 30%, #cfefff, #7fc6dc 70%);
+    box-shadow: inset 0 0 0 4px var(--steel-dk), 0 0 0 6px #e6ecee; position: relative; overflow: hidden;
+  }
+  .drum .sock { position: absolute; font-size: 2rem; left: 50%; top: 50%; transform-origin: 0 0; }
+  .drum .sock:nth-child(1) { --a: 0deg; } .drum .sock:nth-child(2) { --a: 120deg; } .drum .sock:nth-child(3) { --a: 240deg; }
+  .drum .sock { transform: rotate(var(--a)) translate(18px, 0) rotate(calc(-1 * var(--a))) translate(-50%, -50%); }
+  .drum.spinning { animation: spin .35s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .drum.spinning { animation: wobble 1s ease-in-out infinite alternate; } @keyframes wobble { to { transform: rotate(8deg); } } }
+  .status { min-height: 1.5em; text-align: center; color: #44545c; font-style: italic; }
+  .engine { font-size: .8rem; text-align: center; color: #5b6a71; }
+  .engine b { color: var(--ink); }
+  .clean {
+    border: 2px dashed var(--steel); border-radius: .6rem; padding: .7rem; min-height: 6rem; background: #fbfdfd; overflow-wrap: anywhere;
+  }
+  .clean img { max-width: 100%; }
+  details.raw summary { cursor: pointer; color: #44545c; margin-top: .6rem; }
+  details.raw pre { font: .78rem/1.4 var(--mono); white-space: pre-wrap; background: var(--tile2); padding: .6rem; border-radius: .5rem; }
+  .lint { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .35rem; }
+  .lint li { font: .8rem var(--mono); background: #fdeee9; border: 1px solid #f0b8a8; color: #7d2e1e; padding: .1rem .5rem; border-radius: 1rem; transition: transform .4s, opacity .4s; }
+  .lint li.eaten { transform: scale(0) rotate(90deg); opacity: 0; }
+  .bloop { display: flex; gap: .8rem; align-items: center; margin-top: .8rem; }
+  .bloop .face { font-size: 2.6rem; filter: hue-rotate(60deg); transition: transform .2s; }
+  .bloop .face.chomp { transform: scale(1.25) rotate(-8deg); }
+  .bloop p { margin: 0; }
+  .tally { font: .85rem var(--mono); color: #44545c; }
+  footer { text-align: center; color: #5b6a71; font-size: .85rem; padding: 1.5rem 1rem 2.5rem; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">← back to the museum</a>
+<header>
+  <div class="sign">THE MUSEUM LAUNDRY</div>
+  <p>Gallery CXXXII. Bring your dirty HTML. Our machines run on the browser's own <strong>Sanitizer API</strong> (<code>Element.setHTML()</code>),
+     and when that isn't installed yet, Bloop washes it by hand. Everything that comes out in the wash lands in the lint trap. Bloop eats the lint trap.</p>
+</header>
+
+<main>
+  <section class="panel" aria-labelledby="h-in">
+    <h2 id="h-in">1. The laundry basket</h2>
+    <div class="baskets" role="group" aria-label="Pick a basket of dirty laundry">
+      <button type="button" data-basket="gerald">Gerald's coat</button>
+      <button type="button" data-basket="mittens">Mayor's sash</button>
+      <button type="button" data-basket="bloop">Bloop's bib</button>
+      <button type="button" data-basket="moths">The moths' wings</button>
+      <button type="button" data-basket="sirb">Sir B's ruff</button>
+    </div>
+    <label for="dirty" class="sr">Dirty HTML</label>
+    <textarea id="dirty" spellcheck="false"></textarea>
+    <p class="tally">Nothing in this box is ever run. It is only looked at, from a safe distance, with tongs.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="h-cycle">
+    <h2 id="h-cycle">2. Choose a cycle</h2>
+    <div class="machine"><div class="drum" id="drum" aria-hidden="true"><span class="sock">🧦</span><span class="sock">🫧</span><span class="sock">🧦</span></div></div>
+    <fieldset class="cycles" style="border:0;padding:0;margin:0">
+      <legend class="sr">Wash cycle</legend>
+      <label><input type="radio" name="cycle" value="delicates" checked> <span><b>Delicates</b><br><small>The browser's safe default. Scripts, event handlers and <code>javascript:</code> links come out; the outfit stays.</small></span></label>
+      <label><input type="radio" name="cycle" value="starch"> <span><b>Royal Starch</b><br><small>Only <code>p b i em strong a ul li br</code> survive. Sir Bartholomew's preferred setting.</small></span></label>
+      <label><input type="radio" name="cycle" value="boil"> <span><b>Boil Wash</b><br><small>No elements at all. Only the words come out, very clean and slightly shrunk.</small></span></label>
+      <label><input type="radio" name="cycle" value="bloop"> <span><b>Bloop Spin</b><br><small>Delicates, then Bloop licks every semicolon out of the text as well.</small></span></label>
+    </fieldset>
+    <button type="button" class="wash" id="wash">Insert coin &amp; wash</button>
+    <p class="status" id="status" role="status" aria-live="polite">The machines hum. One of them is humming Gerald's song.</p>
+    <p class="engine">Engine: <b id="engine">checking…</b></p>
+  </section>
+
+  <section class="panel" aria-labelledby="h-out">
+    <h2 id="h-out">3. Fresh out of the dryer</h2>
+    <div class="clean" id="clean"><em>(the drum is empty)</em></div>
+    <details class="raw"><summary>Show the folded HTML</summary><pre id="folded"></pre></details>
+    <h2 style="margin-top:1rem">The lint trap</h2>
+    <ul class="lint" id="lint" aria-label="Things removed in the wash"></ul>
+    <div class="bloop">
+      <span class="face" id="bloopface" aria-hidden="true">👾</span>
+      <p id="bloopsays">Bloop is waiting by the lint trap with a napkin tucked in.</p>
+    </div>
+    <p class="tally" id="tally"></p>
+  </section>
+</main>
+
+<footer>
+  Coins accepted: none. Dryer sheets: three, all smelling faintly of goose. Lost property is two floors down (Gallery XII).
+</footer>
+
+<script type="module">
+import { BASKETS, CYCLES, inventory, diffInventory, bloopEatSemicolons, handWash, describeLint } from './laundry.mjs';
+
+const $ = id => document.getElementById(id);
+const dirty = $('dirty'), clean = $('clean'), lint = $('lint'), drum = $('drum');
+let washes = 0, totalEaten = Number(localStorage.getItem('laundry.eaten') || 0);
+
+const native = typeof Element.prototype.setHTML === 'function';
+$('engine').textContent = native ? 'the browser\'s own Sanitizer (setHTML)' : 'Bloop\'s hand-wash (your browser has no setHTML yet)';
+
+function loadBasket(name) { dirty.value = BASKETS[name]; $('status').textContent = `Basket loaded: ${name === 'sirb' ? 'Sir Bartholomew Wigglesworth III\'s ruff' : name}. It smells of adventure.`; }
+document.querySelectorAll('[data-basket]').forEach(b => b.addEventListener('click', () => loadBasket(b.dataset.basket)));
+loadBasket('gerald');
+
+// Parse without running anything: DOMParser documents are inert (no scripts, no handlers fire, no images load).
+const inert = html => new DOMParser().parseFromString(`<body>${html}`, 'text/html').body;
+
+function wash(html, cycleName) {
+  const cycle = CYCLES[cycleName];
+  const out = document.createElement('div');
+  let engine = 'hand';
+  if (native) {
+    try {
+      out.setHTML(html, cycle.config ? { sanitizer: cycle.config } : {});
+      engine = 'native';
+    } catch { engine = 'hand'; }
+  }
+  if (engine === 'hand') {
+    out.replaceChildren(...handWash(inert(html), cycle, document).childNodes);
+  }
+  // Belt and braces: whatever the engine, the hand-wash rules run once more over the result.
+  out.replaceChildren(...handWash(out, cycle, document).childNodes);
+  let semis = 0;
+  if (cycle.bloop) semis = bloopEatSemicolons(out, document);
+  return { out, engine, semis };
+}
+
+$('wash').addEventListener('click', () => {
+  const cycleName = document.querySelector('input[name=cycle]:checked').value;
+  const html = dirty.value;
+  drum.classList.add('spinning');
+  $('status').textContent = 'Glug glug… whirr… (something is clanking. It is probably a semicolon.)';
+  setTimeout(() => {
+    drum.classList.remove('spinning');
+    const { out, engine, semis } = wash(html, cycleName);
+    clean.replaceChildren(...out.cloneNode(true).childNodes);
+    if (!clean.childNodes.length) clean.innerHTML = '<em>(it all came out in the wash)</em>';
+    $('folded').textContent = out.innerHTML;
+    const removed = diffInventory(inventory(inert(html)), inventory(out));
+    const items = describeLint(removed, semis);
+    lint.replaceChildren(...items.map(t => Object.assign(document.createElement('li'), { textContent: t })));
+    washes++;
+    $('status').textContent = `${CYCLES[cycleName].label} finished (${engine === 'native' ? 'machine wash' : 'hand wash'}). ${items.length ? items.length + ' bits in the lint trap.' : 'Spotless. Suspiciously spotless.'}`;
+    feedBloop(items.length);
+  }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 1400);
+});
+
+function feedBloop(n) {
+  const face = $('bloopface'), says = $('bloopsays');
+  if (!n) { says.textContent = 'Bloop peers into the empty lint trap and sighs like a kettle.'; return; }
+  says.textContent = 'Bloop is eating the lint trap…';
+  const lis = [...lint.children];
+  lis.forEach((li, i) => setTimeout(() => {
+    li.classList.add('eaten'); face.classList.toggle('chomp');
+    if (i === lis.length - 1) {
+      face.classList.remove('chomp');
+      totalEaten += n; localStorage.setItem('laundry.eaten', totalEaten);
+      const lines = ['Delicious. Tastes of onclick.', 'Crunchy. Was that an iframe?', 'Bloop burps a tiny <script> tag.', 'Bloop would like the starch next time.', 'Mm. Goose-flavoured.'];
+      says.textContent = lines[(washes + n) % lines.length];
+      $('tally').textContent = `Lint eaten, all time (this browser): ${totalEaten}.`;
+    }
+  }, 220 * (i + 1)));
+}
+window.__laundry = { wash, native, inert, ready: true };
+$('tally').textContent = totalEaten ? `Lint eaten, all time (this browser): ${totalEaten}.` : '';
+</script>
+</body>
+</html>
