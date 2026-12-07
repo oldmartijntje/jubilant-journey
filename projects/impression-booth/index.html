@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gerald's Impression Booth · Gallery CXXXVII</title>
+<!-- og:start -->
+<meta name="description" content="Step into the booth, press the big red button and give Gerald five seconds of your voice. He hands it back as himself (honk), as Bloop (crunch), as Sir Bartholomew (in a cathedral), and as a chorus of…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Sandbox Museum of Questionable Software">
+<meta property="og:title" content="Gerald's Impression Booth · Gallery CXXXVII">
+<meta property="og:description" content="Step into the booth, press the big red button and give Gerald five seconds of your voice. He hands it back as himself (honk), as Bloop (crunch), as Sir Bartholomew (in a cathedral), and as a chorus of…">
+<meta property="og:url" content="https://oldmartijntje.github.io/jubilant-journey/projects/impression-booth/">
+<meta property="og:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Gerald's Impression Booth · Gallery CXXXVII">
+<meta name="twitter:description" content="Step into the booth, press the big red button and give Gerald five seconds of your voice. He hands it back as himself (honk), as Bloop (crunch), as Sir Bartholomew (in a cathedral), and as a chorus of…">
+<meta name="twitter:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta name="twitter:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="theme-color" content="#7a1f2b">
+<!-- og:end -->
+<meta name="description" content="A coin-op booth: record five seconds of your voice and hear it back as Gerald, Bloop, Sir Bartholomew and the Moth Chorus. getUserMedia, MediaRecorder and WebAudio. Nothing leaves your browser.">
+<meta name="theme-color" content="#5a0f1c">
+<link rel="stylesheet" href="booth.css">
+</head>
+<body>
+<header class="marquee">
+  <p class="gallery">Gallery CXXXVII · The Sandbox Museum of Questionable Software</p>
+  <h1><span class="bulbs" aria-hidden="true"></span>Gerald's Impression Booth<span class="bulbs" aria-hidden="true"></span></h1>
+  <p class="tagline">One voice in. Five residents out. <s>1 coin</s> <em>Free today: the trustees paid.</em></p>
+</header>
+
+<main class="hall">
+  <section class="cabin" aria-labelledby="cabin-h">
+    <h2 id="cabin-h" class="sr-only">The booth</h2>
+    <div class="curtain left" aria-hidden="true"></div>
+    <div class="curtain right" aria-hidden="true"></div>
+
+    <div class="panel">
+      <div class="screen">
+        <canvas id="scope" aria-label="Waveform: the live microphone while recording, then your clip"></canvas>
+        <output id="countdown" class="countdown" aria-live="off">5.0</output>
+        <div class="meter" aria-hidden="true"><div id="meter-fill" class="meter-fill"></div></div>
+      </div>
+      <p id="status" class="status" role="status" aria-live="polite">Polishing the brass...</p>
+      <p id="clip-info" class="clip-info">No clip yet.</p>
+
+      <div class="controls">
+        <button id="rec" class="rec" type="button" aria-describedby="rec-help"><span id="rec-label">REC</span></button>
+        <div class="side">
+          <p id="rec-help" class="help">Press, talk for up to 5 seconds, press again (or wait).</p>
+          <button id="sample" class="sample" type="button">No mic? Use Gerald's sample voice</button>
+          <button id="hush" class="hush" type="button">Hush</button>
+          <p class="mic"><span id="mic-light" class="mic-light" aria-hidden="true"></span><span id="mic-text">Microphone OFF</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="placard" aria-labelledby="privacy-h">
+    <h2 id="privacy-h">The Booth's Solemn Promise</h2>
+    <ul>
+      <li><strong>Nothing leaves your browser.</strong> No uploads, no server, no cookies, no storage. This page has no network code at all.</li>
+      <li><strong>The microphone switches off the moment recording stops</strong> (at 5 seconds, or when you press STOP). Watch the little light, and your browser's own mic icon, go out.</li>
+      <li><strong>The live mic never reaches the speakers.</strong> While you record it only feeds a level meter, so there is no feedback squeal.</li>
+      <li>Your clip lives in this tab's memory and is gone when you close it. A download is made right here and handed to your browser.</li>
+    </ul>
+  </aside>
+
+  <section class="strip-wrap" aria-labelledby="strip-h">
+    <h2 id="strip-h">The Strip</h2>
+    <p class="hint">Record something (or use the sample voice), then let the residents have a go.</p>
+    <ol id="strip" class="strip"></ol>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>getUserMedia · MediaRecorder · decodeAudioData · playbackRate · WaveShaper · ConvolverNode · DelayNode · StereoPanner · AnalyserNode · OfflineAudioContext → WAV.
+  No audio files: even the sample "hello" is three formant filters on a sawtooth.</p>
+  <p><a href="../../index.html">Back to the museum</a></p>
+</footer>
+
+<script src="booth-logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
