@@ -143,9 +143,17 @@ precedes(X, Y) :-
 
 procession(Order) :-
     findall(G, ( resident(G, _, _), exempt(G) ), Leaders),
-    setof(K-X, ( resident(X, _, _), \+ exempt(X), precedence_key(X, K) ), Pairs),
+    setof(K-X, ranked_guest(X, K), Pairs),
     pairs_values(Pairs, Rest),
     append(Leaders, Rest, Order).
+
+%  A helper, so setof/3 has no stray variables to group by. (Written inline as
+%  resident(X, _, _), each guest's name and description became a free variable,
+%  and setof/3 kindly offered eleven processions of one guest each. Wick, 2026-12-07.)
+ranked_guest(X, K) :-
+    resident(X, _, _),
+    \+ exempt(X),
+    precedence_key(X, K).
 
 /* ------------------------------------------------------------------
    V.  Seating.
