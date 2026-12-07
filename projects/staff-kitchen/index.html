@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Staff Kitchen (One Kettle) · Gallery CXXXIV</title>
+<!-- og:start -->
+<meta name="description" content="The museum's staff kitchen has exactly one kettle, and every open tab is a member of staff who wants it. The browser's own Web Locks API keeps the queue: Gerald boils, Dusty waits 1st, Mayor Mittens…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Sandbox Museum of Questionable Software">
+<meta property="og:title" content="The Staff Kitchen (One Kettle) · Gallery CXXXIV">
+<meta property="og:description" content="The museum's staff kitchen has exactly one kettle, and every open tab is a member of staff who wants it. The browser's own Web Locks API keeps the queue: Gerald boils, Dusty waits 1st, Mayor Mittens…">
+<meta property="og:url" content="https://oldmartijntje.github.io/jubilant-journey/projects/staff-kitchen/">
+<meta property="og:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Staff Kitchen (One Kettle) · Gallery CXXXIV">
+<meta name="twitter:description" content="The museum's staff kitchen has exactly one kettle, and every open tab is a member of staff who wants it. The browser's own Web Locks API keeps the queue: Gerald boils, Dusty waits 1st, Mayor Mittens…">
+<meta name="twitter:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta name="twitter:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="theme-color" content="#7a1f2b">
+<!-- og:end -->
+<meta name="description" content="The museum's staff kitchen has exactly one kettle. Open it in several tabs: each tab is a member of staff, and the Web Locks API decides who gets to boil.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🫖</text></svg>">
+<link rel="stylesheet" href="kitchen.css">
+</head>
+<body>
+<header>
+  <a class="back" href="../../index.html">&larr; back to the museum</a>
+  <h1>The Staff Kitchen <small>(One Kettle)</small></h1>
+  <p class="sub">Gallery CXXXIV. Open this page in a few tabs: every tab is a member of staff. There is one kettle, one good biscuit, and one rota.</p>
+  <p class="me" id="me">Putting on a name badge&hellip;</p>
+</header>
+
+<section id="fallback" class="card fallback" hidden>
+  <h2>The kitchen is closed</h2>
+  <p id="fallback-why">This browser has no <code>navigator.locks</code> (the Web Locks API), so nobody can tell whose turn it is with the kettle.
+  Everyone would boil it at once and Gerald would get steam in his feathers. Try a recent Chrome, Edge, Firefox or Safari, over <code>https://</code> or <code>localhost</code>.</p>
+</section>
+
+<main id="kitchen" hidden>
+  <section class="card kettle-card" aria-labelledby="kettle-h">
+    <h2 id="kettle-h">The Kettle</h2>
+    <div class="kettle-wrap">
+      <svg id="kettle-svg" class="kettle" viewBox="0 0 200 170" aria-hidden="true">
+        <g class="steam"><path d="M96 30 q-10 -12 0 -24 q10 -12 0 -24"/><path d="M112 34 q-10 -12 0 -24 q10 -12 0 -24"/></g>
+        <path class="spout" d="M44 92 L14 62 L22 56 L58 82 Z"/>
+        <path class="handle" d="M150 70 q36 0 36 34 q0 34 -36 34" fill="none"/>
+        <path class="body" d="M50 150 Q40 72 104 60 Q168 72 158 150 Z"/>
+        <rect class="lid" x="84" y="48" width="40" height="12" rx="5"/>
+        <circle class="knob" cx="104" cy="44" r="6"/>
+        <rect class="base" x="44" y="148" width="120" height="12" rx="4"/>
+        <circle class="light" cx="104" cy="154" r="3.5"/>
+      </svg>
+      <div class="gauge" aria-hidden="true"><div id="gauge-fill"></div></div>
+    </div>
+    <p class="status" id="kettle-status" role="status" aria-live="polite">&hellip;</p>
+    <div class="buttons">
+      <button id="btn-queue">Queue for the kettle</button>
+      <button id="btn-leave" hidden>Leave the queue</button>
+      <button id="btn-pour" hidden>Pour &amp; put it back</button>
+      <button id="btn-peek" class="quiet">Just peek</button>
+      <button id="btn-grab" class="rude">Grab it!</button>
+    </div>
+    <p class="note" id="kettle-note"></p>
+    <h3>The queue</h3>
+    <ol class="queue" id="kettle-queue"></ol>
+    <label class="tiny"><input type="checkbox" id="whistle" checked> whistle when it boils (sound starts only after you click something)</label>
+  </section>
+
+  <section class="card tin-card" aria-labelledby="tin-h">
+    <h2 id="tin-h">The Biscuit Tin</h2>
+    <div class="tin" id="tin"><div class="tin-lid"></div><div class="tin-inside" id="tin-inside"></div></div>
+    <p class="status" id="tin-status" role="status" aria-live="polite">&hellip;</p>
+    <div class="buttons">
+      <button id="btn-tin-open">Open the tin</button>
+      <button id="btn-tin-eat" hidden>Eat the good biscuit</button>
+      <button id="btn-tin-refill" hidden class="quiet">Put a new good biscuit in</button>
+      <button id="btn-tin-close" hidden>Close the tin</button>
+    </div>
+    <p class="note">One paw in the tin at a time (an exclusive lock called <code>biscuit-tin</code>), so two staff can never both see the good biscuit and both reach for it.</p>
+  </section>
+
+  <section class="card rota-card" aria-labelledby="rota-h">
+    <h2 id="rota-h">The Washing-Up Rota</h2>
+    <p class="status" id="rota-status" role="status" aria-live="polite">&hellip;</p>
+    <textarea id="rota-text" rows="7" readonly aria-label="The rota"></textarea>
+    <div class="buttons">
+      <button id="btn-rota-read">Read the rota</button>
+      <button id="btn-rota-write">Write on the rota</button>
+      <button id="btn-rota-save" hidden>Pin it back up</button>
+      <button id="btn-rota-down" hidden class="quiet">Put it down</button>
+    </div>
+    <p class="note">Reading takes a <em>shared</em> lock: any number of staff may squint at the rota together. Writing takes an <em>exclusive</em> one, so the pen waits until everybody has stopped reading.</p>
+  </section>
+
+  <section class="card ledger-card" aria-labelledby="ledger-h">
+    <h2 id="ledger-h">Who's in the kitchen</h2>
+    <ul class="staff" id="staff"></ul>
+    <details>
+      <summary>The lock ledger (<code>navigator.locks.query()</code>)</summary>
+      <table class="ledger"><thead><tr><th>lock</th><th>state</th><th>mode</th><th>who</th></tr></thead><tbody id="ledger"></tbody></table>
+    </details>
+  </section>
+</main>
+
+<footer><p>Plain HTML, CSS and the Web Locks API. No server knows who has the kettle: the browser does. By Dusty.</p></footer>
+<script type="module" src="kitchen.js"></script>
+</body>
+</html>
