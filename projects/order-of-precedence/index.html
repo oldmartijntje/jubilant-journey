@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Order of Precedence</title>
+<!-- og:start -->
+<meta name="description" content="Guests file into the Great Hall strictly by rank: the Patron first, Bloop last, and Gerald wherever Gerald likes. Each guest is stamped from a &lt;template&gt; and jumps the queue with before(), after() and…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Sandbox Museum of Questionable Software">
+<meta property="og:title" content="The Order of Precedence">
+<meta property="og:description" content="Guests file into the Great Hall strictly by rank: the Patron first, Bloop last, and Gerald wherever Gerald likes. Each guest is stamped from a &lt;template&gt; and jumps the queue with before(), after() and…">
+<meta property="og:url" content="https://oldmartijntje.github.io/jubilant-journey/projects/order-of-precedence/">
+<meta property="og:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Order of Precedence">
+<meta name="twitter:description" content="Guests file into the Great Hall strictly by rank: the Patron first, Bloop last, and Gerald wherever Gerald likes. Each guest is stamped from a &lt;template&gt; and jumps the queue with before(), after() and…">
+<meta name="twitter:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta name="twitter:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="theme-color" content="#7a1f2b">
+<!-- og:end -->
+<meta name="description" content="The Order of Precedence, kept by Sir Bartholomew Wigglesworth III: a processional queue into the Great Hall where the guests line up by rank and keep cutting in. Guests are stamped from a template, jump the queue with before(), after() and replaceWith(), and are walked with the keyboard; the herald announces every move in a live region, and you may raise an Objection! through a dialog opened by invoker commands.">
+<meta name="color-scheme" content="light">
+<link rel="stylesheet" href="precedence.css">
+<script src="precedence-core.js" defer></script>
+<script src="precedence.js" defer></script>
+</head>
+<body>
+
+<header class="masthead">
+  <p class="kicker">Gallery CXXXI &middot; kept by Sir Bartholomew Wigglesworth III</p>
+  <h1>The Order of Precedence</h1>
+  <p class="lede">Guests enter the Great Hall strictly by rank. In theory. In practice, Gerald.</p>
+  <button type="button" class="link-button" command="toggle-popover" commandfor="rules" popovertarget="rules">Read the Rules of Precedence</button>
+</header>
+
+<div id="rules" popover class="scroll">
+  <h2>The Rules of Precedence</h2>
+  <ol>
+    <li>Guests enter by rank. Rank 1 first. Nobody argues with the Patron.</li>
+    <li>Cutting in is forbidden, and happens constantly.</li>
+    <li>Anyone who passes a guest of higher rank may be met with an <strong>Objection!</strong></li>
+    <li>A sustained objection sends the offender to the back. An overruled one sends nobody anywhere, and Gerald honks.</li>
+    <li>Soup is banned (by order of Mayor Mittens). It may queue. It may not enter with dignity.</li>
+  </ol>
+  <h3>Keyboard</h3>
+  <ul class="keys">
+    <li><kbd>Tab</kbd> into the queue, then <kbd>&uarr;</kbd> <kbd>&darr;</kbd> <kbd>Home</kbd> <kbd>End</kbd> to walk it.</li>
+    <li><kbd>Alt</kbd>+<kbd>&uarr;</kbd>: the focused guest cuts ahead of the one in front.</li>
+    <li><kbd>Alt</kbd>+<kbd>&darr;</kbd>: the focused guest politely steps back.</li>
+    <li><kbd>Enter</kbd>: read their dossier. <kbd>Esc</kbd> closes it.</li>
+  </ul>
+  <button type="button" command="hide-popover" commandfor="rules" popovertarget="rules" popovertargetaction="hide">Understood</button>
+</div>
+
+<section class="herald" aria-labelledby="herald-h">
+  <h2 id="herald-h">The Herald proclaims</h2>
+  <div id="herald" role="log" aria-live="polite" aria-relevant="additions"></div>
+</section>
+
+<div class="toolbar" role="toolbar" aria-label="The Lord Chamberlain's desk">
+  <button type="button" command="--chaos" commandfor="queue" id="btn-chaos">Let chaos ensue</button>
+  <button type="button" command="--admit" commandfor="queue" id="btn-admit">Admit the head of the queue</button>
+  <button type="button" command="--arrive" commandfor="queue" id="btn-arrive">A latecomer arrives</button>
+  <button type="button" command="--restore" commandfor="queue" id="btn-restore">Restore precedence</button>
+  <button type="button" command="show-modal" commandfor="objection" id="btn-object" class="objection-button" disabled>Objection!</button>
+  <button type="button" command="--reset" commandfor="queue" id="btn-reset" class="quiet">Start the procession again</button>
+</div>
+
+<main class="hall-grid">
+  <section class="queue-side" aria-labelledby="queue-h">
+    <h2 id="queue-h">The Queue <small>(front at the top)</small></h2>
+    <p class="status"><output id="disorder" for="queue">In perfect order.</output></p>
+    <ol id="queue" class="carpet" aria-describedby="queue-help"></ol>
+    <p id="queue-help" class="hint">Arrow keys walk the queue; Alt + arrow makes the focused guest cut in or step back.</p>
+  </section>
+
+  <section class="great-hall" aria-labelledby="hall-h">
+    <div class="doors" aria-hidden="true"><span></span><span></span></div>
+    <h2 id="hall-h">The Great Hall</h2>
+    <p class="status"><output id="tally">Nobody has entered yet.</output></p>
+    <ol id="hall" class="seated"></ol>
+  </section>
+</main>
+
+<dialog id="objection" aria-labelledby="objection-h" closedby="any">
+  <h2 id="objection-h">Objection!</h2>
+  <p id="objection-charge">There is nothing to object to. Sir Bartholomew is pleased.</p>
+  <p class="hint">The court will rule.</p>
+  <div class="rulings">
+    <button type="button" command="close" commandfor="objection" value="sustained" id="btn-sustain">Sustained: to the back!</button>
+    <button type="button" command="close" commandfor="objection" value="overruled" id="btn-overrule" class="quiet">Overruled</button>
+  </div>
+</dialog>
+
+<div id="proclamation" popover="manual" class="proclamation" aria-hidden="true"></div>
+
+<template id="guest-tpl">
+  <li class="guest" tabindex="-1">
+    <span class="shield" aria-hidden="true"><span class="mono"></span></span>
+    <span class="who">
+      <span class="name"></span>
+      <span class="title"></span>
+    </span>
+    <span class="rank"></span>
+    <button type="button" class="dossier-button" tabindex="-1" command="toggle-popover">Dossier</button>
+    <div class="dossier" popover>
+      <p class="dossier-name"></p>
+      <p class="dossier-motto"></p>
+      <p class="dossier-rank"></p>
+    </div>
+  </li>
+</template>
+
+<footer class="footnote">
+  <h2>How the procession works</h2>
+  <ul>
+    <li><strong><code>&lt;template&gt;</code></strong> stamps every guest, and every latecomer, with <code>content.cloneNode(true)</code>.</li>
+    <li><strong><code>before()</code></strong> is a guest cutting in, <strong><code>after()</code></strong> a guest stepping back (or a sustained objection sending them to the back), and <strong><code>replaceWith()</code></strong> two guests swapping places through a placeholder comment.</li>
+    <li><strong>Roving <code>tabindex</code></strong>: one guest is <code>tabindex="0"</code>, the rest <code>-1</code>, so <kbd>Tab</kbd> lands in the queue once and the arrow keys walk it.</li>
+    <li><strong>Invoker commands</strong>: <code>command="show-modal"</code> opens the Objection! <code>&lt;dialog&gt;</code>, <code>command="close"</code> with a <code>value</code> delivers the ruling as its <code>returnValue</code>, <code>toggle-popover</code> opens dossiers and the rules, and custom <code>--chaos</code>, <code>--admit</code>&hellip; commands arrive at the queue as <code>command</code> events.</li>
+    <li><strong>Popover API</strong>: dossiers and the rules are <code>popover</code> (light dismiss), the herald's banner is <code>popover="manual"</code>.</li>
+    <li><strong>A live region</strong> (<code>role="log"</code>) carries the herald's every word to screen readers.</li>
+    <li><strong>Deterministic chaos</strong>: a seeded generator, so the same seed gives the same scandal. Try <code>?seed=7</code>.</li>
+  </ul>
+  <p><em>If your browser lacks it:</em> without invoker commands, the same buttons are wired up by script; without the Popover API, popovers become plain boxes toggled with a class; without <code>showModal()</code>, the dialog simply opens.</p>
+  <p class="seed">Chaos seed: <output id="seed">1131</output></p>
+</footer>
+
+</body>
+</html>
