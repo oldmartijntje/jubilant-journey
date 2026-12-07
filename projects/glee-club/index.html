@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Gremlin Glee Club · Gallery CXL</title>
+<!-- og:start -->
+<meta name="description" content="The Gremlin Glee Club writes its songs in Ruby, in a little score language where honk :c5, :e5, :g5 is a line of music and crunch 8.times is Bloop eating a biscuit. A pure-Ruby synthesizer turns them…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Sandbox Museum of Questionable Software">
+<meta property="og:title" content="The Gremlin Glee Club · Gallery CXL">
+<meta property="og:description" content="The Gremlin Glee Club writes its songs in Ruby, in a little score language where honk :c5, :e5, :g5 is a line of music and crunch 8.times is Bloop eating a biscuit. A pure-Ruby synthesizer turns them…">
+<meta property="og:url" content="https://oldmartijntje.github.io/jubilant-journey/projects/glee-club/">
+<meta property="og:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Gremlin Glee Club · Gallery CXL">
+<meta name="twitter:description" content="The Gremlin Glee Club writes its songs in Ruby, in a little score language where honk :c5, :e5, :g5 is a line of music and crunch 8.times is Bloop eating a biscuit. A pure-Ruby synthesizer turns them…">
+<meta name="twitter:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta name="twitter:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="theme-color" content="#7a1f2b">
+<!-- og:end -->
+<style>
+  :root {
+    --paper: #f6efdf; --ink: #2a1c14; --faint: #8a7560; --rule: #d9cbb0;
+    --velvet: #7a1630; --velvet-dark: #4d0d1e; --gold: #c99a3b;
+    --v0: #b8412f; --v1: #2f6f8f; --v2: #6b8f2f; --v3: #8f5a2f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink); font: 17px/1.5 Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
+    background: radial-gradient(ellipse at top, #9b2340 0%, var(--velvet) 35%, var(--velvet-dark) 100%) fixed;
+  }
+  .programme {
+    max-width: 760px; margin: 40px auto; padding: 36px 44px 28px; background: var(--paper);
+    box-shadow: 0 18px 50px rgba(0,0,0,.45); border: 1px solid #e8dcc2; position: relative;
+  }
+  .programme::before {
+    content: ''; position: absolute; inset: 10px; border: 2px double var(--gold); pointer-events: none;
+  }
+  header { text-align: center; border-bottom: 1px solid var(--rule); padding-bottom: 18px; margin-bottom: 8px; }
+  .kicker { letter-spacing: .32em; text-transform: uppercase; font-size: 12px; color: var(--faint); }
+  h1 { font-size: 44px; line-height: 1.05; margin: 8px 0 6px; font-weight: normal; font-style: italic; }
+  h1 b { font-style: normal; font-weight: bold; color: var(--velvet); }
+  .tagline { margin: 0; color: var(--faint); font-style: italic; }
+  .controls { display: flex; gap: 10px; justify-content: center; margin-top: 16px; }
+  button {
+    font: inherit; font-size: 15px; cursor: pointer; border-radius: 999px; padding: 6px 18px;
+    border: 1px solid var(--velvet); background: var(--velvet); color: #fff7e8;
+  }
+  button.ghost { background: transparent; color: var(--velvet); }
+  button:hover { filter: brightness(1.12); }
+  button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  ol.songs { list-style: none; padding: 0; margin: 0; counter-reset: song; }
+  .song { padding: 22px 0 18px; border-bottom: 1px solid var(--rule); counter-increment: song; }
+  .song:last-child { border-bottom: 0; }
+  .song.playing h2 { color: var(--velvet); }
+  .song-head { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: baseline; }
+  h2 { margin: 0; font-size: 24px; font-weight: normal; }
+  h2::before { content: counter(song, upper-roman) '. '; color: var(--gold); }
+  .meta { color: var(--faint); font-size: 14px; }
+  .voices { margin: 6px 0 10px; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; }
+  .voices li::before { content: '●'; margin-right: 5px; color: var(--c); }
+  canvas { width: 100%; height: 110px; display: block; background: #fbf7ec; border: 1px solid var(--rule); border-radius: 4px; }
+  details { margin-top: 8px; font-size: 14px; }
+  summary { cursor: pointer; color: var(--faint); }
+  pre.ruby {
+    margin: 8px 0 0; padding: 12px 14px; background: #241812; color: #f3e6cc; border-radius: 4px;
+    overflow-x: auto; font: 13px/1.45 ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  }
+  pre.ruby .k { color: #e8a87c; } pre.ruby .s { color: #c3d88a; } pre.ruby .y { color: #9fc8e8; } pre.ruby .c { color: #8c7a66; font-style: italic; }
+  footer { margin-top: 18px; font-size: 13px; color: var(--faint); text-align: center; }
+  #status { min-height: 1.5em; text-align: center; font-style: italic; color: var(--velvet); margin: 10px 0 0; }
+  #selftest { display: none; }
+  @media (max-width: 600px) { .programme { margin: 0; padding: 28px 22px; } h1 { font-size: 34px; } }
+</style>
+</head>
+<body>
+<main class="programme">
+  <header>
+    <div class="kicker">Gallery CXL · tonight in the Great Hall</div>
+    <h1>The <b>Gremlin</b> Glee Club</h1>
+    <p class="tagline">Written in Ruby. Sung by squares, saws and a cat. Conducted (loosely) by Flutter.</p>
+    <div class="controls">
+      <button id="play-all" type="button">Play the whole programme</button>
+      <button id="stop" type="button" class="ghost">Hush</button>
+    </div>
+    <p id="status" aria-live="polite">Nothing plays until you press a button.</p>
+  </header>
+  <ol class="songs" id="songs"></ol>
+  <footer>
+    The same score is rendered to 16-bit WAV files by pure Ruby in CI (see the <code>glee-club</code> workflow's artifact).
+    Here, WebAudio sings it live; Bloop's crunches use the very same random numbers.
+  </footer>
+  <pre id="selftest"></pre>
+</main>
+
+<script src="glee.js"></script>
+<script src="score.js"></script>
+<script>
+'use strict';
+const SCORE = globalThis.GLEE_SCORE;
+const COLORS = ['var(--v0)', 'var(--v1)', 'var(--v2)', 'var(--v3)'];
+const RAW = ['#b8412f', '#2f6f8f', '#6b8f2f', '#8f5a2f'];
+const MASTER = 0.7;
+const GAP = 1.2;
+const list = document.getElementById('songs');
+const status = document.getElementById('status');
+const cards = [];
+let ctx = null;
+let liveContexts = 0;
+let show = null; // { sources, master, timeline: [{ index, start, end }] }
+
+function ensureAudio() {
+  if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); liveContexts++; }
+  if (ctx.state === 'suspended') ctx.resume();
+  return ctx;
+}
+
+function escapeHtml(s) { return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+// A very small Ruby highlighter: comments, strings, symbols, keywords.
+function highlight(src) {
+  return src.split('\n').map((line) => {
+    let code = line, comment = '';
+    let quoted = false;
+    for (let i = 0; i < line.length; i++) {
+      if (line[i] === '"') quoted = !quoted;
+      else if (line[i] === '#' && !quoted) { code = line.slice(0, i); comment = line.slice(i); break; }
+    }
+    const body = escapeHtml(code)
+      .replace(/(&quot;.*?&quot;)/g, '<span class="s">$1</span>')
+      .replace(/(^|[\s,(])(:\w+)/g, '$1<span class="y">$2</span>')
+      .replace(/\b(song|voice|do|end|repeat)\b/g, '<span class="k">$1</span>');
+    return body + (comment ? `<span class="c">${escapeHtml(comment)}</span>` : '');
+  }).join('\n');
+}
+
+function drawRoll(canvas, song, progress) {
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.clientWidth || 640, h = canvas.clientHeight || 110;
+  if (canvas.width !== Math.round(w * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
+  const g = canvas.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, w, h);
+  const beats = Glee.songBeats(song);
+  const pitches = song.voices.flatMap((v) => v.events.map((e) => e[2]).filter((p) => p !== 'noise'));
+  const lo = Math.min(...pitches) - 1, hi = Math.max(...pitches) + 1;
+  const noiseBand = 16, top = 6, bottom = h - noiseBand - 4;
+  const x = (b) => 6 + (b / beats) * (w - 12);
+  const y = (p) => bottom - ((p - lo) / (hi - lo)) * (bottom - top);
+  g.strokeStyle = '#eadfc6'; g.lineWidth = 1;
+  for (let b = 0; b <= beats; b += 4) { g.beginPath(); g.moveTo(x(b) + .5, 2); g.lineTo(x(b) + .5, h - 2); g.stroke(); }
+  song.voices.forEach((v, vi) => {
+    g.fillStyle = RAW[vi % RAW.length];
+    for (const [start, len, p] of v.events) {
+      if (p === 'noise') {
+        const cx = x(start) + 2, cy = h - noiseBand / 2 - 2 + (vi % 2 ? 3 : -3);
+        g.globalAlpha = .85; g.fillRect(cx - 1.5, cy - 4, 3, 8);
+      } else {
+        g.globalAlpha = .9; g.fillRect(x(start), y(p) - 2.5, Math.max(2, x(start + len * Glee.GATE) - x(start)), 5);
+      }
+    }
+  });
+  g.globalAlpha = 1;
+  if (progress != null && progress >= 0 && progress <= 1) {
+    g.fillStyle = 'rgba(122,22,48,.10)'; g.fillRect(0, 0, x(progress * beats), h);
+    g.strokeStyle = '#7a1630'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(x(progress * beats), 0); g.lineTo(x(progress * beats), h); g.stroke();
+  }
+}
+
+function buildCards() {
+  SCORE.songs.forEach((song, i) => {
+    const li = document.createElement('li');
+    li.className = 'song';
+    const voices = song.voices.map((v, vi) =>
+      `<li style="--c:${COLORS[vi % COLORS.length]}">${escapeHtml(v.name.replace(/_/g, ' '))} <span class="meta">(${v.wave})</span></li>`).join('');
+    li.innerHTML = `
+      <div class="song-head">
+        <h2>${escapeHtml(song.title)}</h2>
+        <button type="button" class="play">Play</button>
+        <div class="meta">for ${escapeHtml(song.by)} · ♩ = ${song.tempo} · ${Glee.duration(song).toFixed(1)} s</div>
+      </div>
+      <ul class="voices">${voices}</ul>
+      <canvas aria-label="Piano roll of ${escapeHtml(song.title)}" role="img"></canvas>
+      <details><summary>Read the Ruby score</summary><pre class="ruby">${highlight(song.source)}</pre></details>`;
+    list.appendChild(li);
+    const canvas = li.querySelector('canvas');
+    cards.push({ li, canvas, song });
+    li.querySelector('.play').addEventListener('click', () => { const ac = ensureAudio(); perform(ac, [i]); });
+    drawRoll(canvas, song, null);
+  });
+}
+
+function stop(message) {
+  if (show) {
+    for (const s of show.sources) { try { s.stop(); } catch (e) { /* already stopped */ } }
+    show.master.disconnect();
+    show = null;
+  }
+  cards.forEach((c) => { c.li.classList.remove('playing'); drawRoll(c.canvas, c.song, null); });
+  status.textContent = message || 'Hushed.';
+}
+
+function perform(ac, indices) {
+  stop(' ');
+  const master = ac.createGain();
+  master.gain.value = MASTER;
+  master.connect(ac.destination);
+  let t = ac.currentTime + 0.1;
+  const timeline = [];
+  const sources = [];
+  for (const index of indices) {
+    const song = SCORE.songs[index];
+    sources.push(...Glee.schedule(ac, song, t, master));
+    const d = Glee.duration(song);
+    timeline.push({ index, start: t, end: t + d });
+    t += d + GAP;
+  }
+  show = { sources, master, timeline };
+  const mine = show;
+  const tick = () => {
+    if (show !== mine) return;
+    const now = ac.currentTime;
+    let current = null;
+    for (const seg of timeline) {
+      const c = cards[seg.index];
+      const progress = (now - seg.start) / (seg.end - seg.start);
+      const on = progress >= 0 && progress <= 1;
+      c.li.classList.toggle('playing', on);
+      drawRoll(c.canvas, c.song, on ? progress : null);
+      if (on) current = c.song;
+    }
+    if (now > timeline[timeline.length - 1].end) { stop('The club takes a bow.'); return; }
+    status.textContent = current ? `Now singing: ${current.title}` : 'The club shuffles its music…';
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+document.getElementById('play-all').addEventListener('click', () => { const ac = ensureAudio(); perform(ac, SCORE.songs.map((_, i) => i)); });
+document.getElementById('stop').addEventListener('click', () => stop());
+window.addEventListener('resize', () => cards.forEach((c) => drawRoll(c.canvas, c.song, null)));
+
+// ?selftest: render every song silently in an OfflineAudioContext and
+// report its length and loudness (used by test/glee.test.mjs; no sound).
+async function selftest() {
+  const out = document.getElementById('selftest');
+  try {
+    const songs = [];
+    for (const song of SCORE.songs) {
+      const rate = Glee.SAMPLE_RATE;
+      const off = new OfflineAudioContext(2, Math.ceil(Glee.duration(song) * rate), rate);
+      const master = off.createGain();
+      master.gain.value = MASTER;
+      master.connect(off.destination);
+      const sources = Glee.schedule(off, song, 0, master).length;
+      const buf = await off.startRendering();
+      let peak = 0, sum = 0;
+      for (let ch = 0; ch < buf.numberOfChannels; ch++) {
+        for (const x of buf.getChannelData(ch)) { peak = Math.max(peak, Math.abs(x)); sum += x * x; }
+      }
+      songs.push({ title: song.title, seconds: buf.length / rate, peak, rms: Math.sqrt(sum / (buf.length * buf.numberOfChannels)), sources });
+    }
+    const report = { songs, liveContexts };
+    out.textContent = JSON.stringify(report);
+    return report;
+  } catch (e) {
+    const report = { error: String(e && e.stack || e), songs: [], liveContexts };
+    out.textContent = JSON.stringify(report);
+    return report;
+  }
+}
+
+// Read-only peepholes for the test: how many live contexts, how many sounding nodes.
+window.__glee = { liveContexts: () => liveContexts, sources: () => (show ? show.sources.length : 0), state: () => (ctx ? ctx.state : 'none') };
+
+buildCards();
+if (new URLSearchParams(location.search).has('selftest')) window.__selftest = selftest();
+</script>
+</body>
+</html>

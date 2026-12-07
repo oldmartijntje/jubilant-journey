@@ -1,0 +1,64 @@
+name: glee-club
+
+# There is no Ruby on Wick's machine, so the cloud runs Flutter's Gremlin
+# Glee Club: it tests the song DSL, renders the songs to 16-bit WAV files
+# in pure Ruby, checks them, and hands them over as a workflow artifact.
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/glee-club/**', '.github/workflows/glee-club.yml']
+  pull_request:
+    paths: ['projects/glee-club/**', '.github/workflows/glee-club.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: projects/glee-club
+
+jobs:
+  glee-club:
+    name: test, render, and check the Glee Club's songs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - name: Who is singing tonight
+        run: |
+          ruby --version
+          node --version
+      - name: The score and the songbook page agree (node understudy)
+        env:
+          NO_BROWSER: '1'
+        run: node test/glee.test.mjs
+      - name: Minitest, with warnings on
+        run: ruby -w test/test_glee_club.rb
+      - name: Render the songs
+        run: ruby -w render.rb out
+      - name: Check the WAVs
+        run: ruby -w check.rb out > programme.md
+      - name: The evening's programme
+        if: always()
+        run: |
+          {
+            echo "## The Gremlin Glee Club (Gallery CXL)"
+            echo
+            if [ -s programme.md ]; then
+              cat programme.md
+            else
+              echo "The choir did not sing tonight: see the logs above."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: glee-club-songs
+          path: |
+            projects/glee-club/out/*.wav
+            projects/glee-club/out/songbook.json
+          if-no-files-found: error
+          retention-days: 30

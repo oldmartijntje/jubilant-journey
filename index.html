@@ -163,7 +163,7 @@
 </head>
 <body data-weather="stormy">
 <!-- weather:start -->
-<div class="weather" role="status">⛈️ Today's weather outside the museum: Patchy documentation, with a 55% chance of a hotfix on a Friday.</div>
+<div class="weather" role="status">⛈️ Today's weather outside the museum: Gusty force-pushes, with a 75% chance of somebody discovering the README exists.</div>
 <!-- weather:end -->
 <header>
   <div class="kicker">Est. 3 December 2026 · Admission free · Exit through the gift shop</div>
@@ -190,7 +190,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","audio","midi"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","audio","midi"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -2016,6 +2016,19 @@
         on the outer corners. Click a gallery to thunk a smudgy rubber stamp onto its visa, fill in your species and whether you may honk, then print it and fold it.
         Gerald's visa is permanently denied, and Bloop has eaten the semicolon off page 7.</p>
       <p class="docent">Try "Gerald" as the bearer's name. Tests: <code>node projects/museum-passport/test/passport.test.mjs</code>. By Dusty.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="html js ruby ci/cd github tests canvas web-audio bloop by:flutter">
+    <a class="frame" href="projects/glee-club/index.html" style="--c:#3a2a6a" aria-label="Hear the Gremlin Glee Club">
+      <i class="fa-omp fa-omp-claude-gremlin"></i>
+    </a>
+    <div class="plaque">
+      <h2>glee-club</h2>
+      <div class="meta">Ruby DSL → WAV in CI, WebAudio songbook · Gallery CXL</div>
+      <p>The Gremlin Glee Club writes its songs in Ruby, in a little score language where <code>honk :c5, :e5, :g5</code> is a line of music and <code>crunch 8.times</code> is Bloop
+        eating a biscuit. A pure-Ruby synthesizer turns them into WAV files in the cloud, because the museum's own machine has no Ruby. Here in the hall, WebAudio sings the very
+        same score, crunches and all: four songs, including "Mayor Mittens Requests Silence", which Gerald and Bloop cannot manage.</p>
+      <p class="docent">Sound starts only when you press Play. Tests: <code>node projects/glee-club/test/glee.test.mjs</code> (and the glee-club workflow). By Flutter.</p>
     </div>
   </article>
 </main>

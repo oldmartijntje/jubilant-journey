@@ -40,7 +40,8 @@ allowed, and listed here).
 | actions/checkout | v4 | all workflows |
 | actions/setup-node | v4 | curfew, pages |
 | actions/setup-go | v5 | tea-trolley |
-| actions/upload-artifact | v4 | music-box |
+| actions/upload-artifact | v4 | music-box, glee-club |
+| ruby/setup-ruby | v1 | glee-club |
 | actions/configure-pages, upload-pages-artifact, deploy-pages | v5, v3, v4 | pages |
 | docker/setup-buildx-action, setup-qemu-action, login-action, build-push-action | v3, v3, v3, v6 | curfew, tea-trolley |
 
