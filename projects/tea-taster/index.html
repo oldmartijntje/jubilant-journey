@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Word-by-Word Tea Taster · Gallery CXXX</title>
+<!-- og:start -->
+<meta name="description" content="Gerald, Sommelier to the Pond, tastes your sentence one word at a time, in any language. Intl.Segmenter decides what a word is, so Japanese and Thai are sipped properly and a seven-code-point family…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Sandbox Museum of Questionable Software">
+<meta property="og:title" content="The Word-by-Word Tea Taster · Gallery CXXX">
+<meta property="og:description" content="Gerald, Sommelier to the Pond, tastes your sentence one word at a time, in any language. Intl.Segmenter decides what a word is, so Japanese and Thai are sipped properly and a seven-code-point family…">
+<meta property="og:url" content="https://oldmartijntje.github.io/jubilant-journey/projects/tea-taster/">
+<meta property="og:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Word-by-Word Tea Taster · Gallery CXXX">
+<meta name="twitter:description" content="Gerald, Sommelier to the Pond, tastes your sentence one word at a time, in any language. Intl.Segmenter decides what a word is, so Japanese and Thai are sipped properly and a seven-code-point family…">
+<meta name="twitter:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta name="twitter:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="theme-color" content="#7a1f2b">
+<!-- og:end -->
+<meta name="description" content="Gerald, a pompous goose sommelier, tastes your sentence one word at a time with Intl.Segmenter, and slurps each word with WebAudio.">
+<link rel="stylesheet" href="taster.css">
+</head>
+<body>
+<header class="masthead">
+  <p class="gallery">Gallery CXXX · The Sandbox Museum of Questionable Software</p>
+  <h1>The Word-by-Word Tea Taster</h1>
+  <p class="byline">Gerald, Sommelier to the Pond, tastes a sentence <em>one word at a time</em>. In any language. Loudly.</p>
+</header>
+
+<main class="room">
+  <section class="menu" aria-labelledby="menu-h">
+    <h2 id="menu-h">The Tea Menu</h2>
+    <p class="hint">Choose a blend, or pour your own sentence.</p>
+    <div class="samples" role="group" aria-label="Sample blends" id="samples"></div>
+
+    <label class="field">
+      <span>Your sentence</span>
+      <textarea id="text" rows="4" spellcheck="false"></textarea>
+    </label>
+
+    <label class="field">
+      <span>Language tag (BCP 47)</span>
+      <input id="locale" list="locales" autocomplete="off" spellcheck="false" value="en-GB">
+      <datalist id="locales">
+        <option value="en-GB"><option value="nl-NL"><option value="ja-JP"><option value="th-TH">
+        <option value="zh-Hans"><option value="ar"><option value="hi-IN"><option value="km"><option value="de-CH">
+      </datalist>
+    </label>
+
+    <figure class="passport" id="passport" aria-live="polite">
+      <figcaption>Gerald's Passport</figcaption>
+      <div class="stamp" id="stamp"></div>
+    </figure>
+
+    <div class="controls">
+      <button type="button" id="pour" class="pour">Pour &amp; taste</button>
+      <button type="button" id="stop" class="quiet" disabled>Spit out</button>
+    </div>
+    <div class="controls">
+      <label class="toggle"><input type="checkbox" id="sound" checked> Slurp sounds</label>
+      <label class="pace">Pace <input type="range" id="pace" min="60" max="1400" step="20" value="700" aria-describedby="pace-out"> <output id="pace-out">700 ms</output></label>
+    </div>
+    <p class="fine">No sound plays until you press a button. Every slurp is generated on the spot with WebAudio; there are no audio files.</p>
+  </section>
+
+  <section class="tasting" aria-labelledby="tasting-h">
+    <h2 id="tasting-h">The Tasting</h2>
+    <div class="table">
+      <div class="gerald" aria-hidden="true">
+        <div class="goose"><span class="eye"></span><span class="monocle"></span><span class="beak"></span></div>
+      </div>
+      <blockquote class="bubble" id="bubble" aria-live="polite">Pour me something, and be quick about it.</blockquote>
+      <div class="cup" aria-hidden="true"><div class="tea" id="tea"></div><div class="steam"><i></i><i></i><i></i></div></div>
+    </div>
+
+    <p class="sentence" id="sentence" aria-label="The sentence being tasted"></p>
+
+    <article class="sip-card" id="card" hidden>
+      <header><span class="kind" id="card-kind"></span><h3 id="card-word"></h3><span class="score" id="card-score"></span></header>
+      <ol class="graphemes" id="card-graphemes" aria-label="Graphemes"></ol>
+      <p class="counts" id="card-counts"></p>
+      <dl class="notes" id="card-notes"></dl>
+    </article>
+
+    <section class="verdict" id="verdict" hidden aria-live="polite">
+      <h3>The Verdict</h3>
+      <p class="line" id="verdict-line"></p>
+      <p class="biscuits" id="verdict-biscuits" aria-hidden="true"></p>
+      <p id="verdict-fav"></p>
+      <p class="pronounce" id="verdict-pronounce"></p>
+    </section>
+
+    <h3 class="ledger-h">The Tasting Ledger <small>(click a sip to slurp it again)</small></h3>
+    <ol class="ledger" id="ledger"></ol>
+  </section>
+</main>
+
+<footer class="plaque">
+  <p><code>Intl.Segmenter</code> (word, grapheme and sentence granularity) decides what a word is, so Japanese and Thai
+  (which use no spaces) are sipped properly, and a family emoji glued from seven code points is one grapheme.
+  <code>Intl.Locale</code> + <code>Intl.DisplayNames</code> stamp the passport; <code>Intl.PluralRules</code> and
+  <code>Intl.ListFormat</code> write the verdict. Tasting notes are a hash of the word, so every word always tastes the same.</p>
+</footer>
+
+<script src="taster-logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
