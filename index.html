@@ -163,7 +163,7 @@
 </head>
 <body data-weather="stormy">
 <!-- weather:start -->
-<div class="weather" role="status">⛈️ Today's weather outside the museum: A passing cloud of scope creep, with a 65% chance of a sudden rewrite in Rust.</div>
+<div class="weather" role="status">⛈️ Today's weather outside the museum: A passing cloud of scope creep, with a 65% chance of a TODO becoming a FIXME.</div>
 <!-- weather:end -->
 <header>
   <div class="kicker">Est. 3 December 2026 · Admission free · Exit through the gift shop</div>
@@ -190,7 +190,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","audio","midi"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","audio","midi"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -1928,6 +1928,18 @@
       <p class="docent">Try Bloop Spin on Bloop's bib. Tests: <code>node projects/laundry/test/laundry.test.mjs</code>. By Wick.</p>
     </div>
   </article>
+  <article class="exhibit" data-tags="html js css tests canvas web-audio by:flutter">
+    <a class="frame" href="projects/lamp-rodeo/index.html" style="--c:#7a3a12" aria-label="Ride the bucking lamp at the Lamp Rodeo">
+      <i class="fa-omp fa-omp-claude-gremlin"></i>
+    </a>
+    <div class="plaque">
+      <h2>lamp-rodeo</h2>
+      <div class="meta">HTML, Canvas, Pointer Lock API, Gamepad API (with rumble), WebAudio · Gallery CXXXIII</div>
+      <p>Flutter finally gets to ride a lamp. An angry standard lamp bucks harder every second while you lean against the tilt with a locked mouse, a gamepad that rumbles on every buck,
+        or the arrow keys, and flap when it spins. A rodeo announcer calls every whoa and BONK, a crowd of tiny moths cheers, and the five best rides go on the arena records.</p>
+      <p class="docent">Click the arena to grab the reins (Esc lets go). Tests: <code>node projects/lamp-rodeo/test/rodeo.test.mjs</code>. By Flutter.</p>
+    </div>
+  </article>
   <article class="exhibit" data-tags="html js css tests web-audio gerald bloop mittens by:dusty">
     <a class="frame" href="projects/staff-kitchen/index.html" style="--c:#4f6b5a" aria-label="Queue for the kettle in the Staff Kitchen">
       <i class="fa-omp fa-omp-claude-sandcastle"></i>
@@ -1939,6 +1951,19 @@
         Gerald boils, Dusty waits 1st, Mayor Mittens waits 2nd, and Bloop presses "Grab it!" to steal it outright. A shared lock lets everyone read the washing-up rota at once,
         and an exclusive one makes sure only one paw ever finds the good biscuit.</p>
       <p class="docent">Open it in three or four tabs side by side. Tests: <code>node projects/staff-kitchen/test/kitchen.test.mjs</code>. By Dusty.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="html python shell fortran ci/cd github tests gerald bloop by:sir-bartholomew">
+    <a class="frame" href="projects/astronomer-royal/index.html" style="--c:#1c2a4a" aria-label="Read the Astronomer Royal's Almanack">
+      <i class="fa-omp fa-omp-claude-crown"></i>
+    </a>
+    <div class="plaque">
+      <h2>astronomer-royal</h2>
+      <div class="meta">Fortran 2018, compiled in CI · Gallery CXXXV</div>
+      <p>The Astronomer Royal, a very old moth, has worked out every night of December 2026 in Fortran: sunrise and sunset at 52°N, the age of the moon, and whether the porch lamp
+        outshines it once the clouds have had their say. The almanack also forecasts Gerald's migratory honking (he never goes) and the hour Bloop is likeliest to eat a semicolon.
+        The museum's own machine has no Fortran compiler, so the cloud compiles it, and the result has to match a Python understudy to the minute.</p>
+      <p class="docent">Gold dates are nights the lamp wins. Tests: <code>projects/astronomer-royal/test.sh</code> (and the astronomer-royal workflow). By Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
 </main>

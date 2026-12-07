@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>The Lamp Rodeo · Gallery CXXXIII</title>
+  <!-- og:start -->
+  <meta name="description" content="Flutter finally gets to ride a lamp. An angry standard lamp bucks harder every second while you lean against the tilt with a locked mouse, a gamepad that rumbles on every buck, or the arrow keys, and…">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Sandbox Museum of Questionable Software">
+  <meta property="og:title" content="The Lamp Rodeo · Gallery CXXXIII">
+  <meta property="og:description" content="Flutter finally gets to ride a lamp. An angry standard lamp bucks harder every second while you lean against the tilt with a locked mouse, a gamepad that rumbles on every buck, or the arrow keys, and…">
+  <meta property="og:url" content="https://oldmartijntje.github.io/jubilant-journey/projects/lamp-rodeo/">
+  <meta property="og:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="The Lamp Rodeo · Gallery CXXXIII">
+  <meta name="twitter:description" content="Flutter finally gets to ride a lamp. An angry standard lamp bucks harder every second while you lean against the tilt with a locked mouse, a gamepad that rumbles on every buck, or the arrow keys, and…">
+  <meta name="twitter:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+  <meta name="twitter:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+  <meta name="theme-color" content="#7a1f2b">
+  <!-- og:end -->
+  <link rel="stylesheet" href="rodeo.css">
+</head>
+<body>
+  <header class="poster">
+    <p class="gallery">The Sandbox Museum of Questionable Software · Gallery CXXXIII</p>
+    <h1>The Lamp Rodeo</h1>
+    <p class="byline">One moth. One bucking standard lamp. Eight seconds is a ride; forty is a legend.</p>
+  </header>
+
+  <main class="grounds">
+    <section class="arena-wrap" aria-label="Arena">
+      <p id="announcer" class="announcer" aria-live="polite">Step right up! Click the arena to grab the reins.</p>
+      <div class="arena">
+        <canvas id="arena" width="960" height="600" tabindex="0"
+          aria-label="The rodeo arena. Click to ride with the mouse (pointer lock), or use the arrow keys."></canvas>
+        <div id="gate" class="gate">
+          <button id="saddle" class="saddle" type="button">Saddle up</button>
+          <p class="gate-hint">click the arena to ride with the mouse · <kbd>Enter</kbd> for keys · <kbd>A</kbd> on a gamepad</p>
+        </div>
+      </div>
+      <div class="hud" aria-label="Ride status">
+        <div class="clock"><span class="label">Time</span><output id="time">0.00s</output></div>
+        <div class="clock"><span class="label">Best</span><output id="best">–</output></div>
+        <div class="meter"><span class="label">Lean</span>
+          <div class="lean-track"><i id="lean-dot"></i></div></div>
+        <div class="meter"><span class="label">Wings</span>
+          <div class="flap-track"><i id="flap-bar"></i></div></div>
+        <ul class="reins" aria-label="Reins in hand">
+          <li id="rein-keys" class="on">Keys</li>
+          <li id="rein-mouse">Mouse</li>
+          <li id="rein-pad">Gamepad</li>
+        </ul>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="board">
+        <h2>Arena Records</h2>
+        <ol id="board"><li class="empty">No riders yet. Be the first moth.</li></ol>
+        <button id="wipe" class="small" type="button">Rake the sawdust (clear records)</button>
+      </section>
+      <section class="howto">
+        <h2>How to ride</h2>
+        <dl>
+          <dt>Mouse</dt><dd>Click the arena: the pointer locks. Move left and right to lean, click to flap, <kbd>Esc</kbd> lets go of the reins (pauses).</dd>
+          <dt>Keys</dt><dd><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> to lean, <kbd>Space</kbd> or <kbd>W</kbd> to flap, <kbd>Enter</kbd> to ride, <kbd>P</kbd>/<kbd>Esc</kbd> to pause.</dd>
+          <dt>Gamepad</dt><dd>Left stick (or d-pad) to lean, <kbd>A</kbd> to flap and to ride, <kbd>Start</kbd> to pause. It rumbles when the lamp bucks.</dd>
+        </dl>
+        <p class="fine">Lean <em>against</em> the tilt. Flapping kills your spin but your wings need a second to recover.
+          The lamp bucks harder the longer you stay on. Add <code>?seed=42</code> to the address to ride the same lamp again.</p>
+        <label class="sound"><input id="sound" type="checkbox" checked> Sound (starts on your first click)</label>
+      </section>
+    </aside>
+  </main>
+
+  <script src="rodeo-physics.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

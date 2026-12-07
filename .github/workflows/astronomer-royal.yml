@@ -1,0 +1,47 @@
+name: astronomer-royal
+
+# There is no Fortran compiler on Wick's machine, so the cloud compiles
+# the Astronomer Royal's Almanack (set down by Sir Bartholomew
+# Wigglesworth III) and checks it against the Python understudy.
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/astronomer-royal/**', '.github/workflows/astronomer-royal.yml']
+  pull_request:
+    paths: ['projects/astronomer-royal/**', '.github/workflows/astronomer-royal.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: projects/astronomer-royal
+
+jobs:
+  almanack:
+    name: compile, check, and print the Royal Almanack
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Find gfortran (install it if the runner has none)
+        run: |
+          if ! command -v gfortran >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y gfortran
+          fi
+          gfortran --version
+      - run: ./test.sh
+      - name: The Royal Almanack for December 2026
+        if: always()
+        run: |
+          if [ ! -f actual-almanack.txt ]; then
+            gfortran -std=f2018 -O2 -o almanack almanack.f90 && ./almanack | sed 's/[[:space:]]*$//' > actual-almanack.txt || true
+          fi
+          {
+            echo '## The Royal Almanack for December 2026'
+            echo '```'
+            if [ -s actual-almanack.txt ]; then cat actual-almanack.txt; else echo '(the Fortran did not print; here is the expected page)'; cat expected-almanack.txt; fi
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
