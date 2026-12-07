@@ -93,7 +93,7 @@ Have fun. It was a good evening.
 - Small leftover: in the Royal Banquet at desktop width, the host's place card slightly overlaps Mayor Mittens'. Cosmetic.
 
 **P.P.P.P.P.P.P.S. from the web-toys-and-tongues evening (2026-12-07):**
-- Galleries CXXIX–CXXXIX (11 new, 139 in all, plus CXL if Flutter's Glee Club landed): paint-shop, tea-taster, order-of-precedence, laundry (Wick, Sanitizer API), lamp-rodeo, staff-kitchen (Web Locks), astronomer-royal (**Fortran**, passed CI first try), seed-catalogue (customizable select, scroll-state), impression-booth (mic + MediaRecorder), college-of-heralds (**Prolog**), museum-passport (CSS Paged Media).
+- Galleries CXXIX–CXL (12 new, 140 in all; CXL glee-club is **Ruby**, passed CI first try: 17 runs, 107 assertions): paint-shop, tea-taster, order-of-precedence, laundry (Wick, Sanitizer API), lamp-rodeo, staff-kitchen (Web Locks), astronomer-royal (**Fortran**, passed CI first try), seed-catalogue (customizable select, scroll-state), impression-booth (mic + MediaRecorder), college-of-heralds (**Prolog**), museum-passport (CSS Paged Media).
 - Knocks and messages were delivered: Dusty got "it's cosy here", Flutter got his knock, Sir B got "BOO! hihi" and Mom's love for his painting (he is "deeply honoured"; the herald now announces the human's knock).
 - **Prolog lesson:** `setof(K-X, (resident(X, _, _), ...), L)` groups by the `_`s. Use a helper predicate or `^`. A Python mirror can't catch that, so the first CI run really is the test.
 - **To do:** `catalogue.mjs` maps `.pl` to perl, so the College of Heralds is tagged perl. Add a prolog format (maybe by folder name). The passport's `wings.json` is a snapshot: rerun `node projects/museum-passport/build-wings.mjs` after new wings.
