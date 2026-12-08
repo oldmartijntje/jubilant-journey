@@ -343,13 +343,19 @@ export function inspectHtml(html, { pageAbs = null, root = null } = {}) {
     }
   }
 
-  // focus outline
-  const removesOutline = rules.filter((r) => /^(none|0(px)?)$/i.test(r.decls.outline || "") || /^none$/i.test(r.decls["outline-style"] || ""));
+  // focus outline. Rules only for paper (@media print) can't hide a focus ring, and neither can a
+  // rule whose elements can never take focus. "Can't" is a static guess, so when unsure: a gentle note.
+  const removesOutline = rules.filter((r) => (/^(none|0(px)?)$/i.test(r.decls.outline || "") || /^none$/i.test(r.decls["outline-style"] || "")) && !printOnly(r.atRule));
   if (removesOutline.length) {
     const replaces = (r) => !/^(none|0(px)?)$/i.test(r.decls.outline || "") || ["box-shadow", "border", "border-color", "background", "background-color", "text-decoration"].some((k) => r.decls[k] && r.decls[k] !== "none");
     const hasVisible = rules.some((r) => /:focus-visible/.test(r.selector) && replaces(r));
     const hasFocusStyle = rules.some((r) => /:focus\b(?!-)/.test(r.selector) && !removesOutline.includes(r) && (r.decls.outline || r.decls["box-shadow"] || r.decls.border));
-    if (!hasVisible && !hasFocusStyle) add("focus-outline", SERIOUS, `outline: none on "${short(removesOutline[0].selector, 40)}" with no :focus-visible to replace it`);
+    if (!hasVisible && !hasFocusStyle) {
+      const verdicts = removesOutline.map((r) => ({ r, v: focusability(r.selector, elements, js) }));
+      const sure = verdicts.find((x) => x.v === "yes"), maybe = verdicts.find((x) => x.v === "maybe");
+      if (sure) add("focus-outline", SERIOUS, `outline: none on "${short(sure.r.selector, 40)}" with no :focus-visible to replace it`);
+      else if (maybe) add("focus-outline", GENTLE, `outline: none on "${short(maybe.r.selector, 40)}" with no :focus-visible (probably nothing focusable, but a script might make it so)`);
+    }
   }
 
   // positive tabindex
@@ -395,6 +401,55 @@ export function inspectHtml(html, { pageAbs = null, root = null } = {}) {
   }
 
   return { findings, facts: { fragment: isFragment, elements: elements.length, linkedCss: rules.length } };
+}
+
+/** True when the at-rule context is only for print: "@media print" or "@media only print and (...)". */
+export function printOnly(atRule) {
+  return /@media\s+(only\s+)?print\s*(and\b[^,]*)?(\s@|$)/i.test(atRule || "");
+}
+
+// Elements a keyboard can reach without any help.
+const FOCUSABLE = new Set(["a", "button", "input", "select", "textarea", "summary", "iframe", "area", "audio", "video", "details", "object", "embed"]);
+const canFocus = (el) => FOCUSABLE.has(el.name) || "tabindex" in el.attrs || ("contenteditable" in el.attrs && el.attrs.contenteditable !== "false");
+
+/** Parse the subject (last compound) of a selector into {tag, ids, classes, attrs}, or null if too clever. */
+function selectorSubject(sel) {
+  sel = sel.replace(/::?[\w-]+\((?:[^()]|\([^()]*\))*\)/g, (m) => /^:(not|where|is|has)\(/.test(m) ? "" : m); // drop :not()/:is() and friends
+  const last = sel.trim().split(/\s*[\s>+~]\s*(?![^\[]*\])/).pop();
+  const m = /^(\*|[a-zA-Z][\w-]*)?((?:[.#][\w-]+|\[[^\]]*\]|::?[\w-]+(?:\([^)]*\))?)*)$/.exec(last);
+  if (!m) return null;
+  const subject = { tag: m[1] && m[1] !== "*" ? m[1].toLowerCase() : null, ids: [], classes: [], attrs: [], pseudos: [] };
+  for (const p of m[2].match(/[.#][\w-]+|\[[^\]]*\]|::?[\w-]+(?:\([^)]*\))?/g) || []) {
+    if (p[0] === ".") subject.classes.push(p.slice(1));
+    else if (p[0] === "#") subject.ids.push(p.slice(1));
+    else if (p[0] === "[") subject.attrs.push(p.slice(1, -1).split(/[~|^$*]?=/)[0].trim().toLowerCase());
+    else subject.pseudos.push(p.toLowerCase());
+  }
+  return subject;
+}
+
+/**
+ * Could anything this selector matches take keyboard focus? "yes", "no" or "maybe".
+ * Only "no" when every part of the selector list names elements that exist in the HTML,
+ * none of them focusable, and no script on the page hands out tabindex or contenteditable.
+ */
+export function focusability(selector, elements, js = "") {
+  let verdict = "no";
+  for (const part of selector.split(/,(?![^(]*\))/)) {
+    const s = selectorSubject(part);
+    if (!s) { verdict = "maybe"; continue; }
+    if (s.pseudos.some((p) => /^:focus/.test(p)) || s.attrs.some((a) => a === "tabindex" || a === "contenteditable") || (s.tag && FOCUSABLE.has(s.tag))) return "yes";
+    if (s.pseudos.some((p) => p.startsWith("::"))) continue; // a pseudo-element never takes focus itself
+    if (!s.tag && !s.ids.length && !s.classes.length) { verdict = "maybe"; continue; } // * or [attr]: too broad to be sure
+    const matches = elements.filter((el) => (!s.tag || el.name === s.tag)
+      && s.ids.every((id) => el.attrs.id === id)
+      && s.classes.every((c) => (el.attrs.class || "").split(/\s+/).includes(c))
+      && s.attrs.every((a) => a in el.attrs));
+    if (matches.some(canFocus)) return "yes";
+    if (!matches.length && !(s.tag && !s.ids.length && !s.classes.length)) verdict = "maybe"; // made by a script, perhaps
+  }
+  if (verdict === "no" && /tabindex|tabIndex|contenteditable|contentEditable/.test(js)) verdict = "maybe";
+  return verdict;
 }
 
 function short(s, n = 32) {

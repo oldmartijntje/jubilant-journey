@@ -10,7 +10,7 @@ node projects/a11y-inspectorate/inspect.mjs                 # the full report, w
 node projects/a11y-inspectorate/inspect.mjs --summary       # marks, most common notes, worst doorways
 node projects/a11y-inspectorate/inspect.mjs --page projects/heraldry/index.html
 node projects/a11y-inspectorate/inspect.mjs --json          # for machines
-node --test projects/a11y-inspectorate/inspect.test.mjs     # 18 tests against fixture pages
+node --test projects/a11y-inspectorate/inspect.test.mjs     # 20 tests against fixture pages
 ```
 
 **What she checks**, by reading the HTML with a small tokenizer (and any local CSS and JS the
@@ -22,7 +22,10 @@ page links to):
 - form fields with no label (`for`, a wrapping `<label>`, `aria-label`, `aria-labelledby` or `title`; a placeholder doesn't count)
 - pages that move (`@keyframes`, `animation:`, `requestAnimationFrame`, `.animate()`) but never mention `prefers-reduced-motion`
 - `<audio autoplay>` and `<video autoplay>`
-- `outline: none` with no `:focus-visible` (or `:focus`) rule drawing a ring back
+- `outline: none` with no `:focus-visible` (or `:focus`) rule drawing a ring back. Rules inside `@media print`
+  are let off (paper has no keyboard), and so are rules whose elements can't take focus: they all exist in
+  the HTML, none is a link, button, field or `tabindex`/`contenteditable`, and no script hands those out.
+  When she can't be sure (a class nothing has yet, `*`, a script mentioning `tabIndex`) it's a gentle `~` note.
 - positive `tabindex`
 - colour contrast where it's easy to be sure: a `color` and a plain `background` in the same rule or
   `style` attribute, as hex, `rgb()`, a basic name, or a `var(--x)` from `:root`. WCAG ratio, 4.5:1 for

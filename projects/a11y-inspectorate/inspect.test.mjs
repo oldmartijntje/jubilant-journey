@@ -6,7 +6,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { contrastRatio, parseColour, inspectHtml, tour, markFor, findPages, cssRules } from "./inspect.mjs";
+import { contrastRatio, parseColour, inspectHtml, tour, markFor, findPages, cssRules, printOnly } from "./inspect.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const MUSEUM = join(HERE, "fixtures", "museum");
@@ -95,6 +95,33 @@ test("outline: none needs a :focus-visible replacement", () => {
   assert.deepEqual(checks(style("button:focus-visible{outline:none}")), ["focus-outline"]);
 });
 
+test("outline: none for paper doesn't count", () => {
+  const style = (css, body = "") => page(DOC(body, `<title>t</title><style>${css}</style>`));
+  assert.deepEqual(style("@media print { button{outline:none} }"), []);
+  assert.deepEqual(style("@media only print and (orientation: portrait) { a{outline:0} }"), []);
+  assert.equal(style("@media print, screen { button{outline:none} }").length, 1, "screens are still in the room");
+  assert.equal(style("@media not print { button{outline:none} }").length, 1);
+  assert.equal(style("@media (min-width: 40em) { button{outline:none} }").length, 1);
+  assert.ok(printOnly("@media print") && !printOnly("@media screen") && !printOnly(""));
+});
+
+test("outline: none on things that can't take focus", () => {
+  const style = (css, body) => page(DOC(body, `<title>t</title><style>${css}</style>`));
+  const sev = (css, body) => style(css, body).map((f) => f.severity);
+  assert.deepEqual(sev(".card{outline:none}", '<div class="card"><a href="x">in</a></div>'), [], "a plain div never takes focus");
+  assert.deepEqual(sev(".gallery .slot::after{outline:none}", '<div class="slot"></div>'), [], "nor does a pseudo-element");
+  assert.deepEqual(sev("section{outline:none}", "<section>s</section>"), []);
+  assert.deepEqual(sev(".card{outline:none}", '<div class="card" tabindex="0">x</div>'), ["serious"], "tabindex makes it focusable");
+  assert.deepEqual(sev(".card{outline:none}", '<a class="card" href="x">x</a>'), ["serious"], "so does being a link");
+  assert.deepEqual(sev("p{outline:none}", '<p contenteditable>x</p>'), ["serious"]);
+  assert.deepEqual(sev(".card, button{outline:none}", '<div class="card">x</div>'), ["serious"], "one focusable part is enough");
+  assert.deepEqual(sev("div:focus{outline:none}", "<div>x</div>"), ["serious"], "a :focus rule means somebody expects focus");
+  assert.deepEqual(sev(".ghost{outline:none}", "<p>nothing has that class</p>"), ["gentle"], "unsure: a script might build it");
+  assert.deepEqual(sev(".card{outline:none}", '<div class="card">x</div><script>card.tabIndex = 0</script>'), ["gentle"], "unsure: a script hands out tabindex");
+  assert.deepEqual(sev("[data-x]{outline:none}", "<div data-x>x</div>"), ["gentle"], "too broad to be sure");
+  assert.deepEqual(sev("*{outline:none}", "<div>x</div>"), ["gentle"]);
+});
+
 test("positive tabindex", () => {
   assert.deepEqual(checks(DOC('<div tabindex="2">x</div>')), ["tabindex"]);
   assert.deepEqual(checks(DOC('<div tabindex="0">x</div><div tabindex="-1">y</div>')), []);
@@ -141,7 +168,7 @@ test("touring the fixture museum", () => {
   const by = Object.fromEntries(r.reports.map((p) => [p.page, p]));
   assert.equal(by["index.html"].mark, "Exemplary", JSON.stringify(by["index.html"].findings));
   assert.equal(by["index.html"].wing, "The Front Hall");
-  assert.equal(by["projects/tidy/index.html"].mark, "Exemplary", "linked CSS and JS are read too");
+  assert.equal(by["projects/tidy/index.html"].mark, "Exemplary", "linked CSS and JS are read too; print-only and unfocusable outline rules pass");
   assert.equal(by["projects/tidy/snippet.html"].fragment, true);
   const messy = by["projects/messy/index.html"];
   assert.equal(messy.mark, "Needs a ramp");
