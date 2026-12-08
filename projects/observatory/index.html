@@ -56,8 +56,8 @@
     box-shadow: 0 8px 30px rgba(0,0,0,.6); display: none;
   }
   .card.on { display: block; }
-  .card h3 { margin: 0 0 4px; color: var(--brass); font-weight: normal; font-size: 19px; padding-right: 22px; }
-  .card h3 em { color: var(--museum); }
+  .card h2 { margin: 0 0 4px; color: var(--brass); font-weight: normal; font-size: 19px; padding-right: 22px; }
+  .card h2 em { color: var(--museum); }
   .card p { margin: 4px 0; }
   .card .meta { color: var(--dim); font-size: 13px; }
   .card .x { position: absolute; top: 6px; right: 8px; }
@@ -114,7 +114,7 @@
     </button>
     <div class="card" id="card" role="dialog" aria-live="polite">
       <button class="x" id="cardx" aria-label="Close">×</button>
-      <h3 id="cardh"></h3>
+      <h2 id="cardh"></h2>
       <div id="cardb"></div>
       <div class="row" id="cardrow"></div>
     </div>
