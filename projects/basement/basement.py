@@ -260,6 +260,12 @@ ROOMS = (
           "projects/bloopthon/examples/honk-fizzbuzz.bl"),
          needs=("python3",), wing=W_CRAFT),
 
+    Room("mothscript", "Mothscript", "Flutter", "Gallery CL",
+         "A real console font (PSF2 and BDF), hand-drawn: every capital wears antennae. "
+         "Six museum phrases in big letters; the font files wait upstairs for setfont.",
+         ("python3", "projects/mothscript/banner.py", "--sample"),
+         needs=("python3",), wing=W_CRAFT),
+
     # --- The Workshop -----------------------------------------------------
     Room("night-bus", "The Night Bus", "Wick", "Gallery LXXXIII",
          "A Java discrete-event simulation of the residents' ride home. "
