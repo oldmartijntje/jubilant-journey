@@ -60,6 +60,8 @@ version tags, not commit SHAs, which is fine for a sandbox; pin to SHAs if this 
 
 node, python3, chromium (headless, always `--mute-audio`), ffmpeg, fluidsynth, ImageMagick, jq, vim,
 sqlite3, guile, gawk, sed, dotnet, java, gcc, lua, perl, m4. Nothing was installed for the museum.
+(ffmpeg, with its ffprobe, also encodes the Coronation Newsreel (`projects/newsreel`, VP9, no audio track) and lets its tests
+check that the film has no audio stream; the test is skipped where ffprobe is missing.)
 
 ## Borrowed icons (copied in, not loaded from anywhere)
 

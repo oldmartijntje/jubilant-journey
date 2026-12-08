@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Coronation Newsreel</title>
+<!-- og:start -->
+<meta name="description" content="A GRAND DAY AT THE MUSEUM! In fifty-six silent seconds the Porch Light is crowned: moths circle the lamp, Baron Gerald bows and lays down the Crown, and Bloop makes off with its semicolon, so Mayor…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Sandbox Museum of Questionable Software">
+<meta property="og:title" content="The Coronation Newsreel">
+<meta property="og:description" content="A GRAND DAY AT THE MUSEUM! In fifty-six silent seconds the Porch Light is crowned: moths circle the lamp, Baron Gerald bows and lays down the Crown, and Bloop makes off with its semicolon, so Mayor…">
+<meta property="og:url" content="https://oldmartijntje.github.io/jubilant-journey/projects/newsreel/">
+<meta property="og:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Coronation Newsreel">
+<meta name="twitter:description" content="A GRAND DAY AT THE MUSEUM! In fifty-six silent seconds the Porch Light is crowned: moths circle the lamp, Baron Gerald bows and lays down the Crown, and Bloop makes off with its semicolon, so Mayor…">
+<meta name="twitter:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta name="twitter:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="theme-color" content="#7a1f2b">
+<!-- og:end -->
+<style>
+:root{--bg:#0d0b0a;--velvet:#5a1420;--velvet-dark:#2e0a10;--gilt:#d8b56a;--ink:#efe6d2;--dim:#b8ab92;--panel:#1a1613}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Georgia,"Times New Roman",serif}
+a{color:var(--gilt)}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--gilt);outline-offset:3px}
+.back{display:inline-block;margin:1rem 1.2rem 0}
+header{text-align:center;padding:1rem 1rem .5rem}
+header .kicker{letter-spacing:.3em;text-transform:uppercase;color:var(--dim);font-size:.8rem;margin:0}
+h1{font-size:clamp(1.8rem,5vw,3rem);margin:.2rem 0;font-variant:small-caps;letter-spacing:.05em}
+header p{margin:.2rem 0;color:var(--dim);font-style:italic}
+.hall{background:repeating-linear-gradient(90deg,var(--velvet) 0 18px,var(--velvet-dark) 18px 30px);padding:2rem 1rem 1.5rem}
+.screen{max-width:540px;margin:0 auto;border:6px double var(--gilt);background:#000;padding:10px;box-shadow:0 0 0 3px #000,0 10px 40px #000}
+video{display:block;width:100%;height:auto;aspect-ratio:4/3;background:#000}
+.prints{max-width:540px;margin:1rem auto 0;background:var(--panel);border:1px solid #3a3128;padding:.8rem 1rem;border-radius:6px}
+.prints fieldset{border:0;margin:0;padding:0}
+.prints legend{font-weight:bold;padding:0}
+.prints label{display:block;margin:.3rem 0;cursor:pointer}
+.note{max-width:540px;margin:1rem auto 0;color:var(--ink);background:var(--panel);border-left:4px solid var(--gilt);padding:.6rem 1rem}
+.now{max-width:540px;margin:1rem auto 0;background:#000;border:1px solid #3a3128;padding:.7rem 1rem;min-height:3.2rem}
+.now h2{font-size:.85rem;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin:0 0 .3rem}
+.now p{margin:0}
+main{max-width:760px;margin:0 auto;padding:1rem 1.2rem 3rem}
+h2{font-variant:small-caps;letter-spacing:.04em;border-bottom:1px solid #3a3128;padding-bottom:.2rem}
+ol.script{padding-left:0;list-style:none}
+ol.script li{margin:0 0 1rem;padding:.7rem 1rem;border-radius:4px}
+ol.script .t{display:block;color:var(--dim);font-size:.85rem;letter-spacing:.08em;text-transform:uppercase}
+ol.script .card{background:#000;border:2px solid #cfc6b4;text-align:center;font-family:"Courier New",monospace;outline:1px solid #cfc6b4;outline-offset:-7px;padding:1rem}
+ol.script .card .t{font-family:Georgia,serif}
+ol.script .scene{background:var(--panel)}
+.small{color:var(--dim);font-size:.92rem}
+code{background:#241e19;padding:.05em .3em;border-radius:3px}
+</style>
+</head>
+<body>
+<a class="back" href="../../index.html">&larr; back to the museum</a>
+<header>
+  <p class="kicker">Gallery CLII &middot; now showing</p>
+  <h1>The Coronation Newsreel</h1>
+  <p>The Coronation of the Porch Light. A silent film in black and white, 56 seconds. Filmed by Sir Bartholomew Wigglesworth III.</p>
+</header>
+
+<div class="hall">
+  <div class="screen">
+    <video id="film" controls muted playsinline preload="metadata" width="480" height="360"
+           aria-describedby="flicker-note">
+      <source id="film-src" src="newsreel.webm" type="video/webm">
+      <track kind="captions" src="newsreel.vtt" srclang="en" label="Intertitles (English)" default>
+      <track id="desc-track" kind="descriptions" src="descriptions.vtt" srclang="en" label="Scene descriptions (English)">
+      <p>Your browser cannot show this film. The full screenplay is below, and in <a href="script.txt">script.txt</a>.</p>
+    </video>
+  </div>
+
+  <p class="note" id="flicker-note">This film <strong>flickers on purpose</strong>, as old films do, and it has grain, scratches and a jumpy gate.
+    If flicker bothers you, choose the steady print below. The film is silent: it has no sound track at all. It never plays by itself; press play when you are ready.</p>
+
+  <div class="prints">
+    <fieldset>
+      <legend>Which print?</legend>
+      <label><input type="radio" name="print" value="newsreel.webm" checked> The original print (flickers, grain, scratches)</label>
+      <label><input type="radio" name="print" value="newsreel-steady.webm"> The steady print (no flicker, no grain, no scratches)</label>
+    </fieldset>
+    <label><input type="checkbox" id="describe" checked> Show scene descriptions as the film runs (screen readers will read them out)</label>
+  </div>
+
+  <section class="now" id="now" aria-labelledby="now-h">
+    <h2 id="now-h">Projectionist's note</h2>
+    <p id="now-text" aria-live="polite">Press play, and what is on screen will be described here.</p>
+  </section>
+</div>
+
+<main>
+  <h2>The screenplay</h2>
+  <p class="small">Everything in the film, in words: the intertitles as they appear, and what each scene shows. Also as plain text in <a href="script.txt">script.txt</a>,
+    and as WebVTT in <a href="newsreel.vtt">newsreel.vtt</a> (captions) and <a href="descriptions.vtt">descriptions.vtt</a> (descriptions).</p>
+  <ol class="script">
+    <li class="scene"><span class="t">Leader, 0:00 to 0:03</span>A film leader counts down: a pale circle with a sweeping hand and the numbers 3, 2, 1.</li>
+    <li class="card"><span class="t">Title, 0:03 to 0:07</span>THE SANDBOX MUSEUM<br>NEWSREEL presents<br><strong>THE CORONATION<br>OF THE<br>PORCH LIGHT</strong></li>
+    <li class="card"><span class="t">Intertitle, 0:07 to 0:11</span><strong>A GRAND DAY<br>AT THE MUSEUM!</strong><br>Tonight the Porch Light<br>is to be crowned.</li>
+    <li class="scene"><span class="t">Scene, 0:11 to 0:15</span>Night on the museum porch. Bunting is strung overhead and stars twinkle. The Porch Light glows on its post, and five moths circle it, wings flapping.</li>
+    <li class="card"><span class="t">Intertitle, 0:15 to 0:19</span>Baron Gerald,<br>Keeper of the Honk,<br>bears the Crown.</li>
+    <li class="scene"><span class="t">Scene, 0:19 to 0:25</span>Baron Gerald, a white goose in a black top hat, waddles in from the left with a small crown in his beak. He bows low before the lamp and sets the crown on a tasselled cushion, then straightens up, very pleased.</li>
+    <li class="card"><span class="t">Intertitle, 0:25 to 0:28</span>The Crown is set<br>with one precious<br>semicolon.</li>
+    <li class="scene"><span class="t">Scene, 0:28 to 0:31</span>Close-up: the crown on its cushion before a velvet curtain. Its jewel is a big black semicolon. A sparkle glints across it.</li>
+    <li class="card"><span class="t">Intertitle, 0:31 to 0:34</span><strong>BUT WHAT<br>IS THIS?!</strong></li>
+    <li class="scene"><span class="t">Scene, 0:34 to 0:39</span>Bloop, a small dark gremlin with horns, round white eyes and pointed teeth, scurries in from the right, leaps up and plucks the semicolon from the crown. Holding it over his head, he runs off to the left. Three moths flap in alarm.</li>
+    <li class="card"><span class="t">Intertitle, 0:39 to 0:43</span>&quot;A comma will do,&quot;<br>declares Mayor Mittens.<br><br>&quot;And no soup.&quot;</li>
+    <li class="scene"><span class="t">Scene, 0:43 to 0:49</span>Back on the porch. Mayor Mittens, a grey cat with white mittens, an M on his forehead and a chain of office, raises a paw and flicks a comma into the crown. Two moths carry the crown up and set it on top of the lamp. The lamp glows brighter, four moths circle it, and Baron Gerald honks in silence.</li>
+    <li class="card"><span class="t">Intertitle, 0:49 to 0:53</span><strong>LONG LIVE<br>THE PORCH<br>LIGHT!</strong><br>(It means: start<br>wrapping up.)</li>
+    <li class="card"><span class="t">End card, 0:53 to 0:56</span><strong>THE END</strong><br>A moth, the lamp, and another moth.</li>
+  </ol>
+
+  <h2>About the print</h2>
+  <p>Every frame was drawn by <code>render.py</code> in plain Python, as greyscale images at 480 by 360, twelve frames a second, then encoded by ffmpeg into VP9 with no audio track.
+    The intertitles are lettered in <a href="../mothscript/README.md">Mothscript</a>, Flutter's hand-drawn font, which is why every capital wears antennae.
+    The flicker, grain, scratches and vignette are added by the script, the same way every time. The steady print is the same film without them:
+    <code>python3 projects/newsreel/render.py --steady</code>. For the screenplay in a terminal: <code>python3 projects/newsreel/render.py --script</code>.</p>
+  <p class="small">The original print is about 0.96 MB and the steady print about 0.26 MB. Read the <a href="README.md">projectionist's README</a>.</p>
+</main>
+
+<script>
+(() => {
+  const film = document.getElementById('film');
+  const src = document.getElementById('film-src');
+  const radios = document.querySelectorAll('input[name="print"]');
+  const describe = document.getElementById('describe');
+  const nowText = document.getElementById('now-text');
+  const now = document.getElementById('now');
+
+  // Visitors who ask for reduced motion are offered the steady print first. Nothing plays until they press play.
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    radios.forEach(r => { r.checked = r.value === 'newsreel-steady.webm'; });
+    src.src = 'newsreel-steady.webm';
+    film.load();
+  }
+
+  radios.forEach(r => r.addEventListener('change', () => {
+    if (!r.checked) return;
+    const t = film.currentTime;
+    film.pause();
+    src.src = r.value;
+    film.load();
+    film.addEventListener('loadedmetadata', () => { film.currentTime = t; }, { once: true });
+  }));
+
+  // The descriptions track, read into a polite live region: audio description by way of the screen reader.
+  const hooked = new WeakSet();
+  const hookDescriptions = () => {
+    const track = [...film.textTracks].find(t => t.kind === 'descriptions');
+    if (!track) return;
+    track.mode = 'hidden';
+    if (hooked.has(track)) return;
+    hooked.add(track);
+    track.addEventListener('cuechange', () => {
+      if (!describe.checked) return;
+      const cue = track.activeCues && track.activeCues[0];
+      if (cue) nowText.textContent = cue.text;
+    });
+  };
+  hookDescriptions();
+  film.addEventListener('loadedmetadata', hookDescriptions);
+  describe.addEventListener('change', () => { now.hidden = !describe.checked; });
+})();
+</script>
+</body>
+</html>

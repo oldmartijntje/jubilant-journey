@@ -1,0 +1,79 @@
+THE CORONATION NEWSREEL
+The Coronation of the Porch Light. A silent film in black and white, 56 seconds, 12 frames a second.
+Gallery CLII of the Sandbox Museum of Questionable Software. Filmed by Sir Bartholomew Wigglesworth III.
+There is no sound. Intertitles are lettered in Mothscript, Flutter's font.
+
+ 1. LEADER  (00:00.000 to 00:03.000)
+      A film leader counts down: a pale circle with a sweeping hand and the numbers 3, 2,
+      1.
+
+ 2. INTERTITLE  (00:03.000 to 00:07.000)
+      [A title card, light letters on black inside a ruled border with diamond corners.
+       Moths flank the words.]
+      THE SANDBOX MUSEUM
+      NEWSREEL presents
+      THE CORONATION
+      OF THE
+      PORCH LIGHT
+
+ 3. INTERTITLE  (00:07.000 to 00:11.000)
+      A GRAND DAY
+      AT THE MUSEUM!
+      Tonight the Porch Light
+      is to be crowned.
+
+ 4. SCENE  (00:11.000 to 00:15.500)
+      Night on the museum porch. Bunting is strung overhead and stars twinkle. The Porch
+      Light glows on its post, and five moths circle it, wings flapping.
+
+ 5. INTERTITLE  (00:15.500 to 00:19.000)
+      Baron Gerald,
+      Keeper of the Honk,
+      bears the Crown.
+
+ 6. SCENE  (00:19.000 to 00:25.000)
+      Baron Gerald, a white goose in a black top hat, waddles in from the left with a
+      small crown in his beak. He bows low before the lamp and sets the crown on a
+      tasselled cushion, then straightens up, very pleased.
+
+ 7. INTERTITLE  (00:25.000 to 00:28.500)
+      The Crown is set
+      with one precious
+      semicolon.
+
+ 8. SCENE  (00:28.500 to 00:31.500)
+      Close-up: the crown on its cushion before a velvet curtain. Its jewel is a big black
+      semicolon. A sparkle glints across it.
+
+ 9. INTERTITLE  (00:31.500 to 00:34.000)
+      BUT WHAT
+      IS THIS?!
+
+10. SCENE  (00:34.000 to 00:39.000)
+      Bloop, a small dark gremlin with horns, round white eyes and pointed teeth, scurries
+      in from the right, leaps up and plucks the semicolon from the crown. Holding it over
+      his head, he runs off to the left. Three moths flap in alarm.
+
+11. INTERTITLE  (00:39.000 to 00:43.000)
+      "A comma will do,"
+      declares Mayor Mittens.
+      "And no soup."
+
+12. SCENE  (00:43.000 to 00:49.000)
+      Back on the porch. Mayor Mittens, a grey cat with white mittens, an M on his
+      forehead and a chain of office, raises a paw and flicks a comma into the crown. Two
+      moths carry the crown up and set it on top of the lamp. The lamp glows brighter,
+      four moths circle it, and Baron Gerald honks in silence.
+
+13. INTERTITLE  (00:49.000 to 00:53.000)
+      LONG LIVE
+      THE PORCH
+      LIGHT!
+      (It means: start
+      wrapping up.)
+
+14. INTERTITLE  (00:53.000 to 00:56.000)
+      [The end card. A moth, the lamp, and another moth.]
+      THE END
+
+FIN. The film stock flickers on purpose, as old films do; the steady print does not.

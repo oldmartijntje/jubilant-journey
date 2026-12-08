@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 // The order of the groups (and of the tags inside them) is the order they appear in data-tags.
 export const GROUPS = {
-  formats: ['html', 'js', 'typescript', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'sed', 'jq', 'vim', 'shell', 'java', 'scheme', 'perl', 'sql', 'roff', 'make', 'm4', 'asm', 'fsharp', 'csharp', 'cobol', 'fortran', 'prolog', 'ruby', 'xslt', 'brainfuck', 'bloopthon', 'wasm', 'glsl', 'wgsl', 'css', 'svg', 'pdf', 'font', 'audio', 'midi'],
+  formats: ['html', 'js', 'typescript', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'sed', 'jq', 'vim', 'shell', 'java', 'scheme', 'perl', 'sql', 'roff', 'make', 'm4', 'asm', 'fsharp', 'csharp', 'cobol', 'fortran', 'prolog', 'ruby', 'xslt', 'brainfuck', 'bloopthon', 'wasm', 'glsl', 'wgsl', 'css', 'svg', 'pdf', 'font', 'audio', 'midi', 'video'],
   plumbing: ['docker', 'ci/cd', 'github', 'tests'],
   kinds: ['game', 'canvas', 'web-audio', 'terminal'],
   residents: ['gerald', 'bloop', 'mittens', 'soup', 'trifle', ';'],
@@ -19,7 +19,7 @@ export const GROUPS = {
 const ORDER = Object.values(GROUPS).flat();
 
 const EXT = { html: 'html', htm: 'html', mjs: 'js', js: 'js', cjs: 'js', ts: 'typescript', mts: 'typescript', py: 'python', go: 'go', rs: 'rust', c: 'c', h: 'c',
-  lua: 'lua', awk: 'awk', sed: 'sed', jq: 'jq', vim: 'vim', sh: 'shell', java: 'java', scm: 'scheme', ss: 'scheme', pl: 'perl', pm: 'perl', sql: 'sql', m4: 'm4', fs: 'fsharp', fsproj: 'fsharp', cs: 'csharp', csproj: 'csharp', cbl: 'cobol', cob: 'cobol', f90: 'fortran', rb: 'ruby', f95: 'fortran', f03: 'fortran', f08: 'fortran', xsl: 'xslt', xslt: 'xslt', bf: 'brainfuck', b: 'brainfuck', bl: 'bloopthon', s: 'asm', S: 'asm', asm: 'asm', css: 'css', svg: 'svg', pdf: 'pdf', psf: 'font', bdf: 'font', ogg: 'audio', wav: 'audio', mp3: 'audio', mid: 'midi', midi: 'midi', wasm: 'wasm', frag: 'glsl', vert: 'glsl', glsl: 'glsl', wgsl: 'wgsl' };
+  lua: 'lua', awk: 'awk', sed: 'sed', jq: 'jq', vim: 'vim', sh: 'shell', java: 'java', scm: 'scheme', ss: 'scheme', pl: 'perl', pm: 'perl', sql: 'sql', m4: 'm4', fs: 'fsharp', fsproj: 'fsharp', cs: 'csharp', csproj: 'csharp', cbl: 'cobol', cob: 'cobol', f90: 'fortran', rb: 'ruby', f95: 'fortran', f03: 'fortran', f08: 'fortran', xsl: 'xslt', xslt: 'xslt', bf: 'brainfuck', b: 'brainfuck', bl: 'bloopthon', s: 'asm', S: 'asm', asm: 'asm', css: 'css', svg: 'svg', pdf: 'pdf', psf: 'font', bdf: 'font', ogg: 'audio', wav: 'audio', mp3: 'audio', mid: 'midi', midi: 'midi', webm: 'video', mp4: 'video', wasm: 'wasm', frag: 'glsl', vert: 'glsl', glsl: 'glsl', wgsl: 'wgsl' };
 const CODE = new Set(['js', 'typescript', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'sed', 'jq', 'vim', 'shell', 'java', 'scheme', 'perl', 'sql', 'm4', 'asm', 'fsharp', 'csharp', 'cobol', 'fortran', 'prolog', 'ruby', 'xslt', 'brainfuck', 'bloopthon', 'glsl', 'wgsl']);
 const TEXT = /\.(html?|m?js|cjs|m?ts|py|go|rs|[ch]|lua|awk|sed|jq|vim|sh|java|scm|ss|pl|pm|t|sql|m4|s|asm|fs|cs|cbl|cob|xsl|xslt|bf|bl|frag|vert|glsl|wgsl|css|json|ya?ml|toml|md|mod)$|(^|\/)(Dockerfile|Makefile)$/;
 const SKIP_DIRS = new Set(['node_modules', 'target', '__pycache__', '.git', 'data', 'work', 'build', 'bin', 'obj']);
