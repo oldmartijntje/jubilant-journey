@@ -76,6 +76,14 @@
   @keyframes shimmer { to { background-position: 300% 0; } }
   .shake { animation: shake .5s; }
   @keyframes shake { 10%,50%,90% { transform: translate(-6px, 3px); } 30%,70% { transform: translate(6px, -3px); } }
+  /* calm lanes (prefers-reduced-motion, or the Calm button): no shake, no shimmer, banners just fade */
+  @keyframes fade { 0% { opacity: 0; } 15%, 80% { opacity: 1; } 100% { opacity: 0; } }
+  html.calm .shake { animation: none; }
+  html.calm #banner.show, html.calm #banner.strike { animation: fade 1.9s ease-out forwards; }
+  @media (prefers-reduced-motion: reduce) {
+    .shake { animation: none; }
+    #banner.show, #banner.strike { animation: fade 1.9s ease-out forwards; }
+  }
 
   aside { background: var(--panel); border-radius: 12px; padding: 14px; box-shadow: 0 0 0 2px #3a2760; align-self: start; }
   aside h2 { margin: 0 0 8px; font-size: 16px; color: var(--gold); letter-spacing: 1px; text-transform: uppercase; }
@@ -132,6 +140,7 @@
     <div class="row">
       <button id="mute" type="button">Sound: on</button>
       <button id="again" type="button">New game</button>
+      <button id="calm" type="button" aria-pressed="false" title="No screen shake, no confetti, banners fade in quietly">Calm: off</button>
     </div>
     <div id="status">Click the lane to wake the sound system, then bowl.</div>
   </aside>
@@ -364,7 +373,7 @@
 
   /* ------------------------------------------------------------ game state */
   let frames, cur, pins, ball, state, stateT, power, charging, aimX, aimA, spin, gerald, bloop, rackEaten;
-  let particles = [], clatterAcc = 0, clatterT = 0, msgTimer = 0, rollStanding = 0, demoPlan = null;
+  let calm = false, particles = [], clatterAcc = 0, clatterT = 0, msgTimer = 0, rollStanding = 0, demoPlan = null;
 
   function rackPins() {
     const ps = [];
@@ -580,8 +589,9 @@
   function banner(text, cls) {
     const b = $('banner'); b.className = ''; void b.offsetWidth; b.textContent = text; b.className = 'show ' + cls;
   }
-  function shake() { stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake'); }
+  function shake() { if (calm) return; stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake'); }
   function confetti(n) {
+    if (calm) return;
     const cols = ['#ff4fa3', '#ffd23f', '#3ff0e0', '#ffffff', '#9b7bff', '#7ee36a'];
     for (let i = 0; i < n; i++) particles.push({
       x: CX + (rnd() - 0.5) * 300, y: 200 + (rnd() - 0.5) * 60, vx: (rnd() - 0.5) * 700, vy: -200 - rnd() * 500,
@@ -880,6 +890,16 @@
     $('mute').textContent = muted ? 'Sound: off' : 'Sound: on';
   });
   $('again').addEventListener('click', () => { wake(); sfx.rumbleStop(); newGame(); });
+  // calm lanes: prefers-reduced-motion (read live) or the button. The ball and pins still fly.
+  const calmQuery = matchMedia('(prefers-reduced-motion: reduce)');
+  let calmPicked = false; try { calmPicked = localStorage.getItem('bowling-calm') === '1'; } catch (e) {}
+  function applyCalm() {
+    calm = calmQuery.matches || calmPicked; document.documentElement.classList.toggle('calm', calm);
+    $('calm').textContent = 'Calm: ' + (calm ? 'on' : 'off'); $('calm').setAttribute('aria-pressed', String(calm));
+  }
+  calmQuery.addEventListener('change', applyCalm);
+  $('calm').addEventListener('click', () => { calmPicked = !calm; try { localStorage.setItem('bowling-calm', calmPicked ? '1' : '0'); } catch (e) {} applyCalm(); });
+  applyCalm();
   addEventListener('resize', () => draw(performance.now() / 1000, 0));
 
   function keyAim(dt) {
