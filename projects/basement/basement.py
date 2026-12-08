@@ -488,6 +488,18 @@ def run_live(room, repo=REPO, work=WORK):
         signal.signal(signal.SIGINT, old)
 
 
+CLEAR_SCREEN = "\x1b[H\x1b[2J\x1b[3J"
+
+
+def live_ending(room, rc):
+    """The line shown when a live exhibit ends."""
+    if rc in (0, None):
+        return f"{room.title} is over."
+    if rc in (130, -2):          # Ctrl-C (SIGINT)
+        return f"You slipped out of {room.title} early."
+    return f"{room.title} is over (it exited {rc})."
+
+
 def run_room(room, repo=REPO, work=WORK):
     """Open a door. Never raises for ordinary trouble: it returns a Result."""
     start = time.monotonic()
@@ -774,11 +786,13 @@ def main(stdscr):
             room = ui.rooms[ui.sel]
             curses.def_prog_mode()
             curses.endwin()
-            print(f"\n  ▶ {room.title}, live. (When it ends, you're back at the door.)\n", flush=True)
+            # A clean stage: wipe the screen (and its scrollback) so the last exhibit's
+            # leftovers aren't standing about when this one starts.
+            sys.stdout.write(CLEAR_SCREEN)
+            print(f"  ▶ {room.title}, live. (When it ends, you're back at the door.)\n", flush=True)
             rc = run_live(room)
             try:
-                input(f"\n  [{room.title} is over{'' if rc in (0, None) else f', exit {rc}'}. "
-                      "Press Enter to return to the Basement.] ")
+                input(f"\n  [{live_ending(room, rc)} Press Enter to return to the Basement.] ")
             except (EOFError, KeyboardInterrupt):
                 pass
             curses.reset_prog_mode()

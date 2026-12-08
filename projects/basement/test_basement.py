@@ -301,6 +301,14 @@ class TestLive(unittest.TestCase):
         b.handle_key(ui, 10); b.handle_key(ui, 10)
         self.assertFalse(ui.go_live)
 
+    def test_live_endings_and_clean_stage(self):
+        r = b.ARCADE[0]
+        self.assertIn("is over.", b.live_ending(r, 0))
+        self.assertIn("early", b.live_ending(r, 130))
+        self.assertIn("exited 3", b.live_ending(r, 3))
+        self.assertIn("\x1b[2J", b.CLEAR_SCREEN)
+        self.assertIn("\x1b[3J", b.CLEAR_SCREEN)   # scrollback too, so nothing old peeks in
+
     def test_play_unknown_or_unplayable_room(self):
         p = subprocess.run([sys.executable, SCRIPT, "--play", "haiku"], capture_output=True, text=True)
         self.assertEqual(p.returncode, 2)
