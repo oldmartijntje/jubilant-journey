@@ -34,20 +34,23 @@ let W,H;function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();onresize=
 let lamp={x:W/2,y:H/2,on:true},m={x:W/4,y:H/4,vx:2,vy:0},t=0,trail=[];
 onpointermove=e=>{lamp.x=e.clientX;lamp.y=e.clientY};
 onclick=()=>lamp.on=!lamp.on;
+// prefers-reduced-motion (asked live, every frame): Dusty circles at half speed, leaves no trail, flaps slowly
+const calmQuery=matchMedia('(prefers-reduced-motion: reduce)');
 function f(){
-  t+=.05;
+  const calm=calmQuery.matches;
+  t+=calm?.02:.05;
   const dx=lamp.x-m.x,dy=lamp.y-m.y,d=Math.hypot(dx,dy)||1;
   if(lamp.on){
     const want=110+Math.sin(t)*20,pull=(d-want)*.0009;
     // gravity toward lamp plus sideways push gives a spiral-ish orbit
     m.vx+=dx/d*pull*d*.05+(-dy/d)*.07;m.vy+=dy/d*pull*d*.05+(dx/d)*.07;
   }else{m.vx+=(Math.random()-.5)*.3;m.vy+=(Math.random()-.5)*.3}
-  const sp=Math.hypot(m.vx,m.vy),max=lamp.on?4:1.2;
+  const sp=Math.hypot(m.vx,m.vy),max=(lamp.on?4:1.2)*(calm?.5:1);
   if(sp>max){m.vx*=max/sp;m.vy*=max/sp}
   m.x+=m.vx;m.y+=m.vy;
   m.x=Math.max(0,Math.min(W,m.x));m.y=Math.max(0,Math.min(H,m.y));
-  trail.push([m.x,m.y]);if(trail.length>60)trail.shift();
-  x.fillStyle='rgba(13,11,20,.35)';x.fillRect(0,0,W,H);
+  trail.push([m.x,m.y]);if(trail.length>(calm?1:60))trail.shift();
+  x.fillStyle=calm?'#0d0b14':'rgba(13,11,20,.35)';x.fillRect(0,0,W,H);
   if(lamp.on){const g=x.createRadialGradient(lamp.x,lamp.y,0,lamp.x,lamp.y,200);
     g.addColorStop(0,'rgba(255,224,130,.9)');g.addColorStop(1,'rgba(255,224,130,0)');
     x.fillStyle=g;x.fillRect(lamp.x-200,lamp.y-200,400,400)}

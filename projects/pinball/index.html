@@ -41,6 +41,7 @@
   button { flex:1; font:bold 15px "Trebuchet MS",sans-serif; color:var(--ink); background:#22133a; border:2px solid #5a2f86;
     border-radius:10px; padding:12px 6px; cursor:pointer; user-select:none; touch-action:none; }
   button:active, button.held { background:#3a1f5c; transform:translateY(2px); }
+  @media (prefers-reduced-motion: reduce) { button:active, button.held { transform:none; } }
   #launch { background:#7a1040; border-color:var(--pink); }
   .help { color:var(--dim); font-size:12px; max-width:400px; text-align:center; margin:0 10px 24px; }
   kbd { background:#22133a; border:1px solid #5a2f86; border-radius:4px; padding:0 4px; font-size:11px; }
@@ -56,7 +57,7 @@
   <button id="bl">◀ FLIP</button><button id="launch">PLUNGE</button><button id="br">FLIP ▶</button>
 </div>
 <div class="row" style="margin-top:0">
-  <button id="nudge">NUDGE</button><button id="mute">🔊 SOUND</button>
+  <button id="nudge">NUDGE</button><button id="mute">🔊 SOUND</button><button id="calm" aria-pressed="false" title="Calm table: bumpers glow softly instead of flashing, the soup stops steaming">CALM: OFF</button>
 </div>
 <p class="help">Flippers: <kbd>Z</kbd>/<kbd>L-Shift</kbd>/<kbd>←</kbd> and <kbd>/</kbd>/<kbd>R-Shift</kbd>/<kbd>→</kbd>.
 Plunger: hold <kbd>Space</kbd>/<kbd>↓</kbd>, release. Nudge: <kbd>N</kbd> (gently). Mute: <kbd>M</kbd>.
@@ -248,9 +249,11 @@ function drawDMD(){
 
 /* ---------- table drawing ---------- */
 function drawBumper(u){
-  const {x,y,r} = u, fl = u.flash; u.flash = Math.max(0, fl - 0.06);
+  // calm: a slow, soft glow that never blinks (busy bumpers just stay lit) instead of a white pop
+  const {x,y,r} = u, fl = u.flash; u.flash = Math.max(0, fl - (calm ? 0.015 : 0.06));
   cx.save(); cx.translate(x,y);
-  cx.fillStyle = fl ? '#fff6' : '#0000'; cx.beginPath(); cx.arc(0,0,r+6+fl*6,0,7); cx.fill();
+  if (calm) { cx.fillStyle = `rgba(255,178,46,${fl*0.35})`; cx.beginPath(); cx.arc(0,0,r+6,0,7); cx.fill(); }
+  else { cx.fillStyle = fl ? '#fff6' : '#0000'; cx.beginPath(); cx.arc(0,0,r+6+fl*6,0,7); cx.fill(); }
   if (u.kind === 'gerald'){       // a goose, furious
     cx.fillStyle='#f4f1e8'; cx.beginPath(); cx.arc(0,0,r,0,7); cx.fill();
     cx.fillStyle='#ff9a1f'; cx.beginPath(); cx.moveTo(8,-2); cx.lineTo(26,2); cx.lineTo(8,7); cx.fill();
@@ -260,7 +263,7 @@ function drawBumper(u){
     cx.fillStyle='#e8e2d4'; cx.beginPath(); cx.arc(0,0,r,0,7); cx.fill();
     cx.fillStyle='#d2401f'; cx.beginPath(); cx.arc(0,0,r-5,0,7); cx.fill();
     cx.fillStyle='#ffd27a'; [[-6,-4],[5,3],[2,-8]].forEach(([a,b])=>{ cx.beginPath(); cx.arc(a,b,2.5,0,7); cx.fill(); });
-    cx.strokeStyle='#fff8'; cx.lineWidth=2; const s = performance.now()/300;
+    cx.strokeStyle='#fff8'; cx.lineWidth=2; const s = calm ? 0 : performance.now()/300;
     for (let i=-1;i<=1;i++){ cx.beginPath(); cx.moveTo(i*7,-r-2); cx.quadraticCurveTo(i*7+4*Math.sin(s+i),-r-9,i*7,-r-15); cx.stroke(); }
   } else {                        // the museum tram
     cx.fillStyle='#ffd23f'; cx.beginPath(); cx.roundRect(-r,-r*0.75,2*r,1.5*r,7); cx.fill();
@@ -336,6 +339,15 @@ cv.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(); 
 function toggleMute(){ muted = !muted; if (master) master.gain.value = muted ? 0 : 0.5;
   document.getElementById('mute').textContent = muted ? '🔇 MUTED' : '🔊 SOUND'; }
 document.getElementById('mute').onclick = toggleMute;
+
+/* ---------- calm table (prefers-reduced-motion, read live, or the CALM button) ---------- */
+const calmQuery = matchMedia('(prefers-reduced-motion: reduce)'), calmBtn = document.getElementById('calm');
+let calmPicked = false; try { calmPicked = localStorage.getItem('museum-mayhem-calm') === '1'; } catch (e) {}
+let calm = false;
+function applyCalm(){ calm = calmQuery.matches || calmPicked; calmBtn.textContent = calm ? 'CALM: ON' : 'CALM: OFF'; calmBtn.setAttribute('aria-pressed', String(calm)); }
+calmQuery.addEventListener('change', applyCalm);
+calmBtn.onclick = () => { calmPicked = !calm; try { localStorage.setItem('museum-mayhem-calm', calmPicked ? '1' : '0'); } catch (e) {} applyCalm(); };
+applyCalm();
 
 /* ---------- loop ---------- */
 function frame(dt){ const h = Math.min(dt, 1/30)/SUB; for (let i=0;i<SUB;i++) step(h); draw(); drawDMD(); }
