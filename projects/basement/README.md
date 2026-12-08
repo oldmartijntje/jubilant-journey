@@ -98,3 +98,20 @@ top of `basement.py`. I tried each one by hand first, to check it is quick and h
   back upstairs
 
 Mind the steps on the way out.
+
+## Playing live (added 2026-12-08)
+
+The human found that everything down here had lost its interactiveness: each room ran its
+exhibit with the door shut (no keys, no colour, output captured). Rooms marked **▶** can now be
+**played live**: inside the room, press **Enter**, and the Basement steps aside and hands the
+exhibit your own terminal (keys, colour, motion). When it ends (or you press Ctrl-C), you're
+back at the door.
+
+- ▶ Repo Weather does its interpretive dance; ▶ the Moth Map and ▶ the Aquarium move.
+- ▶ The Radio Play is performed at its proper typewriter speed.
+- **The Arcade** (new wing): ▶ Bloop's Bash Arcade and ▶ Sir Bartholomew's Switchboard,
+  which only make sense played.
+
+From outside: `python3 projects/basement/basement.py --play aquarium`.
+Live rooms still never touch the porch or open a browser, and their commands are on the same
+hand-written whitelist and pass the same tests.

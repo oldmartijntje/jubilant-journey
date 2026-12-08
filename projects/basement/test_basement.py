@@ -19,7 +19,7 @@ SCRIPT = os.path.join(b.HERE, "basement.py")
 class Whitelist(unittest.TestCase):
     def test_every_command_is_a_tuple_of_strings(self):
         for r in b.all_rooms():
-            for argv in (r.argv,) + tuple(r.build) + ((r.probe,) if r.probe else ()):
+            for argv in (r.argv,) + tuple(r.build) + ((r.probe,) if r.probe else ()) + ((r.live,) if r.live else ()):
                 self.assertIsInstance(argv, tuple, r.key)
                 self.assertTrue(argv, r.key)
                 for a in argv:
@@ -36,8 +36,8 @@ class Whitelist(unittest.TestCase):
         self.assertNotIn("os.system", source)
 
     def test_paths_exist(self):
-        for r in b.ROOMS:
-            for part in r.argv + sum(r.build, ()):
+        for r in b.ROOMS + b.ARCADE:
+            for part in r.argv + sum(r.build, ()) + r.live:
                 if part.startswith(("projects/", "museum.mjs")):
                     self.assertTrue(os.path.exists(os.path.join(b.REPO, part)), f"{r.key}: {part}")
             for src in r.sources:
@@ -52,7 +52,7 @@ class Whitelist(unittest.TestCase):
         banned = ("7433", "serve.mjs", "http", "chromium", "--wav", "--ogg", "aplay",
                   "paplay", "ffplay", "xdg-open", "curl", "wget", "--slow", "--browser")
         for r in b.all_rooms():
-            text = " ".join(r.argv + sum(r.build, ()))
+            text = " ".join(r.argv + sum(r.build, ()) + r.live)
             for word in banned:
                 self.assertNotIn(word, text, r.key)
             self.assertLessEqual(r.timeout, 10, r.key)
@@ -262,6 +262,49 @@ class CursesInAPty(unittest.TestCase):
                 self.fail("the curses UI did not leave when asked")
             os.close(fd)
         self.assertEqual(os.waitstatus_to_exitcode(status), 0)
+
+
+
+class TestLive(unittest.TestCase):
+    """The human found the Basement had lost all its interactiveness (2026-12-08): live rooms."""
+
+    def test_games_and_animations_have_live_doors(self):
+        live = {r.key for r in b.all_rooms() if r.live}
+        for key in ("bash-arcade", "switchboard", "aquarium", "weather", "moth-map", "radio-play"):
+            self.assertIn(key, live)
+
+    def test_live_only_rooms_explain_themselves_without_running(self):
+        for r in b.ARCADE:
+            res = b.run_room(r)
+            self.assertEqual(res.status, "live", r.key)
+            self.assertTrue(res.graceful)
+            self.assertIn("Enter", "\n".join(res.lines))
+
+    def test_run_live_hands_over_the_terminal_and_restores_ctrl_c(self):
+        import signal
+        before = signal.getsignal(signal.SIGINT)
+        room = b.Room("t", "T", "me", "-", "-", ("true",), needs=("true",), live=("true",))
+        self.assertEqual(b.run_live(room), 0)
+        self.assertEqual(signal.getsignal(signal.SIGINT), before)
+        self.assertIsNone(b.run_live(b.Room("u", "U", "me", "-", "-", ("true",), needs=("true",))))
+
+    def test_enter_in_a_room_asks_to_go_live_only_when_it_can(self):
+        rooms = b.all_rooms()
+        ui = b.UI(rooms)
+        ui.sel = next(i for i, r in enumerate(rooms) if r.key == "bash-arcade")
+        b.handle_key(ui, 10)            # into the room
+        self.assertEqual(ui.mode, "room")
+        b.handle_key(ui, 10)            # Enter again: play
+        self.assertTrue(ui.go_live)
+        ui = b.UI(rooms)
+        ui.sel = next(i for i, r in enumerate(rooms) if not r.live)
+        b.handle_key(ui, 10); b.handle_key(ui, 10)
+        self.assertFalse(ui.go_live)
+
+    def test_play_unknown_or_unplayable_room(self):
+        p = subprocess.run([sys.executable, SCRIPT, "--play", "haiku"], capture_output=True, text=True)
+        self.assertEqual(p.returncode, 2)
+        self.assertIn("live", p.stderr)
 
 
 if __name__ == "__main__":

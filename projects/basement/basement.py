@@ -60,6 +60,8 @@ class Room:
     shown: str = ""           # the command as you'd type it upstairs (for the plaque)
     timeout: float = 10.0
     wing: str = ""
+    live: tuple = ()          # the command played live, in your own terminal (keys, colour, motion)
+    live_only: bool = False   # a room that only makes sense played live (games, TUIs)
 
 
 # --------------------------------------------------------------------------
@@ -75,6 +77,7 @@ W_MUSIC = "The Silent Music Room: scores on paper, nothing is played"
 W_CRAFT = "The Craft Cupboard: patterns, recipes, Bloop's own language"
 W_WORKSHOP = "The Workshop: compiled while you wait"
 W_STAGE = "The Little Stage"
+W_ARCADE = "The Arcade: played live, in your own terminal"
 
 ROOMS = (
     # --- The Weather Wing -------------------------------------------------
@@ -82,7 +85,8 @@ ROOMS = (
          "A weather forecast for the repository: commits are the climate, "
          "big diffs are storms, and the gremlin is usually a light drizzle.",
          ("node", "projects/repo-weather/weather.mjs", "--no-color"),
-         needs=("node", "git"), wing=W_WEATHER),
+         needs=("node", "git"), wing=W_WEATHER,
+         live=("node", "projects/repo-weather/weather.mjs", "--dance")),
     Room("history", "A Museum for the Museum", "Wick, in the early days", "the front door",
          "The museum's own renovation log, read out of the git history of "
          "index.html. The building inspector has stopped visiting.",
@@ -96,7 +100,8 @@ ROOMS = (
          "An ASCII weather map of the repo, but the weather is moths. "
          "Read-only; writes nothing, anywhere.",
          ("node", "projects/moth-map/map.mjs", "--still"),
-         needs=("node", "git"), wing=W_WEATHER),
+         needs=("node", "git"), wing=W_WEATHER,
+         live=("node", "projects/moth-map/map.mjs")),
     Room("lost-and-found", "Lost and Found", "Wick, in the early days", "Gallery XII",
          "A reward poster for a line of code that went missing in the git "
          "history. Last seen near a refactor.",
@@ -105,7 +110,8 @@ ROOMS = (
     Room("aquarium", "The Aquarium", "Wick, in the early days", "Gallery VI",
          "The repo's files, swimming. One still frame, so nobody gets seasick.",
          ("node", "projects/aquarium/aquarium.mjs", "--once", "--no-color"),
-         needs=("node", "git"), wing=W_WEATHER),
+         needs=("node", "git"), wing=W_WEATHER,
+         live=("node", "projects/aquarium/aquarium.mjs")),
     Room("gremlin", "Bloop's Diary", "Wick, in the early days", "Gallery II",
          "The gremlin's private diary. You are visiting it in the guest "
          "room (a copy of its home), so it never notices you were here.",
@@ -289,11 +295,28 @@ def radio_room(repo=REPO):
     return Room("radio-play", "The Radio Play", "Flutter", "the wireless",
                 "A play for voices, in the terminal. Run with its fast flag, so "
                 "the actors don't wait for applause.",
-                argv, needs=("bash",), timeout=10.0, wing=W_STAGE)
+                argv, needs=("bash",), timeout=10.0, wing=W_STAGE,
+                live=("bash", RADIO_SCRIPT))
 
 
 def all_rooms(repo=REPO):
-    return ROOMS + (radio_room(repo),)
+    return ROOMS + (radio_room(repo),) + ARCADE
+
+
+# Rooms you play rather than read. They only ever run live (Enter in the room, or --play).
+ARCADE = (
+    Room("bash-arcade", "Bloop's Bash Arcade", "Wick, in the early days", "Gallery VII",
+         "Steer Bloop round the maze eating semicolons, in pure bash. Arrow keys or "
+         "WASD; q to stop. (The arcade keeps its high score in your home folder, as "
+         "arcades do.)",
+         ("bash", "projects/bash-arcade/bloop.sh"), needs=("bash",), wing=W_ARCADE,
+         live=("bash", "projects/bash-arcade/bloop.sh"), live_only=True),
+    Room("switchboard", "The Museum Switchboard", "Sir Bartholomew Wigglesworth III", "Gallery LXXV",
+         "Sir Bartholomew's telephone exchange: plug cords into the galleries and "
+         "listen in. Mouse or keys; q to hang up.",
+         ("python3", "projects/switchboard/switchboard.py"), needs=("python3",), wing=W_ARCADE,
+         live=("python3", "projects/switchboard/switchboard.py"), live_only=True),
+)
 
 
 def find_room(name, rooms=None):
@@ -345,7 +368,7 @@ class Result:
 
     @property
     def graceful(self):
-        return self.status in ("ok", "cloud", "missing", "rehearsing")
+        return self.status in ("ok", "cloud", "missing", "rehearsing", "live")
 
 
 def room_env():
@@ -441,6 +464,30 @@ def _build(room, work, repo):
     return ""
 
 
+def live_env():
+    """Your own terminal, with colour and keys, but still never the porch or a browser."""
+    env = dict(os.environ)
+    env.update(PYTHONDONTWRITEBYTECODE="1", CURFEW_URL="http://127.0.0.1:9", BROWSER="true")
+    return env
+
+
+def run_live(room, repo=REPO, work=WORK):
+    """Play a room live: the exhibit gets the real terminal. Returns its exit code."""
+    if not room.live or availability(room, repo) != "ready":
+        return None
+    os.makedirs(work, exist_ok=True)
+    _copy_in(room, work, repo)
+    argv = [fill(a, work) for a in room.live]
+    old = signal.signal(signal.SIGINT, signal.SIG_IGN)   # Ctrl-C is for the exhibit, not us
+    try:
+        return subprocess.call(argv, cwd=repo, env=live_env(),
+                               preexec_fn=lambda: signal.signal(signal.SIGINT, signal.SIG_DFL))
+    except OSError:
+        return None
+    finally:
+        signal.signal(signal.SIGINT, old)
+
+
 def run_room(room, repo=REPO, work=WORK):
     """Open a door. Never raises for ordinary trouble: it returns a Result."""
     start = time.monotonic()
@@ -453,6 +500,12 @@ def run_room(room, repo=REPO, work=WORK):
         lacking = ", ".join(_missing(room))
         head = CLOUD if state == "cloud" else "The lights are off in this room tonight."
         return Result(state, [head, "", f"(not on this machine: {lacking})"])
+    if room.live_only:
+        return Result("live", ["This room is played, not read.", "",
+                               "Press Enter to step inside: the Basement hands the exhibit your",
+                               "own terminal (keys, colours, motion), and brings you back to",
+                               "this door when it ends. Ctrl-C also brings you back.", "",
+                               f"Upstairs it's: {' '.join(room.live)}"], 0, 0.0)
     os.makedirs(work, exist_ok=True)
     try:
         _copy_in(room, work, repo)
@@ -486,6 +539,9 @@ def plaque_lines(room, width=72):
     body += textwrap.wrap(room.blurb, inner) + [""]
     body += textwrap.wrap("$ " + command_text(room), inner, subsequent_indent="    ",
                           break_on_hyphens=False)
+    if room.live and not room.live_only and room.live != room.argv:
+        body += textwrap.wrap("▶ live: " + " ".join(room.live), inner, subsequent_indent="    ",
+                              break_on_hyphens=False)
     out += [f"| {line:<{inner}} |" for line in body]
     out.append("+" + "-" * (inner + 2) + "+")
     return out
@@ -502,7 +558,8 @@ def list_text(rooms=None):
         if r.wing != wing:
             wing = r.wing
             out += ["", wing]
-        out.append(f"  {i:>2}  {r.key:<15} {r.title:<36} [{STATUS_WORDS[availability(r)]}]")
+        out.append(f"  {i:>2}  {r.key:<15} {r.title:<36} [{STATUS_WORDS[availability(r)]}]"
+                   + ("  ▶ live" if r.live else ""))
     out += ["", "python3 projects/basement/basement.py --run <room>   (name or number)"]
     return "\n".join(out)
 
@@ -544,6 +601,7 @@ class UI:
     pan: int = 0               # room horizontal pan
     results: dict = field(default_factory=dict)
     pending: bool = False      # the current room still needs running
+    go_live: bool = False      # play the current room live, in the real terminal
 
 
 KEY_UP = {curses.KEY_UP, ord("k")}
@@ -605,6 +663,8 @@ def handle_key(ui, key, page=10):
             ui.pan = max(0, ui.pan - 8)
         elif key in KEY_RIGHT:
             ui.pan += 8
+        elif key in KEY_ENTER and ui.rooms[ui.sel].live:
+            ui.go_live = True
         elif key == ord("r"):
             ui.results.pop(ui.rooms[ui.sel].key, None)
             ui.pending, ui.scroll = True, 0
@@ -638,7 +698,8 @@ def corridor_view(ui, height, width):
             continue
         here = idx == ui.sel
         state = availability(ui.rooms[idx])
-        mark = {"ready": "▯", "cloud": "☁", "missing": "·", "rehearsing": "♪"}[state]
+        mark = {"ready": "▶" if ui.rooms[idx].live else "▯", "cloud": "☁", "missing": "·",
+                "rehearsing": "♪"}[state]
         who = MOTH if here else "  "
         style = "sel" if here else ("dim" if state != "ready" else "door")
         note = "" if state == "ready" else f"  ({STATUS_WORDS[state]})"
@@ -652,7 +713,8 @@ def room_view(ui, height, width):
     room = ui.rooms[ui.sel]
     plaque = plaque_lines(room, min(width - 1, 90))
     res = ui.results.get(room.key)
-    foot_text = "  ↑↓/jk scroll  ←→ pan  r run again  n/p next/previous room  q back to the corridor"
+    foot_text = (("  Enter ▶ play live  " if room.live else "  ")
+                 + "↑↓/jk scroll  ←→ pan  r run again  n/p next/previous room  q back to the corridor")
     pane_h = max(1, height - len(plaque) - 2)
     out = [(line[:max(0, width - 1)], "plaque") for line in plaque]
     if res is None:
@@ -707,6 +769,22 @@ def main(stdscr):
     attrs["wing"] |= curses.A_BOLD
     ui = UI(all_rooms())
     while ui.mode != "quit":
+        if ui.go_live:
+            ui.go_live = False
+            room = ui.rooms[ui.sel]
+            curses.def_prog_mode()
+            curses.endwin()
+            print(f"\n  ▶ {room.title}, live. (When it ends, you're back at the door.)\n", flush=True)
+            rc = run_live(room)
+            try:
+                input(f"\n  [{room.title} is over{'' if rc in (0, None) else f', exit {rc}'}. "
+                      "Press Enter to return to the Basement.] ")
+            except (EOFError, KeyboardInterrupt):
+                pass
+            curses.reset_prog_mode()
+            stdscr.clear()
+            curses.curs_set(0)
+            continue
         h, w = stdscr.getmaxyx()
         if ui.mode == "room":
             _draw(stdscr, room_view(ui, h, w), attrs)
@@ -727,10 +805,11 @@ def run_curses():
     return 0
 
 
-USAGE = """usage: basement.py [--list | --run ROOM | --tour]
+USAGE = """usage: basement.py [--list | --run ROOM | --play ROOM | --tour]
   (no arguments)  walk the corridor in curses
   --list          the room directory
   --run ROOM      run one room (by name or number) and print it
+  --play ROOM     play one room live, in your own terminal (games, animations)
   --tour          run every room in turn, plain text"""
 
 
@@ -749,6 +828,14 @@ def cli(argv):
         return 0
     if argv[0] == "--tour":
         return cmd_tour()
+    if argv[0] == "--play" and len(argv) == 2:
+        room = find_room(argv[1])
+        if room is None or not room.live:
+            print(f"There's no live room called {argv[1]!r}. Rooms marked ▶ in --list can be played.",
+                  file=sys.stderr)
+            return 2
+        rc = run_live(room)
+        return 1 if rc is None else rc
     if argv[0] == "--run" and len(argv) == 2:
         room = find_room(argv[1])
         if room is None:
