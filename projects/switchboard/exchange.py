@@ -68,7 +68,7 @@ RESIDENTS = (
     Resident("cafe", "CAFE", "CAFE", "the Cafe", "Marjorie", "red"),
     Resident("dusty", "DUSTY", "DUSTY", "Dusty", "Dusty", "yellow"),
     Resident("flutter", "FLUTTER", "FLUTTR", "Flutter", "Flutter", "magenta"),
-    Resident("library", "LIBRARY", "BOOKS", "Mrs Quireworth", "Mrs Q", "blue"),
+    Resident("library", "MRS Q", "MRS Q", "Mrs Quireworth", "Mrs Q", "blue"),  # the librarian: callers ask for her, so her jack says her name
     Resident("ghost", "GHOST", "GHOST", "the Polite Ghost", "Ghost", "cyan"),
     Resident("chamb", "LORD CH", "LORD C", "the Lord Chamberlain", "Chamberlain", "magenta"),
     Resident("tram", "TRAM 0", "TRAM 0", "Tram No. 0", "Conductor", "cyan"),
@@ -120,7 +120,7 @@ SCRIPTS = (
         ("flutter", "Only eleven times."),
         ("dusty", "Personal best!"),
     )),
-    Script("dusty", "library", "Dusty here. Mrs Quireworth, please. About a book.", (
+    Script("dusty", "library", "Dusty here. Mrs Q, please. About a book.", (
         ("library", "Shhh."),
         ("dusty", "(whispering) I may have nibbled page forty."),
         ("library", "SHHHHHH."),
@@ -157,7 +157,7 @@ SCRIPTS = (
         ("gerald", "honk."),
         ("ghost", "Lovely to chat. Do call again. Sorry."),
     )),
-    Script("bloop", "library", "can i talk to the library lady. it's about punctuation", (
+    Script("bloop", "library", "can i talk to mrs q. the library lady. it's about punctuation", (
         ("bloop", "do you have books with lots of semicolons"),
         ("library", "Shh. Victorian novels. Section C."),
         ("bloop", "*crunch crunch crunch*"),
@@ -182,7 +182,7 @@ SCRIPTS = (
         ("dusty", "Now it says 'eggs, milk kale'."),
         ("bloop", "kale. ew. that one's on you."),
     )),
-    Script("chamb", "library", "The Lord Chamberlain wishes to reserve a book on precedence.", (
+    Script("chamb", "library", "The Lord Chamberlain wishes to speak to Mrs Quireworth. A book on precedence.", (
         ("chamb", "I require 'Who Sits Next To The Goose', third edition."),
         ("library", "Shh. It's out. The goose has it."),
         ("chamb", "Of course he does."),
