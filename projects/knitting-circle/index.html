@@ -155,7 +155,7 @@ let sel = 0, rows = [], knitting = null;
 function drawPalette(){
   $("#palette").innerHTML = YARNS.map((y,i)=>`<span class="sw${i===sel?" on":""}" data-i="${i}" title="${y[0]}" style="background:${y[1]}"></span>`).join("");
   $("#stripes").innerHTML = S.stripes.map((s,i)=>`<div class="stripe"><span class="chip" data-s="${i}" style="background:${YARNS[s[0]][1]}" title="${YARNS[s[0]][0]}"></span>
-    <input type="range" min="1" max="14" value="${s[1]}" data-w="${i}"><small>${s[1]} rows</small></div>`).join("");
+    <input type="range" min="1" max="14" value="${s[1]}" data-w="${i}" aria-label="Stripe ${i+1} width (rows)"><small>${s[1]} rows</small></div>`).join("");
   $("#motifBoxes").innerHTML = Object.keys(MOTIFS).map(k=>`<label><input type="checkbox" data-m="${k}"${S.motifs.includes(k)?" checked":""}> ${k}</label>`).join("");
   $("#motifChip").style.background = YARNS[S.motifCol][1];
   $("#motifGap").value = S.gap; $("#width").value = S.width; $("#wv").textContent = S.width;
