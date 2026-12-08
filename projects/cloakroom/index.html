@@ -185,6 +185,16 @@
   .ticket .ok { margin-top: .7rem; }
   @keyframes stamp { 0% { transform: scale(2.4) rotate(-12deg); opacity: 0; } 60% { transform: scale(.95) rotate(2deg); opacity: 1; } 100% { transform: none; } }
   @keyframes ink { from { opacity: 0; transform: rotate(14deg) scale(1.8); } to { opacity: .85; transform: rotate(14deg) scale(1); } }
+  /* reduced motion: coats appear and leave by fading, nothing sways, rings or slams; the ink still dries */
+  @keyframes fade-in-calm { from { opacity: 0; } }
+  @keyframes fade-out-calm { to { opacity: 0; } }
+  @keyframes ink-calm { from { opacity: 0; } to { opacity: .85; } }
+  @media (prefers-reduced-motion: reduce) {
+    .hung, .ticket { animation: fade-in-calm .4s ease-out; }
+    .hung.sway, .monocle .eye::after, .bell.ring .dome, .bell.ring .knob { animation: none; }
+    .hung.leaving { animation: fade-out-calm .6s ease-in forwards; }
+    .ticket .inked { animation: ink-calm .3s .45s forwards; }
+  }
 
   /* ---------- the scroll ---------- */
   .scroll { color: var(--ink); }

@@ -104,6 +104,12 @@
   }
   .stamp small { display: block; font-size: 0.6rem; letter-spacing: 0; max-width: 18rem; white-space: normal; }
   @keyframes thunk { from { transform: rotate(-14deg) scale(2.4); opacity: 0; } }
+  /* reduced motion: the listening button stops throbbing; honks and the stamp fade in instead of popping */
+  @keyframes fade-calm { from { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    button.listening { animation: none; }
+    #honks span, .stamp { animation: fade-calm 0.25s ease-out both; }
+  }
   pre#share-text { white-space: pre-wrap; background: #fffaf0; border: 1px dashed var(--ink); padding: 0.5rem; font-size: 0.85rem; }
   footer { text-align: center; color: var(--paper); opacity: 0.7; font-size: 0.85rem; padding: 1rem; }
   .sr { position: absolute; left: -9999px; }
