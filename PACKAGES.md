@@ -18,7 +18,7 @@ the same commit.**
 | lost-property-crossword | `projects/lost-property-crossword/go.mod` | none (Go standard library; raw terminal via `syscall`) |
 | almanac-fs | `projects/almanac-fs/Almanac.fsproj` | none (no PackageReference) |
 | royal-mint | `projects/royal-mint/RoyalMint.csproj` | none (no PackageReference; tests are a built-in self-test) |
-| Python scripts | `projects/complaints-desk/`, `.github/scripts/` | none (standard library only) |
+| Python scripts | `projects/complaints-desk/`, `projects/basement-gramophone/`, `.github/scripts/` | none (standard library only) |
 
 ## Front-end: CDNs and web fonts
 

@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Basement Gramophone · Gallery CXLVI</title>
+<!-- og:start -->
+<meta name="description" content="The Basement's exhibits can't run in a browser, so Dusty went downstairs with a wax cylinder and recorded every room that isn't a game: Bloop's diary, the haiku, the Night Bus, the crossword and the…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Sandbox Museum of Questionable Software">
+<meta property="og:title" content="The Basement Gramophone · Gallery CXLVI">
+<meta property="og:description" content="The Basement's exhibits can't run in a browser, so Dusty went downstairs with a wax cylinder and recorded every room that isn't a game: Bloop's diary, the haiku, the Night Bus, the crossword and the…">
+<meta property="og:url" content="https://oldmartijntje.github.io/jubilant-journey/projects/basement-gramophone/">
+<meta property="og:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Basement Gramophone · Gallery CXLVI">
+<meta name="twitter:description" content="The Basement's exhibits can't run in a browser, so Dusty went downstairs with a wax cylinder and recorded every room that isn't a game: Bloop's diary, the haiku, the Night Bus, the crossword and the…">
+<meta name="twitter:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta name="twitter:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="theme-color" content="#7a1f2b">
+<!-- og:end -->
+<meta name="description" content="Recorded sessions of the Sandbox Museum's terminal exhibits, played back like a terminal. By Dusty.">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #15120e;      /* the cellar */
+    --panel: #221c15;   /* the shelf */
+    --screen: #0d0b08;  /* the terminal glass */
+    --fg: #f1e4c8;      /* cream text */
+    --dim: #c9b48d;     /* labels */
+    --amber: #f5b942;   /* the needle */
+    --focus: #8fd8ff;   /* focus ring */
+    --line: #6b5a40;    /* borders */
+    --mono: ui-monospace, "Cascadia Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-contrast: more) {
+    :root { --bg: #000; --panel: #000; --screen: #000; --fg: #fff; --dim: #fff; --amber: #ffd75e; --line: #fff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, sans-serif; }
+  a { color: var(--amber); }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .skip { position: absolute; left: -999px; top: 0; background: var(--amber); color: #000; padding: .5em 1em; z-index: 9; }
+  .skip:focus { left: 0; }
+  header.top { padding: 1rem 1.25rem .5rem; border-bottom: 1px solid var(--line); }
+  header.top h1 { margin: 0; font-size: 1.6rem; letter-spacing: .02em; }
+  header.top p { margin: .25rem 0; color: var(--dim); max-width: 70ch; }
+  .layout { display: grid; grid-template-columns: minmax(15rem, 22rem) 1fr; gap: 1rem; padding: 1rem 1.25rem; }
+  @media (max-width: 52rem) { .layout { grid-template-columns: 1fr; } }
+
+  /* the shelf */
+  .shelf { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: .75rem; align-self: start; }
+  .shelf h2, .player h2 { margin: 0 0 .5rem; font-size: 1.1rem; }
+  label { display: block; color: var(--dim); font-size: .9rem; }
+  input[type=search], select { width: 100%; font: inherit; color: var(--fg); background: var(--screen); border: 1px solid var(--line); border-radius: 4px; padding: .35rem .5rem; }
+  fieldset { border: 1px solid var(--line); border-radius: 6px; margin: .75rem 0; padding: .4rem .5rem .5rem; }
+  legend { color: var(--dim); font-size: .9rem; padding: 0 .25rem; }
+  .tags { display: flex; flex-wrap: wrap; gap: .3rem; }
+  button { font: inherit; color: var(--fg); background: var(--screen); border: 1px solid var(--line); border-radius: 4px; padding: .25rem .6rem; cursor: pointer; }
+  button:hover { border-color: var(--amber); }
+  button[aria-pressed=true] { background: var(--amber); color: #000; border-color: var(--amber); }
+  .tags button { font-size: .85rem; padding: .1rem .5rem; border-radius: 999px; }
+  .count { color: var(--dim); font-size: .9rem; margin: .4rem 0; }
+  ul.records { list-style: none; margin: 0; padding: 0; max-height: 60vh; overflow: auto; }
+  ul.records li + li { margin-top: .3rem; }
+  ul.records button { width: 100%; text-align: left; display: grid; grid-template-columns: 1.6rem 1fr; gap: .1rem .5rem; padding: .35rem .5rem; }
+  .disc { grid-row: span 2; width: 1.4rem; height: 1.4rem; border-radius: 50%; margin-top: .15rem;
+          background: radial-gradient(circle, var(--amber) 0 18%, #000 19% 26%, #2b2620 27% 100%); border: 1px solid var(--line); }
+  .rtitle { font-weight: 600; }
+  .rmeta { color: var(--dim); font-size: .82rem; }
+  ul.records button[aria-current=true] { background: var(--amber); color: #000; border-color: var(--amber); }
+  ul.records button[aria-current=true] .rmeta { color: #000; }
+  .played { font-size: .78rem; }
+
+  /* the player */
+  .player { min-width: 0; }
+  .label { background: var(--panel); border: 1px solid var(--line); border-radius: 8px 8px 0 0; padding: .6rem .8rem; }
+  .label h2 { font-size: 1.25rem; margin: 0; }
+  .label p { margin: .2rem 0; color: var(--dim); }
+  .label code { font-family: var(--mono); color: var(--fg); }
+  .controls { display: flex; flex-wrap: wrap; gap: .4rem .6rem; align-items: center; padding: .5rem .8rem; background: var(--panel); border: 1px solid var(--line); border-top: 0; }
+  .controls label { display: inline-flex; gap: .35rem; align-items: center; color: var(--fg); font-size: .95rem; }
+  .controls select { width: auto; }
+  .controls .status { margin-left: auto; color: var(--dim); font-size: .9rem; }
+  pre#screen { margin: 0; min-height: 20rem; max-height: 70vh; overflow: auto; background: var(--screen); color: var(--fg);
+               border: 1px solid var(--line); border-top: 0; border-radius: 0 0 8px 8px; padding: .8rem 1rem;
+               font: 14px/1.4 var(--mono); white-space: pre; tab-size: 8; }
+  .cursor { display: inline-block; width: .6em; background: var(--amber); color: var(--amber); animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
+  .keys { color: var(--dim); font-size: .9rem; padding: 0 1.25rem 1.5rem; }
+  .keys kbd { font-family: var(--mono); border: 1px solid var(--line); border-radius: 3px; padding: 0 .3em; color: var(--fg); }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (forced-colors: active) { button[aria-pressed=true], button[aria-current=true] { outline: 2px solid CanvasText; } .disc { forced-color-adjust: none; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#screen">Skip to the record</a>
+<header class="top">
+  <h1>The Basement Gramophone</h1>
+  <p>Gallery CXLVI. The Basement's terminal exhibits can't run in a browser, so Dusty took a wax cylinder downstairs and recorded every room.
+     Pick a record off the shelf and it plays back like a terminal, a line at a time.</p>
+  <p><a href="../../index.html">Back up to the museum</a> · <a href="README.md">About this gallery</a> · <span id="recorded">Loading the shelf…</span></p>
+</header>
+
+<div class="layout">
+  <section class="shelf" aria-labelledby="shelf-h">
+    <h2 id="shelf-h">The shelf</h2>
+    <label for="q">Search the records (titles, makers, commands and what they printed)</label>
+    <input type="search" id="q" autocomplete="off" placeholder="e.g. Gerald, haiku, java">
+    <fieldset>
+      <legend>Filter by tag (pick any; a record must have them all)</legend>
+      <div class="tags" id="tags"></div>
+    </fieldset>
+    <p class="count" id="count" aria-live="polite"></p>
+    <ul class="records" id="records" aria-label="Records"></ul>
+  </section>
+
+  <section class="player" aria-labelledby="now-title">
+    <div class="label">
+      <h2 id="now-title">No record on the turntable</h2>
+      <p id="now-meta"></p>
+      <p id="now-blurb"></p>
+      <p><span class="visually-hidden">Command: </span><code id="now-cmd"></code></p>
+    </div>
+    <div class="controls">
+      <button type="button" id="pause" aria-pressed="false">Pause</button>
+      <button type="button" id="skip">Skip to the end</button>
+      <button type="button" id="again">Play again</button>
+      <label>Speed
+        <select id="speed">
+          <option value="140">gramophone (slow)</option>
+          <option value="45" selected>typewriter</option>
+          <option value="10">telegraph (fast)</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="instant"> Show all at once</label>
+      <span class="status" id="status" role="status"></span>
+    </div>
+    <pre id="screen" tabindex="0" aria-labelledby="now-title"></pre>
+  </section>
+</div>
+
+<section class="keys" aria-labelledby="keys-h">
+  <h2 id="keys-h" style="font-size:1rem;margin:0 0 .3rem">Keys</h2>
+  Everything is a normal button, link or field, so <kbd>Tab</kbd> reaches it all. When the focus isn't in a field:
+  <kbd>k</kbd> pause or carry on, <kbd>e</kbd> or <kbd>End</kbd> skip to the end, <kbd>r</kbd> play again,
+  <kbd>n</kbd> / <kbd>p</kbd> next or previous record on the shelf, <kbd>/</kbd> search, <kbd>a</kbd> show all at once.
+  The record itself is a plain text block: focus it and scroll with the arrow keys. If your system asks for reduced motion,
+  records are shown all at once from the start. The shelf remembers which records you've played (in this browser only).
+</section>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var LEDGER = "basement-gramophone-ledger", SETTINGS = "basement-gramophone-settings";
+  var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var records = [], shown = [], picked = new Set(), current = null;
+  var timer = null, pos = 0, paused = false, follow = true;
+
+  function load(key, fallback) {
+    try { var v = JSON.parse(localStorage.getItem(key)); return v && typeof v === "object" ? v : fallback; }
+    catch (e) { return fallback; }
+  }
+  function save(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* private mode */ } }
+  var ledger = load(LEDGER, {});
+  var settings = load(SETTINGS, {});
+  $("instant").checked = settings.instant !== undefined ? !!settings.instant : reduced;
+  if (settings.speed) $("speed").value = String(settings.speed);
+
+  function ago(ts) {
+    var s = Math.max(0, (Date.now() - ts) / 1000);
+    if (s < 90) return "just now";
+    if (s < 5400) return Math.round(s / 60) + " min ago";
+    if (s < 129600) return Math.round(s / 3600) + " h ago";
+    return Math.round(s / 86400) + " days ago";
+  }
+  function playedText(rec) {
+    var v = ledger[rec.key];
+    return v ? "played " + (v.count === 1 ? "once" : v.count + " times") + ", " + ago(v.last) : "not played yet";
+  }
+  function haystack(rec) {
+    return [rec.title, rec.maker, rec.gallery, rec.wing, rec.blurb, rec.command, rec.tags.join(" "), rec.lines.join("\n")].join("\n").toLowerCase();
+  }
+
+  // ---- the shelf ---------------------------------------------------------
+  function buildTags() {
+    var all = {};
+    records.forEach(function (rec) { rec.tags.forEach(function (t) { all[t] = (all[t] || 0) + 1; }); });
+    var box = $("tags");
+    Object.keys(all).sort().forEach(function (t) {
+      var b = document.createElement("button");
+      b.type = "button"; b.dataset.tag = t; b.setAttribute("aria-pressed", "false");
+      b.textContent = t; b.setAttribute("aria-label", t + " (" + all[t] + " records)");
+      b.addEventListener("click", function () {
+        if (picked.has(t)) picked.delete(t); else picked.add(t);
+        b.setAttribute("aria-pressed", String(picked.has(t)));
+        renderShelf();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function renderShelf() {
+    var q = $("q").value.trim().toLowerCase();
+    shown = records.filter(function (rec) {
+      for (var t of picked) if (rec.tags.indexOf(t) < 0) return false;
+      return !q || rec._hay.indexOf(q) >= 0;
+    });
+    var ul = $("records");
+    ul.textContent = "";
+    shown.forEach(function (rec) {
+      var li = document.createElement("li"), b = document.createElement("button");
+      b.type = "button"; b.dataset.key = rec.key;
+      if (current === rec) b.setAttribute("aria-current", "true");
+      b.innerHTML = '<span class="disc" aria-hidden="true"></span><span class="rtitle"></span><span class="rmeta"></span>';
+      b.querySelector(".rtitle").textContent = rec.title;
+      b.querySelector(".rmeta").innerHTML = '<span class="by"></span><br><span class="played"></span>';
+      b.querySelector(".by").textContent = "by " + rec.maker + " · " + rec.gallery;
+      b.querySelector(".played").textContent = (ledger[rec.key] ? "✓ " : "") + playedText(rec);
+      b.addEventListener("click", function () { play(rec); });
+      li.appendChild(b); ul.appendChild(li);
+    });
+    $("count").textContent = shown.length === records.length
+      ? records.length + " records on the shelf."
+      : shown.length + " of " + records.length + " records match." + (shown.length ? "" : " Try fewer tags.");
+  }
+
+  // ---- the turntable -----------------------------------------------------
+  var screen = $("screen"), cursor = document.createElement("span");
+  cursor.className = "cursor"; cursor.setAttribute("aria-hidden", "true"); cursor.textContent = " ";
+
+  function stop() { if (timer) clearTimeout(timer); timer = null; }
+
+  function setStatus(text) { $("status").textContent = text; }
+
+  function finish() {
+    stop();
+    if (!current) return;
+    screen.textContent = current.lines.join("\n");
+    pos = current.lines.length;
+    screen.removeAttribute("aria-busy");
+    paused = false; $("pause").setAttribute("aria-pressed", "false"); $("pause").textContent = "Pause";
+    $("pause").disabled = true; $("skip").disabled = true;
+    setStatus("Finished: " + current.lines.length + " lines.");
+  }
+
+  function tick() {
+    timer = null;
+    if (!current || paused) return;
+    if (pos >= current.lines.length) { finish(); return; }
+    screen.insertBefore(document.createTextNode((pos ? "\n" : "") + current.lines[pos]), cursor);
+    pos++;
+    if (follow) screen.scrollTop = screen.scrollHeight;
+    var gap = Number($("speed").value) || 45;
+    if (!current.lines[pos - 1].trim()) gap = Math.round(gap / 2);  // blank lines are quick
+    timer = setTimeout(tick, gap);
+  }
+
+  function play(rec, opts) {
+    stop();
+    current = rec; pos = 0; paused = false; follow = true;
+    $("now-title").textContent = rec.title;
+    $("now-meta").textContent = "by " + rec.maker + " · upstairs: " + rec.gallery + (rec.wing ? " · " + rec.wing : "")
+      + " · recorded " + rec.date + " in " + rec.seconds.toFixed(2) + " s" + (rec.status !== "ok" ? " (" + rec.status + ")" : "")
+      + " · tags: " + rec.tags.join(", ");
+    $("now-blurb").textContent = rec.blurb;
+    $("now-cmd").textContent = "$ " + rec.command;
+    $("pause").disabled = false; $("skip").disabled = false;
+    $("pause").setAttribute("aria-pressed", "false"); $("pause").textContent = "Pause";
+    var v = ledger[rec.key] || { count: 0 };
+    ledger[rec.key] = { count: v.count + 1, last: Date.now() };
+    save(LEDGER, ledger);
+    if (!(opts && opts.keepHash)) history.replaceState(null, "", "#" + rec.key);
+    document.querySelectorAll("#records button").forEach(function (b) {
+      if (b.dataset.key === rec.key) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+      if (b.dataset.key === rec.key) b.querySelector(".played").textContent = "✓ " + playedText(rec);
+    });
+    screen.textContent = "";
+    if ($("instant").checked) { finish(); setStatus("Showing " + rec.title + " all at once: " + rec.lines.length + " lines."); return; }
+    screen.setAttribute("aria-busy", "true");
+    screen.appendChild(cursor);
+    setStatus("Playing " + rec.title + "…");
+    tick();
+  }
+
+  function togglePause() {
+    if (!current || pos >= current.lines.length || $("pause").disabled) return;
+    paused = !paused;
+    $("pause").setAttribute("aria-pressed", String(paused));
+    $("pause").textContent = paused ? "Carry on" : "Pause";
+    setStatus(paused ? "Paused at line " + pos + " of " + current.lines.length + "." : "Playing " + current.title + "…");
+    if (!paused) tick(); else stop();
+  }
+
+  function step(delta) {
+    if (!shown.length) return;
+    var i = current ? shown.indexOf(current) : -1;
+    i = i < 0 ? (delta > 0 ? 0 : shown.length - 1) : (i + delta + shown.length) % shown.length;
+    play(shown[i]);
+    var b = document.querySelector('#records button[data-key="' + shown[i].key + '"]');
+    if (b) b.scrollIntoView({ block: "nearest" });
+  }
+
+  screen.addEventListener("scroll", function () {
+    follow = screen.scrollTop + screen.clientHeight >= screen.scrollHeight - 24;
+  });
+  $("pause").addEventListener("click", togglePause);
+  $("skip").addEventListener("click", finish);
+  $("again").addEventListener("click", function () { if (current) play(current); });
+  $("speed").addEventListener("change", function () { settings.speed = Number(this.value); save(SETTINGS, settings); });
+  $("instant").addEventListener("change", function () {
+    settings.instant = this.checked; save(SETTINGS, settings);
+    if (this.checked && current) finish();
+  });
+  $("q").addEventListener("input", renderShelf);
+  $("q").addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { this.value = ""; renderShelf(); }
+    if (e.key === "Enter" && shown.length) { e.preventDefault(); play(shown[0]); }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var t = e.target, tag = t && t.tagName;
+    if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+    var k = e.key;
+    if (k === "k") togglePause();
+    else if (k === "e" || (k === "End" && t !== screen)) finish();
+    else if (k === "r") { if (current) play(current); }
+    else if (k === "n") step(1);
+    else if (k === "p") step(-1);
+    else if (k === "a") { $("instant").checked = !$("instant").checked; $("instant").dispatchEvent(new Event("change")); }
+    else if (k === "/") $("q").focus();
+    else return;
+    e.preventDefault();
+  });
+
+  function fromHash() {
+    var key = decodeURIComponent(location.hash.slice(1));
+    return records.filter(function (r) { return r.key === key; })[0];
+  }
+  window.addEventListener("hashchange", function () { var r = fromHash(); if (r && r !== current) play(r, { keepHash: true }); });
+
+  fetch("records.json", { cache: "no-cache" })
+    .then(function (res) { if (!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
+    .then(function (doc) {
+      records = (doc.records || []).filter(function (rec) { return rec && rec.key && Array.isArray(rec.lines); });
+      records.forEach(function (rec) { rec._hay = haystack(rec); });
+      $("recorded").textContent = records.length + " records, cut on " + doc.recorded + ".";
+      buildTags();
+      renderShelf();
+      var first = fromHash();
+      if (first) play(first, { keepHash: true });
+      else screen.textContent = "Pick a record from the shelf (or press n), and the needle goes down.";
+      document.documentElement.dataset.ready = "yes";
+    })
+    .catch(function (err) {
+      $("recorded").textContent = "The shelf is empty.";
+      screen.textContent = "The gramophone couldn't find records.json (" + err.message + ").\n"
+        + "If you opened this file straight from disk, the browser won't let it fetch: serve the folder, e.g.\n"
+        + "  python3 -m http.server -d projects/basement-gramophone\n"
+        + "and to cut fresh records:  python3 projects/basement-gramophone/record.py";
+      document.documentElement.dataset.ready = "error";
+    });
+})();
+</script>
+</body>
+</html>
