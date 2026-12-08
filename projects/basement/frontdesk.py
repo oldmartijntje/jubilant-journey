@@ -156,12 +156,12 @@ MAKERS = (("wick", "by:wick"), ("dusty", "by:dusty"), ("flutter", "by:flutter"),
           ("bartholomew", "by:sir-bartholomew"))
 FORMATS = {"node": "js", "python3": "python", "python": "python", "java": "java",
            "lua": "lua", "lua5.4": "lua", "perl": "perl", "bash": "shell", "sh": "shell",
-           "gcc": "c", "cargo": "rust", "go": "go", "ruby": "ruby", "dotnet": "csharp"}
+           "gcc": "c", "cargo": "rust", "go": "go", "deno": "typescript", "sqlite3": "sql", "ruby": "ruby", "dotnet": "csharp"}
 RESIDENTS = (("gerald", "gerald"), ("goose", "gerald"), ("bloop", "bloop"),
              ("gremlin", "bloop"), ("semicolon", ";"), ("mittens", "mittens"),
              ("soup", "soup"), ("kale", "kale"), ("moth", "moths"), ("trifle", "trifle"))
 # Rooms whose live version moves about (calm mode asks first).
-MOTION = {"weather", "moth-map", "aquarium", "bash-arcade", "snow-machine", "drum-machine"}
+MOTION = {"karaoke", "weather", "moth-map", "aquarium", "bash-arcade", "snow-machine", "drum-machine"}
 
 TAG_FAMILIES = (
     ("your ledger", ("starred", "visited", "new to you")),

@@ -196,6 +196,19 @@ ROOMS = (
          ("bash", "projects/petitions-office/petition.sh", "--sample"),
          needs=("bash",), wing=W_COURT,
          live=("bash", "projects/petitions-office/petition.sh")),
+    Room("rolls-search", "The Royal Rolls: a search", "Sir Bartholomew Wigglesworth III",
+         "Gallery CXLVIII",
+         "The whole git history in SQLite full-text search, ranked and quoted by the Royal "
+         "Archivist. Tonight's enquiry: goose. (The Rolls keep their index in their own "
+         "git-ignored work/ folder.)",
+         ("sh", "projects/royal-rolls/archive.sh", "search", "goose"),
+         needs=("sh", "sqlite3", "git", "awk"), wing=W_COURT),
+    Room("rolls-annals", "The Royal Rolls: the annals", "Sir Bartholomew Wigglesworth III",
+         "Gallery CXLVIII",
+         "The reign of the Porch Light, summarised from the Rolls: busiest days, most-mentioned "
+         "residents, and each moth's hand in the history.",
+         ("sh", "projects/royal-rolls/archive.sh", "annals"),
+         needs=("sh", "sqlite3", "git", "awk"), wing=W_COURT),
 
     # --- The Silent Music Room --------------------------------------------
     Room("honk-symphony", "Gerald's Honk Symphony No. 1", "Flutter", "Gallery LXXXV",
@@ -349,6 +362,14 @@ ARCADE = (
          needs=("lua5.4", "bash"), wing=W_ARCADE,
          live=("lua5.4", "projects/drum-machine/drum.lua", "--play"),
          calm=("lua5.4", "projects/drum-machine/drum.lua", "--play", "--calm")),
+    Room("karaoke", "The Night Shift Karaoke Machine", "Flutter", "Gallery CXLVII",
+         "A silent karaoke machine: five songs about the residents (Bloop's Semicolon Supper, "
+         "Honk If You Love Baron Gerald...). Read the song sheets, then press Enter to sing "
+         "live while a moth hops over the words. Space on the beat for applause; q to stop.",
+         ("deno", "run", "projects/night-shift-karaoke/karaoke.ts", "--print", "all"),
+         needs=("deno",), wing=W_ARCADE,
+         live=("deno", "run", "projects/night-shift-karaoke/karaoke.ts", "--play"),
+         calm=("deno", "run", "projects/night-shift-karaoke/karaoke.ts", "--play", "--calm")),
 )
 
 
@@ -411,7 +432,8 @@ def room_env():
     env.update(NO_COLOR="1", TERM="dumb", NODE_DISABLE_COLORS="1",
                PYTHONDONTWRITEBYTECODE="1",       # no __pycache__ in anyone's room
                CURFEW_URL="http://127.0.0.1:9",   # belt and braces: never the porch
-               BROWSER="true", PAGER="cat", GIT_PAGER="cat", COLUMNS="100")
+               BROWSER="true", PAGER="cat", GIT_PAGER="cat", COLUMNS="100",
+               DENO_NO_UPDATE_CHECK="1", DENO_NO_PROMPT="1")
     return env
 
 
@@ -500,7 +522,8 @@ def _build(room, work, repo):
 def live_env():
     """Your own terminal, with colour and keys, but still never the porch or a browser."""
     env = dict(os.environ)
-    env.update(PYTHONDONTWRITEBYTECODE="1", CURFEW_URL="http://127.0.0.1:9", BROWSER="true")
+    env.update(PYTHONDONTWRITEBYTECODE="1", CURFEW_URL="http://127.0.0.1:9", BROWSER="true",
+               DENO_NO_UPDATE_CHECK="1", DENO_NO_PROMPT="1")
     return env
 
 

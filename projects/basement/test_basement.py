@@ -242,7 +242,7 @@ class CursesInAPty(unittest.TestCase):
             os.execv(sys.executable, [sys.executable, SCRIPT])
         try:
             self.assertIn(b"UNDERGROUND", self.read_until(fd_, "UNDERGROUND"))
-            os.write(fd_, b"/goose")
+            os.write(fd_, b"/ministry")
             self.assertIn(b"Showing", self.read_until(fd_, "Showing") + b"Showing")
             os.write(fd_, b"\r")
             out = self.read_until(fd_, "1 of")
@@ -476,11 +476,11 @@ class Finder(unittest.TestCase):
         return [self.ui.rooms[i].key for i in b.shown(self.ui)]
 
     def test_slash_finds_as_you_type_and_esc_undoes(self):
-        self.keys("/goose")
+        self.keys("/ministry")
         self.assertEqual(self.ui.mode, "search")
         self.assertEqual(self.visible_keys(), ["goose-ministry"])
         self.assertEqual(self.ui.rooms[self.ui.sel].key, "goose-ministry")   # the moth follows
-        self.keys([127] * 5)
+        self.keys([127] * len("ministry"))
         self.assertEqual(self.ui.query, "")
         self.keys("haiku\r")
         self.assertEqual((self.ui.mode, self.ui.query), ("corridor", "haiku"))
@@ -721,7 +721,7 @@ class ReaderMode(unittest.TestCase):
         self.assertIn("┃", self.said())
 
     def test_find_tag_sort_and_kind_noes(self):
-        self.r.handle("find goose")
+        self.r.handle("find ministry")
         self.assertIn("Showing 1 of", self.said())
         self.r.handle("tag kale-pantry")
         self.assertIn("no tag", self.said())
@@ -752,7 +752,7 @@ class ListFilters(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertIn("bash-arcade", p.stdout)
         self.assertNotIn("haiku", p.stdout)
-        p = self.run_cli("--list", "--find", "goose")
+        p = self.run_cli("--list", "--find", "ministry")
         self.assertIn("goose-ministry", p.stdout)
         self.assertIn("1 of", p.stdout)
         p = self.run_cli("--list", "--sort", "sideways")
