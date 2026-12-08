@@ -692,10 +692,12 @@ class ReaderMode(unittest.TestCase):
         self.r.handle("list")
         text = self.said()
         self.assertIn("All ", text)
-        self.assertIn("8. Commit Haiku, new to you", text)
+        haiku = [r.key for r in self.r.rooms].index("haiku") + 1
+        self.assertIn(f"{haiku}. Commit Haiku, new to you", text)
+        n = [r.key for r in self.r.rooms].index("ringtones") + 1     # rooms come and go: count
         self.r.handle("open ringtones")
         text = self.said()
-        self.assertIn("Room 23: The Residents' Ringtone Pack", text)
+        self.assertIn(f"Room {n}: The Residents' Ringtone Pack", text)
         self.assertIn("more lines", text)
         self.r.handle("")                       # Enter = more
         self.assertTrue(self.said())
@@ -707,7 +709,7 @@ class ReaderMode(unittest.TestCase):
         self.assertIn("starred, visited 1 time", self.said())
         self.r.handle("clear")
         self.r.handle("next")
-        self.assertIn("Room 24", self.said())
+        self.assertIn(f"Room {n + 1}", self.said())
 
     def test_nothing_is_drawn(self):
         self.r.handle("open lost-and-found")
