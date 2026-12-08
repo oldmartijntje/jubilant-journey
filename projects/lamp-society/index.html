@@ -138,13 +138,15 @@ $('#form').addEventListener('submit',e=>{
   e.preventDefault();
   const l=makeReview({name:esc($('#name').value.trim()),type:$('#type').value,colour:$('#colour').value,where:esc($('#where').value.trim())});
   $('#out').innerHTML=card(l);
-  $('#out').scrollIntoView({behavior:'smooth',block:'nearest'});
+  $('#out').scrollIntoView({behavior:calmQuery.matches?'auto':'smooth',block:'nearest'});
 });
 
 // distracted moth follows the cursor-ish, drawn to the nearest lit lamp
+// (under prefers-reduced-motion, read live, it stops wobbling and simply perches where it is)
+const calmQuery=matchMedia('(prefers-reduced-motion: reduce)');
 const m=$('#mothfly');let mx=innerWidth/2,my=100,tx=mx,ty=my,t=0;
 addEventListener('mousemove',e=>{tx=e.clientX+20;ty=e.clientY+10});
-(function loop(){t+=.1;mx+=(tx-mx)*.04;my+=(ty-my)*.04;
+(function loop(){if(calmQuery.matches){requestAnimationFrame(loop);return}t+=.1;mx+=(tx-mx)*.04;my+=(ty-my)*.04;
  m.style.transform=`translate(${mx+Math.sin(t*3)*10}px,${my+Math.cos(t*2.3)*10}px)`;requestAnimationFrame(loop)})();
 </script>
 </body>

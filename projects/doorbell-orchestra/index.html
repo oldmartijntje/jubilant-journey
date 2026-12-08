@@ -98,6 +98,12 @@
   .notice { margin: 10px 0 0; padding: 8px 12px; border-left: 3px solid var(--brass); background: rgba(217,178,90,.08); font-size: .88rem; }
   .notice[hidden] { display: none; }
   .filepick { font: .82rem var(--mono); color: var(--dim); }
+  /* reduced motion: doors open without the bounce, guests don't slide, chips glow and fade instead of blinking */
+  @media (prefers-reduced-motion: reduce) {
+    .door { transition: transform .2s linear; }
+    .who, .bubble { transition: opacity .2s; }
+    .voice.lit { transition: background .3s, color .3s, border-color .3s; }
+  }
   .filepick input { font: inherit; color: var(--ink); }
   footer { margin-top: 22px; color: var(--dim); font-size: .8rem; text-align: center; }
   @media (max-width: 640px) { .grid { grid-template-columns: 64px repeat(16, 1fr); gap: 2px; } .rowname span { display: none; } .who { font-size: 1.8rem; } }
@@ -359,8 +365,10 @@ Object.entries(VOICES).forEach(([id, v]) => {
   const c = document.createElement('span'); c.className = 'voice'; c.style.setProperty('--c', v.color); c.textContent = v.label;
   $('voices').appendChild(c); voiceChips[id] = c;
 });
+const calmQuery = matchMedia('(prefers-reduced-motion: reduce)'); // asked live, on every ring
 function flash(id, text) {
-  const c = voiceChips[id]; c.classList.add('lit'); clearTimeout(c.t); c.t = setTimeout(() => c.classList.remove('lit'), 140);
+  // under reduced motion a chip stays lit for 400 ms, so a busy voice glows steadily instead of blinking
+  const c = voiceChips[id]; c.classList.add('lit'); clearTimeout(c.t); c.t = setTimeout(() => c.classList.remove('lit'), calmQuery.matches ? 400 : 140);
   $('npRinging').textContent = text; swing(VOICES[id].door);
 }
 
