@@ -19,6 +19,7 @@ while read -r f; do
   groff -man -Thtml -P-l "$f" |
     sed -e '/^<!-- Creator/d; /^<!-- CreationDate/d' \
         -e '/^<!DOCTYPE/{N;s/.*/<!DOCTYPE html>/;}' \
+        -e 's#^<html>$#<html lang="en">#' \
         -e 's#</head>#<link rel="stylesheet" href="manual.css">\n</head>#' \
         -e "s#<body>#<body>\n<nav class=\"back\"><a href=\"index.html\">\&larr; The Residents' Manual</a></nav>\n<main>#" \
         -e 's#</body>#</main>\n</body>#' \
