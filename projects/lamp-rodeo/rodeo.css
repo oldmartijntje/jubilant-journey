@@ -90,3 +90,9 @@ body {
 kbd { font: .8em var(--sans); border: 1px solid var(--muted); border-bottom-width: 2px; border-radius: 3px; padding: 0 .3em; margin: 0 .1em; background: #0004; }
 code { color: var(--bulb-hot); }
 .sound { display: flex; gap: .4rem; align-items: center; font-size: .9rem; }
+
+/* calm arena: no flashing signs (the JS also stops the screen shake) */
+html.calm .announcer.flash, html.calm #board li.fresh { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .announcer.flash, #board li.fresh { animation: none; }
+}

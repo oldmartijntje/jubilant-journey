@@ -110,6 +110,7 @@ const GAP = 1.2;
 const list = document.getElementById('songs');
 const status = document.getElementById('status');
 const cards = [];
+const calmQuery = matchMedia('(prefers-reduced-motion: reduce)');
 let ctx = null;
 let liveContexts = 0;
 let show = null; // { sources, master, timeline: [{ index, start, end }] }
@@ -223,9 +224,13 @@ function perform(ac, indices) {
   }
   show = { sources, master, timeline };
   const mine = show;
+  let drawnAt = -1;
   const tick = () => {
     if (show !== mine) return;
     const now = ac.currentTime;
+    // Reduced motion (asked live, every frame): the playhead hops twice a second instead of gliding.
+    if (calmQuery.matches && now - drawnAt < 0.5 && now <= timeline[timeline.length - 1].end) { requestAnimationFrame(tick); return; }
+    drawnAt = now;
     let current = null;
     for (const seg of timeline) {
       const c = cards[seg.index];

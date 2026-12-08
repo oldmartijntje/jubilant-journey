@@ -78,6 +78,10 @@
   #log li { border-bottom: 1px dashed #cfc3a5; padding: 0.4rem 0.1rem; }
   #log li:first-child { animation: arrive 0.4s; }
   @keyframes arrive { from { background: #fff6c2; } }
+  /* reduced motion: the lamp, the bell and Bloop keep still; new log lines still glow, gently */
+  @media (prefers-reduced-motion: reduce) {
+    .lamp.bonked, .bell.ringing, .bloop[data-mood="delighted"] .face { animation: none; }
+  }
   #log .who { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 0 0.4em; border-radius: 3px; color: #fff; }
   #log .who.webmcp { background: var(--robot); }
   #log .who.pretend { background: var(--muted); }

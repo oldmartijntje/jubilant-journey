@@ -7,7 +7,7 @@
   const W = canvas.width, H = canvas.height;
   const els = {
     announcer: $('announcer'), gate: $('gate'), saddle: $('saddle'), time: $('time'), best: $('best'),
-    leanDot: $('lean-dot'), flapBar: $('flap-bar'), board: $('board'), wipe: $('wipe'), sound: $('sound'),
+    leanDot: $('lean-dot'), flapBar: $('flap-bar'), board: $('board'), wipe: $('wipe'), sound: $('sound'), calm: $('calm'),
     reinKeys: $('rein-keys'), reinMouse: $('rein-mouse'), reinPad: $('rein-pad'),
   };
   const STORE = 'lamp-rodeo-records';
@@ -290,6 +290,20 @@
   });
   els.sound.addEventListener('change', () => { if (els.sound.checked) ensureAudio(); else setBuzz(0); });
 
+  /* ================================================================ calm arena (reduced motion) */
+  // The lamp still bucks (that's the ride), but the camera stops shaking and the signs stop flashing.
+  const calmQuery = matchMedia('(prefers-reduced-motion: reduce)');
+  const CALM = 'lamp-rodeo-calm';
+  try { els.calm.checked = localStorage.getItem(CALM) === '1'; } catch (_) { /* private mode */ }
+  const calm = () => calmQuery.matches || els.calm.checked;
+  const applyCalm = () => document.documentElement.classList.toggle('calm', calm());
+  calmQuery.addEventListener('change', applyCalm);
+  els.calm.addEventListener('change', () => {
+    try { localStorage.setItem(CALM, els.calm.checked ? '1' : '0'); } catch (_) { /* private mode */ }
+    applyCalm();
+  });
+  applyCalm();
+
   /* ================================================================ keyboard */
   const LEFT = new Set(['ArrowLeft', 'KeyA']), RIGHT = new Set(['ArrowRight', 'KeyD']), FLAP = new Set(['Space', 'ArrowUp', 'KeyW']);
   document.addEventListener('keydown', e => {
@@ -384,7 +398,7 @@
 
   function draw(t) {
     g.save();
-    if (S.shake) g.translate((Math.sin(t * 90) * S.shake) / 2, (Math.cos(t * 70) * S.shake) / 3);
+    if (S.shake && !calm()) g.translate((Math.sin(t * 90) * S.shake) / 2, (Math.cos(t * 70) * S.shake) / 3);
     // the night sky and the festoon lights
     const sky = g.createLinearGradient(0, 0, 0, H);
     sky.addColorStop(0, '#0d0e1a'); sky.addColorStop(0.55, '#1f1b2e'); sky.addColorStop(1, '#2a2030');
