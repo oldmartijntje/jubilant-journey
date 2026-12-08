@@ -614,6 +614,7 @@ class UI:
     results: dict = field(default_factory=dict)
     pending: bool = False      # the current room still needs running
     go_live: bool = False      # play the current room live, in the real terminal
+    hint: str = ""             # a one-off note in the corridor footer
 
 
 KEY_UP = {curses.KEY_UP, ord("k")}
@@ -622,6 +623,8 @@ KEY_LEFT = {curses.KEY_LEFT, ord("h")}
 KEY_RIGHT = {curses.KEY_RIGHT, ord("l")}
 KEY_ENTER = {curses.KEY_ENTER, 10, 13}
 KEY_LEAVE = {ord("q"), 27, curses.KEY_BACKSPACE, 127, 8}
+KEY_CTRL_C = 3      # in raw mode Ctrl-C arrives as a key: down here it only ever means "back one step"
+CTRL_C_HINT = "Ctrl-C won't throw you out down here. Press q to climb back upstairs."
 
 
 def corridor_rows(rooms):
@@ -638,6 +641,13 @@ def corridor_rows(rooms):
 def handle_key(ui, key, page=10):
     """Change the UI for one keypress. Returns the UI (mutated)."""
     n = len(ui.rooms)
+    if key == KEY_CTRL_C:
+        if ui.mode == "room":
+            ui.mode = "corridor"
+        else:
+            ui.hint = CTRL_C_HINT
+        return ui
+    ui.hint = ""
     if ui.mode == "corridor":
         if key in KEY_UP:
             ui.sel = (ui.sel - 1) % n
@@ -696,7 +706,8 @@ def corridor_view(ui, height, width):
     head = [("  THE UNDERGROUND MUSEUM", "title"),
             ("  the Basement · mind the steps · every terminal exhibit, run for you", "dim"),
             ("", "")]
-    foot = [("", ""), ("  ↑↓/jk walk   Enter/→ open the door   q go back upstairs", "dim")]
+    foot = [(f"  {ui.hint}" if ui.hint else "", "sel" if ui.hint else ""),
+            ("  ↑↓/jk walk   Enter/→ open the door   q go back upstairs", "dim")]
     room_h = max(1, height - len(head) - len(foot))
     if sel_row < ui.top:
         ui.top = sel_row - (1 if sel_row and rows[sel_row - 1][0] == "wing" else 0)
@@ -759,6 +770,7 @@ def _draw(stdscr, lines, attrs):
 
 
 def main(stdscr):
+    curses.raw()          # Ctrl-C becomes a key (see KEY_CTRL_C), not a trapdoor to upstairs
     curses.curs_set(0)
     attrs = {s: 0 for s in STYLES}
     if curses.has_colors():
@@ -796,6 +808,8 @@ def main(stdscr):
             except (EOFError, KeyboardInterrupt):
                 pass
             curses.reset_prog_mode()
+            ui.mode = "corridor"      # straight back to the corridor, by the door you came from
+            curses.flushinp()         # and forget any stray keys (or Ctrl-Cs) pressed on the way out
             stdscr.clear()
             curses.curs_set(0)
             continue

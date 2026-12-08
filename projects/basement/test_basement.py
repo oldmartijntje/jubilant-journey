@@ -309,6 +309,18 @@ class TestLive(unittest.TestCase):
         self.assertIn("\x1b[2J", b.CLEAR_SCREEN)
         self.assertIn("\x1b[3J", b.CLEAR_SCREEN)   # scrollback too, so nothing old peeks in
 
+    def test_ctrl_c_is_back_one_step_never_out(self):
+        ui = b.UI(b.all_rooms())
+        b.handle_key(ui, 10)                       # into a room
+        b.handle_key(ui, b.KEY_CTRL_C)
+        self.assertEqual(ui.mode, "corridor")
+        b.handle_key(ui, b.KEY_CTRL_C)             # again, in the corridor
+        self.assertEqual(ui.mode, "corridor")
+        self.assertIn("q", ui.hint)
+        self.assertIn(ui.hint, " ".join(t for t, _ in b.corridor_view(ui, 40, 120)))
+        b.handle_key(ui, ord("j"))                 # any other key clears the hint
+        self.assertEqual(ui.hint, "")
+
     def test_play_unknown_or_unplayable_room(self):
         p = subprocess.run([sys.executable, SCRIPT, "--play", "haiku"], capture_output=True, text=True)
         self.assertEqual(p.returncode, 2)

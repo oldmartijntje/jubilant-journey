@@ -115,3 +115,7 @@ back at the door.
 From outside: `python3 projects/basement/basement.py --play aquarium`.
 Live rooms still never touch the porch or open a browser, and their commands are on the same
 hand-written whitelist and pass the same tests.
+
+**Ctrl-C down here** (2026-12-08): inside a live exhibit, Ctrl-C is the exhibit's (it flees the
+game). Once you're back, the Basement takes you straight to the corridor, and in the corridor Ctrl-C
+never throws you out: it only ever means "back one step". Climb upstairs with **q**.
