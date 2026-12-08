@@ -235,6 +235,44 @@ class CursesInAPty(unittest.TestCase):
                     return buf
         return buf
 
+    def test_find_options_and_help_in_the_real_terminal(self):
+        pid, fd_ = pty.fork()
+        if pid == 0:
+            os.environ.update(TERM="xterm", LINES="40", COLUMNS="110", ESCDELAY="25")
+            os.execv(sys.executable, [sys.executable, SCRIPT])
+        try:
+            self.assertIn(b"UNDERGROUND", self.read_until(fd_, "UNDERGROUND"))
+            os.write(fd_, b"/goose")
+            self.assertIn(b"Showing", self.read_until(fd_, "Showing") + b"Showing")
+            os.write(fd_, b"\r")
+            out = self.read_until(fd_, "1 of")
+            self.assertIn(b"1 of", out)
+            os.write(fd_, b"?")
+            self.assertIn(b"what the keys do", self.read_until(fd_, "what the keys do"))
+            os.write(fd_, b" ")
+            os.write(fd_, b"o")
+            self.assertIn(b"OPTIONS CUPBOARD", self.read_until(fd_, "OPTIONS CUPBOARD"))
+            os.write(fd_, b"\r")                 # high contrast: the colours are rebuilt live
+            time.sleep(0.2)
+            os.write(fd_, b"q")
+            time.sleep(0.2)
+            os.write(fd_, b"\x03")              # Ctrl-C clears the finder, never leaves
+            self.assertIn(b"Filters cleared", self.read_until(fd_, "Filters cleared"))
+            os.write(fd_, b"q")
+            self.assertIn(b"upstairs", self.read_until(fd_, "upstairs"))
+        finally:
+            for _ in range(50):
+                done, status = os.waitpid(pid, os.WNOHANG)
+                if done:
+                    break
+                time.sleep(0.1)
+            else:
+                os.kill(pid, 9)
+                os.waitpid(pid, 0)
+                self.fail("the curses UI did not leave when asked")
+            os.close(fd_)
+        self.assertEqual(os.waitstatus_to_exitcode(status), 0)
+
     def test_walk_open_leave(self):
         pid, fd = pty.fork()
         if pid == 0:

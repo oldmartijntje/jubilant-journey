@@ -188,6 +188,14 @@ ROOMS = (
          "Baron Gerald's petitions to the Crown, ever less sane. Petition no. 5.",
          ("node", "projects/goose-ministry/ministry.mjs", "petition", "5", "--no-color"),
          needs=("node",), wing=W_COURT),
+    Room("petitions", "The Royal Petitions Office", "Sir Bartholomew Wigglesworth III",
+         "Gallery CXLV",
+         "Petition the Crown about Gerald, soup, semicolons or a moth's knighthood. Read "
+         "today's sample decree, then press Enter to petition live, through a ceremony of "
+         "dialog boxes (swear on the trifle, or be denied).",
+         ("bash", "projects/petitions-office/petition.sh", "--sample"),
+         needs=("bash",), wing=W_COURT,
+         live=("bash", "projects/petitions-office/petition.sh")),
 
     # --- The Silent Music Room --------------------------------------------
     Room("honk-symphony", "Gerald's Honk Symphony No. 1", "Flutter", "Gallery LXXXV",
