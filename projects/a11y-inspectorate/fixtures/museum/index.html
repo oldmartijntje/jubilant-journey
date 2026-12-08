@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fixture Front Hall</title>
+<style>
+  body { color: #222; background: #fff; }
+  .card { animation: wobble 2s infinite; }
+  @keyframes wobble { to { transform: rotate(2deg); } }
+  @media (prefers-reduced-motion: reduce) { .card { animation: none; } }
+  a:focus { outline: none; }
+  a:focus-visible { outline: 3px solid #333; }
+</style></head>
+<body>
+<h1>Welcome</h1>
+<h2>Wing</h2>
+<h3>Room</h3>
+<h2>Another wing</h2>
+<img src="a.png" alt="A goose">
+<img src="b.png" alt="">
+<a href="tidy/">The tidy room</a>
+<a href="x"><img src="i.png" alt="Home"></a>
+<button aria-label="Close"><svg aria-hidden="true"></svg></button>
+<button title="Help">?</button>
+<label for="n">Name</label><input id="n">
+<label>Colour <select><option>red</option></select></label>
+<input type="hidden" name="secret"><input type="submit">
+<textarea aria-label="Notes"></textarea>
+<div class="card" tabindex="0">hello</div>
+</body></html>
