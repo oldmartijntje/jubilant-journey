@@ -281,7 +281,7 @@ class CursesInAPty(unittest.TestCase):
         try:
             out = self.read_until(fd, "UNDERGROUND")
             self.assertIn(b"UNDERGROUND", out)
-            os.write(fd, b"jjjjjjj")          # down to the eighth door: Commit Haiku
+            os.write(fd, b"/haiku\r")        # find Commit Haiku (doors move as rooms arrive)
             os.write(fd, b"\r")
             out = self.read_until(fd, "COMMIT HAIKU")
             self.assertIn(b"COMMIT HAIKU", out)
@@ -734,11 +734,11 @@ class ReaderMode(unittest.TestCase):
         self.assertFalse(self.r.handle("quit"))
 
     def test_reader_from_the_command_line(self):
-        p = subprocess.run([sys.executable, SCRIPT, "--reader"], input="list\n8\nquit\n",
+        p = subprocess.run([sys.executable, SCRIPT, "--reader"], input="list\nopen haiku\nquit\n",
                            capture_output=True, text=True, timeout=60)
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertIn("reader mode", p.stdout)
-        self.assertIn("Room 8: Commit Haiku", p.stdout)
+        self.assertRegex(p.stdout, r"Room \d+: Commit Haiku")
         self.assertIn("upstairs", p.stdout)
 
 

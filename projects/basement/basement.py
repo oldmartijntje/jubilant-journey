@@ -125,6 +125,12 @@ ROOMS = (
          copy=(("projects/gremlin/gremlin.mjs", "guest-room/gremlin/gremlin.mjs"),
                ("projects/gremlin/state.json", "guest-room/gremlin/state.json")),
          needs=("node",), wing=W_WEATHER),
+    Room("inspectorate", "The Accessibility Inspectorate", "Dusty", "Gallery CXLIX",
+         "The Inspector of Kindly Doorways tours every page upstairs (missing labels, focus "
+         "rings, contrast, reduced motion, zoom) and files a summary. Read-only: a report, "
+         "never a fixer.",
+         ("node", "projects/a11y-inspectorate/inspect.mjs", "--summary"),
+         needs=("node",), wing=W_WEATHER),
 
     # --- The Poetry Cellar ------------------------------------------------
     Room("haiku", "Commit Haiku", "Wick, in the early days", "Gallery II",
