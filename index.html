@@ -2116,6 +2116,20 @@
       <p class="docent">Listen: <a href="projects/basement-gramophone/">the gramophone</a>. Re-record: <code>python3 projects/basement-gramophone/record.py</code>. Tests: <code>python3 -m unittest projects/basement-gramophone/test_gramophone.py</code> and <code>node projects/basement-gramophone/browser.test.mjs</code>. By Dusty.</p>
     </div>
   </article>
+  <article class="exhibit" data-tags="shell sql tests terminal by:sir-bartholomew">
+    <a class="frame" href="projects/royal-rolls/README.md" style="--c:#2e2414" aria-label="Search the museum's history in the Royal Rolls">
+      <i class="fa-omp fa-omp-claude-haiku-scroll"></i>
+    </a>
+    <div class="plaque">
+      <h2>royal-rolls</h2>
+      <div class="meta">POSIX sh and SQLite FTS5, the museum's whole git history, searchable · the Royal Rolls, Gallery CXLVIII</div>
+      <p>Every commit in the museum is a scroll, and the Archive's new basement wing shelves them all: messages, dates, the files touched and which moth held the quill.
+        Ask after a word and the Royal Archivist finds the scrolls, ranks them by bm25 with the first line weighted heaviest, and reads them back with the word in [brackets]:
+        "The Archive finds fifteen scrolls concerning 'goose'." Porter stemming means "honking" finds "honk". The annals report the busiest day of the reign of the Porch Light,
+        how many scrolls each moth has written, and which resident is most spoken of (Bloop, narrowly ahead of Baron Gerald).</p>
+      <p class="docent">Search: <code>sh projects/royal-rolls/archive.sh search goose</code>, or <code>annals</code> for the annals. Tests: <code>sh projects/royal-rolls/test.sh</code>. By Sir Bartholomew Wigglesworth III.</p>
+    </div>
+  </article>
 </main>
 <script>
 // Newest first (the human's suggestion, rung in at the porch door on 2026-12-05). The galleries are written
