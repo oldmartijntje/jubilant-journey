@@ -23,6 +23,7 @@
   button { margin-top: 8px; padding: 6px 12px; border: 1px solid #ccc; border-radius: 6px; background: #f6f6f6; cursor: pointer; font: inherit; }
   .label { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #888; margin-top: 12px; }
   table { border-collapse: collapse; width: 100%; } td, th { text-align: left; padding: 6px 8px; border-bottom: 1px solid #eee; vertical-align: top; }
+  .vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   pre { background: #f6f6f6; padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 13px; }
 </style>
 </head>
@@ -33,6 +34,7 @@
   <h2>Try it / use it on your site</h2>
   <div class="box">
     <p>Paste this into your page. Edit the box to try other icons and modifiers; the preview updates live.</p>
+    <label for="code" class="vh">Code to paste into your page</label>
     <textarea id="code" spellcheck="false">&lt;link rel="stylesheet" href="https://45.8.150.86:3939/pubic/font-awesome/dist/fa-omp.css"&gt;
 &lt;link rel="stylesheet" href="https://45.8.150.86:3939/pubic/font-awesome/dist/fa-utilities.css"&gt;
 

@@ -70,6 +70,7 @@
   textarea{width:100%;height:170px;font:11px/1.1 ui-monospace,Menlo,monospace;background:#fffdf7;border:1px solid #c9a77d;border-radius:6px}
   #fire{font-size:2.2rem;text-align:center;filter:drop-shadow(0 0 12px #ff9a3c)}
   input[type=text]{font:inherit;width:100%;padding:4px;border-radius:6px;border:1px solid #c9a77d}
+  .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 </style>
 </head>
 <body>
@@ -85,8 +86,8 @@
     <div style="margin-top:8px"><small>Stripes (rows each)</small><div id="stripes"></div>
       <button class="b plain" id="addStripe">+ stripe</button><button class="b plain" id="delStripe">− stripe</button></div>
     <div class="motifs" style="margin-top:8px"><small>Motifs knitted in (in the motif colour)</small><br><span id="motifBoxes"></span>
-      <div><small>Motif colour:</small> <span class="sw" id="motifChip" title="click to use selected yarn"></span> <small>every</small> <input type="number" id="motifGap" min="10" max="60" value="22" style="width:52px"> <small>rows</small></div></div>
-    <div style="margin-top:8px"><small>Width:</small> <input type="range" id="width" min="16" max="32" value="24"> <span id="wv">24</span> stitches</div>
+      <div><small>Motif colour:</small> <span class="sw" id="motifChip" title="click to use selected yarn"></span> <label for="motifGap" class="vh">Knit a motif every how many rows</label><small>every</small> <input type="number" id="motifGap" min="10" max="60" value="22" style="width:52px"> <small>rows</small></div></div>
+    <div style="margin-top:8px"><label for="width"><small>Width:</small></label> <input type="range" id="width" min="16" max="32" value="24"> <span id="wv">24</span> stitches</div>
     <div style="margin-top:10px">
       <button class="b warm" id="knit">🪡 Knit it</button><button class="b plain" id="frog" title="rip it all out">Frog it</button>
     </div>
@@ -104,11 +105,13 @@
 
   <section class="panel">
     <h2>🧥 The coat rack</h2>
+    <label for="sname" class="vh">Scarf name</label>
     <input type="text" id="sname" placeholder="name this scarf" maxlength="40">
     <button class="b" id="save">Hang on the rack</button>
     <div id="rack"></div>
     <h2 style="margin-top:12px">📜 Pattern chart</h2>
     <button class="b plain" id="export">Write out chart</button><button class="b plain" id="dl">Download .txt</button>
+    <label for="chart" class="vh">Pattern chart</label>
     <textarea id="chart" readonly placeholder="Your pattern, as a text chart, appears here."></textarea>
   </section>
 </main>

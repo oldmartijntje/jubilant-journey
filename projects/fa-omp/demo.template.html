@@ -27,12 +27,14 @@
   .row figcaption { font: 11px ui-monospace, monospace; color: var(--mute); margin-top: 8px; }
   .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--ink); color:var(--bg); padding:8px 14px; border-radius:8px; font-size:13px; opacity:0; transition:opacity .2s; pointer-events:none; }
   .toast.show { opacity: 1; }
+  .vh { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
 </style>
 </head>
 <body>
 <main>
   <h1><i class="{{PREFIX}} {{PREFIX}}-big-walk-04" style="color:var(--accent)"></i> oldmartijntje FA icon pack</h1>
   <p>Click an icon to copy its tag. Usage: <code>&lt;i class="{{PREFIX}} {{PREFIX}}-shroob-01"&gt;&lt;/i&gt;</code></p>
+  <label for="q" class="vh">Search icons</label>
   <input id="q" type="search" placeholder="Search icons…" autocomplete="off">
 
   <h2>Icons</h2>

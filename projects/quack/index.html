@@ -50,6 +50,7 @@ button{font:inherit;font-weight:800;background:#ffcf40;border:3px solid var(--in
 button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 #verdict{margin-top:12px;min-height:1.4em;font-weight:700}
 #verdict.tip{color:#1d7a4d}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 </style></head><body>
 <main>
 <h1>QUACK</h1><p class="sub">explain your bug. the duck is listening. the duck is not helping.</p>
@@ -82,6 +83,7 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 </svg>
 </div>
 <div class="panel">
+<label for="t" class="vh">Explain your bug to the duck</label>
 <textarea id="t" placeholder="Explain your bug to the duck..." autofocus></textarea>
 <div class="row"><button id="go">Explain</button><span>Quack count: <b id="qc">0</b></span></div>
 <div id="verdict"></div>

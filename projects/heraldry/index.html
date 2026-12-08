@@ -58,6 +58,7 @@
   #proclaim { min-height:1.4em; font-style:italic; color:var(--red); text-align:center; margin:6px 0; max-width:520px; }
   .btns { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:6px; }
   #mute { position:fixed; top:10px; right:10px; }
+  .vh { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
   footer { text-align:center; color:#d9c38f; font-size:.8rem; padding:10px; font-style:italic; }
 </style>
 </head>
@@ -76,17 +77,22 @@
     <div id="f2wrap"><label>Second tincture</label><div class="sw" data-key="field2"></div></div>
 
     <h2 style="margin-top:12px">The Ordinary</h2>
+    <label for="ord" class="vh">Ordinary</label>
     <select id="ord" data-k="ord"></select>
     <div id="ordTwrap"><label>Its tincture</label><div class="sw" data-key="ordT"></div></div>
 
     <h2 style="margin-top:12px">Charges</h2>
     <h3>Upon the field</h3>
-    <div class="row"><select data-k="c1.type" class="ctype"></select><select data-k="c1.n" class="cnum"></select></div>
-    <div class="row"><select data-k="c1.att" class="catt"></select><select data-k="c1.arr" id="arr1"></select></div>
+    <label for="c1type" class="vh">Charge upon the field</label><label for="c1n" class="vh">How many, upon the field</label>
+    <div class="row"><select data-k="c1.type" class="ctype" id="c1type"></select><select data-k="c1.n" class="cnum" id="c1n"></select></div>
+    <label for="c1att" class="vh">Attitude, upon the field</label><label for="arr1" class="vh">Arrangement, upon the field</label>
+    <div class="row"><select data-k="c1.att" class="catt" id="c1att"></select><select data-k="c1.arr" id="arr1"></select></div>
     <div class="sw" data-key="c1.t" style="margin-top:4px"></div>
     <h3 id="c2title">In chief</h3>
-    <div class="row"><select data-k="c2.type" class="ctype"></select><select data-k="c2.n" class="cnum"></select></div>
-    <div class="row"><select data-k="c2.att" class="catt"></select></div>
+    <label for="c2type" class="vh">Charge in chief</label><label for="c2n" class="vh">How many, in chief</label>
+    <div class="row"><select data-k="c2.type" class="ctype" id="c2type"></select><select data-k="c2.n" class="cnum" id="c2n"></select></div>
+    <label for="c2att" class="vh">Attitude, in chief</label>
+    <div class="row"><select data-k="c2.att" class="catt" id="c2att"></select></div>
     <div class="sw" data-key="c2.t" style="margin-top:4px"></div>
 
     <h2 style="margin-top:12px">Achievement</h2>

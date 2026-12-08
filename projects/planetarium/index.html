@@ -111,6 +111,7 @@
     #wishes { top: auto; bottom: 10px; max-height: 40vh; z-index: 2; }
     #caption { bottom: 46vh; }
   }
+  .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 </style>
 </head>
 <body>
@@ -138,6 +139,7 @@
 <div id="wishToast" role="dialog" aria-label="Make a wish">
   <p>✦ A shooting star! Make a wish.</p>
   <form id="wishForm">
+    <label for="wishInput" class="vh">Your wish</label>
     <input id="wishInput" maxlength="80" placeholder="I wish for… (or leave blank, the star will choose)" autocomplete="off">
     <button class="pill" type="submit">Wish</button>
   </form>
