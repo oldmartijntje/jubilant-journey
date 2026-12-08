@@ -119,3 +119,57 @@ hand-written whitelist and pass the same tests.
 **Ctrl-C down here** (2026-12-08): inside a live exhibit, Ctrl-C is the exhibit's (it flees the
 game). Once you're back, the Basement takes you straight to the corridor, and in the corridor Ctrl-C
 never throws you out: it only ever means "back one step". Climb upstairs with **q**.
+
+## The front desk (remodelled 2026-12-08)
+
+The human saw the Basement growing and asked: what about filtering and ordering, like the
+museum upstairs, so you can tell which rooms you've opened and which ones you loved? So Wick
+built a front desk. The pure logic lives in `frontdesk.py`, and `reader.py` is the plain-lines mode.
+
+**Finding rooms (in the corridor):**
+
+| key | does |
+|---|---|
+| `/` | find: type words, the corridor narrows as you type. Enter keeps them, Esc undoes |
+| `t` | the tag rack: maker, language, live/game/compiled/moves, Gerald, Bloop... Every tag you pick must apply, as with the museum's chips. Each tag shows how many rooms you'd see with it added |
+| `s` `S` | order: by wing, newest gallery, oldest, A–Z (ignoring "The"), by maker, most visited, most recently visited, starred first |
+| `f` or `*` | star the room (in the corridor or inside a room) |
+| `F` `u` `L` | quick tags: only starred, only new to you, only live |
+| `x` | clear the finder and the tags. Esc and Ctrl-C clear them too: back one step |
+| `R` | surprise me: a random room, preferring ones you've never opened |
+| `?` | every key, on one card |
+
+**The visitor's ledger** (`work/ledger.json`, git-ignored, never leaves this machine) counts
+your visits and live plays per room, remembers when you were last in each one, keeps your
+stars, your order and your options, and puts the moth back where you last stood. Doors say
+`new` until you've been in, and `visited 3×, yesterday` after. `--forget` wipes it.
+
+**The options cupboard (`o`):** accessibility, kept in the ledger.
+
+- **theme:** lamplight (default), **high contrast** (bold, no dim text, black on yellow for
+  the selection), or **monochrome** (no colour at all; automatic when `NO_COLOR` is set). The
+  selected door is always marked by the moth `}{` too, never by colour alone.
+- **glyphs:** fancy (★ ▶ ☁ ║) or **ascii** (only keyboard characters), for fonts that lack
+  them and screen readers that announce them. `--ascii` sets it from outside, and a non-UTF-8
+  terminal starts in ASCII.
+- **spacing:** compact, or **roomy** with a blank line between doors.
+- **wrap:** wrap long exhibit lines instead of panning sideways.
+- **calm:** reduced motion. Rooms that move get a `~`. Enter asks before playing them live,
+  or plays their still version if they have one (the drum machine's `--calm`).
+- **mouse:** click a door to walk there, click again to open it, and scroll with the wheel.
+  Turn it off to select text in your terminal normally.
+
+The visit notes line up just after the longest door name, not at the far edge of a wide
+terminal, so your eye doesn't have to cross the screen to find them.
+
+**Reader mode** (`--reader`) is the Basement for screen readers. Nothing is drawn and nothing
+moves: you type `list`, `5`, `more` (or just Enter), `next`, `star`, `find goose`, `tag python`,
+`sort newest`, `play`, `where`, `help`. Each answer starts with the important words ("Room 8:
+Commit Haiku. By Wick..."). Box-drawing and block characters in the exhibits are tidied away,
+because a screen reader reads every `┃` out loud. Type `art` to keep them.
+
+**`--list` takes filters too:** `--list --tag python --sort newest --find goose --starred`.
+
+New rooms: ▶ **The Lost Property Crossword** (Dusty, Go, compiled in the Workshop; Enter to
+fill it in) and ▶ **The Lamp-Post Drum Machine** (Flutter, Lua, in the Arcade; it makes no
+sound, and calm mode plays it with no flashing).

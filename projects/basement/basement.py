@@ -35,6 +35,9 @@ import textwrap
 import time
 from dataclasses import dataclass, field
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import frontdesk as fd  # noqa: E402  (the ledger, the tags, the finder)
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 WORK = os.path.join(HERE, "work")          # git-ignored: projects/*/work/
@@ -62,6 +65,8 @@ class Room:
     wing: str = ""
     live: tuple = ()          # the command played live, in your own terminal (keys, colour, motion)
     live_only: bool = False   # a room that only makes sense played live (games, TUIs)
+    calm: tuple = ()          # a still version of the live command, for calm mode
+    tags: tuple = ()          # extra catalogue tags (most are worked out by frontdesk.room_tags)
 
 
 # --------------------------------------------------------------------------
@@ -273,6 +278,18 @@ ROOMS = (
          built="snow-machine/target/release/snow-machine",
          sources=("projects/snow-machine/Cargo.toml", "projects/snow-machine/src"),
          wing=W_WORKSHOP),
+    Room("crossword", "The Lost Property Crossword", "Dusty", "Gallery CXLIII",
+         "A fresh cryptic-ish crossword every day, built from the museum's in-jokes "
+         "(Baron glared, confused, and honked: 6). Read the clues here, then press Enter "
+         "to fill it in live: arrows move, Space turns, ? asks Mrs Quireworth, q leaves.",
+         ("{work}/lost-property-crossword/lpc", "--print"),
+         shown="cd projects/lost-property-crossword && go run . --print",
+         needs=("go",),
+         build=(("go", "-C", "projects/lost-property-crossword", "build", "-o",
+                 "{work}/lost-property-crossword/lpc", "."),),
+         built="lost-property-crossword/lpc", sources=("projects/lost-property-crossword",),
+         timeout=10.0, wing=W_WORKSHOP,
+         live=("{work}/lost-property-crossword/lpc", "--play")),
 )
 
 RADIO_SCRIPT = "projects/radio-play/play.sh"
@@ -316,6 +333,14 @@ ARCADE = (
          "listen in. Mouse or keys; q to hang up.",
          ("python3", "projects/switchboard/switchboard.py"), needs=("python3",), wing=W_ARCADE,
          live=("python3", "projects/switchboard/switchboard.py"), live_only=True),
+    Room("drum-machine", "The Lamp-Post Drum Machine", "Flutter", "Gallery CXLIV",
+         "A 16-step sequencer that makes no sound at all: moths BONK lamps, Bloop CHOMPs, "
+         "Gerald HONKs. Read tonight's pattern, then press Enter to play it live (arrows, "
+         "space toggles, 1-7 presets, q to stop). Calm mode plays it with no flashing.",
+         ("lua5.4", "projects/drum-machine/drum.lua", "--print", "moth-disco"),
+         needs=("lua5.4", "bash"), wing=W_ARCADE,
+         live=("lua5.4", "projects/drum-machine/drum.lua", "--play"),
+         calm=("lua5.4", "projects/drum-machine/drum.lua", "--play", "--calm")),
 )
 
 
@@ -471,13 +496,20 @@ def live_env():
     return env
 
 
-def run_live(room, repo=REPO, work=WORK):
-    """Play a room live: the exhibit gets the real terminal. Returns its exit code."""
+def run_live(room, repo=REPO, work=WORK, calm=False):
+    """Play a room live: the exhibit gets the real terminal. Returns its exit code.
+
+    With calm=True a room that has a still version (room.calm) plays that instead."""
     if not room.live or availability(room, repo) != "ready":
         return None
     os.makedirs(work, exist_ok=True)
     _copy_in(room, work, repo)
-    argv = [fill(a, work) for a in room.live]
+    if room.build:
+        err = _build(room, work, repo)
+        if err:
+            print(f"The workshop dropped a spanner:\n{err}", file=sys.stderr)
+            return None
+    argv = [fill(a, work) for a in (room.calm if calm and room.calm else room.live)]
     old = signal.signal(signal.SIGINT, signal.SIG_IGN)   # Ctrl-C is for the exhibit, not us
     try:
         return subprocess.call(argv, cwd=repo, env=live_env(),
@@ -544,16 +576,21 @@ def run_room(room, repo=REPO, work=WORK):
 # Plain text: --list, --run, --tour
 # --------------------------------------------------------------------------
 
-def plaque_lines(room, width=72):
+def plaque_lines(room, width=72, extra=(), ascii_only=False):
     inner = max(20, width - 4)
+    dot, live = ("-", ">") if ascii_only else ("·", "▶")
     out = ["+" + "-" * (inner + 2) + "+"]
-    body = [room.title.upper(), f"by {room.maker} · upstairs: {room.gallery}", ""]
+    body = [room.title.upper(), f"by {room.maker} {dot} upstairs: {room.gallery}", ""]
     body += textwrap.wrap(room.blurb, inner) + [""]
     body += textwrap.wrap("$ " + command_text(room), inner, subsequent_indent="    ",
                           break_on_hyphens=False)
     if room.live and not room.live_only and room.live != room.argv:
-        body += textwrap.wrap("▶ live: " + " ".join(room.live), inner, subsequent_indent="    ",
-                              break_on_hyphens=False)
+        body += textwrap.wrap(f"{live} live: " + " ".join(room.live), inner,
+                              subsequent_indent="    ", break_on_hyphens=False)
+    body += textwrap.wrap("tags: " + ", ".join(sorted(fd.room_tags(room))), inner,
+                          subsequent_indent="      ")
+    for line in extra:
+        body += textwrap.wrap(line, inner)
     out += [f"| {line:<{inner}} |" for line in body]
     out.append("+" + "-" * (inner + 2) + "+")
     return out
@@ -563,15 +600,29 @@ STATUS_WORDS = {"ready": "open", "cloud": "compiled in the cloud",
                 "missing": "lights off", "rehearsing": "rehearsing"}
 
 
-def list_text(rooms=None):
+def list_text(rooms=None, ledger=None, query="", tags=(), sort="wing", ascii_only=False):
     rooms = rooms if rooms is not None else all_rooms()
-    out, wing = ["THE UNDERGROUND MUSEUM · room directory"], None
-    for i, r in enumerate(rooms, 1):
-        if r.wing != wing:
-            wing = r.wing
-            out += ["", wing]
-        out.append(f"  {i:>2}  {r.key:<15} {r.title:<36} [{STATUS_WORDS[availability(r)]}]"
-                   + ("  ▶ live" if r.live else ""))
+    ledger = ledger if ledger is not None else fd.Ledger()
+    star, live = ("*", ">") if ascii_only else ("★", "▶")
+    order = fd.arrange(rooms, ledger, query, tags, sort)
+    out = ["THE UNDERGROUND MUSEUM - room directory",
+           fd.describe(len(order), len(rooms), query, tags, sort)]
+    group = None
+    for i in order:
+        r = rooms[i]
+        g = fd.group_of(r, sort)
+        if g and g != group:
+            group = g
+            out += ["", g]
+        elif not g and group is None:
+            group = ""
+            out.append("")
+        n = ledger.visits(r.key)
+        seen = f"  visited {n}x" if n else ""
+        out.append(f" {star if ledger.starred(r.key) else ' '}{i + 1:>2}  {r.key:<15} {r.title:<36} "
+                   f"[{STATUS_WORDS[availability(r)]}]" + (f"  {live} live" if r.live else "") + seen)
+    if not order:
+        out += ["", "  (no rooms match: try fewer tags, or other words)"]
     out += ["", "python3 projects/basement/basement.py --run <room>   (name or number)"]
     return "\n".join(out)
 
@@ -602,12 +653,20 @@ def cmd_tour(rooms=None):
 
 MOTH = "}{"
 
+GLYPHS = {
+    "fancy": dict(star="★", live="▶", door="▯", cloud="☁", missing="·", rehearsing="♪",
+                  wall="║", bar="══", moves="~", times="×", arrows="↑↓", lr="←→", dot="·"),
+    "ascii": dict(star="*", live=">", door="-", cloud="c", missing=".", rehearsing="r",
+                  wall="|", bar="==", moves="~", times="x", arrows="up/down", lr="left/right",
+                  dot="-"),
+}
+
 
 @dataclass
 class UI:
     rooms: tuple
-    mode: str = "corridor"     # corridor | room | quit
-    sel: int = 0
+    mode: str = "corridor"     # corridor | room | search | tags | options | help | confirm | quit
+    sel: int = 0               # index into rooms (not into what's shown)
     top: int = 0               # corridor scroll
     scroll: int = 0            # room output scroll
     pan: int = 0               # room horizontal pan
@@ -615,6 +674,70 @@ class UI:
     pending: bool = False      # the current room still needs running
     go_live: bool = False      # play the current room live, in the real terminal
     hint: str = ""             # a one-off note in the corridor footer
+    ledger: fd.Ledger = field(default_factory=fd.Ledger)
+    query: str = ""            # the finder's words
+    tags: set = field(default_factory=set)
+    back: str = "corridor"     # where an overlay returns to
+    saved_query: str = ""      # the query before / was pressed (Esc puts it back)
+    osel: int = 0              # the cursor inside an overlay
+    view_total: int = 0        # lines in the room pane as last drawn (wrap makes more)
+    row_map: dict = field(default_factory=dict)   # screen row -> room index (for the mouse)
+    avail: dict = field(default_factory=dict)     # room key -> availability, asked once
+    restyle: bool = False      # the theme changed; main() rebuilds the colours
+
+    @property
+    def settings(self):
+        return self.ledger.settings
+
+    @property
+    def g(self):
+        return GLYPHS.get(self.settings.get("glyphs"), GLYPHS["fancy"])
+
+    @property
+    def sort(self):
+        return self.settings.get("sort", "wing")
+
+
+def state_of(ui, room):
+    if room.key not in ui.avail:
+        ui.avail[room.key] = availability(room)
+    return ui.avail[room.key]
+
+
+def shown(ui):
+    """Indices of the rooms in the corridor right now (filtered, sorted)."""
+    return fd.arrange(ui.rooms, ui.ledger, ui.query, ui.tags, ui.sort)
+
+
+def filtering(ui):
+    return bool(ui.query or ui.tags)
+
+
+def _snap(ui, vis=None):
+    vis = shown(ui) if vis is None else vis
+    if vis and ui.sel not in vis:
+        ui.sel = vis[0]
+
+
+def clear_filters(ui):
+    ui.query, ui.tags = "", set()
+    _snap(ui)
+
+
+def corridor_rows(rooms, order=None, sort="wing", roomy=False):
+    """The corridor as rows: ('wing', text, None), ('door', text, index) or ('gap', '', None)."""
+    order = range(len(rooms)) if order is None else order
+    rows, group = [], None
+    for i in order:
+        r = rooms[i]
+        g = fd.group_of(r, sort)
+        if g and g != group:
+            group = g
+            rows.append(("wing", g, None))
+        rows.append(("door", r.title, i))
+        if roomy:
+            rows.append(("gap", "", None))
+    return rows
 
 
 KEY_UP = {curses.KEY_UP, ord("k")}
@@ -623,52 +746,209 @@ KEY_LEFT = {curses.KEY_LEFT, ord("h")}
 KEY_RIGHT = {curses.KEY_RIGHT, ord("l")}
 KEY_ENTER = {curses.KEY_ENTER, 10, 13}
 KEY_LEAVE = {ord("q"), 27, curses.KEY_BACKSPACE, 127, 8}
+KEY_BACKSPACES = {curses.KEY_BACKSPACE, 127, 8}
 KEY_CTRL_C = 3      # in raw mode Ctrl-C arrives as a key: down here it only ever means "back one step"
 CTRL_C_HINT = "Ctrl-C won't throw you out down here. Press q to climb back upstairs."
+KEY_STAR = {ord("f"), ord("*")}
+
+HELP = [
+    ("THE BASEMENT - what the keys do", "title"),
+    ("", ""),
+    ("In the corridor", "wing"),
+    ("  up/down, j k, PgUp PgDn, g G   walk (Home and End work too)", ""),
+    ("  Enter or right, l              open the door", ""),
+    ("  /                              find: type words, Enter keeps them, Esc undoes", ""),
+    ("  t                              tags: pick some, every one you pick must apply", ""),
+    ("  s  S                           change the order (wing, newest, A-Z, most visited...)", ""),
+    ("  f or *                         star the room (or take the star off)", ""),
+    ("  F  u  L                        only starred, only new to you, only live rooms", ""),
+    ("  x                              clear the finder and the tags", ""),
+    ("  R                              surprise me (picks a room you haven't seen, if any)", ""),
+    ("  o                              options: theme, ASCII, spacing, wrap, calm, mouse", ""),
+    ("  q                              climb back upstairs (Esc clears filters first)", ""),
+    ("", ""),
+    ("In a room", "wing"),
+    ("  up/down, j k, PgUp PgDn, g G   scroll the exhibit", ""),
+    ("  left/right, h l                pan sideways (or turn wrap on in the options)", ""),
+    ("  Enter                          play it live, if its door says so", ""),
+    ("  r                              run it again", ""),
+    ("  n p                            next or previous room (in the corridor's order)", ""),
+    ("  f or *                         star it", ""),
+    ("  q, Esc, Backspace              back to the corridor", ""),
+    ("", ""),
+    ("Everywhere", "wing"),
+    ("  ?   this card    Ctrl-C   back one step (never out of the building)", ""),
+    ("  The mouse can click doors and scroll, unless it's turned off in the options.", ""),
+    ("  The Basement remembers visits, stars and options in work/ledger.json (only here).", ""),
+    ("  Screen reader? python3 projects/basement/basement.py --reader is all plain lines.", ""),
+    ("", ""),
+    ("Press any key to put this card away.", "dim"),
+]
 
 
-def corridor_rows(rooms):
-    """The corridor as rows: ('wing', text, None) or ('door', text, index)."""
-    rows, wing = [], None
-    for i, r in enumerate(rooms):
-        if r.wing != wing:
-            wing = r.wing
-            rows.append(("wing", wing, None))
-        rows.append(("door", r.title, i))
+def _open_room(ui, idx):
+    ui.sel = idx
+    ui.mode, ui.scroll, ui.pan = "room", 0, 0
+    ui.pending = ui.rooms[idx].key not in ui.results
+    ui.ledger.record(ui.rooms[idx].key)
+
+
+def _step(ui, delta, wrap=True):
+    vis = shown(ui)
+    if not vis:
+        return
+    pos = vis.index(ui.sel) if ui.sel in vis else 0
+    pos = (pos + delta) % len(vis) if wrap else max(0, min(len(vis) - 1, pos + delta))
+    ui.sel = vis[pos]
+
+
+def _toggle_tag(ui, tag):
+    ui.tags.symmetric_difference_update({tag})
+    _snap(ui)
+
+
+def tag_rows(ui):
+    """The tag picker: ('head', family) and ('tag', name) rows."""
+    rows = []
+    for family, tags in fd.tag_families(ui.rooms):
+        rows.append(("head", family))
+        rows += [("tag", t) for t in tags]
     return rows
+
+
+OPTION_NAMES = tuple(k for k in fd.SETTINGS if k != "sort")
+
+
+def surprise(ui, rng=None):
+    import random
+    rng = rng or random
+    vis = shown(ui) or list(range(len(ui.rooms)))
+    fresh = [i for i in vis if not ui.ledger.visits(ui.rooms[i].key)]
+    return rng.choice(fresh or vis)
 
 
 def handle_key(ui, key, page=10):
     """Change the UI for one keypress. Returns the UI (mutated)."""
     n = len(ui.rooms)
+    if ui.mode == "help":
+        ui.mode = ui.back
+        return ui
+    if ui.mode == "search":
+        if key in KEY_ENTER:
+            ui.mode = "corridor"
+        elif key in (27, KEY_CTRL_C):
+            ui.query, ui.mode = ui.saved_query, "corridor"
+        elif key in KEY_BACKSPACES:
+            ui.query = ui.query[:-1]
+        elif key == 21:                     # Ctrl-U: wipe the line
+            ui.query = ""
+        elif isinstance(key, int) and 32 <= key < 127:
+            ui.query += chr(key)
+        _snap(ui)
+        return ui
+    if ui.mode == "tags":
+        rows = tag_rows(ui)
+        picks = [i for i, r in enumerate(rows) if r[0] == "tag"]
+        ui.osel = max(0, min(ui.osel, len(picks) - 1))
+        if key in KEY_UP:
+            ui.osel = (ui.osel - 1) % len(picks)
+        elif key in KEY_DOWN:
+            ui.osel = (ui.osel + 1) % len(picks)
+        elif key in KEY_ENTER or key == ord(" "):
+            _toggle_tag(ui, rows[picks[ui.osel]][1])
+        elif key in (ord("x"), ord("c")):
+            ui.tags = set()
+        elif key in KEY_LEAVE or key in (ord("t"), KEY_CTRL_C):
+            ui.mode = "corridor"
+            _snap(ui)
+        return ui
+    if ui.mode == "options":
+        ui.osel = max(0, min(ui.osel, len(OPTION_NAMES) - 1))
+        if key in KEY_UP:
+            ui.osel = (ui.osel - 1) % len(OPTION_NAMES)
+        elif key in KEY_DOWN:
+            ui.osel = (ui.osel + 1) % len(OPTION_NAMES)
+        elif key in KEY_ENTER or key in KEY_RIGHT or key == ord(" ") or key in KEY_LEFT:
+            name = OPTION_NAMES[ui.osel]
+            fd.cycle_setting(ui.settings, name, -1 if key in KEY_LEFT else 1)
+            ui.ledger.save()
+            ui.restyle = ui.restyle or name in ("theme", "mouse")
+            ui.top = 0
+        elif key in KEY_LEAVE or key in (ord("o"), KEY_CTRL_C):
+            ui.mode = ui.back
+        return ui
+    if ui.mode == "confirm":
+        if key in (ord("y"), ord("Y")):
+            ui.go_live = True
+        ui.mode = "room"
+        return ui
     if key == KEY_CTRL_C:
         if ui.mode == "room":
             ui.mode = "corridor"
+        elif filtering(ui):
+            clear_filters(ui)
+            ui.hint = "Filters cleared. (Ctrl-C only ever goes back one step down here.)"
         else:
             ui.hint = CTRL_C_HINT
         return ui
     ui.hint = ""
+    if key == ord("?"):
+        ui.back, ui.mode = ui.mode, "help"
+        return ui
+    if key == ord("o"):
+        ui.back, ui.mode, ui.osel = ui.mode, "options", 0
+        return ui
+    if key in KEY_STAR and (ui.mode == "room" or shown(ui)):
+        room = ui.rooms[ui.sel]
+        on = ui.ledger.toggle_star(room.key)
+        ui.hint = f"{ui.g['star']} {room.title} starred." if on else f"Star taken off {room.title}."
+        return ui
     if ui.mode == "corridor":
+        vis = shown(ui)
+        _snap(ui, vis)
         if key in KEY_UP:
-            ui.sel = (ui.sel - 1) % n
+            _step(ui, -1)
         elif key in KEY_DOWN:
-            ui.sel = (ui.sel + 1) % n
+            _step(ui, +1)
         elif key == curses.KEY_PPAGE:
-            ui.sel = max(0, ui.sel - page)
+            _step(ui, -page, wrap=False)
         elif key == curses.KEY_NPAGE:
-            ui.sel = min(n - 1, ui.sel + page)
-        elif key in (curses.KEY_HOME, ord("g")):
-            ui.sel = 0
-        elif key in (curses.KEY_END, ord("G")):
-            ui.sel = n - 1
-        elif key in KEY_ENTER or key in KEY_RIGHT:
-            ui.mode, ui.scroll, ui.pan = "room", 0, 0
-            ui.pending = ui.rooms[ui.sel].key not in ui.results
+            _step(ui, +page, wrap=False)
+        elif key in (curses.KEY_HOME, ord("g")) and vis:
+            ui.sel = vis[0]
+        elif key in (curses.KEY_END, ord("G")) and vis:
+            ui.sel = vis[-1]
+        elif (key in KEY_ENTER or key in KEY_RIGHT) and vis:
+            _open_room(ui, ui.sel)
+        elif key == ord("/"):
+            ui.saved_query, ui.mode = ui.query, "search"
+        elif key == ord("t"):
+            ui.mode, ui.osel = "tags", 0
+        elif key in (ord("s"), ord("S")):
+            i = fd.SORTS.index(ui.sort) if ui.sort in fd.SORTS else 0
+            ui.settings["sort"] = fd.SORTS[(i + (1 if key == ord("s") else -1)) % len(fd.SORTS)]
+            ui.ledger.save()
+            ui.top = 0
+            ui.hint = "Order: " + fd.SORT_WORDS[ui.sort] + "."
+        elif key == ord("F"):
+            _toggle_tag(ui, "starred")
+        elif key == ord("u"):
+            _toggle_tag(ui, "new to you")
+        elif key == ord("L"):
+            _toggle_tag(ui, "live")
+        elif key == ord("x"):
+            clear_filters(ui)
+        elif key == ord("R"):
+            _open_room(ui, surprise(ui))
+        elif key == 27 and filtering(ui):
+            clear_filters(ui)
+            ui.hint = "Filters cleared. Esc again (or q) to climb upstairs."
         elif key in (ord("q"), 27):
             ui.mode = "quit"
     elif ui.mode == "room":
-        res = ui.results.get(ui.rooms[ui.sel].key)
-        total = len(res.lines) if res else 0
+        room = ui.rooms[ui.sel]
+        res = ui.results.get(room.key)
+        total = max(ui.view_total, len(res.lines) if res else 0)
         if key in KEY_UP:
             ui.scroll = max(0, ui.scroll - 1)
         elif key in KEY_DOWN:
@@ -685,77 +965,287 @@ def handle_key(ui, key, page=10):
             ui.pan = max(0, ui.pan - 8)
         elif key in KEY_RIGHT:
             ui.pan += 8
-        elif key in KEY_ENTER and ui.rooms[ui.sel].live:
-            ui.go_live = True
+        elif key in KEY_ENTER and room.live:
+            calm = ui.settings.get("calm") == "on"
+            if calm and "moves" in fd.room_tags(room) and not room.calm:
+                ui.mode = "confirm"
+            else:
+                ui.go_live = True
         elif key == ord("r"):
-            ui.results.pop(ui.rooms[ui.sel].key, None)
+            ui.results.pop(room.key, None)
             ui.pending, ui.scroll = True, 0
         elif key in (ord("n"), ord("p")):
-            ui.sel = (ui.sel + (1 if key == ord("n") else -1)) % n
-            ui.scroll, ui.pan = 0, 0
-            ui.pending = ui.rooms[ui.sel].key not in ui.results
+            _step(ui, 1 if key == ord("n") else -1)
+            _open_room(ui, ui.sel)
         elif key in KEY_LEAVE:
             ui.mode = "corridor"
     return ui
 
 
+def handle_mouse(ui, y, bstate):
+    """A click or a wheel turn at screen row y."""
+    up = getattr(curses, "BUTTON4_PRESSED", 0)
+    down = getattr(curses, "BUTTON5_PRESSED", 0)
+    click = (getattr(curses, "BUTTON1_CLICKED", 0) | getattr(curses, "BUTTON1_PRESSED", 0)
+             | getattr(curses, "BUTTON1_RELEASED", 0))
+    if ui.mode == "help":
+        ui.mode = ui.back
+    elif ui.mode == "corridor":
+        if bstate & up:
+            _step(ui, -1)
+        elif bstate & down:
+            _step(ui, +1)
+        elif bstate & click and y in ui.row_map:
+            idx = ui.row_map[y]
+            if idx == ui.sel:
+                _open_room(ui, idx)
+            else:
+                ui.sel = idx
+    elif ui.mode == "room":
+        if bstate & up:
+            ui.scroll = max(0, ui.scroll - 3)
+        elif bstate & down:
+            ui.scroll = min(max(0, ui.view_total - 1), ui.scroll + 3)
+    return ui
+
+
+def door_text(ui, idx, here):
+    g, room = ui.g, ui.rooms[idx]
+    state = state_of(ui, room)
+    mark = {"ready": g["live"] if room.live else g["door"], "cloud": g["cloud"],
+            "missing": g["missing"], "rehearsing": g["rehearsing"]}[state]
+    star = g["star"] if ui.ledger.starred(room.key) else " "
+    moves = g["moves"] if ui.settings.get("calm") == "on" and "moves" in fd.room_tags(room) else " "
+    who = MOTH if here else "  "
+    note = "" if state == "ready" else f"  ({STATUS_WORDS[state]})"
+    extra = []
+    if ui.sort in ("newest", "oldest") and fd.gallery_number(room):
+        extra.append(room.gallery)
+    elif ui.sort not in ("wing", "maker"):
+        extra.append(fd.maker_name(room))
+    n = ui.ledger.visits(room.key)
+    extra.append(f"visited {n}{g['times']}, {fd.ago(ui.ledger.last(room.key))}" if n else "new")
+    return f"   {g['wall']} {who} {star}{mark}{moves} {room.title}{note}", "  " + f" {g['dot']} ".join(extra)
+
+
 def corridor_view(ui, height, width):
-    """Lines for the corridor screen: list of (text, style). Adjusts ui.top."""
-    rows = corridor_rows(ui.rooms)
-    sel_row = next(i for i, r in enumerate(rows) if r[2] == ui.sel)
+    """Lines for the corridor screen: list of (text, style). Adjusts ui.top and ui.row_map."""
+    g = ui.g
+    vis = shown(ui)
+    _snap(ui, vis)
+    roomy = ui.settings.get("spacing") == "roomy"
+    rows = corridor_rows(ui.rooms, vis, ui.sort, roomy)
     head = [("  THE UNDERGROUND MUSEUM", "title"),
-            ("  the Basement · mind the steps · every terminal exhibit, run for you", "dim"),
+            (f"  the Basement {g['dot']} mind the steps {g['dot']} every terminal exhibit, run for you",
+             "dim"),
             ("", "")]
-    foot = [(f"  {ui.hint}" if ui.hint else "", "sel" if ui.hint else ""),
-            ("  ↑↓/jk walk   Enter/→ open the door   q go back upstairs", "dim")]
+    if ui.mode == "search":
+        finder = (f"  find: {ui.query}_   (Enter keeps it, Esc undoes, Ctrl-U wipes)", "sel")
+    else:
+        finder = ("  " + fd.describe(len(vis), len(ui.rooms), ui.query, ui.tags, ui.sort), "dim")
+    hint = (f"  {ui.hint}" if ui.hint else "", "sel" if ui.hint else "")
+    keys = ("  ? help   / find   t tags   s order   f star   o options   Enter open   q upstairs",
+            "dim")
+    foot = [finder, hint, keys]
     room_h = max(1, height - len(head) - len(foot))
+    ui.row_map = {}
+    if not vis:
+        body = [("", ""), ("   No rooms match. The moth circles an empty corridor:", "door"),
+                (f"   {MOTH}  press x to clear the finder and the tags, or Esc.", "sel")]
+        body += [(f"   {g['wall']}", "dim")] * (room_h - len(body))
+        return [(t[:max(0, width - 1)], s) for t, s in (head + body + foot)[:max(height, 6)]]
+    sel_row = next(i for i, r in enumerate(rows) if r[2] == ui.sel)
     if sel_row < ui.top:
         ui.top = sel_row - (1 if sel_row and rows[sel_row - 1][0] == "wing" else 0)
     elif sel_row >= ui.top + room_h:
-        ui.top = sel_row - room_h + 1
-    ui.top = max(0, min(ui.top, max(0, len(rows) - room_h)))
+        ui.top = sel_row - room_h + 1 + (1 if roomy and room_h > 2 else 0)
+    ui.top = max(0, min(ui.top, max(0, len(rows) - room_h), sel_row))
     body = []
+    # The notes (visits, gallery, maker) line up in a column just after the longest door,
+    # not at the far right edge, so the eye doesn't have to travel across the screen.
+    col = max(len(door_text(ui, i, True)[0]) for i in vis) + 2
     for kind, text, idx in rows[ui.top:ui.top + room_h]:
         if kind == "wing":
-            body.append((f"  ══ {text} ", "wing"))
+            body.append((f"  {g['bar']} {text} ", "wing"))
+            continue
+        if kind == "gap":
+            body.append((f"   {g['wall']}", "dim"))
             continue
         here = idx == ui.sel
-        state = availability(ui.rooms[idx])
-        mark = {"ready": "▶" if ui.rooms[idx].live else "▯", "cloud": "☁", "missing": "·",
-                "rehearsing": "♪"}[state]
-        who = MOTH if here else "  "
-        style = "sel" if here else ("dim" if state != "ready" else "door")
-        note = "" if state == "ready" else f"  ({STATUS_WORDS[state]})"
-        body.append((f"   ║ {who} {mark} {text}{note}", style))
-    body += [("   ║", "dim")] * (room_h - len(body))
+        left, right = door_text(ui, idx, here)
+        room_w = max(0, width - 1)
+        if max(col, len(left)) + len(right) <= room_w:
+            line = left.ljust(col) + right.strip()
+        else:
+            line = left
+        state = state_of(ui, ui.rooms[idx])
+        ui.row_map[len(head) + len(body)] = idx
+        body.append((line, "sel" if here else ("dim" if state != "ready" else "door")))
+    body += [(f"   {g['wall']}", "dim")] * (room_h - len(body))
     return [(t[:max(0, width - 1)], s) for t, s in head + body + foot]
+
+
+def ledger_line(ui, room):
+    g, n = ui.g, ui.ledger.visits(room.key)
+    bits = [f"{g['star']} starred"] if ui.ledger.starred(room.key) else []
+    if n > 1:
+        bits.append(f"you've been in here {n} times (this is one of them)")
+    else:
+        bits.append("your first visit")
+    return f" {g['dot']} ".join(bits)
+
+
+def wrap_lines(lines, width):
+    out = []
+    for line in lines:
+        if len(line) <= width:
+            out.append(line)
+            continue
+        while line:
+            out.append(line[:width])
+            line = line[width:]
+            if line:
+                line = "  " + line
+    return out
 
 
 def room_view(ui, height, width):
     """Lines for inside a room: plaque on top, scrollable output below."""
     room = ui.rooms[ui.sel]
-    plaque = plaque_lines(room, min(width - 1, 90))
+    plaque = plaque_lines(room, min(width - 1, 90), extra=[ledger_line(ui, room)],
+                          ascii_only=ui.settings.get("glyphs") == "ascii")
     res = ui.results.get(room.key)
-    foot_text = (("  Enter ▶ play live  " if room.live else "  ")
-                 + "↑↓/jk scroll  ←→ pan  r run again  n/p next/previous room  q back to the corridor")
+    live = (f"  Enter {ui.g['live']} play live  " if room.live else "  ")
+    foot_text = live + ("? help  " + ("r again  " if not room.live_only else "")
+                        + "n/p next/previous  f star  q back to the corridor")
     pane_h = max(1, height - len(plaque) - 2)
     out = [(line[:max(0, width - 1)], "plaque") for line in plaque]
+    wrap = ui.settings.get("wrap") == "on"
     if res is None:
         lines = ["", "  The guide is switching on the lights..."]
         status = ""
     else:
-        lines = res.lines
+        lines = wrap_lines(res.lines, max(10, width - 1)) if wrap else res.lines
+        ui.view_total = len(lines)
+        side = "" if wrap else f" {ui.g['dot']} {ui.g['lr']} pan"
         status = (f"  lines {ui.scroll + 1}-{min(len(lines), ui.scroll + pane_h)} of "
-                  f"{len(lines)} · {res.status} · {res.seconds:.1f} s")
+                  f"{len(lines)} {ui.g['dot']} {res.status} {ui.g['dot']} {res.seconds:.1f} s{side}")
+    if ui.hint:
+        status = "  " + ui.hint
+    pan = 0 if wrap else ui.pan
     for line in lines[ui.scroll:ui.scroll + pane_h]:
-        out.append((line[ui.pan:ui.pan + width - 1], "out"))
+        out.append((line[pan:pan + width - 1], "out"))
     out += [("", "")] * (pane_h - min(pane_h, max(0, len(lines) - ui.scroll)))
-    out.append((status[:width - 1], "dim"))
-    out.append((foot_text[:width - 1], "dim"))
+    out.append((status[:width - 1], "sel" if ui.hint else "dim"))
+    if ui.mode == "confirm":
+        foot_text = (f"  {room.title} moves about (calm mode is on). Play it anyway? y / n")
+        out[-1] = (out[-1][0], "dim")
+        out.append((foot_text[:width - 1], "sel"))
+    else:
+        out.append((foot_text[:width - 1], "dim"))
     return out[:height]
 
 
+def help_view(ui, height, width):
+    lines = HELP[:max(1, height - 1)]
+    return [(t[:max(0, width - 1)], s) for t, s in lines]
+
+
+def tags_view(ui, height, width):
+    rows = tag_rows(ui)
+    picks = [i for i, r in enumerate(rows) if r[0] == "tag"]
+    ui.osel = max(0, min(ui.osel, len(picks) - 1))
+    cur = picks[ui.osel] if picks else -1
+    head = [("  THE TAG RACK", "title"),
+            ("  Pick as many as you like: a room must carry every tag you pick.", "dim"),
+            ("  The number is how many rooms you'd see with that tag added.", "dim"), ("", "")]
+    foot = [("", ""), ("  up/down walk   Space/Enter pick   x clear all   q/Esc/t done", "dim")]
+    body = []
+    for i, (kind, name) in enumerate(rows):
+        if kind == "head":
+            body.append((f"  {ui.g['bar']} {name}", "wing"))
+            continue
+        on = name in ui.tags
+        count = len(fd.arrange(ui.rooms, ui.ledger, ui.query, ui.tags | {name}))
+        box = "[x]" if on else "[ ]"
+        who = MOTH if i == cur else "  "
+        body.append((f"   {who} {box} {name} ({count})", "sel" if i == cur else
+                     ("door" if count else "dim")))
+    room_h = max(1, height - len(head) - len(foot))
+    top = max(0, min(cur - room_h // 2, len(body) - room_h))
+    body = body[top:top + room_h]
+    return [(t[:max(0, width - 1)], s) for t, s in head + body + foot][:max(height, 1)]
+
+
+def options_view(ui, height, width):
+    head = [("  THE OPTIONS CUPBOARD", "title"),
+            ("  Kept in the ledger, so the Basement remembers them next time.", "dim"), ("", "")]
+    body = []
+    for i, name in enumerate(OPTION_NAMES):
+        choices = fd.SETTINGS[name][0]
+        value = ui.settings.get(name)
+        here = i == ui.osel
+        shown_choices = "  ".join(f"[{c}]" if c == value else f" {c} " for c in choices)
+        body.append((f"   {MOTH if here else '  '} {name:<8} {shown_choices}", "sel" if here else "door"))
+    desc = textwrap.wrap(fd.SETTINGS[OPTION_NAMES[ui.osel]][2], max(20, min(width - 6, 76)))
+    body += [("", "")] + [(f"     {d}", "out") for d in desc]
+    foot = [("", ""), ("  up/down walk   Enter/Space/right next choice   left previous   q/Esc/o done",
+                       "dim")]
+    return [(t[:max(0, width - 1)], s) for t, s in head + body + foot][:max(height, 1)]
+
+
+def screen(ui, height, width):
+    if ui.mode == "help":
+        return help_view(ui, height, width)
+    if ui.mode == "tags":
+        return tags_view(ui, height, width)
+    if ui.mode == "options":
+        return options_view(ui, height, width)
+    if ui.mode in ("room", "confirm"):
+        return room_view(ui, height, width)
+    return corridor_view(ui, height, width)
+
+
 STYLES = ("title", "dim", "wing", "sel", "door", "plaque", "out")
+
+
+def theme_attrs(theme, has_colors=True):
+    """The curses attributes for each style, in each theme."""
+    attrs = {s: 0 for s in STYLES}
+    if has_colors and theme != "monochrome":
+        curses.start_color()
+        bg = -1
+        if theme == "high contrast":
+            bg = curses.COLOR_BLACK
+        else:
+            try:
+                curses.use_default_colors()
+            except curses.error:
+                bg = curses.COLOR_BLACK
+        if theme == "high contrast":
+            pairs = {"title": (curses.COLOR_YELLOW, bg), "wing": (curses.COLOR_CYAN, bg),
+                     "sel": (curses.COLOR_BLACK, curses.COLOR_YELLOW),
+                     "plaque": (curses.COLOR_YELLOW, bg), "door": (curses.COLOR_WHITE, bg),
+                     "out": (curses.COLOR_WHITE, bg), "dim": (curses.COLOR_WHITE, bg)}
+        else:
+            pairs = {"title": (curses.COLOR_YELLOW, bg), "wing": (curses.COLOR_CYAN, bg),
+                     "sel": (curses.COLOR_YELLOW, bg), "plaque": (curses.COLOR_YELLOW, bg),
+                     "door": (curses.COLOR_WHITE, bg), "out": (curses.COLOR_WHITE, bg),
+                     "dim": (curses.COLOR_WHITE, bg)}
+        for n, (style, (fg, b)) in enumerate(pairs.items(), 1):
+            curses.init_pair(n, fg, b)
+            attrs[style] = curses.color_pair(n)
+    attrs["title"] |= curses.A_BOLD
+    attrs["wing"] |= curses.A_BOLD
+    if theme == "high contrast":
+        attrs["sel"] |= curses.A_BOLD
+        for s in ("door", "out", "plaque"):
+            attrs[s] |= curses.A_BOLD
+    else:
+        attrs["sel"] |= curses.A_BOLD | curses.A_REVERSE
+        if theme != "monochrome":
+            attrs["dim"] |= curses.A_DIM
+    return attrs
 
 
 def _draw(stdscr, lines, attrs):
@@ -769,40 +1259,42 @@ def _draw(stdscr, lines, attrs):
     stdscr.refresh()
 
 
-def main(stdscr):
+def _mouse(on):
+    try:
+        curses.mousemask(curses.ALL_MOUSE_EVENTS | curses.REPORT_MOUSE_POSITION if on else 0)
+        curses.mouseinterval(0)
+    except curses.error:
+        pass
+
+
+def main(stdscr, ledger=None):
     curses.raw()          # Ctrl-C becomes a key (see KEY_CTRL_C), not a trapdoor to upstairs
     curses.curs_set(0)
-    attrs = {s: 0 for s in STYLES}
-    if curses.has_colors():
-        curses.start_color()
-        try:
-            curses.use_default_colors()
-            bg = -1
-        except curses.error:
-            bg = curses.COLOR_BLACK
-        pairs = {"title": curses.COLOR_YELLOW, "wing": curses.COLOR_CYAN,
-                 "sel": curses.COLOR_YELLOW, "plaque": curses.COLOR_YELLOW,
-                 "door": curses.COLOR_WHITE, "out": curses.COLOR_WHITE,
-                 "dim": curses.COLOR_WHITE}
-        for n, (style, fg) in enumerate(pairs.items(), 1):
-            curses.init_pair(n, fg, bg)
-            attrs[style] = curses.color_pair(n)
-    attrs["title"] |= curses.A_BOLD
-    attrs["sel"] |= curses.A_BOLD | curses.A_REVERSE
-    attrs["dim"] |= curses.A_DIM
-    attrs["wing"] |= curses.A_BOLD
-    ui = UI(all_rooms())
+    stdscr.keypad(True)
+    ui = UI(all_rooms(), ledger=ledger if ledger is not None else fd.load_ledger())
+    keys = [r.key for r in ui.rooms]
+    if ui.ledger.last_room in keys:              # the moth waits where you last stood
+        ui.sel = keys.index(ui.ledger.last_room)
+    attrs = theme_attrs(ui.settings.get("theme"), curses.has_colors())
+    _mouse(ui.settings.get("mouse") == "on")
     while ui.mode != "quit":
+        if ui.restyle:
+            ui.restyle = False
+            attrs = theme_attrs(ui.settings.get("theme"), curses.has_colors())
+            _mouse(ui.settings.get("mouse") == "on")
         if ui.go_live:
             ui.go_live = False
             room = ui.rooms[ui.sel]
+            calm = ui.settings.get("calm") == "on"
             curses.def_prog_mode()
             curses.endwin()
             # A clean stage: wipe the screen (and its scrollback) so the last exhibit's
             # leftovers aren't standing about when this one starts.
             sys.stdout.write(CLEAR_SCREEN)
-            print(f"  ▶ {room.title}, live. (When it ends, you're back at the door.)\n", flush=True)
-            rc = run_live(room)
+            print(f"  {ui.g['live']} {room.title}, live. (When it ends, you're back at the door.)\n",
+                  flush=True)
+            ui.ledger.record(room.key, live=True)
+            rc = run_live(room, calm=calm)
             try:
                 input(f"\n  [{live_ending(room, rc)} Press Enter to return to the Basement.] ")
             except (EOFError, KeyboardInterrupt):
@@ -814,45 +1306,108 @@ def main(stdscr):
             curses.curs_set(0)
             continue
         h, w = stdscr.getmaxyx()
-        if ui.mode == "room":
-            _draw(stdscr, room_view(ui, h, w), attrs)
-            if ui.pending:
-                ui.results[ui.rooms[ui.sel].key] = run_room(ui.rooms[ui.sel])
-                ui.pending = False
+        _draw(stdscr, screen(ui, h, w), attrs)
+        if ui.mode == "room" and ui.pending:
+            ui.results[ui.rooms[ui.sel].key] = run_room(ui.rooms[ui.sel])
+            ui.pending = False
+            continue
+        key = stdscr.getch()
+        if key == curses.KEY_MOUSE:
+            try:
+                _, _, my, _, bstate = curses.getmouse()
+            except curses.error:
                 continue
-        else:
-            _draw(stdscr, corridor_view(ui, h, w), attrs)
-        handle_key(ui, stdscr.getch(), page=max(1, h - 14))
+            handle_mouse(ui, my, bstate)
+            continue
+        handle_key(ui, key, page=max(1, h - 14))
 
 
 def run_curses():
     locale.setlocale(locale.LC_ALL, "")
     os.environ.setdefault("ESCDELAY", "25")
-    curses.wrapper(main)
+    ledger = fd.load_ledger()
+    if "utf" not in (locale.getpreferredencoding(False) or "").lower() \
+            and ledger.settings.get("glyphs") == "fancy" and not os.path.exists(ledger.path):
+        ledger.settings["glyphs"] = "ascii"        # a terminal that can't draw ★ gets *
+    curses.wrapper(main, ledger)
     print("You climb back upstairs. The basement light clicks off behind you.")
     return 0
 
 
-USAGE = """usage: basement.py [--list | --run ROOM | --play ROOM | --tour]
-  (no arguments)  walk the corridor in curses
-  --list          the room directory
+USAGE = """usage: basement.py [--list [filters] | --run ROOM | --play ROOM | --tour | --reader]
+  (no arguments)  walk the corridor in curses (? inside shows every key)
+  --list          the room directory; add --find WORDS, --tag TAG (repeatable),
+                  --sort ORDER, --starred to narrow and order it
   --run ROOM      run one room (by name or number) and print it
   --play ROOM     play one room live, in your own terminal (games, animations)
-  --tour          run every room in turn, plain text"""
+  --tour          run every room in turn, plain text
+  --reader        the Basement in plain lines, one command at a time: made for
+                  screen readers (and anyone who'd rather type than steer)
+  --ascii         use plain keyboard characters only (also an option inside)
+  --forget        wipe the visitor's ledger (visits, stars, options)
+orders: """ + ", ".join(fd.SORTS)
+
+
+def _list_args(argv):
+    """--find, --tag, --sort, --starred after --list. Returns (query, tags, sort) or raises."""
+    query, tags, sort, i = "", set(), "wing", 0
+    while i < len(argv):
+        a = argv[i]
+        if a == "--starred":
+            tags.add("starred")
+            i += 1
+            continue
+        if a in ("--find", "--tag", "--sort") and i + 1 < len(argv):
+            v = argv[i + 1]
+            if a == "--find":
+                query = (query + " " + v).strip()
+            elif a == "--tag":
+                tags.add(v.lower())
+            else:
+                if v.lower() not in fd.SORTS:
+                    raise ValueError(f"no such order {v!r}: try " + ", ".join(fd.SORTS))
+                sort = v.lower()
+            i += 2
+            continue
+        raise ValueError(f"I don't know {a!r}")
+    return query, tags, sort
 
 
 def cli(argv):
+    argv = list(argv)
+    ascii_only = "--ascii" in argv
+    argv = [a for a in argv if a != "--ascii"]
     if not argv:
         if not (sys.stdin.isatty() and sys.stdout.isatty()):
             print(list_text())
-            print("\n(no terminal here, so the corridor stays dark: try --run or --tour)")
+            print("\n(no terminal here, so the corridor stays dark: try --run, --tour or --reader)")
             return 0
+        if ascii_only:
+            led = fd.load_ledger()
+            led.settings["glyphs"] = "ascii"
+            led.save()
         return run_curses()
     if argv[0] in ("-h", "--help"):
         print(USAGE)
         return 0
+    if argv[0] == "--forget":
+        try:
+            os.remove(fd.LEDGER_PATH)
+        except OSError:
+            pass
+        print("The ledger is blank again. Every room is new to you.")
+        return 0
+    if argv[0] == "--reader":
+        import reader
+        return reader.run(ascii_only=ascii_only)
     if argv[0] == "--list":
-        print(list_text())
+        try:
+            query, tags, sort = _list_args(argv[1:])
+        except ValueError as e:
+            print(f"--list: {e}", file=sys.stderr)
+            return 2
+        print(list_text(ledger=fd.load_ledger(), query=query, tags=tags, sort=sort,
+                        ascii_only=ascii_only))
         return 0
     if argv[0] == "--tour":
         return cmd_tour()

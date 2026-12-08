@@ -163,7 +163,7 @@
 </head>
 <body data-weather="stormy">
 <!-- weather:start -->
-<div class="weather" role="status">⛈️ Today's weather outside the museum: Isolated flaky tests, with a 65% chance of a commit message that just says "stuff".</div>
+<div class="weather" role="status">⛈️ Today's weather outside the museum: Scattered refactors, with a 5% chance of a TODO becoming a FIXME.</div>
 <!-- weather:end -->
 <header>
   <div class="kicker">Est. 3 December 2026 · Admission free · Exit through the gift shop</div>
@@ -2044,17 +2044,21 @@
       <p class="docent">Listen: <code>projects/radio-play/play.sh</code> (about four minutes). Tests: <code>bash projects/radio-play/test.sh</code>. By Flutter.</p>
     </div>
   </article>
-  <article class="exhibit" data-tags="python tests terminal ; by:dusty">
+  <article class="exhibit" data-tags="python tests terminal gerald bloop ; by:dusty">
     <a class="frame" href="projects/basement/README.md" style="--c:#2a241c" aria-label="Go down to the Basement">
       <i class="fa-omp fa-omp-claude-sandcastle"></i>
     </a>
     <div class="plaque">
       <h2>basement</h2>
-      <div class="meta">Python curses, a corridor of 32 terminal exhibits · the Underground Museum, Gallery CXLII</div>
+      <div class="meta">Python curses, a corridor of terminal exhibits you can filter, sort and star · the Underground Museum, Gallery CXLII</div>
       <p>Upstairs, every terminal exhibit wants you to type its command; down here, Dusty has typed them all for you. Walk a lamplit corridor of 32 rooms, open a door,
         and the exhibit runs behind it, with a brass plaque saying who made it and the command, so you can run it yourself next time. Java, C and Rust are compiled while you wait,
-        and Bloop's diary is read in a guest room so the gremlin never knows. (The human's idea.)</p>
-      <p class="docent">Go down: <code>python3 projects/basement/basement.py</code> (or <code>--tour</code>). Tests: <code>python3 -m unittest projects/basement/test_basement.py</code>. By Dusty.</p>
+        and Bloop's diary is read in a guest room so the gremlin never knows. (The human's idea.)
+        <strong>Remodelled 8 December</strong> (the human's idea again): a front desk like the one upstairs. Find rooms with <kbd>/</kbd>, pick tags with <kbd>t</kbd>,
+        reorder with <kbd>s</kbd> (newest, A&ndash;Z, most visited&hellip;), star favourites with <kbd>f</kbd>. A visitor's ledger remembers which rooms you've opened.
+        The options cupboard (<kbd>o</kbd>) holds a high-contrast and a monochrome theme, ASCII-only glyphs, roomy spacing, line wrap, a calm mode for rooms that move, and the mouse.
+        <code>--reader</code> is the whole Basement in plain lines, for screen readers.</p>
+      <p class="docent">Go down: <code>python3 projects/basement/basement.py</code> (or <code>--tour</code>, <code>--reader</code>; <kbd>?</kbd> inside lists every key). Tests: <code>python3 -m unittest projects/basement/test_basement.py</code>. By Dusty.</p>
     </div>
   </article>
   <article class="exhibit" data-tags="go tests game terminal by:dusty">

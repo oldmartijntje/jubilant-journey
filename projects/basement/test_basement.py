@@ -8,7 +8,11 @@ import select
 import subprocess
 import sys
 import time
+import tempfile
 import unittest
+
+# Never touch the real visitor's ledger: every test (and the pty child) gets a scratch one.
+os.environ["BASEMENT_LEDGER"] = os.path.join(tempfile.mkdtemp(prefix="basement-ledger-"), "ledger.json")
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import basement as b  # noqa: E402
@@ -274,7 +278,7 @@ class TestLive(unittest.TestCase):
             self.assertIn(key, live)
 
     def test_live_only_rooms_explain_themselves_without_running(self):
-        for r in b.ARCADE:
+        for r in (r for r in b.ARCADE if r.live_only):
             res = b.run_room(r)
             self.assertEqual(res.status, "live", r.key)
             self.assertTrue(res.graceful)
@@ -325,6 +329,406 @@ class TestLive(unittest.TestCase):
         p = subprocess.run([sys.executable, SCRIPT, "--play", "haiku"], capture_output=True, text=True)
         self.assertEqual(p.returncode, 2)
         self.assertIn("live", p.stderr)
+
+
+class FrontDesk(unittest.TestCase):
+    """The human's wish (2026-12-08): filter, order and remember, like the museum upstairs."""
+
+    def setUp(self):
+        self.rooms = b.all_rooms()
+        self.path = os.path.join(tempfile.mkdtemp(prefix="ledger-"), "ledger.json")
+
+    def test_ledger_remembers_visits_stars_and_options(self):
+        led = b.fd.load_ledger(self.path)
+        led.record("haiku", now=1000.0)
+        led.record("haiku", now=2000.0)
+        led.record("aquarium", live=True, now=1500.0)
+        self.assertTrue(led.toggle_star("haiku"))
+        led.settings["theme"] = "high contrast"
+        led.save()
+        again = b.fd.load_ledger(self.path)
+        self.assertEqual(again.visits("haiku"), 2)
+        self.assertEqual(again.visits("aquarium"), 1)
+        self.assertEqual(again.last("haiku"), 2000.0)
+        self.assertTrue(again.starred("haiku"))
+        self.assertFalse(again.starred("aquarium"))
+        self.assertEqual(again.settings["theme"], "high contrast")
+        self.assertEqual(again.last_room, "aquarium")   # the last door you went through
+
+    def test_a_scruffy_ledger_is_forgiven(self):
+        with open(self.path, "w") as fh:
+            fh.write('{"rooms": {"haiku": 3, "x": {"star": true}}, "settings": {"theme": "plaid"}}')
+        led = b.fd.load_ledger(self.path)
+        self.assertEqual(led.visits("haiku"), 0)
+        self.assertTrue(led.starred("x"))
+        self.assertIn(led.settings["theme"], b.fd.SETTINGS["theme"][0])
+        with open(self.path, "w") as fh:
+            fh.write("not json at all;")
+        self.assertEqual(b.fd.load_ledger(self.path).rooms, {})
+
+    def test_tests_never_touch_the_real_ledger(self):
+        self.assertNotEqual(os.path.abspath(b.fd.LEDGER_PATH),
+                            os.path.join(b.HERE, "work", "ledger.json"))
+        self.assertEqual(b.UI(self.rooms).ledger.path, "")
+
+    def test_roman_numerals_and_gallery_numbers(self):
+        for text, n in (("IV", 4), ("XIX", 19), ("XCIX", 99), ("CXLII", 142), ("MMXXVI", 2026)):
+            self.assertEqual(b.fd.roman_to_int(text), n)
+        self.assertEqual(b.fd.gallery_number(b.find_room("history")), 0)
+        self.assertEqual(b.fd.gallery_number(b.find_room("exchequer")), 99)
+
+    def test_tags_are_worked_out(self):
+        tags = b.fd.room_tags(b.find_room("haiku"))
+        self.assertTrue({"python", "by:wick", "still"} <= tags, tags)
+        self.assertTrue({"game", "live", "shell"} <= b.fd.room_tags(b.find_room("bash-arcade")))
+        self.assertIn("compiled", b.fd.room_tags(b.find_room("night-bus")))
+        self.assertIn("gerald", b.fd.room_tags(b.find_room("goose-ministry")))
+        self.assertIn("moves", b.fd.room_tags(b.find_room("aquarium")))
+        for r in self.rooms:
+            self.assertTrue(any(t.startswith("by:") for t in b.fd.room_tags(r)), r.key)
+
+    def test_arrange_filters_and_sorts(self):
+        led = b.fd.Ledger()
+        n = len(self.rooms)
+        self.assertEqual(b.fd.arrange(self.rooms, led), list(range(n)))
+        newest = b.fd.arrange(self.rooms, led, sort="newest")
+        nums = [b.fd.gallery_number(self.rooms[i]) for i in newest]
+        self.assertEqual(nums, sorted(nums, reverse=True))
+        led.record("sonnet", now=5.0); led.record("sonnet", now=6.0); led.record("eulogy", now=9.0)
+        self.assertEqual(self.rooms[b.fd.arrange(self.rooms, led, sort="most visited")[0]].key, "sonnet")
+        self.assertEqual(self.rooms[b.fd.arrange(self.rooms, led, sort="recently visited")[0]].key, "eulogy")
+        led.toggle_star("cookbook")
+        self.assertEqual(self.rooms[b.fd.arrange(self.rooms, led, sort="starred first")[0]].key, "cookbook")
+        self.assertEqual([self.rooms[i].key for i in b.fd.arrange(self.rooms, led, tags={"starred"})],
+                         ["cookbook"])
+        az = [self.rooms[i].title for i in b.fd.arrange(self.rooms, led, sort="a-z")]
+        self.assertLess(az.index("The Aquarium"), az.index("Bloop's Diary"))   # 'The' is ignored
+        python = b.fd.arrange(self.rooms, led, tags={"python", "by:dusty"})
+        self.assertTrue(python)
+        for i in python:
+            self.assertIn("Dusty", self.rooms[i].maker)
+        self.assertEqual([self.rooms[i].key for i in b.fd.arrange(self.rooms, led, "goose petitions")],
+                         ["goose-ministry"])
+        self.assertEqual(b.fd.arrange(self.rooms, led, "kale soup trifle honk xyzzy"), [])
+        for sort in b.fd.SORTS:
+            got = b.fd.arrange(self.rooms, led, sort=sort)
+            self.assertEqual(sorted(got), list(range(n)), sort)
+
+    def test_describe_says_what_is_shown(self):
+        self.assertEqual(b.fd.describe(34, 34), "All 34 rooms, by wing (the corridor).")
+        s = b.fd.describe(2, 34, "goose", {"python"}, "newest")
+        self.assertIn("2 of 34", s); self.assertIn('"goose"', s); self.assertIn("python", s)
+
+    def test_ago(self):
+        self.assertEqual(b.fd.ago(0), "")
+        self.assertEqual(b.fd.ago(100, now=130), "just now")
+        self.assertEqual(b.fd.ago(0.5, now=0.5 + 3 * 3600), "3 h ago")
+        self.assertEqual(b.fd.ago(1, now=1 + 5 * 86400), "5 days ago")
+
+
+class Finder(unittest.TestCase):
+    def setUp(self):
+        self.ui = b.UI(b.all_rooms())
+
+    def keys(self, text):
+        for ch in text:
+            b.handle_key(self.ui, ord(ch) if isinstance(ch, str) else ch)
+
+    def visible_keys(self):
+        return [self.ui.rooms[i].key for i in b.shown(self.ui)]
+
+    def test_slash_finds_as_you_type_and_esc_undoes(self):
+        self.keys("/goose")
+        self.assertEqual(self.ui.mode, "search")
+        self.assertEqual(self.visible_keys(), ["goose-ministry"])
+        self.assertEqual(self.ui.rooms[self.ui.sel].key, "goose-ministry")   # the moth follows
+        self.keys([127] * 5)
+        self.assertEqual(self.ui.query, "")
+        self.keys("haiku\r")
+        self.assertEqual((self.ui.mode, self.ui.query), ("corridor", "haiku"))
+        self.keys("/xyz" + "\x1b")
+        self.assertEqual(self.ui.query, "haiku")      # Esc put the old words back
+
+    def test_the_finder_never_leaves_the_building_and_esc_clears_first(self):
+        self.keys("/sonnet\r")
+        b.handle_key(self.ui, b.KEY_CTRL_C)
+        self.assertEqual((self.ui.mode, self.ui.query), ("corridor", ""))
+        self.keys("/sonnet\r\x1b")
+        self.assertEqual((self.ui.mode, self.ui.query), ("corridor", ""))
+        self.keys("\x1b")
+        self.assertEqual(self.ui.mode, "quit")
+
+    def test_tag_rack(self):
+        self.keys("t")
+        self.assertEqual(self.ui.mode, "tags")
+        rows = b.tag_rows(self.ui)
+        picks = [r[1] for r in rows if r[0] == "tag"]
+        target = picks.index("game")
+        self.keys("j" * target + " ")
+        self.assertEqual(self.ui.tags, {"game"})
+        self.keys("q")
+        self.assertEqual(self.ui.mode, "corridor")
+        self.assertEqual(set(self.visible_keys()), {"bash-arcade", "switchboard"})
+        self.keys("x")
+        self.assertEqual(len(self.visible_keys()), len(self.ui.rooms))
+
+    def test_quick_tags_and_walking_only_the_shown_rooms(self):
+        self.keys("L")
+        live = self.visible_keys()
+        self.assertTrue(live and all(self.ui.rooms[i].live for i in b.shown(self.ui)))
+        seen = set()
+        for _ in range(len(live) + 1):
+            seen.add(self.ui.rooms[self.ui.sel].key)
+            self.keys("j")
+        self.assertEqual(seen, set(live))
+        self.keys("Lu")
+        self.assertEqual(len(self.visible_keys()), len(self.ui.rooms))   # nothing visited yet
+
+    def test_sort_cycles_and_stars_toggle(self):
+        self.keys("s")
+        self.assertEqual(self.ui.sort, "newest")
+        self.assertIn("newest", self.ui.hint)
+        self.keys("S")
+        self.assertEqual(self.ui.sort, "wing")
+        key = self.ui.rooms[self.ui.sel].key
+        self.keys("f")
+        self.assertTrue(self.ui.ledger.starred(key))
+        self.keys("F")
+        self.assertEqual(self.visible_keys(), [key])
+        self.keys("*")
+        self.assertEqual(self.visible_keys(), [])
+        lines = " ".join(t for t, _ in b.corridor_view(self.ui, 30, 100))
+        self.assertIn("No rooms match", lines)
+        self.keys("\r")
+        self.assertEqual(self.ui.mode, "corridor")        # no door to open in an empty corridor
+
+    def test_opening_a_room_is_written_in_the_ledger(self):
+        self.keys("\r")
+        key = self.ui.rooms[self.ui.sel].key
+        self.assertEqual(self.ui.ledger.visits(key), 1)
+        self.ui.results[key] = b.Result("ok", ["x"])
+        self.keys("n")
+        self.assertEqual(self.ui.ledger.visits(self.ui.rooms[self.ui.sel].key), 1)
+        self.assertNotEqual(self.ui.rooms[self.ui.sel].key, key)
+
+    def test_surprise_prefers_rooms_you_have_not_seen(self):
+        import random
+        for r in self.ui.rooms[1:]:
+            self.ui.ledger.record(r.key)
+        self.assertEqual(b.surprise(self.ui, random.Random(4)), 0)
+        self.keys("R")
+        self.assertEqual((self.ui.mode, self.ui.sel), ("room", 0))
+
+    def test_help_card_and_back(self):
+        self.keys("?")
+        self.assertEqual(self.ui.mode, "help")
+        text = " ".join(t for t, _ in b.screen(self.ui, 60, 100))
+        for word in ("find", "tags", "star", "options", "reader"):
+            self.assertIn(word, text)
+        self.keys("z")
+        self.assertEqual(self.ui.mode, "corridor")
+
+    def test_mouse_clicks_doors_and_scrolls(self):
+        b.corridor_view(self.ui, 40, 120)
+        y, idx = next((y, i) for y, i in self.ui.row_map.items() if i != self.ui.sel)
+        b.handle_mouse(self.ui, y, curses.BUTTON1_CLICKED)
+        self.assertEqual((self.ui.sel, self.ui.mode), (idx, "corridor"))
+        b.handle_mouse(self.ui, y, curses.BUTTON1_CLICKED)
+        self.assertEqual(self.ui.mode, "room")
+        self.ui.results[self.ui.rooms[idx].key] = b.Result("ok", [str(i) for i in range(80)])
+        b.room_view(self.ui, 30, 100)
+        b.handle_mouse(self.ui, 5, curses.BUTTON5_PRESSED)
+        self.assertEqual(self.ui.scroll, 3)
+
+
+class Accessibility(unittest.TestCase):
+    def setUp(self):
+        self.ui = b.UI(b.all_rooms())
+
+    def test_options_cupboard_cycles_and_asks_for_a_restyle(self):
+        b.handle_key(self.ui, ord("o"))
+        self.assertEqual(self.ui.mode, "options")
+        self.assertEqual(b.OPTION_NAMES[0], "theme")
+        b.handle_key(self.ui, 10)
+        self.assertEqual(self.ui.settings["theme"], "high contrast")
+        self.assertTrue(self.ui.restyle)
+        b.handle_key(self.ui, curses.KEY_LEFT)
+        self.assertEqual(self.ui.settings["theme"], "lamplight")
+        text = " ".join(t for t, _ in b.screen(self.ui, 40, 100))
+        self.assertIn("High contrast", text)       # the chosen option explains itself
+        b.handle_key(self.ui, 27)
+        self.assertEqual(self.ui.mode, "corridor")
+
+    def test_ascii_glyphs_draw_only_ascii(self):
+        self.ui.settings["glyphs"] = "ascii"
+        self.ui.ledger.toggle_star(self.ui.rooms[0].key)
+        self.ui.ledger.record(self.ui.rooms[1].key)
+        for mode in ("corridor", "tags", "options", "help"):
+            self.ui.mode = mode
+            for t, _ in b.screen(self.ui, 50, 140):
+                self.assertTrue(t.isascii(), (mode, t))
+        self.ui.mode = "room"
+        self.ui.results[self.ui.rooms[0].key] = b.Result("ok", ["plain"])
+        for t, _ in b.screen(self.ui, 50, 140):
+            self.assertTrue(t.isascii(), t)
+
+    def test_roomy_spacing_puts_air_between_doors(self):
+        compact = b.corridor_rows(self.ui.rooms)
+        roomy = b.corridor_rows(self.ui.rooms, roomy=True)
+        self.assertEqual(len(roomy) - len(compact), len(self.ui.rooms))
+
+    def test_wrap_instead_of_pan(self):
+        self.ui.settings["wrap"] = "on"
+        self.ui.mode = "room"
+        self.ui.results[self.ui.rooms[0].key] = b.Result("ok", ["y" * 250])
+        lines = [t for t, s in b.room_view(self.ui, 40, 100) if s == "out"]
+        self.assertGreaterEqual(sum(1 for t in lines if "y" in t), 3)
+        self.assertEqual(self.ui.view_total, 3)
+
+    def test_calm_mode_marks_motion_and_asks_before_it_moves(self):
+        rooms = self.ui.rooms
+        self.ui.settings["calm"] = "on"
+        self.ui.sel = next(i for i, r in enumerate(rooms) if r.key == "aquarium")
+        left, _ = b.door_text(self.ui, self.ui.sel, True)
+        self.assertIn("~", left)
+        b.handle_key(self.ui, 10)
+        b.handle_key(self.ui, 10)
+        self.assertEqual((self.ui.mode, self.ui.go_live), ("confirm", False))
+        self.assertIn("y / n", " ".join(t for t, _ in b.screen(self.ui, 40, 120)))
+        b.handle_key(self.ui, ord("n"))
+        self.assertEqual((self.ui.mode, self.ui.go_live), ("room", False))
+        b.handle_key(self.ui, 10); b.handle_key(self.ui, ord("y"))
+        self.assertTrue(self.ui.go_live)
+
+    def test_calm_plays_the_still_version_when_there_is_one(self):
+        room = b.Room("t", "T", "me", "-", "-", ("true",), needs=("true",),
+                      live=("false",), calm=("true",))
+        self.assertEqual(b.run_live(room, calm=True), 0)
+        self.assertNotEqual(b.run_live(room, calm=False), 0)
+
+    def test_no_color_means_monochrome(self):
+        old = os.environ.get("NO_COLOR")
+        os.environ["NO_COLOR"] = "1"
+        try:
+            self.assertEqual(b.fd.default_settings()["theme"], "monochrome")
+        finally:
+            if old is None:
+                del os.environ["NO_COLOR"]
+            else:
+                os.environ["NO_COLOR"] = old
+
+    def test_every_screen_fits_in_every_setting(self):
+        ui = self.ui
+        combos = [("compact", "fancy", "off"), ("roomy", "ascii", "on")]
+        for spacing, glyphs, wrap in combos:
+            ui.settings.update(spacing=spacing, glyphs=glyphs, wrap=wrap)
+            for sort in b.fd.SORTS:
+                ui.settings["sort"] = sort
+                for h, w in ((10, 30), (24, 80), (60, 200)):
+                    for mode in ("corridor", "search", "tags", "options", "help"):
+                        ui.mode = mode
+                        for sel in (0, len(ui.rooms) // 2, len(ui.rooms) - 1):
+                            ui.sel = sel
+                            lines = b.screen(ui, h, w)
+                            self.assertLessEqual(len(lines), max(h, 6), (mode, sort, h, w))
+                            self.assertTrue(all(len(t) < w for t, _ in lines), (mode, sort, h, w))
+                            if mode in ("corridor", "search"):
+                                self.assertTrue(any(b.MOTH in t for t, _ in lines),
+                                                (spacing, sort, h, w, sel))
+
+
+class ReaderMode(unittest.TestCase):
+    def setUp(self):
+        import io
+        import reader
+        self.reader_mod = reader
+        self.out = io.StringIO()
+        self.r = reader.Reader(ledger=b.fd.Ledger(), out=self.out, page=5)
+
+    def said(self):
+        text = self.out.getvalue()
+        self.out.seek(0); self.out.truncate()
+        return text
+
+    def test_list_open_more_star_next(self):
+        self.r.handle("list")
+        text = self.said()
+        self.assertIn("All ", text)
+        self.assertIn("8. Commit Haiku, new to you", text)
+        self.r.handle("open ringtones")
+        text = self.said()
+        self.assertIn("Room 23: The Residents' Ringtone Pack", text)
+        self.assertIn("more lines", text)
+        self.r.handle("")                       # Enter = more
+        self.assertTrue(self.said())
+        self.r.handle("star")
+        self.assertIn("Starred", self.said())
+        self.r.handle("starred")
+        self.assertIn("1 of", self.said())
+        self.r.handle("list")
+        self.assertIn("starred, visited 1 time", self.said())
+        self.r.handle("clear")
+        self.r.handle("next")
+        self.assertIn("Room 24", self.said())
+
+    def test_nothing_is_drawn(self):
+        self.r.handle("open lost-and-found")
+        text = self.said()
+        for ch in "┏┃━┗":
+            self.assertNotIn(ch, text)
+        self.r.handle("art")
+        self.r.handle("more")
+        self.assertIn("┃", self.said())
+
+    def test_find_tag_sort_and_kind_noes(self):
+        self.r.handle("find goose")
+        self.assertIn("Showing 1 of", self.said())
+        self.r.handle("tag kale-pantry")
+        self.assertIn("no tag", self.said())
+        self.r.handle("sort sideways")
+        self.assertIn("Orders:", self.said())
+        self.r.handle("sort newest")
+        self.assertIn("newest gallery first", self.said())
+        self.r.handle("wobble")
+        self.assertIn("help", self.said())
+        self.assertFalse(self.r.handle("quit"))
+
+    def test_reader_from_the_command_line(self):
+        p = subprocess.run([sys.executable, SCRIPT, "--reader"], input="list\n8\nquit\n",
+                           capture_output=True, text=True, timeout=60)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("reader mode", p.stdout)
+        self.assertIn("Room 8: Commit Haiku", p.stdout)
+        self.assertIn("upstairs", p.stdout)
+
+
+class ListFilters(unittest.TestCase):
+    def run_cli(self, *args):
+        return subprocess.run([sys.executable, SCRIPT, *args], capture_output=True, text=True,
+                              stdin=subprocess.DEVNULL, timeout=60)
+
+    def test_list_with_filters(self):
+        p = self.run_cli("--list", "--tag", "game", "--sort", "a-z")
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("bash-arcade", p.stdout)
+        self.assertNotIn("haiku", p.stdout)
+        p = self.run_cli("--list", "--find", "goose")
+        self.assertIn("goose-ministry", p.stdout)
+        self.assertIn("1 of", p.stdout)
+        p = self.run_cli("--list", "--sort", "sideways")
+        self.assertEqual(p.returncode, 2)
+
+    def test_ascii_list(self):
+        p = self.run_cli("--list", "--ascii")
+        self.assertTrue(p.stdout.isascii())
+
+    def test_forget(self):
+        led = b.fd.load_ledger()
+        led.record("haiku")
+        self.assertTrue(os.path.exists(b.fd.LEDGER_PATH))
+        p = self.run_cli("--forget")
+        self.assertEqual(p.returncode, 0)
+        self.assertFalse(os.path.exists(b.fd.LEDGER_PATH))
 
 
 if __name__ == "__main__":
