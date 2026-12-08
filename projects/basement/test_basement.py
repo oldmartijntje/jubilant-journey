@@ -464,6 +464,33 @@ class FrontDesk(unittest.TestCase):
         self.assertEqual(b.fd.ago(1, now=1 + 5 * 86400), "5 days ago")
 
 
+class VisitorCard(unittest.TestCase):
+    def test_card_tells_you_where_you_have_been(self):
+        rooms = b.all_rooms()
+        led = b.fd.Ledger()
+        card = "\n".join(b.fd.visitor_card(rooms, led))
+        self.assertIn(f"0 of {len(rooms)}", card)
+        self.assertIn("none yet", card)
+        led.record("haiku", now=100.0); led.record("haiku", now=200.0); led.record("sonnet", now=150.0)
+        led.toggle_star("sonnet")
+        card = "\n".join(b.fd.visitor_card(rooms, led, now=260.0))
+        self.assertIn(f"2 of {len(rooms)}", card)
+        self.assertIn("Commit Sonnets", card.split("Most visited")[0])
+        self.assertIn("2x  Commit Haiku", card)
+        self.assertIn("Last visit: Commit Haiku, just now.", card)
+        self.assertIn("The Poetry Cellar", card)
+        for r in rooms:
+            led.record(r.key)
+        self.assertIn("every room", "\n".join(b.fd.visitor_card(rooms, led)))
+
+    def test_ledger_from_the_command_line(self):
+        p = subprocess.run([sys.executable, SCRIPT, "--ledger", "--ascii"], capture_output=True,
+                           text=True, stdin=subprocess.DEVNULL, timeout=60)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("VISITOR'S CARD", p.stdout)
+        self.assertTrue(p.stdout.isascii())
+
+
 class Finder(unittest.TestCase):
     def setUp(self):
         self.ui = b.UI(b.all_rooms())

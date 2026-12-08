@@ -828,6 +828,7 @@ HELP = [
     ("", ""),
     ("Everywhere", "wing"),
     ("  ?   this card    Ctrl-C   back one step (never out of the building)", ""),
+    ("  Your history at a glance: python3 projects/basement/basement.py --ledger", ""),
     ("  The mouse can click doors and scroll, unless it's turned off in the options.", ""),
     ("  The Basement remembers visits, stars and options in work/ledger.json (only here).", ""),
     ("  Screen reader? python3 projects/basement/basement.py --reader is all plain lines.", ""),
@@ -1394,6 +1395,7 @@ USAGE = """usage: basement.py [--list [filters] | --run ROOM | --play ROOM | --t
   --reader        the Basement in plain lines, one command at a time: made for
                   screen readers (and anyone who'd rather type than steer)
   --ascii         use plain keyboard characters only (also an option inside)
+  --ledger        your visitor's card: stars, favourites, rooms not yet seen
   --forget        wipe the visitor's ledger (visits, stars, options)
 orders: """ + ", ".join(fd.SORTS)
 
@@ -1446,6 +1448,10 @@ def cli(argv):
         except OSError:
             pass
         print("The ledger is blank again. Every room is new to you.")
+        return 0
+    if argv[0] == "--ledger":
+        print("\n".join(fd.visitor_card(all_rooms(), fd.load_ledger(),
+                                         star="*" if ascii_only else "★")))
         return 0
     if argv[0] == "--reader":
         import reader

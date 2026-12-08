@@ -27,6 +27,7 @@ HELP = """Commands (type one, then Enter):
   starred, new, live   quick tags: starred rooms, rooms new to you, live rooms
   sort newest          change the order: """ + ", ".join(fd.SORTS) + """
   clear                forget every filter
+  ledger               your visitor's card: stars, favourites, rooms not yet seen
   where                what's being shown, and which room is open
   art                  read the drawing characters too (now: {art})
   page 40              lines per part of a room (now: {page})
@@ -265,6 +266,8 @@ class Reader:
                      "tag": self.cmd_tag, "tags": self.cmd_tag, "untag": self.cmd_untag,
                      "sort": self.cmd_sort, "order": self.cmd_sort, "where": self.cmd_where,
                      "page": self.cmd_page, "art": self.cmd_art,
+                     "ledger": lambda a: self.say(*fd.visitor_card(self.rooms, self.ledger)),
+                     "card": lambda a: self.say(*fd.visitor_card(self.rooms, self.ledger)),
                      "clear": lambda a: (self.cmd_find(""), self.cmd_untag("")),
                      "help": lambda a: self.say(HELP.format(page=self.page, art="on" if self.art else "off")),
                      "?": lambda a: self.say(HELP.format(page=self.page, art="on" if self.art else "off"))}

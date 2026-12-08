@@ -324,3 +324,32 @@ def describe(shown, total, query="", tags=(), sort="wing"):
     if tags:
         bits.append("tagged " + " + ".join(sorted(tags)))
     return ", ".join(bits) + "."
+
+
+def visitor_card(rooms, ledger, now=None, star="*"):
+    """Your Basement, summed up: stars, favourites, where you've not been yet."""
+    seen = [r for r in rooms if ledger.visits(r.key)]
+    fresh = [r for r in rooms if not ledger.visits(r.key)]
+    out = ["YOUR VISITOR'S CARD", f"You've been in {len(seen)} of {len(rooms)} rooms."]
+    starred = [r for r in rooms if ledger.starred(r.key)]
+    out += ["", f"{star} Starred ({len(starred)}):"]
+    out += [f"    {r.title}" for r in starred] or ["    none yet (press f in a room)"]
+    top = sorted(seen, key=lambda r: (-ledger.visits(r.key), r.title))[:5]
+    if top:
+        out += ["", "Most visited:"]
+        out += [f"    {ledger.visits(r.key):>3}x  {r.title}" for r in top]
+        last = max(seen, key=lambda r: ledger.last(r.key))
+        out += ["", f"Last visit: {last.title}, {ago(ledger.last(last.key), now)}."]
+        wings = {}
+        for r in seen:
+            wings[r.wing] = wings.get(r.wing, 0) + ledger.visits(r.key)
+        fav = max(wings, key=wings.get)
+        out.append(f"Your favourite wing: {fav.split(':')[0]}.")
+    if fresh:
+        out += ["", f"Not yet visited ({len(fresh)}):"]
+        out += [f"    {r.title}" for r in fresh[:12]]
+        if len(fresh) > 12:
+            out.append(f"    ...and {len(fresh) - 12} more (press u in the corridor)")
+    else:
+        out += ["", "You've been in every room. The boiler hums approvingly."]
+    return out

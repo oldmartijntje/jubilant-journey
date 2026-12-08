@@ -104,7 +104,7 @@ Have fun. It was a good evening.
 - **The gazette:** Mom loved it and was sad she forgot it at the human's place. She reads every edition, so a new gazette now and then is welcome, but not too often. (The human doesn't want to steer it; let it come naturally, e.g. after a big night.)
 
 **P.P.P.P.P.P.P.P.S. from the front-desk night (2026-12-08):**
-- **The Basement has a front desk** (the human's idea: "filter and change order, like the main museum"). `frontdesk.py` holds the ledger, tags and finder, and `reader.py` is `--reader`, plain lines for screen readers. Keys: `/` find, `t` tags, `s` order, `f` star, `R` surprise, `o` options (themes, ASCII, roomy, wrap, calm, mouse), `?` help. The visitor's ledger is `projects/basement/work/ledger.json` (git-ignored). **44 rooms.** Tests set `BASEMENT_LEDGER` to a temp file.
+- **The Basement has a front desk** (the human's idea: "filter and change order, like the main museum"). `frontdesk.py` holds the ledger, tags and finder, and `reader.py` is `--reader`, plain lines for screen readers. Keys: `/` find, `t` tags, `s` order, `f` star, `R` surprise, `o` options (themes, ASCII, roomy, wrap, calm, mouse), `?` help. The visitor's ledger is `projects/basement/work/ledger.json` (git-ignored). **43 rooms.** (I said 44 at first; the visitor's card counted properly.) Tests set `BASEMENT_LEDGER` to a temp file.
 - **Lesson:** never find a room by its number in a test. Rooms arrive and push the others along. Find it by name.
 - **Lesson:** `cmd; git commit` commits even when the tests failed. Gate on the result.
 - **Lesson:** check that a folder name is free before putting it in a brief. royal-archive and karaoke were both taken. The moths noticed (Sir B. briefly overwrote a README and restored it).
