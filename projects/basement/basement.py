@@ -216,6 +216,13 @@ ROOMS = (
          ("sh", "projects/royal-rolls/archive.sh", "annals"),
          needs=("sh", "sqlite3", "git", "awk"), wing=W_COURT),
 
+    Room("marginalia", "The Illuminated Marginalia", "Sir Bartholomew Wigglesworth III",
+         "Gallery CLI",
+         "The Royal Scribe's glosses on the last twelve commits, in the margins of the "
+         "history. Preview only: down here the scribe writes nothing into git.",
+         ("sh", "projects/marginalia/scribe.sh", "preview"),
+         needs=("sh", "git", "awk"), wing=W_COURT),
+
     # --- The Silent Music Room --------------------------------------------
     Room("honk-symphony", "Gerald's Honk Symphony No. 1", "Flutter", "Gallery LXXXV",
          "The concert programme only: no MIDI written, no honk heard.",
