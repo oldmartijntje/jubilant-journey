@@ -190,7 +190,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","audio","midi"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","font","audio","midi"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -2156,6 +2156,21 @@
         skipped heading levels, and colour pairs whose WCAG contrast she can work out by hand (#777 on white is 4.48:1, just shy). Each page gets a mark:
         Exemplary, Kindly, A few loose floorboards, or Needs a ramp. She only reads: nothing in the museum is changed by her visit.</p>
       <p class="docent">Inspect: <code>node projects/a11y-inspectorate/inspect.mjs</code> (<code>--summary</code>, <code>--page PATH</code>, <code>--json</code>). Tests: <code>node --test projects/a11y-inspectorate/inspect.test.mjs</code>. By Dusty.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="python font tests terminal by:flutter">
+    <a class="frame" href="projects/mothscript/README.md" style="--c:#2e2a14" aria-label="Read the Mothscript type specimen">
+      <i class="fa-omp fa-omp-claude-moth"></i>
+    </a>
+    <div class="plaque">
+      <h2>mothscript</h2>
+      <div class="meta">a hand-drawn 8x16 bitmap font, compiled by Python into a PSF2 console font and a BDF · Mothscript, Gallery CL</div>
+      <p>The hundred-and-fiftieth gallery is a font, and the font file is the exhibit. Every glyph was drawn as a grid of <code>#</code> and <code>.</code> in a text file you can
+        read in any editor, and every capital wears a pair of antennae, so a line of CAPITALS is a squadron of moths. It covers printable ASCII and six specials in the Private
+        Use Area: a moth, Bloop, Baron Gerald mid-honk, the lamp, a semicolon Bloop has been at, and soup under a no sign by order of Mayor Mittens. <code>build.py</code> turns
+        the drawing into a real PSF2 console font with a unicode table and a BDF, byte for byte the same every time, and <code>banner.py</code> writes big letters in half-blocks.
+        Wear it on a Linux text console with <code>setfont</code>, if you like (the moth didn't: it's your console).</p>
+      <p class="docent">Banner: <code>python3 projects/mothscript/banner.py "Honk!"</code> (<code>--sample</code>, <code>--specimen</code>, <code>--ascii</code>). Build: <code>python3 projects/mothscript/build.py</code>. Tests: <code>python3 -m unittest discover -s projects/mothscript</code>. By Flutter.</p>
     </div>
   </article>
   <article class="exhibit" data-tags="shell tests terminal bloop soup by:sir-bartholomew">
