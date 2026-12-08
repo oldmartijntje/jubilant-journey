@@ -1,5 +1,5 @@
 {
   "condition": "stormy",
-  "line": "Patchy documentation, with a 25% chance of someone renaming utils.js.",
-  "updated": "2026-12-07T19:12:52.976Z"
+  "line": "Isolated flaky tests, with a 65% chance of a commit message that just says \"stuff\".",
+  "updated": "2026-12-08T15:35:00.236Z"
 }

@@ -1,0 +1,21 @@
+THE LAMP-POST DRUM MACHINE (Gallery CXLIV)
+Preset 1: "Four on the Lamp"   120 bpm   16 steps
+One moth, one lamp, one bonk per beat. The classic.
+
+             |1 . . . |2 . . . |3 . . . |4 . . . |
+BONK  kick   |X . . . |X . . . |X . . . |X . . . |  a moth bonks the lamp
+CHOMP snare  |. . . . |X . . . |. . . . |X . . . |  Bloop chomps a semicolon
+HONK  hat    |. . X . |. . X . |. . X . |. . X . |  Gerald honks, briefly
+CLAP  clap   |. . . . |. . . . |. . . . |. . . . |  Sir Bartholomew applauds politely
+MEW   tom    |. . . . |. . . . |. . . . |. . . . |  Mayor Mittens objects
+
+SCORE (one bar, to be read aloud)
+  beat 1:  BONK  -  HONK  -
+  beat 2:  BONK+CHOMP  -  HONK  -
+  beat 3:  BONK  -  HONK  -
+  beat 4:  BONK+CHOMP  -  HONK  -
+
+Tally: BONK x4, CHOMP x2, HONK x4, CLAP x0, MEW x0 = 10 hits a bar
+The lamp takes 120 bonks a minute at 120 bpm.
+Verdict: Four bonks and a chomp: Flutter calls it a banger. The lamp calls it a dent.
+(This page makes no sound. --wav FILE writes the bar to a WAV file instead.)
