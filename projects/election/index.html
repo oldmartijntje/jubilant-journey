@@ -63,6 +63,9 @@ button.act:disabled{opacity:.45;cursor:default}
 #result .big{font-size:1.4rem;font-weight:bold;text-align:center;margin:10px 0}
 #mothballot{display:inline-block;width:46px;height:30px;background:#fff;border:1px solid #333;vertical-align:middle;position:relative;font-size:20px;text-align:center;line-height:28px;animation:flit 2s infinite}
 @keyframes flit{50%{transform:translateY(-6px) rotate(8deg)}}
+/* reduced motion: debate lines fade in without sliding; the moth on the ballot sits still */
+@keyframes in-calm{from{opacity:0}}
+@media (prefers-reduced-motion: reduce){#stage .ln{animation:in-calm .4s}#mothballot{animation:none}}
 footer{text-align:center;color:#d9c9a5;font-size:.85rem}
 </style>
 </head>

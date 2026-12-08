@@ -101,6 +101,12 @@
   @keyframes fall { to { transform: translateY(360px) translateX(20px); } }
   .tram { position: absolute; bottom: 18px; left: -120px; font-size: 40px; animation: tram 4s linear infinite; }
   @keyframes tram { to { left: 110%; } }
+  /* reduced motion: no shaking or jolting, the needle points without spinning, snow and tram drift slowly */
+  @media (prefers-reduced-motion: reduce) {
+    .needle.wobble, .needle.spin, .doorway.shake, .doorway.jolt { animation: none; }
+    .snow i { animation-duration: 24s !important; }
+    .tram { animation-duration: 18s; }
+  }
 
   .door {
     position: absolute; top: 0; bottom: 0; width: 50%;
@@ -171,6 +177,7 @@
   .alarm { background: radial-gradient(#ff8a6b, #b3200f); color: #fff; }
   .alarm.urgent { animation: pulse .5s infinite alternate; }
   @keyframes pulse { to { box-shadow: 0 3px 0 #3a2a0a, 0 0 18px #ff3b1f; } }
+  @media (prefers-reduced-motion: reduce) { .alarm.urgent { animation: none; box-shadow: 0 3px 0 #3a2a0a, 0 0 18px #ff3b1f; } }
   .mute { background: radial-gradient(#fff7da, #c9a24a); color: var(--ink); }
   .inspect { margin-top: 12px; font-size: .7rem; text-align: center; font-style: italic; line-height: 1.3; }
 

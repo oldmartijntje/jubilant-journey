@@ -70,6 +70,7 @@
   .tray .lbl { width:100%; font-size:.7rem; font-variant:small-caps; color:#5a3a20; }
   #bloop { position:absolute; right:-6px; bottom:-14px; width:54px; cursor:pointer; display:none; animation:wob .6s infinite alternate; }
   @keyframes wob { from { transform:rotate(-6deg); } to { transform:rotate(6deg) translateY(-3px); } }
+  @media (prefers-reduced-motion: reduce) { #bloop { animation:none; } } /* Bloop sits still */
   .think { opacity:.7; font-style:italic; }
   footer { font-size:.75rem; opacity:.6; padding:10px; text-align:center; }
 </style>

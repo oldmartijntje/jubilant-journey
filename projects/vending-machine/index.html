@@ -170,6 +170,14 @@
   }
   body.quake { animation: quake .45s; }
   @keyframes quake { 25% { transform: translateX(3px); } 50% { transform: translateX(-3px); } 75% { transform: translateX(2px); } }
+  /* reduced motion: no shaking or quaking, the spiral turns without strobing, a dropped snack fades out of its slot */
+  @keyframes fall-calm { to { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .shaking, body.quake, .flap .got { animation: none; }
+    .slot.spinning .spiral { animation-duration: 1.2s; }
+    .slot.spinning .item { animation: none; }
+    .item.falling { animation: fall-calm .55s ease-in forwards !important; }
+  }
 
   /* Bloop */
   .bloop {

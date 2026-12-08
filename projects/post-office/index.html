@@ -254,6 +254,15 @@
   .status.transit { color: #7a6646; } .status.transit::after { content: "…"; animation: dots 1.2s steps(4) infinite; display: inline-block; width: 1em; overflow: hidden; vertical-align: bottom; }
   .status.new { color: var(--red); font-weight: bold; } .status.read { color: #3d6b4f; }
   @keyframes dots { 0% { width: 0; } 100% { width: 1.1em; } }
+  /* reduced motion: postmarks and letters fade in where they belong; nothing shakes, wobbles or slides */
+  @keyframes slam-calm { from { transform: rotate(-14deg); opacity: 0; } to { transform: rotate(-14deg); opacity: .85; } }
+  @keyframes drop-calm { from { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .env.franked .front .postmark { animation: slam-calm .3s ease-out forwards; }
+    .stage.shake, .hole.unread .mini, .status.transit::after { animation: none; }
+    .hole.arrive .mini { animation: drop-calm .4s ease-out; }
+    .env .front .stamp { transition: opacity .2s; }
+  }
   .inbox .dot { width: 9px; height: 9px; border-radius: 50%; background: transparent; }
   .inbox .new .dot { background: var(--red); }
   .empty { font-style: italic; color: #7a6646; padding: .8rem .2rem; }

@@ -66,6 +66,8 @@
   #queue li.arrived { background: #fbe2e2; animation: barge .6s ease-out; }
   #queue .guest-title { font-size: .8rem; color: #8a7652; margin-left: .4rem; }
   @keyframes barge { from { transform: translateX(2rem); opacity: 0; } }
+  @keyframes barge-calm { from { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { #queue li.arrived { animation: barge-calm .6s ease-out; } } /* the fox arrives without barging */
   #circular { font-size: .88rem; max-height: 10rem; overflow: auto; }
   nav.rooms { display: flex; gap: .6rem; flex-wrap: wrap; }
   nav.rooms a { color: var(--purple); }

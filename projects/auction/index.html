@@ -159,6 +159,8 @@
   .bidder.lead .nm::after { content: " ★"; color: var(--brass-hi); }
   .bidder.ghost .face { opacity: .55; filter: blur(.4px); animation: drift 4s ease-in-out infinite; }
   @keyframes drift { 50% { transform: translateY(-5px); } }
+  /* reduced motion: the board changes without flipping, ghosts stop bobbing */
+  @media (prefers-reduced-motion: reduce) { .board.swap, .bidder.ghost .face { animation: none; } }
   .bidder.bowed { opacity: .45; }
 
   .controls { display: flex; gap: .6rem; flex-wrap: wrap; justify-content: center; }

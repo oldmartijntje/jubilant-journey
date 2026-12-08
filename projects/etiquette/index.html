@@ -95,6 +95,9 @@
   .seal.stamped::after { content:""; position:absolute; inset:14px; border-radius:50%; border:2px solid #ffffff33;
           box-shadow:inset 2px 2px 6px #0006; }
   @keyframes thunk { from { transform:scale(1.8) rotate(-20deg); opacity:0; } to { transform:scale(1) rotate(-8deg); opacity:1; } }
+  /* reduced motion: the seal fades in where it lands instead of thunking down */
+  @keyframes thunk-calm { from { transform:rotate(-8deg); opacity:0; } to { transform:rotate(-8deg); opacity:1; } }
+  @media (prefers-reduced-motion: reduce) { .seal.stamped { animation:thunk-calm .35s ease-out both; } }
   .certbtns { text-align:center; margin-top:14px; }
   @media print {
     body { background:#fff; }
