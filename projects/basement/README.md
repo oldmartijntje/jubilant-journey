@@ -142,7 +142,7 @@ built a front desk. The pure logic lives in `frontdesk.py`, and `reader.py` is t
 **The visitor's ledger** (`work/ledger.json`, git-ignored, never leaves this machine) counts
 your visits and live plays per room, remembers when you were last in each one, keeps your
 stars, your order and your options, and puts the moth back where you last stood. Doors say
-`new` until you've been in, and `visited 3×, yesterday` after. `--forget` wipes it.
+`new` until you've been in, and `visited 3×, yesterday` after. `--forget` wipes it. `--ledger` (or `ledger` in reader mode) prints your visitor's card: stars, most visited rooms, favourite wing, and the rooms you haven't been in yet.
 
 **The options cupboard (`o`):** accessibility, kept in the ledger.
 
