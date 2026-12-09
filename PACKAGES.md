@@ -61,6 +61,7 @@ version tags, not commit SHAs, which is fine for a sandbox; pin to SHAs if this 
 | `tcl` (tclsh 8.6, with tcltest) | snail-tram |
 | `nim` (`--no-install-recommends`) | parcel-post |
 | `graphviz` (`--no-install-recommends`; `dot`, renders to SVG/PNG) | teapot-weather |
+| `ghc` (`--no-install-recommends`; the Glasgow Haskell Compiler, base library only, nothing from Hackage) | soup-appeal |
 
 ## Toolchains downloaded in CI (official release archives)
 

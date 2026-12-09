@@ -1,0 +1,88 @@
+name: soup-appeal
+
+# There is no GHC on Wick's machine, so the cloud hears the soup's appeal
+# (In re: Soup, Gallery CLXV, by Flutter): it compiles the Haskell with the
+# Ubuntu ghc package (base only, nothing from Hackage), runs the tests, plays
+# both walkthroughs and three scripted sessions read from stdin, and puts
+# the winning afternoon in the summary.
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/soup-appeal/**', '.github/workflows/soup-appeal.yml']
+  pull_request:
+    paths: ['projects/soup-appeal/**', '.github/workflows/soup-appeal.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: projects/soup-appeal
+
+jobs:
+  hearing:
+    name: compile, test and hear the soup's appeal
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Summon a Haskell compiler (apt ghc)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ghc
+          ghc --version
+      - name: The tests (pure functions, 400 random afternoons, a politeness audit)
+        run: |
+          mkdir -p "$RUNNER_TEMP/soup/test"
+          ghc -O0 -outputdir "$RUNNER_TEMP/soup/test" -o "$RUNNER_TEMP/soup/test-court" test_court.hs
+          "$RUNNER_TEMP/soup/test-court"
+      - name: Build the courtroom
+        run: |
+          mkdir -p "$RUNNER_TEMP/soup/app"
+          ghc -O1 -outputdir "$RUNNER_TEMP/soup/app" -o "$RUNNER_TEMP/soup/appeal" Appeal.hs
+      - name: The walkthroughs
+        run: |
+          A="$RUNNER_TEMP/soup/appeal"
+          "$A" --help
+          "$A" --walkthrough | tee win.txt
+          grep -q 'The appeal is ALLOWED.' win.txt
+          "$A" --polite-loss | tee loss.txt
+          grep -q 'thanks counsel for a delightful afternoon' loss.txt
+          grep -q 'Biscuits are served.' loss.txt
+          if grep -q 'ALLOWED' loss.txt; then echo "the polite loss won, somehow"; exit 1; fi
+      - name: Scripted sessions on stdin
+        run: |
+          A="$RUNNER_TEMP/soup/appeal"
+          "$A" < sessions/fish-and-flattery.txt | tee fish.txt
+          grep -q 'The appeal is ALLOWED.' fish.txt
+          "$A" < sessions/rude-counsel.txt | tee rude.txt
+          grep -q 'chooses to assume it was a sneeze' rude.txt
+          grep -q 'Biscuits are served.' rude.txt
+          "$A" < sessions/wander-off.txt | tee wander.txt
+          grep -q 'wandered off' wander.txt
+          grep -q 'Biscuits are served.' wander.txt
+          printf 'present spoon\r\nrest\r\n' | "$A" > crlf.txt
+          grep -q 'not quite persuasive' crlf.txt
+      - name: It is quiet and well-mannered
+        run: |
+          A="$RUNNER_TEMP/soup/appeal"
+          if grep -q $'\a' win.txt loss.txt fish.txt rude.txt wander.txt; then echo "it rang a bell"; exit 1; fi
+          if "$A" --contempt 2>/dev/null; then echo "it obeyed nonsense"; exit 1; fi
+          if awk 'length > 78 { bad = 1 } END { exit !bad }' win.txt loss.txt fish.txt rude.txt wander.txt; then
+            echo "a line is wider than 78 columns"; exit 1
+          fi
+      - name: The winning afternoon, in the summary
+        if: always()
+        run: |
+          {
+            echo "## In re: Soup (Gallery CLXV)"
+            echo
+            if [ -s win.txt ]; then
+              echo '```'
+              cat win.txt
+              echo '```'
+            else
+              echo "The court did not sit today: see the logs above."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

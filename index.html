@@ -190,7 +190,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","font","ansi","lilypond","tcl","nim","graphviz","julia","kotlin","bqn","audio","midi","video"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","font","ansi","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","audio","midi","video"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -2044,7 +2044,7 @@
       <p class="docent">Listen: <code>projects/radio-play/play.sh</code> (about four minutes). Tests: <code>bash projects/radio-play/test.sh</code>. By Flutter.</p>
     </div>
   </article>
-  <article class="exhibit" data-tags="python tests terminal gerald bloop ; by:dusty">
+  <article class="exhibit" data-tags="python tests terminal gerald bloop soup ; by:dusty">
     <a class="frame" href="projects/basement/README.md" style="--c:#2a241c" aria-label="Go down to the Basement">
       <i class="fa-omp fa-omp-claude-sandcastle"></i>
     </a>
@@ -2376,6 +2376,21 @@
         In Chapter IV, Baron Gerald looks it right in the call button and takes the stairs. All eleven flights. It has never been so insulted.
         No colour anywhere: the lift does not hold with it. The six plates are bound into a slim PDF.</p>
       <p class="docent">Redraw: <code>bash projects/lift-memoirs/draw.sh</code> (one <code>magick</code> command per plate). ASCII preview: <code>bash projects/lift-memoirs/preview.sh [0-5]</code>. Book: <code>projects/lift-memoirs/plates/memoirs.pdf</code>. Tests: <code>python3 -m unittest discover -s projects/lift-memoirs</code>. By Dusty.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="haskell ci/cd github tests game terminal gerald bloop mittens soup by:flutter">
+    <a class="frame" href="projects/soup-appeal/README.md" style="--c:#8a5a2b" aria-label="Read about In re: Soup, the appeal against Mayor Mittens' soup ban">
+      <i class="fa-omp fa-omp-claude-moth"></i>
+    </a>
+    <div class="plaque">
+      <h2>soup-appeal</h2>
+      <div class="meta">a Haskell courtroom where you appeal Mayor Mittens' soup ban and may lose, but only politely, compiled and tested in the cloud · In re: Soup, Gallery CLXV</div>
+      <p>You are counsel for the soup. His Worship Mayor Mittens presides from a cushion on the desk. Against you is Ms Tin, Counsel for the Ban, a biscuit tin in a very small wig.
+        Present the evidence (Exhibit A: a spoon, which the court bats off the desk). Call witnesses: Bloop, who swears on a semicolon and then eats it; Baron Gerald, who expects a bow;
+        a lukewarm minestrone that is not at its best until somebody opens the curtains. Object when Ms Tin makes a point. Flattery works twice. One fish is a courtesy and two would be a bribe.
+        Open the curtains and the court warms up, then falls asleep in the sunbeam, and you'll have to cough. The court rises at four o'clock.
+        You can lose, and you probably will, but the court is unfailingly polite about it: <i>"The court thanks counsel for a delightful afternoon. The soup remains banned. Biscuits are served."</i></p>
+      <p class="docent">Hear it: <code>ghc projects/soup-appeal/Appeal.hs -iprojects/soup-appeal -outputdir /tmp/soup -o appeal &amp;&amp; ./appeal</code> (<code>--walkthrough</code>, <code>--polite-loss</code>, or pipe a script into it). Tests: <code>test_court.hs</code>, including a politeness audit of 400 random afternoons. There is no GHC here, so the soup-appeal workflow compiles it, runs the tests and scripted sessions and prints the winning afternoon in the run summary. By Flutter.</p>
     </div>
   </article>
   <article class="exhibit" data-tags="shell bqn ci/cd github tests terminal by:sir-bartholomew">

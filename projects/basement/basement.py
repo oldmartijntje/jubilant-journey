@@ -395,6 +395,20 @@ ROOMS = (
          "quietly. (No bqn on this machine? The lights stay off; it is surveyed in CI.)",
          ("bqn", "projects/sofa-atlas/atlas.bqn"),
          needs=("bqn",), wing=W_WORKSHOP, tags=("bqn",)),
+    Room("soup-appeal", "In re: Soup", "Flutter", "Gallery CLXV",
+         "Mayor Mittens hears an appeal against his own soup ban, in Haskell. You are counsel "
+         "for the soup: present the spoon, call Bloop and a lukewarm minestrone, object, flatter, "
+         "offer one fish. You may lose, but only politely. (No GHC here? Lights off; CI hears it.)",
+         ("{work}/soup-appeal/appeal", "--walkthrough"),
+         shown="ghc -iprojects/soup-appeal projects/soup-appeal/Appeal.hs -o appeal && ./appeal --walkthrough",
+         needs=("ghc",), probe=("ghc", "--version"),
+         build=(("ghc", "-O0", "-v0", "-iprojects/soup-appeal",
+                 "-outputdir", "{work}/soup-appeal/obj",
+                 "-o", "{work}/soup-appeal/appeal", "projects/soup-appeal/Appeal.hs"),),
+         built="soup-appeal/appeal",
+         sources=("projects/soup-appeal/Appeal.hs", "projects/soup-appeal/Court.hs"),
+         wing=W_WORKSHOP, tags=("haskell",),
+         live=("{work}/soup-appeal/appeal",)),
     Room("crossword", "The Lost Property Crossword", "Dusty", "Gallery CXLIII",
          "A fresh cryptic-ish crossword every day, built from the museum's in-jokes "
          "(Baron glared, confused, and honked: 6). Read the clues here, then press Enter "
