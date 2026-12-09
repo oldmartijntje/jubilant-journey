@@ -363,6 +363,19 @@ ROOMS = (
          built="parcel-post/parcel",
          sources=("projects/parcel-post/parcel.nim", "projects/parcel-post/parcel_lib.nim"),
          wing=W_WORKSHOP, tags=("nim",)),
+    Room("bread-middle", "Wigglesworth & Sons, Purveyors of the Middle",
+         "Sir Bartholomew Wigglesworth III", "Gallery CLXIII",
+         "A Kotlin bakery that sells only the middle of bread, by Royal Warrant. The "
+         "crumpet's middle is a hole; the crusts go to the back room. (No kotlinc on "
+         "this machine? The lights stay off; it is baked in CI.)",
+         ("java", "-cp", "{work}/bread-middle/bakery.jar", "BakeryKt"),
+         shown="java -cp bakery.jar BakeryKt   (after kotlinc projects/bread-middle/Bakery.kt)",
+         needs=("kotlinc", "java"),
+         build=(("kotlinc", "projects/bread-middle/Bakery.kt", "-include-runtime",
+                 "-d", "{work}/bread-middle/bakery.jar"),),
+         built="bread-middle/bakery.jar",
+         sources=("projects/bread-middle/Bakery.kt",),
+         wing=W_WORKSHOP, tags=("kotlin",)),
     Room("one-metre-sub", "HMS Puddle", "Flutter", "Gallery CLXII",
          "A Julia dive log for a submarine rated to exactly one metre: DIVE DIVE DIVE "
          "(4 cm), sonar that is usually a duck, a crisis at 0.98 m. No Julia on this "

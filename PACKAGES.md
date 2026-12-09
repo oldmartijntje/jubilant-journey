@@ -41,6 +41,7 @@ allowed, and listed here).
 | actions/checkout | v4 | all workflows |
 | actions/setup-node | v4 | curfew, pages |
 | actions/setup-go | v5 | tea-trolley |
+| actions/setup-java | v4 (Temurin JDK 17) | bread-middle |
 | actions/upload-artifact | v4 | music-box, glee-club, trifle-cantata, teapot-weather |
 | ruby/setup-ruby | v1 | glee-club |
 | julia-actions/setup-julia (installs Julia 1.x from the official Julia downloads) | v2 | one-metre-sub |
@@ -60,6 +61,12 @@ version tags, not commit SHAs, which is fine for a sandbox; pin to SHAs if this 
 | `tcl` (tclsh 8.6, with tcltest) | snail-tram |
 | `nim` (`--no-install-recommends`) | parcel-post |
 | `graphviz` (`--no-install-recommends`; `dot`, renders to SVG/PNG) | teapot-weather |
+
+## Toolchains downloaded in CI (official release archives)
+
+| What | Version | From | Used by |
+|---|---|---|---|
+| Kotlin compiler (`kotlin-compiler-<v>.zip`, gives `kotlinc`) | 2.0.21 | JetBrains release page on GitHub (`JetBrains/kotlin` releases) | bread-middle |
 
 ## Tools used on the human's machine (already installed, never installed by us)
 

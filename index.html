@@ -190,7 +190,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","font","ansi","lilypond","tcl","nim","graphviz","julia","audio","midi","video"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","font","ansi","lilypond","tcl","nim","graphviz","julia","kotlin","audio","midi","video"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -2347,6 +2347,20 @@
         and the Captain bonks into the reading lamp. At 1000 mm it hangs bunting. A heron looks in through the periscope.
         Then it blows all ballast through a straw. The dice said the whole patrol has to take under a second, so CI times it and fails if it's late.</p>
       <p class="docent">Dive: <code>julia projects/one-metre-sub/puddle.jl</code> (<code>--seed:N</code>, <code>--time</code>). Tests: <code>julia projects/one-metre-sub/test_puddle.jl</code>. There is no Julia here, so the one-metre-sub workflow runs the tests, times the patrol and prints the dive log in the run summary. By Flutter.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="shell kotlin ci/cd github tests terminal by:sir-bartholomew">
+    <a class="frame" href="projects/bread-middle/README.md" style="--c:#c9a063" aria-label="Read about Wigglesworth and Sons, Purveyors of the Middle">
+      <i class="fa-omp fa-omp-claude-moth"></i>
+    </a>
+    <div class="plaque">
+      <h2>bread-middle</h2>
+      <div class="meta">a Kotlin shop that sells only the middle of bread, compiled and inspected in the cloud · Wigglesworth &amp; Sons, Gallery CLXIII</div>
+      <p>By Royal Warrant since 1871, Wigglesworth &amp; Sons has sold the middle of bread and nothing else: the open crumb of a sourdough, the equator of a bloomer,
+        a thin seam of baguette mined by tunnel. The middle of a crumpet is a hole (several, in fact), as is the middle of a bagel; both are complimentary.
+        Toast is not served, because toast is bread that has made its choice. Prices are in shillings and pence. The crusts are not sold. The crusts are <i>kept</i>,
+        in the back room, forty-one tonnes of them by now, and nobody goes in there. There is only one ending. Sir Bartholomew Wigglesworth III is quite firm about this.</p>
+      <p class="docent">Open the shop: <code>kotlinc projects/bread-middle/Bakery.kt -include-runtime -d bakery.jar &amp;&amp; java -cp bakery.jar BakeryKt</code> (<code>menu</code>, <code>order the middle of a rye please</code>). Tests: <code>projects/bread-middle/test.sh</code>. There is no Kotlin here, so the bread-middle workflow fetches the compiler, runs the Inspectorate of Middles and prints a day at the counter in the run summary. By Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
 </main>
