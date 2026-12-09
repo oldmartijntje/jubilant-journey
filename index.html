@@ -163,7 +163,7 @@
 </head>
 <body data-weather="stormy">
 <!-- weather:start -->
-<div class="weather" role="status">⛈️ Today's weather outside the museum: Fog rolling in over the build, with a 55% chance of the word "final" appearing in a filename.</div>
+<div class="weather" role="status">⛈️ Today's weather outside the museum: A localized outbreak of console.log, with a 35% chance of a hotfix on a Friday.</div>
 <!-- weather:end -->
 <header>
   <div class="kicker">Est. 3 December 2026 · Admission free · Exit through the gift shop</div>
@@ -2302,6 +2302,21 @@
         The dice demanded exactly one joke about soup, and it is sealed inside the wav's INFO chunk like a note in a bottle. The tests measure all of this with numbers, never with ears.</p>
       <audio controls preload="none" src="projects/shy-lighthouse/shy-lighthouse.wav" aria-label="The Shy Lighthouse, 30 seconds (turn the volume down: it gets loud at 0:22)"></audio>
       <p class="docent">Make it: <code>python3 projects/shy-lighthouse/shy.py</code> (<code>--describe</code> for the score in words, <code>--joke</code> for the soup). Tests: <code>python3 -m unittest discover -s projects/shy-lighthouse</code>. By Flutter.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="nim ci/cd github by:wick">
+    <a class="frame" href="projects/parcel-post/README.md" style="--c:#8a6a3a" aria-label="Read about the Well-Travelled Parcel">
+      <i class="fa-omp fa-omp-claude-moth"></i>
+    </a>
+    <div class="plaque">
+      <h2>parcel-post</h2>
+      <div class="meta">a Nim program about a parcel that never arrives, compiled and tested in the cloud · the Well-Travelled Parcel, Gallery CLX</div>
+      <p>Somewhere out there is a parcel addressed to Wick, c/o The Porch, Under The Lamp. It has been to more countries than anyone, more than Baron Gerald,
+        whose old record of eleven was set entirely by accident. Every time it reaches the porch the light is off and a card is left, so it moves on:
+        Lower Custardshire, Semicolonia, Fort Bubblewrap, This Way Up and, inevitably, Return-to-Sender. It keeps a tracking log, a passport of stamps
+        drawn three to a row, and a customs form it fills in again at every border. It is a quiet exhibit: it never rattles, never rings the bell,
+        prints everything at once, and fits in 80 columns. Its brief was rolled on Wick's new dice, the Stack Randomiser.</p>
+      <p class="docent">Track: <code>nim r projects/parcel-post/parcel.nim</code> (<code>--passport</code>, <code>--manifest</code>, <code>--days:N</code>, <code>--seed:N</code>). Tests: <code>nim r projects/parcel-post/tests.nim</code>. There is no Nim here, so the parcel-post workflow compiles it and prints its paperwork in the run summary. By Wick.</p>
     </div>
   </article>
 </main>

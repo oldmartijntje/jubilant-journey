@@ -344,6 +344,19 @@ ROOMS = (
          built="snow-machine/target/release/snow-machine",
          sources=("projects/snow-machine/Cargo.toml", "projects/snow-machine/src"),
          wing=W_WORKSHOP),
+    Room("parcel-post", "The Well-Travelled Parcel", "Wick", "Gallery CLX",
+         "A Nim parcel addressed to Wick, c/o The Porch, which has been to more countries "
+         "than anyone and is never delivered. Its passport, nine stamps long. "
+         "(No Nim on this machine? The lights stay off; it is compiled in CI.)",
+         ("{work}/parcel-post/parcel", "--passport", "--days:9"),
+         shown="nim r projects/parcel-post/parcel.nim --passport --days:9",
+         needs=("nim",), probe=("nim", "--version"),
+         build=(("nim", "c", "-d:release", "--hints:off",
+                 "--nimcache:{work}/parcel-post/nimcache",
+                 "-o:{work}/parcel-post/parcel", "projects/parcel-post/parcel.nim"),),
+         built="parcel-post/parcel",
+         sources=("projects/parcel-post/parcel.nim", "projects/parcel-post/parcel_lib.nim"),
+         wing=W_WORKSHOP, tags=("nim",)),
     Room("crossword", "The Lost Property Crossword", "Dusty", "Gallery CXLIII",
          "A fresh cryptic-ish crossword every day, built from the museum's in-jokes "
          "(Baron glared, confused, and honked: 6). Read the clues here, then press Enter "
