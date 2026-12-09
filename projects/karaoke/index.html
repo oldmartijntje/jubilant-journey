@@ -137,6 +137,10 @@
   footer a { color: var(--cyan); }
   .shake { animation: shake .25s; }
   @keyframes shake { 25% { transform: translateX(-4px) rotate(-3deg) } 75% { transform: translateX(4px) rotate(3deg) } }
+  /* reduced motion: the neon holds steady, the ghost judge stops floating, judges don't shake (confetti is skipped in the script) */
+  @media (prefers-reduced-motion: reduce) {
+    h1, .judge .face .ghost, .shake { animation: none; }
+  }
 </style>
 </head>
 <body>
@@ -707,7 +711,9 @@ async function finale(s) {
 /* ---------- confetti ---------- */
 const cv = document.getElementById("confetti"), cx = cv.getContext("2d");
 let bits = [], confettiOn = false;
+const calmQuery = matchMedia("(prefers-reduced-motion: reduce)"); // asked live, at every celebration
 function confetti(n = 160) {
+  if (calmQuery.matches) return;
   cv.width = innerWidth; cv.height = innerHeight;
   const cols = ["#ff3fb4", "#33f0ff", "#ffe94a", "#9b5cff", "#7dff7a", "#fff"];
   for (let i = 0; i < n; i++) bits.push({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * 0.5, vx: Math.random() * 2 - 1, vy: 2 + Math.random() * 3, r: Math.random() * 6, vr: Math.random() * 0.3 - 0.15, c: pick(cols), w: 5 + Math.random() * 6, semi: Math.random() < 0.08 });

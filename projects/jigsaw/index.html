@@ -329,23 +329,26 @@ function resize(){dpr=devicePixelRatio||1;const w=innerWidth,h=innerHeight-bar.o
 addEventListener('resize',resize);
 function drawPiece(p){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.g.rot*Math.PI/2);ctx.drawImage(p.img,-G.pw/2-G.m,-G.ph/2-G.m,G.pw+2*G.m,G.ph+2*G.m);ctx.restore()}
 let flick=.5;
-function frame(t){requestAnimationFrame(frame);
-  let moving=false;for(const p of G.pieces)if(p.tx!=null){p.x+=(p.tx-p.x)*.16;p.y+=(p.ty-p.y)*.16;if(Math.hypot(p.tx-p.x,p.ty-p.y)<.4){p.x=p.tx;p.y=p.ty;p.tx=p.ty=null}else moving=true}
+// prefers-reduced-motion, asked live every frame: pieces jump straight to where they go, the fire stops flickering,
+// Bloop stops hopping (his "!" still says he is ready) and the finished picture glows steadily
+const calmQuery=matchMedia('(prefers-reduced-motion: reduce)');
+function frame(t){requestAnimationFrame(frame);const calm=calmQuery.matches;
+  let moving=false;for(const p of G.pieces)if(p.tx!=null){const k=calm?1:.16;p.x+=(p.tx-p.x)*k;p.y+=(p.ty-p.y)*k;if(Math.hypot(p.tx-p.x,p.ty-p.y)<.4){p.x=p.tx;p.y=p.ty;p.tx=p.ty=null}else moving=true}
   if(G.settling&&!moving){G.settling=false;finish()}
   const el=G.start?(G.done?G.end:performance.now())-G.start:0,sec=el/1000|0;if(sec!==lastSec){lastSec=sec;$('#clock').textContent=fmt(el)}
   const S=scale*dpr;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#1d120a';ctx.fillRect(0,0,cv.width,cv.height);ctx.setTransform(S,0,0,S,ox*dpr,oy*dpr);
   ctx.fillStyle='#5a361d';ctx.beginPath();ctx.roundRect(-14,-14,WW+28,WH+28,28);ctx.fill();
   const fg=ctx.createRadialGradient(WW/2,WH/2,100,WW/2,WH/2,WW*.7);fg.addColorStop(0,'#2f6b4a');fg.addColorStop(1,'#173c2a');
   ctx.beginPath();ctx.roundRect(0,0,WW,WH,18);ctx.fillStyle=fg;ctx.fill();ctx.fillStyle=felt;ctx.fill();
-  flick+=(rnd()-flick)*.08;const fire=ctx.createRadialGradient(0,WH,0,0,WH,760);fire.addColorStop(0,`rgba(255,140,60,${.13+.07*flick})`);fire.addColorStop(1,'rgba(255,140,60,0)');ctx.fillStyle=fire;ctx.fill();
+  if(!calm)flick+=(rnd()-flick)*.08;const fire=ctx.createRadialGradient(0,WH,0,0,WH,760);fire.addColorStop(0,`rgba(255,140,60,${.13+.07*flick})`);fire.addColorStop(1,'rgba(255,140,60,0)');ctx.fillStyle=fire;ctx.fill();
   ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(BX,BY,PW,PH);ctx.strokeStyle='rgba(255,240,200,.16)';ctx.lineWidth=2;ctx.setLineDash([8,8]);ctx.strokeRect(BX,BY,PW,PH);ctx.setLineDash([]);
   const o=G.order;for(let i=0;i<o.length;){const g=o[i].g;let j=i;while(j<o.length&&o[j].g===g)j++;const run=o.slice(i,j).filter(p=>!p.hidden),up=drag&&drag.g===g;
     ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=(up?16:g.locked?2:6)*S;ctx.shadowOffsetX=ctx.shadowOffsetY=(up?9:g.locked?1:3)*S;run.forEach(drawPiece);
     ctx.shadowColor='transparent';run.forEach(drawPiece);i=j}
-  if(G.done){const a=Math.min(1,(t-G.doneT)/1600);ctx.save();ctx.globalAlpha=a;ctx.shadowColor=`rgba(255,214,130,${.85*a})`;ctx.shadowBlur=(28+14*Math.sin(t/420))*S;ctx.drawImage(G.src,BX,BY,PW,PH);
-    ctx.shadowColor='transparent';ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.max(0,1-a)*.6+.05+.04*Math.sin(t/420);ctx.drawImage(G.src,BX,BY,PW,PH);ctx.restore()}
+  if(G.done){const a=Math.min(1,(t-G.doneT)/1600);ctx.save();ctx.globalAlpha=a;ctx.shadowColor=`rgba(255,214,130,${.85*a})`;ctx.shadowBlur=(28+(calm?0:14*Math.sin(t/420)))*S;ctx.drawImage(G.src,BX,BY,PW,PH);
+    ctx.shadowColor='transparent';ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.max(0,1-a)*.6+.05+(calm?0:.04*Math.sin(t/420));ctx.drawImage(G.src,BX,BY,PW,PH);ctx.restore()}
   drawBloop(t)}
-function drawBloop(t){const ready=bloopReady(),b=BLOOP,bob=ready?-Math.abs(Math.sin(t/170))*12:Math.sin(t/700)*2;
+function drawBloop(t){const ready=bloopReady(),b=BLOOP,bob=calmQuery.matches?0:ready?-Math.abs(Math.sin(t/170))*12:Math.sin(t/700)*2;
   ctx.save();ctx.translate(b.x,b.y+bob);ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=10*scale*dpr;
   ctx.fillStyle='#4aa3d8';ctx.beginPath();ctx.ellipse(0,0,b.r,b.r*.92,0,Math.PI,TAU);ctx.fill();ctx.shadowColor='transparent';
   ctx.fillStyle='rgba(255,255,255,.22)';ctx.beginPath();ctx.ellipse(-22,-40,16,9,-.5,0,TAU);ctx.fill();

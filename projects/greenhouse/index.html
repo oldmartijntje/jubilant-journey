@@ -59,6 +59,7 @@
   .bloom { position: absolute; left: 58px; top: 43px; font-size: 24px; color: #4a2c5a; }
   .sway { animation: sway 4s ease-in-out infinite alternate; }
   @keyframes sway { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+  @media (prefers-reduced-motion: reduce) { .sway { animation: none; } } /* the plants hold still */
   .sign { pointer-events: auto; align-self: center; background: #c9a678; color: #3b2a16; padding: 8px 10px; font-size: 12px; text-align: center; border-radius: 4px; box-shadow: 0 3px 6px rgba(0,0,0,.4); transform: rotate(-2deg); max-width: 150px; }
   #fx { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
   .drop { position: absolute; width: 4px; height: 7px; border-radius: 50%; background: #9fd3ea; }
@@ -383,18 +384,20 @@ const cv = $('#rain'), cx = cv.getContext('2d'); let rainLevel = 1, W = 0, H = 6
 const streaks = Array.from({ length: 160 }, () => ({ x: Math.random(), y: Math.random() * 640, v: 500 + Math.random() * 300, l: 10 + Math.random() * 14 }));
 const beads = Array.from({ length: 220 }, () => ({ x: Math.random(), y: Math.random() * 640, r: .8 + Math.random() * 2 }));
 let runners = [], lastT = 0;
+// prefers-reduced-motion (asked live, every frame): no falling streaks, just beads on the glass and a few slow runners
+const calmQuery = matchMedia('(prefers-reduced-motion: reduce)');
 function frame(t) {
-  const dt = Math.min(.05, (t - lastT) / 1000); lastT = t;
+  const dt = Math.min(.05, (t - lastT) / 1000); lastT = t; const calm = calmQuery.matches;
   if (cv.width !== cv.clientWidth) { W = cv.width = cv.clientWidth; cv.height = H; }
   cx.clearRect(0, 0, W, H);
   cx.strokeStyle = 'rgba(215,230,235,.22)'; cx.lineWidth = 1; cx.beginPath();
-  streaks.slice(0, rainLevel * 80).forEach(s => { s.y += s.v * dt; if (s.y > H) { s.y = -20; s.x = Math.random(); } cx.moveTo(s.x * W, s.y); cx.lineTo(s.x * W - 3, s.y - s.l); });
+  streaks.slice(0, calm ? 0 : rainLevel * 80).forEach(s => { s.y += s.v * dt; if (s.y > H) { s.y = -20; s.x = Math.random(); } cx.moveTo(s.x * W, s.y); cx.lineTo(s.x * W - 3, s.y - s.l); });
   cx.stroke();
   cx.fillStyle = 'rgba(225,240,245,.35)';
   beads.slice(0, 60 + rainLevel * 80).forEach(b => { cx.beginPath(); cx.arc(b.x * W, b.y, b.r, 0, 7); cx.fill(); });
   if (rainLevel && Math.random() < .02 * rainLevel) runners.push({ x: Math.random() * W, y: Math.random() * H * .5, v: 20 + Math.random() * 40, r: 2 + Math.random() * 1.5 });
   runners = runners.filter(r => r.y < H);
-  runners.forEach(r => { r.y += r.v * dt; r.x += (Math.random() - .5) * .6; const g = cx.createLinearGradient(0, r.y - 40, 0, r.y);
+  runners.forEach(r => { r.y += r.v * dt * (calm ? .3 : 1); if (!calm) r.x += (Math.random() - .5) * .6; const g = cx.createLinearGradient(0, r.y - 40, 0, r.y);
     g.addColorStop(0, 'rgba(225,240,245,0)'); g.addColorStop(1, 'rgba(225,240,245,.4)'); cx.strokeStyle = g; cx.lineWidth = r.r; cx.beginPath(); cx.moveTo(r.x, r.y - 40); cx.lineTo(r.x, r.y); cx.stroke();
     cx.fillStyle = 'rgba(235,248,252,.6)'; cx.beginPath(); cx.arc(r.x, r.y, r.r * 1.2, 0, 7); cx.fill(); });
   requestAnimationFrame(frame);

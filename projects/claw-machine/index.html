@@ -143,7 +143,7 @@ function drawPrize(c, type, x, y, r, t = 0, opt = {}) {
     c.fillStyle = '#e9e9ef'; c.beginPath(); c.roundRect(-15, -18, 30, 28, 5); c.fill(); c.stroke();
     c.fillStyle = '#333'; c.font = 'bold 12px sans-serif'; c.textAlign = 'center'; c.fillText('Esc', 0, 0);
   } else if (type === 'bloop') {
-    const wob = Math.sin(t * 9) * 2;
+    const wob = calmQuery.matches ? 0 : Math.sin(t * 9) * 2;
     c.beginPath(); c.moveTo(-20, 18);
     for (let i = 0; i <= 8; i++) { const a = Math.PI + i * Math.PI / 8; c.lineTo(Math.cos(a) * (20 + (i % 2 ? wob : -wob)), Math.sin(a) * 22 + 6); }
     c.lineTo(20, 18); for (let i = 0; i < 4; i++) c.quadraticCurveTo(15 - i * 10, 26 + wob, 10 - i * 10, 18);
@@ -158,6 +158,8 @@ function drawPrize(c, type, x, y, r, t = 0, opt = {}) {
 /* ---------------- state ---------------- */
 let prizes = [], chute = [], held = null, popups = [];
 const claw = { x: CHUTE_X, y: RAIL + 30, vx: 0, open: 1, swing: 0, swingV: 0, state: 'idle', timer: 0, grip: 0, targetY: 0, lastVx: 0 };
+// prefers-reduced-motion, asked live every frame: Bloop stops wobbling and the claw lifts without the shudder
+const calmQuery = matchMedia('(prefers-reduced-motion: reduce)');
 let credits = +localStorage.getItem('claw-credits') || 0, goes = +localStorage.getItem('claw-goes') || 0;
 let shelf = JSON.parse(localStorage.getItem('claw-shelf') || '[]');
 let goTime = 0, keys = { left: false, right: false }, tNow = 0, msgTimer = 0;
@@ -358,7 +360,7 @@ function update(dt) {
   if (c.state !== 'close' && c.state !== 'release' && c.state !== 'settle') c.open = Math.min(1, c.open + dt * 2);
   // pendulum wobble driven by carriage acceleration
   const vx = (c.x - oldX) / Math.max(dt, 1e-4), ax = (vx - c.lastVx) / Math.max(dt, 1e-4); c.lastVx = vx;
-  c.swingV += (-c.swing * 40 - c.swingV * 2.2 - ax * .0016 + (c.state === 'lift' ? Math.sin(tNow * 13) * .3 : 0)) * dt;
+  c.swingV += (-c.swing * 40 - c.swingV * 2.2 - ax * .0016 + (c.state === 'lift' && !calmQuery.matches ? Math.sin(tNow * 13) * .3 : 0)) * dt;
   c.swing = Math.max(-.6, Math.min(.6, c.swing + c.swingV * dt));
   if (ac) {
     const moving = Math.abs(vx) > 1 || c.state === 'drop' || c.state === 'lift';
