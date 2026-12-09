@@ -396,6 +396,13 @@ ARCADE = (
          needs=("lua5.4", "bash"), wing=W_ARCADE,
          live=("lua5.4", "projects/drum-machine/drum.lua", "--play"),
          calm=("lua5.4", "projects/drum-machine/drum.lua", "--play", "--calm")),
+    Room("investiture", "The Investiture", "Sir Bartholomew Wigglesworth III", "Gallery CLV",
+         "A text adventure in Guile Scheme: you are a moth summoned to be knighted. Fetch the "
+         "sword (bow to Gerald first), the sash and the last polished semicolon. Read the "
+         "winning walkthrough here, or press Enter to play it yourself (help, hint, save).",
+         ("guile", "--no-auto-compile", "projects/investiture/adventure.scm", "--walkthrough"),
+         needs=("guile",), wing=W_ARCADE,
+         live=("guile", "--no-auto-compile", "projects/investiture/adventure.scm")),
     Room("karaoke", "The Night Shift Karaoke Machine", "Flutter", "Gallery CXLVII",
          "A silent karaoke machine: five songs about the residents (Bloop's Semicolon Supper, "
          "Honk If You Love Baron Gerald...). Read the song sheets, then press Enter to sing "
