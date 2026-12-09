@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Royal Census Pica: a specimen</title>
+<style>
+  @font-face {
+    font-family: "Royal Census Pica";
+    src: url("RoyalCensusPica.ttf") format("truetype");
+  }
+  body {
+    margin: 0; padding: 2rem 1rem; background: #f3ead2; color: #2b1d0e;
+    font-family: "Royal Census Pica", monospace; line-height: 1.5;
+  }
+  main { max-width: 80ch; margin: 0 auto; }
+  h1 { font-size: 2.6rem; font-weight: normal; margin: 0 0 .2em; }
+  .big { font-size: 4.5rem; line-height: 1.1; word-break: break-all; }
+  pre {
+    font: 1rem/1.25 "Royal Census Pica", monospace; overflow-x: auto;
+    border-top: 3px double; border-bottom: 3px double; padding: .5em 0;
+  }
+  label { display: block; margin-top: 1.5rem; }
+  input {
+    font: inherit; font-size: 1.4rem; width: 100%; box-sizing: border-box;
+    background: #fffaf0; color: inherit; border: 2px solid; padding: .3em;
+  }
+  #proof { font-size: 3rem; line-height: 1.1; min-height: 1.2em;
+           overflow-wrap: anywhere; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+<p><a href="../../index.html">&larr; back to the museum</a></p>
+<h1>&#xE001; ROYAL CENSUS PICA &#xE000;</h1>
+<p>The official typeface of the Annual Pigeon Census. Monospaced, 80
+columns to the form, cast byte by byte in Python by Sir Bartholomew
+Wigglesworth III. Lowercase borrows the capitals, by Royal Warrant.</p>
+
+<p class="big">&#xE000;&#xE000;&#xE000; COO!</p>
+
+<pre>
+ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789
+!"#$%&amp;'()*+,-./:;&lt;=&gt;?@[\]^_`{|}~
+THE QUICK BROWN PIGEON JUMPS OVER THE LAZY GOOSE.
+</pre>
+
+<p>The tally glyphs, for counting pigeons lying down:</p>
+<p class="big">&#xE002; &#xE003; &#xE004; &#xE005; &#xE006;</p>
+<pre>
+U+E000 {pigeon}   U+E001 {crown}
+U+E002 {tally1}   U+E003 {tally2}   U+E004 {tally3}
+U+E005 {tally4}   U+E006 {tally5}, the five-bar gate
+</pre>
+
+<p>This year's returns, in the font:</p>
+<pre>
+(1) THE PORCH RAILING                   11    14   +3  &#xE006;&#xE006;&#xE005;
+(2) STATUE OF SIR B. WIGGLESWORTH III   23    24   +1  
+(5) THE BIN BEHIND THE SOUP KITCHEN     17     0  -17  -
+(8) THE CAR PARK (SCRATCH/)             12    19   +7  
+    ALL DISTRICTS                       83    78   -5  PIGEONS
+</pre>
+
+<label for="try">Proof your own census return:</label>
+<input id="try" value="Gerald is not a pigeon." maxlength="80">
+<p id="proof" aria-live="polite"></p>
+</main>
+<script>
+  const input = document.getElementById("try");
+  const proof = document.getElementById("proof");
+  const show = () => {
+    proof.textContent = input.value.replace(/\{pigeon\}/g, "")
+      .replace(/\{crown\}/g, "")
+      .replace(/\{tally([1-5])\}/g, (_, n) => String.fromCharCode(0xE001 + +n));
+  };
+  input.addEventListener("input", show);
+  show();
+</script>
+</body>
+</html>

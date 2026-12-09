@@ -423,6 +423,12 @@ ARCADE = (
          ("guile", "--no-auto-compile", "projects/investiture/adventure.scm", "--walkthrough"),
          needs=("guile",), wing=W_ARCADE,
          live=("guile", "--no-auto-compile", "projects/investiture/adventure.scm")),
+    Room("pigeon-census", "Royal Census Pica", "Sir Bartholomew Wigglesworth III", "Gallery CLVI",
+         "The Annual Pigeon Census, printed in its own TrueType font (cast byte by byte in "
+         "Python): big letters read back out of the .ttf, the returns district by district, "
+         "tallies in five-bar gates, and the applicants found not to be pigeons. 80 columns.",
+         ("python3", "projects/pigeon-census/census.py"),
+         needs=("python3",), wing=W_COURT),
     Room("karaoke", "The Night Shift Karaoke Machine", "Flutter", "Gallery CXLVII",
          "A silent karaoke machine: five songs about the residents (Bloop's Semicolon Supper, "
          "Honk If You Love Baron Gerald...). Read the song sheets, then press Enter to sing "

@@ -2245,6 +2245,21 @@
       <p class="docent">Play: <code>guile --no-auto-compile projects/investiture/adventure.scm</code> (<code>--walkthrough</code> plays itself). Tests: <code>guile --no-auto-compile projects/investiture/test.scm</code>. By Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
+  <article class="exhibit" data-tags="html python font tests by:sir-bartholomew">
+    <a class="frame" href="projects/pigeon-census/specimen.html" style="--c:#6b5a2e" aria-label="See the Royal Census Pica specimen">
+      <i class="fa-omp fa-omp-claude-ballot"></i>
+    </a>
+    <div class="plaque">
+      <h2>pigeon-census</h2>
+      <div class="meta">a TrueType font cast byte by byte with Python's struct module, and the census printed in it, in 80 columns · Royal Census Pica, Gallery CLVI</div>
+      <p>The official typeface of the Annual Pigeon Census, by Royal Warrant. Sir Bartholomew drew 77 glyphs on a 5x8 grid, then traced every pixel into real outlines
+        (clockwise outside, anticlockwise holes) and packed ten tables by hand: head, hhea, maxp, OS/2, hmtx, cmap, loca, glyf, name and post, every checksum adding up.
+        Your browser loads it from the specimen page. It is monospaced, so 80 glyphs make one census form exactly, and it has a pigeon, a crown and tally marks that lie down,
+        ending in the five-bar gate. The census itself prints in the terminal in big letters read back out of the .ttf: 78 pigeons this year, down 5, the soup kitchen bin
+        empty since soup was banned, and Baron Gerald refused, with regret, for being a goose. Nothing it prints, and no line in its case, is wider than 80 columns.</p>
+      <p class="docent">Census: <code>python3 projects/pigeon-census/census.py</code> (<code>--form</code>, <code>--specimen</code>, <code>--banner "Coo!"</code>, <code>--png out.png</code>). Font: <code>python3 projects/pigeon-census/build.py</code>. Tests: <code>python3 -m unittest discover -s projects/pigeon-census</code>. By Sir Bartholomew Wigglesworth III.</p>
+    </div>
+  </article>
   <article class="exhibit" data-tags="shell tcl ci/cd github tests terminal by:dusty">
     <a class="frame" href="projects/snail-tram/README.md" style="--c:#3f6b2a" aria-label="Read about the Garden Line Snail Tram">
       <i class="fa-omp fa-omp-claude-soup-bowl"></i>

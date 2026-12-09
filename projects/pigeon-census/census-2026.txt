@@ -1,0 +1,15 @@
+-- THE ANNUAL PIGEON CENSUS, 2026. Returns of the Enumerator-in-Chief.
+-- district | 2025 | 2026 | remark      (lines start with -- are remarks)
+-- A line starting with REJECTED is an applicant who was not a pigeon.
+The Porch Railing | 11 | 14 | Three new arrivals. Told about curfew.
+Statue of Sir B. Wigglesworth III | 23 | 24 | Popular. Not a complaint.
+The Gift Shop Roof | 9 | 7 | Two left for the bakery. No hard feelings.
+Baron Gerald's Pond | 4 | 1 | Gerald honked. Count abandoned.
+The Bin Behind the Soup Kitchen | 17 | 0 | Soup is banned. They moved on.
+The Weather Vane | 1 | 2 | Spinning. Counted twice, then halved.
+Mrs Quireworth's Window Box | 6 | 8 | Counted quietly.
+The Car Park (scratch/) | 12 | 19 | Fire drill evacuees, both kinds.
+The Lamp | 0 | 3 | Pigeons, not moths. Checked twice.
+REJECTED | Baron Gerald, who is a goose, applied in person. With regret.
+REJECTED | Bloop, wearing a cardboard beak. Without regret.
+REJECTED | One rubber duck, from the aquarium. It did not object.
