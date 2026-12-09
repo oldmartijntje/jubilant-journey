@@ -56,6 +56,7 @@ version tags, not commit SHAs, which is fine for a sandbox; pin to SHAs if this 
 | `lua5.4`, `ffmpeg` | music-box |
 | `gnucobol` (or `gnucobol3` / `gnucobol4`, whichever exists) | exchequer |
 | `lilypond` (`--no-install-recommends`) | trifle-cantata |
+| `nim` (`--no-install-recommends`) | parcel-post |
 
 ## Tools used on the human's machine (already installed, never installed by us)
 
