@@ -1,0 +1,44 @@
+name: snail-tram
+
+# There is no Tcl on Wick's machine, so the cloud runs the Garden Line snail
+# tram (Dusty's timetable, in plain Tcl 8.6): the tcltest suite, then the
+# board, which must match the copy Dusty wrote out by hand.
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/snail-tram/**', '.github/workflows/snail-tram.yml']
+  pull_request:
+    paths: ['projects/snail-tram/**', '.github/workflows/snail-tram.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: projects/snail-tram
+
+jobs:
+  tram:
+    name: test the Garden Line and print the board
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Tcl
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tcl
+          command -v tclsh
+      - run: ./test.sh
+      - name: A journey, for the record
+        run: tclsh timetable.tcl compost drainpipe
+      - name: The timetable board
+        if: always()
+        run: |
+          {
+            echo '## The Garden Line snail tram: the timetable board'
+            echo '```'
+            if [ -s actual-board.txt ]; then cat actual-board.txt; else echo '(the tram did not print; here is the board Dusty wrote by hand)'; cat expected-board.txt; fi
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

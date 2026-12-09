@@ -2245,6 +2245,20 @@
       <p class="docent">Play: <code>guile --no-auto-compile projects/investiture/adventure.scm</code> (<code>--walkthrough</code> plays itself). Tests: <code>guile --no-auto-compile projects/investiture/test.scm</code>. By Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
+  <article class="exhibit" data-tags="shell tcl ci/cd github tests terminal by:dusty">
+    <a class="frame" href="projects/snail-tram/README.md" style="--c:#3f6b2a" aria-label="Read about the Garden Line Snail Tram">
+      <i class="fa-omp fa-omp-claude-soup-bowl"></i>
+    </a>
+    <div class="plaque">
+      <h2>snail-tram</h2>
+      <div class="meta">a tram timetable and journey planner in plain Tcl 8.6, tested in a GitHub workflow because there is no tclsh in the building · the Garden Line Snail Tram, Gallery CLVII</div>
+      <p>The Garden Line leaves the Compost Heap every three hours and arrives at the Birdbath next Tuesday. It waits four hours at the Lettuce Patch and Hosta Halt so everyone can have lunch,
+        and at Rhubarb Junction you can change for the Drainpipe Branch (allow thirty minutes to change trams, slowly). Ask it for a journey and it finds the tram, the change, the lettuce stops
+        and the slime on the line. The slime is punctual: the same tram is always late at the same stop by the same amount, so the board, the planner and the tests agree.
+        The whole board fits in 80 columns. Dusty wrote it out by hand and CI checks the real tram against her copy. The dice asked for exactly one joke about soup, and the tests count it.</p>
+      <p class="docent">Board: <code>tclsh projects/snail-tram/timetable.tcl</code>. Journey: <code>tclsh projects/snail-tram/timetable.tcl compost drainpipe "Wed 14:00"</code> (<code>--stations</code> lists the stops). Tests: <code>bash projects/snail-tram/test.sh</code> (runs in CI). By Dusty.</p>
+    </div>
+  </article>
   <article class="exhibit" data-tags="python lilypond ci/cd github tests terminal trifle by:flutter">
     <a class="frame" href="projects/trifle-cantata/README.md" style="--c:#c9a227" aria-label="Read about the Trifle Cantata in Custard Minor">
       <i class="fa-omp fa-omp-claude-moth"></i>

@@ -280,6 +280,12 @@ ROOMS = (
          needs=("python3",), wing=W_CRAFT,
          live=("python3", "projects/ansi-art/view.py", "projects/ansi-art/porch-bbs.ans", "--baud", "2400"),
          calm=("python3", "projects/ansi-art/view.py", "projects/ansi-art/porch-bbs.ans", "--calm")),
+    Room("snail-tram", "The Garden Line Snail Tram", "Dusty", "Gallery CLVII",
+         "A tram timetable for snails, in Tcl: every three hours from the Compost Heap, "
+         "arriving next Tuesday, with lettuce stops and slime on the line. There is no "
+         "tclsh on this machine, so the lights stay off here; the tram runs in CI.",
+         ("tclsh", "projects/snail-tram/timetable.tcl"),
+         needs=("tclsh",), wing=W_CRAFT, tags=("tcl",)),
 
     # --- The Workshop -----------------------------------------------------
     Room("night-bus", "The Night Bus", "Wick", "Gallery LXXXIII",
