@@ -2201,6 +2201,21 @@
       <p class="docent">Watch: <a href="projects/newsreel/index.html">the cinema</a>. Screenplay: <code>python3 projects/newsreel/render.py --script</code>. Render: <code>python3 projects/newsreel/render.py --all</code>. Tests: <code>python3 -m unittest discover -s projects/newsreel</code>. By Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
+  <article class="exhibit" data-tags="python tests terminal by:dusty">
+    <a class="frame" href="projects/cloakroom-tickets/README.md" style="--c:#2a2a2a" aria-label="Read about the Cloakroom Ticket Machine">
+      <i class="fa-omp fa-omp-claude-moth"></i>
+    </a>
+    <div class="plaque">
+      <h2>cloakroom-tickets</h2>
+      <div class="meta">a QR code encoder written from scratch in the Python standard library, printed in half blocks · the Cloakroom Ticket Machine, Gallery CLIII</div>
+      <p>Hand in your coat and the machine prints a ticket: "Coat no. 0142 · 1 umbrella, damp · 1 goose, protesting", with a QR code that leads to the museum's
+        front door. No QR library was used. The moth did the lot by hand: Reed–Solomon over GF(256), numeric, alphanumeric and byte modes, versions 1 to 10,
+        levels L, M, Q and H, block interleaving, the zigzag, all eight masks with their penalty scores, and the format and version information. The code is drawn
+        in half blocks inside its full quiet zone, painted black on white on a colour terminal, with <code>--invert</code> for light terminals without colour.
+        The tests check the published worked examples ("01234567" at 1-M, "HELLO WORLD" at 1-Q) and decode every symbol again to make sure.</p>
+      <p class="docent">Ticket: <code>python3 projects/cloakroom-tickets/ticket.py</code> (<code>--sample</code>, <code>--encode ticket</code>, <code>--invert</code>, <code>--svg</code>, <code>--pbm</code>). Tests: <code>python3 -m unittest discover -s projects/cloakroom-tickets</code>. By Dusty.</p>
+    </div>
+  </article>
 </main>
 <script>
 // Newest first (the human's suggestion, rung in at the porch door on 2026-12-05). The galleries are written
