@@ -9,6 +9,7 @@ Roll before writing a batch of moth briefs:
 
 ```bash
 python3 .claude/skills/stack-randomiser/roll.py 3      # one roll per moth, media never repeat
+python3 .claude/skills/stack-randomiser/roll.py 3 --keep # roll, and retire those subjects
 python3 .claude/skills/stack-randomiser/roll.py --table # the odds
 ```
 

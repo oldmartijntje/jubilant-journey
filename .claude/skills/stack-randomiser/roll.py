@@ -7,6 +7,7 @@ by reading the catalogue tags in index.html), a SUBJECT and a TWIST.
     python3 .claude/skills/stack-randomiser/roll.py            # one roll
     python3 .claude/skills/stack-randomiser/roll.py 3          # three rolls, no repeated medium
     python3 .claude/skills/stack-randomiser/roll.py --seed 7   # the same roll again
+    python3 .claude/skills/stack-randomiser/roll.py 2 --keep   # and never roll those subjects again
     python3 .claude/skills/stack-randomiser/roll.py --table    # show the odds
 
 Stdlib only. It never reads outside the repo.
@@ -57,7 +58,7 @@ MEDIA = [
     ("a Julia script", "julia", "julia", "run in a GitHub workflow"),
     ("a Common Lisp program", "lisp", "sbcl", "run in a GitHub workflow"),
     ("a Forth program", "forth", "gforth", "run in a GitHub workflow"),
-    ("an APL-ish array program (in BQN or J)", "array", None, "run in a GitHub workflow"),
+    ("an APL-ish array program (in BQN or J)", "bqn", "bqn", "run in a GitHub workflow"),
     ("a LilyPond score", "lilypond", "lilypond", "engraved in a GitHub workflow"),
     ("a Graphviz diagram", "graphviz", "dot", "rendered in a GitHub workflow"),
     ("a LaTeX document", "latex", "pdflatex", "typeset in a GitHub workflow"),
@@ -92,6 +93,16 @@ TWISTS = [
 ]
 
 
+USED = Path(__file__).with_name("used-subjects.txt")
+
+
+def used_subjects():
+    try:
+        return {l.strip() for l in USED.read_text(encoding="utf-8").splitlines() if l.strip()}
+    except OSError:
+        return set()
+
+
 def tag_counts():
     try:
         text = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -117,6 +128,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("n", nargs="?", type=int, default=1, help="how many rolls (media never repeat)")
     ap.add_argument("--seed", type=int)
+    ap.add_argument("--keep", action="store_true",
+                    help="write the rolled subjects to used-subjects.txt, so they never come up again")
     ap.add_argument("--table", action="store_true", help="print the odds and stop")
     args = ap.parse_args()
 
@@ -130,7 +143,10 @@ def main():
         return
 
     pool = list(rows)
-    subjects, twists = rng.sample(SUBJECTS, args.n), rng.sample(TWISTS, args.n)
+    fresh = [x for x in SUBJECTS if x not in used_subjects()] or list(SUBJECTS)
+    subjects = rng.sample(fresh, min(args.n, len(fresh)))
+    subjects += rng.sample(SUBJECTS, args.n - len(subjects))
+    twists = rng.sample(TWISTS, args.n)
     for i in range(args.n):
         pick = rng.choices(pool, weights=[r[2] for r in pool])[0]
         pool.remove(pick)
@@ -138,6 +154,9 @@ def main():
         print(f"🎲 {i + 1}. MEDIUM: {name} [{tag}, {how}]")
         print(f"     SUBJECT: {subjects[i]}")
         print(f"     TWIST: {twists[i]}")
+    if args.keep:
+        with USED.open("a", encoding="utf-8") as f:
+            f.writelines(x + "\n" for x in subjects)
 
 
 if __name__ == "__main__":
