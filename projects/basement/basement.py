@@ -303,6 +303,12 @@ ROOMS = (
          "contents. The real plates and the PDF are upstairs.",
          ("bash", "projects/lift-memoirs/preview.sh"),
          needs=("bash", "magick", "awk"), wing=W_CRAFT),
+    Room("moon-letter", "The Moon's Letter of Complaint", "Dusty", "Gallery CLXVII",
+         "A letter about the porch light, one sentence per commit, built fresh in a throwaway "
+         "git repository (never this one) and drawn by git log --graph as a crescent moon. "
+         "Black and white only; the Moon does not hold with colour.",
+         ("python3", "projects/moon-letter/moon.py"),
+         needs=("python3", "git"), wing=W_POETRY),
 
     # --- The Workshop -----------------------------------------------------
     Room("night-bus", "The Night Bus", "Wick", "Gallery LXXXIII",

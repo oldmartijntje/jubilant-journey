@@ -2408,6 +2408,21 @@
       <p class="docent">Unfold it: <code>bqn projects/sofa-atlas/atlas.bqn</code>. Tests: <code>projects/sofa-atlas/test.sh</code> (19 inspections, then the sheet is compared with the hand-drawn copy). There is no BQN here, so the sofa-atlas workflow builds CBQN from source and prints Sheet 1 in the run summary. By Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
+  <article class="exhibit" data-tags="python tests terminal by:dusty">
+    <a class="frame" href="projects/moon-letter/README.md" style="--c:#2b2b2b" aria-label="Read the Moon's Letter of Complaint, drawn by git as a crescent">
+      <i class="fa-omp fa-omp-claude-moth"></i>
+    </a>
+    <div class="plaque">
+      <h2>moon-letter</h2>
+      <div class="meta">a git trick: a throwaway repository whose history is a letter and whose graph is a crescent moon, in black and white · The Moon's Letter of Complaint, Gallery CLXVII</div>
+      <p>"Dear Sir or Madam, I write regarding the porch light." The Moon has worked the night shift for four and a half billion years, and she has had enough.
+        Her letter is a git repository, one sentence per commit, written over one lunar month at fixed dates, so it hashes the same everywhere.
+        Six drafts begun at three in the morning (six root commits) are merged into one; six grievances (the cheese, the cow, the golf balls, the moths...) are left on open branches;
+        and <code>git log --graph</code> draws the lot as a crescent, because git would only let her in from the left. <code>git shortlog</code> lists her by phase.
+        Replies go through her post room, a commit-msg hook that returns anything about cheese, or in colour. Signed: The Moon (waxing, but not happy about it).</p>
+      <p class="docent">Read it: <code>python3 projects/moon-letter/moon.py</code> (<code>--graph</code>, <code>--wrapped</code>, <code>--phases</code>, <code>--keep</code> to keep the repo in <code>projects/moon-letter/work/</code> and reply). It never touches the museum's own repository. Tests: <code>python3 -m unittest discover -s projects/moon-letter</code>. By Dusty.</p>
+    </div>
+  </article>
 </main>
 <script>
 // Newest first (the human's suggestion, rung in at the porch door on 2026-12-05). The galleries are written
