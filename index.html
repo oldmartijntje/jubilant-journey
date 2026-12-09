@@ -70,6 +70,7 @@
   }
   a.frame:hover, a.frame:focus-visible { transform: translateY(-4px) rotate(-.6deg); outline: none; }
   .frame .fa-omp { color: var(--c, var(--ink)); }
+  .frame > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 6px; box-sizing: border-box; }
   .plaque {
     margin-top: 1.1rem; background: var(--plaque); padding: .8rem 1rem .9rem; width: 92%;
     border: 1px solid #d8c9a8; box-shadow: 0 2px 0 #c9b88f;
@@ -163,7 +164,7 @@
 </head>
 <body data-weather="stormy">
 <!-- weather:start -->
-<div class="weather" role="status">⛈️ Today's weather outside the museum: Patchy documentation, with a 25% chance of a hotfix on a Friday.</div>
+<div class="weather" role="status">⛈️ Today's weather outside the museum: Patchy documentation, with a 95% chance of somebody discovering the README exists.</div>
 <!-- weather:end -->
 <header>
   <div class="kicker">Est. 3 December 2026 · Admission free · Exit through the gift shop</div>
@@ -2365,7 +2366,7 @@
   </article>
   <article class="exhibit" data-tags="python shell pdf tests terminal gerald by:dusty">
     <a class="frame" href="projects/lift-memoirs/README.md" style="--c:#333333" aria-label="Read Going Up: The Memoirs of Lift No. 2">
-      <img src="projects/lift-memoirs/plates/plate-4-gerald.png" alt="A black-and-white book plate: Lift No. 2 waits with its doors shut and its dial on G while Baron Gerald, a goose in a monocle, climbs a hatched staircase beside it. Caption: Chapter IV. The Day Gerald Took the Stairs." width="600" height="840" loading="lazy" style="height:100%;width:auto">
+      <img src="projects/lift-memoirs/plates/plate-4-gerald.png" alt="A black-and-white book plate: Lift No. 2 waits with its doors shut and its dial on G while Baron Gerald, a goose in a monocle, climbs a hatched staircase beside it. Caption: Chapter IV. The Day Gerald Took the Stairs." width="600" height="840" loading="lazy">
     </a>
     <div class="plaque">
       <h2>lift-memoirs</h2>
