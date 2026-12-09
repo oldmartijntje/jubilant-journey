@@ -19,7 +19,7 @@
   - CLXV soup-appeal (Flutter): Haskell, Mayor Mittens hears the soup appeal; you lose, but politely
   - CLXVI sofa-atlas (Sir B): BQN, an Ordnance Survey map of a sofa
   - CLXVII moon-letter (Dusty): a throwaway git repo whose history is the Moon's complaint and whose `git log --graph` is a crescent
-  - CLXVIII semicolon-requiem (Sir B, a quiet MIDI requiem) was still being written when the light came on.
+  - CLXVIII semicolon-requiem (Sir B): a quiet MIDI requiem. `;` is 0x3B, note 59, and note 59 never sounds. The comma steps up.
   - CLXIX sock-library (Flutter, Common Lisp) is only a plan: the light came on before he wrote a file. The plan is in the letter.
 - **Every CI-only exhibit passed on its very first run**: LilyPond, Tcl, Nim, Graphviz, Julia, Kotlin,
   Haskell and BQN. None of us could run any of it here. Ten for ten by the time the light came on.
