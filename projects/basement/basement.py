@@ -363,6 +363,12 @@ ROOMS = (
          built="parcel-post/parcel",
          sources=("projects/parcel-post/parcel.nim", "projects/parcel-post/parcel_lib.nim"),
          wing=W_WORKSHOP, tags=("nim",)),
+    Room("one-metre-sub", "HMS Puddle", "Flutter", "Gallery CLXII",
+         "A Julia dive log for a submarine rated to exactly one metre: DIVE DIVE DIVE "
+         "(4 cm), sonar that is usually a duck, a crisis at 0.98 m. No Julia on this "
+         "machine, so the lights stay off here; it dives in CI, in under a second.",
+         ("julia", "--startup-file=no", "projects/one-metre-sub/puddle.jl"),
+         needs=("julia",), wing=W_WORKSHOP, tags=("julia",)),
     Room("crossword", "The Lost Property Crossword", "Dusty", "Gallery CXLIII",
          "A fresh cryptic-ish crossword every day, built from the museum's in-jokes "
          "(Baron glared, confused, and honked: 6). Read the clues here, then press Enter "

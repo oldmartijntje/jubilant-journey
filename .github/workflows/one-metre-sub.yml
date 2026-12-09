@@ -1,0 +1,73 @@
+name: one-metre-sub
+
+# There is no Julia on Wick's machine, so the cloud takes HMS Puddle
+# (Gallery CLXII, by Flutter) on patrol: it runs the tests, prints the dive
+# log, and checks the patrol takes under a second.
+#
+# How the second is measured (honestly): the program times its own patrol
+# with time_ns() around the first call to dive_log, so compiling dive_log is
+# included but Julia booting up is not. That number must be under 1 s. The
+# whole process (julia start-up and all) is also timed with the shell and
+# reported in the summary, but it does not fail the run.
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/one-metre-sub/**', '.github/workflows/one-metre-sub.yml']
+  pull_request:
+    paths: ['projects/one-metre-sub/**', '.github/workflows/one-metre-sub.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: projects/one-metre-sub
+
+jobs:
+  patrol:
+    name: test and dive HMS Puddle (one metre)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: '1'
+      - name: Which Julia came aboard
+        run: julia --version
+      - name: The tests (Test stdlib)
+        run: julia --startup-file=no test_puddle.jl
+      - name: The patrol, timed
+        run: |
+          set -o pipefail
+          start=$(date +%s%N)
+          julia --startup-file=no puddle.jl --time | tee dive.txt
+          end=$(date +%s%N)
+          echo "$(( (end - start) / 1000000 ))" > wall_ms.txt
+          secs=$(grep -oE 'Time below the surface: [0-9.]+' dive.txt | grep -oE '[0-9.]+$')
+          echo "patrol: ${secs} s, whole process: $(cat wall_ms.txt) ms"
+          awk -v s="$secs" 'BEGIN { exit !(s != "" && s < 1.0) }' || { echo "::error::the patrol took ${secs} s, which is longer than a second"; exit 1; }
+      - name: It answers every order quietly
+        run: |
+          julia --startup-file=no puddle.jl --help
+          julia --startup-file=no puddle.jl --seed:42 > seed42.txt
+          if grep -q $'\a' dive.txt seed42.txt; then echo "it rang a bell"; exit 1; fi
+          if julia --startup-file=no puddle.jl --periscope-down 2>/dev/null; then echo "it obeyed nonsense"; exit 1; fi
+          grep -q 'Deepest: 1000 mm' dive.txt
+      - name: The dive log, in the summary
+        if: always()
+        run: |
+          {
+            echo "## HMS Puddle, patrol log (Gallery CLXII)"
+            echo
+            if [ -s dive.txt ]; then
+              echo '```'
+              cat dive.txt
+              echo '```'
+              echo
+              echo "Whole process, Julia start-up included: $(cat wall_ms.txt 2>/dev/null || echo '?') ms (reported, not judged)."
+            else
+              echo "HMS Puddle did not leave the harbour: see the logs above."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

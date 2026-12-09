@@ -43,6 +43,7 @@ allowed, and listed here).
 | actions/setup-go | v5 | tea-trolley |
 | actions/upload-artifact | v4 | music-box, glee-club, trifle-cantata, teapot-weather |
 | ruby/setup-ruby | v1 | glee-club |
+| julia-actions/setup-julia (installs Julia 1.x from the official Julia downloads) | v2 | one-metre-sub |
 | actions/configure-pages, upload-pages-artifact, deploy-pages | v5, v3, v4 | pages |
 | docker/setup-buildx-action, setup-qemu-action, login-action, build-push-action | v3, v3, v3, v6 | curfew, tea-trolley |
 

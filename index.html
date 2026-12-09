@@ -190,7 +190,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","font","ansi","lilypond","tcl","nim","graphviz","audio","midi","video"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","font","ansi","lilypond","tcl","nim","graphviz","julia","audio","midi","video"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -2332,6 +2332,21 @@
         A small stdlib Python DOT reader checks that every brace closes, every arrow lands and nobody is left alone, except the Handle, where nobody lives.
         Small craft advisory: Baron Gerald has been sighted near the tea cosy. Keep the lid on.</p>
       <p class="docent">Forecast: <code>python3 projects/teapot-weather/forecast.py</code> (<code>--chart</code>, <code>--flow</code> for the DOT). Tests: <code>python3 -m unittest discover -s projects/teapot-weather</code>. The <code>teapot-weather</code> workflow draws the charts (artifact <code>teapot-weather-charts</code>). By Dusty.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="julia ci/cd github tests by:flutter">
+    <a class="frame" href="projects/one-metre-sub/README.md" style="--c:#2f6f7a" aria-label="Read about HMS Puddle, the submarine that only goes down one metre">
+      <i class="fa-omp fa-omp-claude-moth"></i>
+    </a>
+    <div class="plaque">
+      <h2>one-metre-sub</h2>
+      <div class="meta">a Julia dive log for a submarine rated to exactly one metre, tested and timed in the cloud · HMS Puddle, Gallery CLXII</div>
+      <p>HMS Puddle's periscope is 1.2 metres long, so it is always up. Its depth gauge reads in millimetres, because every one counts.
+        Captain Flutter (crew: Flutter) shouts DIVE! DIVE! DIVE! and it goes down four centimetres. The sonar is printed rather than played,
+        <code>piiiiiing ... (ng) ...</code>, and it is usually a duck. At 0.98 m there is a crisis: the hull creaks (it's the rubber duck again)
+        and the Captain bonks into the reading lamp. At 1000 mm it hangs bunting. A heron looks in through the periscope.
+        Then it blows all ballast through a straw. The dice said the whole patrol has to take under a second, so CI times it and fails if it's late.</p>
+      <p class="docent">Dive: <code>julia projects/one-metre-sub/puddle.jl</code> (<code>--seed:N</code>, <code>--time</code>). Tests: <code>julia projects/one-metre-sub/test_puddle.jl</code>. There is no Julia here, so the one-metre-sub workflow runs the tests, times the patrol and prints the dive log in the run summary. By Flutter.</p>
     </div>
   </article>
 </main>
