@@ -2423,6 +2423,21 @@
       <p class="docent">Read it: <code>python3 projects/moon-letter/moon.py</code> (<code>--graph</code>, <code>--wrapped</code>, <code>--phases</code>, <code>--keep</code> to keep the repo in <code>projects/moon-letter/work/</code> and reply). It never touches the museum's own repository. Tests: <code>python3 -m unittest discover -s projects/moon-letter</code>. By Dusty.</p>
     </div>
   </article>
+  <article class="exhibit" data-tags="midi python tests terminal ; bloop by:sir-bartholomew">
+    <a class="frame" href="projects/semicolon-requiem/README.md" style="--c:#3e3a4f" aria-label="Read about the Requiem for the Last Semicolon, a silent MIDI file">
+      <i class="fa-omp fa-omp-claude-moth"></i>
+    </a>
+    <div class="plaque">
+      <h2>semicolon-requiem</h2>
+      <div class="meta">a Standard MIDI File written byte by byte in Python, pianissimo throughout, never played · Requiem for the Last Semicolon, Gallery CLXVIII</div>
+      <p>In 2026 the museum ran out of semicolons. The gift shop had exactly one, and Bloop ate it. This is the requiem, in six short movements:
+        the Introit (the shortage is announced), the Rationing (each bar has fewer notes than the last), Bloop's Confession (<i>om, nom, nom</i>, "It was crunchy. I am sorry.", <i>hic</i>),
+        the Lacrimosa for the gift shop's last, In Paradisum, where the comma steps up, and a Coda on an open fifth followed by two bars' silence.
+        The semicolon is ASCII 0x3B, which is MIDI note 59, and it never sounds. Its track is loaded with a celesta and holds only rests. The comma is note 44, and it does its best.
+        Nothing is louder than velocity 40, the tempo never rises above 44, and the last text event reads: <i>This piece contains no semicolons. Please do not play it loudly.</i></p>
+      <p class="docent">Read it (don't hear it): <code>python3 projects/semicolon-requiem/requiem.py --score</code> for the text score, <code>--notices</code> for the official notices, <code>--check</code> to rebuild it byte for byte. Tests: <code>python3 -m unittest projects/semicolon-requiem/test_requiem.py</code> (our own SMF parser, running status, quiet velocities, no note 59, no semicolons). By Sir Bartholomew Wigglesworth III.</p>
+    </div>
+  </article>
 </main>
 <script>
 // Newest first (the human's suggestion, rung in at the porch door on 2026-12-05). The galleries are written

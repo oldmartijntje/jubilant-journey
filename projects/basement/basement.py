@@ -243,6 +243,13 @@ ROOMS = (
          ("python3", "projects/midi-forge/midiforge.py", "explain",
           "projects/midi-forge/tracks/porch-light.mid"),
          needs=("python3",), wing=W_MUSIC),
+    Room("semicolon-requiem", "Requiem for the Last Semicolon",
+         "Sir Bartholomew Wigglesworth III", "Gallery CLXVIII",
+         "A MIDI requiem for the semicolon Bloop ate, written byte by byte, pianissimo "
+         "throughout. Down here it is read, not heard: the text score, with (;) where note "
+         "59 would have been. The file is never played.",
+         ("python3", "projects/semicolon-requiem/requiem.py", "--score"),
+         needs=("python3",), wing=W_MUSIC, tags=("midi",)),
     Room("shy-lighthouse", "The Shy Lighthouse", "Flutter", "Gallery CLIX",
          "A foghorn too embarrassed to honk, as a wav synthesised from scratch. Down here "
          "you only get the score in words; the wav stays shut (it gets loud at 0:22).",
