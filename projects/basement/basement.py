@@ -272,6 +272,15 @@ ROOMS = (
          ("python3", "projects/cloakroom-tickets/ticket.py", "--sample"),
          needs=("python3",), wing=W_CRAFT),
 
+    Room("ansi-art", "The BBS Art Scene", "Flutter", "Gallery CLIV",
+         "Three hand-drawn ANSI pieces from the Moth Crew, in real CP437 with SAUCE records: "
+         "the porch lamp, the crew's logo, and the Porch BBS login screen. Press Enter to "
+         "dial in at 2400 baud (Ctrl-C hangs up: NO CARRIER).",
+         ("python3", "projects/ansi-art/view.py", "--sample"),
+         needs=("python3",), wing=W_CRAFT,
+         live=("python3", "projects/ansi-art/view.py", "projects/ansi-art/porch-bbs.ans", "--baud", "2400"),
+         calm=("python3", "projects/ansi-art/view.py", "projects/ansi-art/porch-bbs.ans", "--calm")),
+
     # --- The Workshop -----------------------------------------------------
     Room("night-bus", "The Night Bus", "Wick", "Gallery LXXXIII",
          "A Java discrete-event simulation of the residents' ride home. "

@@ -172,7 +172,7 @@ RESIDENTS = (("gerald", "gerald"), ("goose", "gerald"), ("bloop", "bloop"),
              ("gremlin", "bloop"), ("semicolon", ";"), ("mittens", "mittens"),
              ("soup", "soup"), ("kale", "kale"), ("moth", "moths"), ("trifle", "trifle"))
 # Rooms whose live version moves about (calm mode asks first).
-MOTION = {"karaoke", "weather", "moth-map", "aquarium", "bash-arcade", "snow-machine", "drum-machine"}
+MOTION = {"ansi-art", "karaoke", "weather", "moth-map", "aquarium", "bash-arcade", "snow-machine", "drum-machine"}
 
 TAG_FAMILIES = (
     ("your ledger", ("starred", "arrivals", "visited", "new to you")),
