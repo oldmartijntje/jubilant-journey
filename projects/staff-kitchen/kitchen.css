@@ -40,7 +40,7 @@ button:hover { transform: translateY(-1px); }
 button:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--ink); }
 button:focus-visible { outline: 3px solid var(--plum); outline-offset: 2px; }
 button.quiet { background: var(--card); }
-button.rude { background: var(--kettle); color: #fff; }
+button.rude { background: #c4533c; color: #fff; }
 [hidden] { display: none !important; }
 
 .kettle-wrap { display: grid; place-items: center; gap: .4rem; }
