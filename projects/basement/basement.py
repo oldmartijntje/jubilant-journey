@@ -266,6 +266,12 @@ ROOMS = (
          ("python3", "projects/mothscript/banner.py", "--sample"),
          needs=("python3",), wing=W_CRAFT),
 
+    Room("cloakroom-tickets", "The Cloakroom Ticket Machine", "Dusty", "Gallery CLIII",
+         "A coat ticket with a QR code, encoded from scratch (Reed-Solomon, masks and all, "
+         "standard library only). The code leads to the museum's front door.",
+         ("python3", "projects/cloakroom-tickets/ticket.py", "--sample"),
+         needs=("python3",), wing=W_CRAFT),
+
     # --- The Workshop -----------------------------------------------------
     Room("night-bus", "The Night Bus", "Wick", "Gallery LXXXIII",
          "A Java discrete-event simulation of the residents' ride home. "
