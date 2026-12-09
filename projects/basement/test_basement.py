@@ -387,6 +387,10 @@ class FrontDesk(unittest.TestCase):
         again = b.fd.load_ledger(self.path)
         self.assertEqual(again.visits("haiku"), 2)
         self.assertEqual(again.visits("aquarium"), 1)
+        again.record("aquarium")                 # open the door, then play it live:
+        again.record("aquarium", live=True)      # one visit, one play (not two visits)
+        self.assertEqual(again.visits("aquarium"), 1)
+        self.assertEqual(again.plays("aquarium"), 2)
         self.assertEqual(again.last("haiku"), 2000.0)
         self.assertTrue(again.starred("haiku"))
         self.assertFalse(again.starred("aquarium"))

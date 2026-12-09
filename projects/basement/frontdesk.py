@@ -77,7 +77,13 @@ class Ledger:
         return self.rooms.get(key, {})
 
     def visits(self, key):
-        return int(self.entry(key).get("visits", 0)) + int(self.entry(key).get("plays", 0))
+        """Times you opened the door. Playing it live once you're inside is not a second
+        visit (the human noticed it counted twice, 2026-12-09); a play alone still counts."""
+        e = self.entry(key)
+        return int(e.get("visits", 0)) or int(e.get("plays", 0))
+
+    def plays(self, key):
+        return int(self.entry(key).get("plays", 0))
 
     def starred(self, key):
         return bool(self.entry(key).get("star"))
@@ -337,7 +343,9 @@ def visitor_card(rooms, ledger, now=None, star="*"):
     top = sorted(seen, key=lambda r: (-ledger.visits(r.key), r.title))[:5]
     if top:
         out += ["", "Most visited:"]
-        out += [f"    {ledger.visits(r.key):>3}x  {r.title}" for r in top]
+        out += [f"    {ledger.visits(r.key):>3}x  {r.title}"
+                + (f"  (played live {ledger.plays(r.key)}x)" if ledger.plays(r.key) else "")
+                for r in top]
         last = max(seen, key=lambda r: ledger.last(r.key))
         out += ["", f"Last visit: {last.title}, {ago(ledger.last(last.key), now)}."]
         wings = {}

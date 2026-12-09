@@ -356,8 +356,17 @@ def radio_room(repo=REPO):
                 live=("bash", RADIO_SCRIPT))
 
 
+NEWSREEL = Room("newsreel", "The Coronation Newsreel: the screenplay", "Sir Bartholomew Wigglesworth III",
+                "Gallery CLII",
+                "A silent film of the Porch Light's coronation (Gerald bears the Crown, Bloop "
+                "steals its semicolon). Down here, the screenplay and every intertitle; the film "
+                "itself, with captions and audio description, plays upstairs.",
+                ("python3", "projects/newsreel/render.py", "--script"),
+                needs=("python3",), wing=W_STAGE)
+
+
 def all_rooms(repo=REPO):
-    return ROOMS + (radio_room(repo),) + ARCADE
+    return ROOMS + (radio_room(repo), NEWSREEL) + ARCADE
 
 
 # Rooms you play rather than read. They only ever run live (Enter in the room, or --play).
