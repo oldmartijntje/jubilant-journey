@@ -1,0 +1,55 @@
+name: sofa-atlas
+
+# There is no BQN on Wick's machine, so the cloud surveys the Chesterfield
+# (Sir Bartholomew Wigglesworth III's Royal Survey, Gallery CLXVI): build CBQN
+# from source (dzaima/CBQN, pinned tag), run the Board of Ordnance inspections,
+# print the sheet and compare it with the copy written out by hand, then put
+# the sheet in the run summary. Quietly.
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/sofa-atlas/**', '.github/workflows/sofa-atlas.yml']
+  pull_request:
+    paths: ['projects/sofa-atlas/**', '.github/workflows/sofa-atlas.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CBQN_REF: 'v0.8.0'
+
+defaults:
+  run:
+    working-directory: projects/sofa-atlas
+
+jobs:
+  survey:
+    name: inspect the survey and print the sheet
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build CBQN from source
+        working-directory: ${{ runner.temp }}
+        run: |
+          # the pinned tag, or (should that tag ever go missing) the default branch
+          git clone --depth 1 --branch "$CBQN_REF" https://github.com/dzaima/CBQN cbqn \
+            || git clone --depth 1 https://github.com/dzaima/CBQN cbqn
+          cd cbqn
+          git log -1 --format='CBQN %h (%cs)'
+          make
+          mkdir -p "$RUNNER_TEMP/bin"
+          ln -s "$PWD/BQN" "$RUNNER_TEMP/bin/bqn"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - run: bqn -p '1+1'
+      - run: ./test.sh
+      - name: Sheet 1, in the summary
+        if: always()
+        run: |
+          {
+            echo '## The Royal Survey of the Chesterfield (Gallery CLXVI)'
+            echo '```'
+            if [ -s out-atlas.txt ]; then cat out-atlas.txt; else echo '(the surveyors did not return; here is the sheet drawn by hand)'; cat expected-atlas.txt; fi
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

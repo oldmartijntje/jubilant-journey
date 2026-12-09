@@ -1,0 +1,35 @@
+THE ROYAL SURVEY OF THE CHESTERFIELD
+Sheet 1 of 1. Scale 1:1, it being a sofa.
+
++------------------------------+
+|   999999999999999999999999   |
+|  8777777777777777777777777g  |
+| 844444444444444444444444444  |
+| 8222,2222$2222222,122222222  |
+| 8   66  636  66  636  66  6  |
+| 8 ,6 866535 , 8,6535 6??? 6  |
+| 8 68  86535,8, 8,53468??? 6  |
+| 8  688 6535 6,, 65 3 68?  6  |
+| 8666666653566666653X6666666  |
+| 844444,44344444444344,44444  |
+|883333333333333333333333333388|
+|                              |
++------------------------------+
+
+LEGEND
+  0-9  contour, with its spot height (in cushion-inches)
+  ,    crumb (the Crumb Archipelago)
+  $    a coin, lost in the Great Crease
+  ?    the Remote Control Depression (permanently unsurveyed)
+  g    Here be geese
+  X    the floor of the Lost Coin Trench, where everything ends up
+
+GAZETTEER
+  Crumbs on the Left Cushion: 3
+  Crumbs on the Middle Cushion: 8
+  Crumbs on the Right Cushion: 1
+  Summit: 9, the Backrest
+  Lowest point: row 9, column 21, height 0
+  Unsurveyed: 7 cells
+
+Surveyed by Sir Bartholomew Wigglesworth III, quietly.

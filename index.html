@@ -190,7 +190,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","font","ansi","lilypond","tcl","nim","graphviz","julia","kotlin","audio","midi","video"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","font","ansi","lilypond","tcl","nim","graphviz","julia","kotlin","bqn","audio","midi","video"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -2376,6 +2376,21 @@
         In Chapter IV, Baron Gerald looks it right in the call button and takes the stairs. All eleven flights. It has never been so insulted.
         No colour anywhere: the lift does not hold with it. The six plates are bound into a slim PDF.</p>
       <p class="docent">Redraw: <code>bash projects/lift-memoirs/draw.sh</code> (one <code>magick</code> command per plate). ASCII preview: <code>bash projects/lift-memoirs/preview.sh [0-5]</code>. Book: <code>projects/lift-memoirs/plates/memoirs.pdf</code>. Tests: <code>python3 -m unittest discover -s projects/lift-memoirs</code>. By Dusty.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="shell bqn ci/cd github tests terminal by:sir-bartholomew">
+    <a class="frame" href="projects/sofa-atlas/README.md" style="--c:#5f7a4a" aria-label="Read about the Royal Survey of the Chesterfield, an ordnance map of a sofa">
+      <i class="fa-omp fa-omp-claude-moth"></i>
+    </a>
+    <div class="plaque">
+      <h2>sofa-atlas</h2>
+      <div class="meta">a BQN array program that maps a sofa like the Ordnance Survey, quietly, and is surveyed in the cloud · The Royal Survey of the Chesterfield, Gallery CLXVI</div>
+      <p>For centuries the Chesterfield went unmapped. Coins went into it and did not come back. Sheet 1 of 1 (Scale 1:1, it being a sofa) puts that right:
+        the sofa is a 12 by 30 array of heights in cushion-inches, and the whole survey is done on the whole array at once. Contours run with their spot heights.
+        The Great Crease runs from arm to arm, with a coin lost in it. The Crumb Archipelago lies on the Middle Cushion (eight crumbs, counted by cushion with one <code>⊔</code>).
+        The Lost Coin Trench bottoms out at 0, marked X, where everything ends up. The Remote Control Depression is permanently unsurveyed. On the right arm: <i>here be geese</i>.
+        Nothing moves and nothing makes a sound. The map is unfolded once, calmly, on a table.</p>
+      <p class="docent">Unfold it: <code>bqn projects/sofa-atlas/atlas.bqn</code>. Tests: <code>projects/sofa-atlas/test.sh</code> (19 inspections, then the sheet is compared with the hand-drawn copy). There is no BQN here, so the sofa-atlas workflow builds CBQN from source and prints Sheet 1 in the run summary. By Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
 </main>

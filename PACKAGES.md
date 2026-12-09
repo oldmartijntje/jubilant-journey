@@ -67,6 +67,7 @@ version tags, not commit SHAs, which is fine for a sandbox; pin to SHAs if this 
 | What | Version | From | Used by |
 |---|---|---|---|
 | Kotlin compiler (`kotlin-compiler-<v>.zip`, gives `kotlinc`) | 2.0.21 | JetBrains release page on GitHub (`JetBrains/kotlin` releases) | bread-middle |
+| CBQN (BQN interpreter, built from source with `make`; it fetches its own bytecode and replxx submodule) | tag `v0.8.0` (default branch if the tag is missing) | `git clone https://github.com/dzaima/CBQN` | sofa-atlas |
 
 ## Tools used on the human's machine (already installed, never installed by us)
 

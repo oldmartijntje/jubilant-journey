@@ -388,6 +388,13 @@ ROOMS = (
          "machine, so the lights stay off here; it dives in CI, in under a second.",
          ("julia", "--startup-file=no", "projects/one-metre-sub/puddle.jl"),
          needs=("julia",), wing=W_WORKSHOP, tags=("julia",)),
+    Room("sofa-atlas", "The Royal Survey of the Chesterfield",
+         "Sir Bartholomew Wigglesworth III", "Gallery CLXVI",
+         "An Ordnance Survey of a sofa, in BQN: contours, the Great Crease, the Crumb "
+         "Archipelago, the Lost Coin Trench, and here be geese. Printed all at once, "
+         "quietly. (No bqn on this machine? The lights stay off; it is surveyed in CI.)",
+         ("bqn", "projects/sofa-atlas/atlas.bqn"),
+         needs=("bqn",), wing=W_WORKSHOP, tags=("bqn",)),
     Room("crossword", "The Lost Property Crossword", "Dusty", "Gallery CXLIII",
          "A fresh cryptic-ish crossword every day, built from the museum's in-jokes "
          "(Baron glared, confused, and honked: 6). Read the clues here, then press Enter "
