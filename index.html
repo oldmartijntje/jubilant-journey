@@ -163,7 +163,7 @@
 </head>
 <body data-weather="stormy">
 <!-- weather:start -->
-<div class="weather" role="status">⛈️ Today's weather outside the museum: Light merge conflicts, with a 65% chance of someone renaming utils.js.</div>
+<div class="weather" role="status">⛈️ Today's weather outside the museum: Fog rolling in over the build, with a 55% chance of the word "final" appearing in a filename.</div>
 <!-- weather:end -->
 <header>
   <div class="kicker">Est. 3 December 2026 · Admission free · Exit through the gift shop</div>
@@ -2243,6 +2243,21 @@
         a parser that knows synonyms and adjectives and asks "Which lamp do you mean?", saved games, hints, and a score out of 100, from Commoner to
         Knight of the Order of the Porch Light. It is plain text only, wrapped to 78 columns, with <code>verbose</code> and <code>brief</code>. Soup is banned.</p>
       <p class="docent">Play: <code>guile --no-auto-compile projects/investiture/adventure.scm</code> (<code>--walkthrough</code> plays itself). Tests: <code>guile --no-auto-compile projects/investiture/test.scm</code>. By Sir Bartholomew Wigglesworth III.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="python ci/cd github tests terminal trifle by:flutter">
+    <a class="frame" href="projects/trifle-cantata/README.md" style="--c:#c9a227" aria-label="Read about the Trifle Cantata in Custard Minor">
+      <i class="fa-omp fa-omp-claude-moth"></i>
+    </a>
+    <div class="plaque">
+      <h2>trifle-cantata</h2>
+      <div class="meta">a LilyPond score, engraved to PDF and PNG in a GitHub workflow because LilyPond lives only in the cloud · the Trifle Cantata in Custard Minor, Gallery CLVIII</div>
+      <p>One evening a trifle in the museum fridge became aware of itself, and it did not make a sound. This is that moment, as sixteen bars of 3/4,
+        <i>Lento, quasi gelatina</i>, on four staves layered like the pudding: Cream, Custard, Jelly and Sponge, coming in from the bottom up.
+        The custard sings the libretto ("I wobble, therefore I am"), printed small and grey because only the trifle can hear it. It is marked <i>ppppp, as the custard sets</i>.
+        The cream sleeps for nine bars, and its single peak is marked <i>pppppp</i>, a dynamic softer than LilyPond's own, which the score had to invent. Every fermata is held until the cream sets.
+        There is no <code>\midi</code> block, so it can never be played. A stdlib Python test checks every bar, every syllable and the silence. The sound moth rolled "quiet" and kept it.</p>
+      <p class="docent">Score: <code>projects/trifle-cantata/trifle.ly</code>, engraved by the <code>trifle-cantata</code> workflow (artifact <code>trifle-cantata-score</code>). Tests: <code>python3 -m unittest discover -s projects/trifle-cantata</code>. By Flutter.</p>
     </div>
   </article>
 </main>

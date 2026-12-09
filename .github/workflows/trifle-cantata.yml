@@ -1,0 +1,69 @@
+name: trifle-cantata
+
+# There is no LilyPond on Wick's machine, so the cloud engraves Flutter's
+# Trifle Cantata in Custard Minor (Gallery CLVIII): it checks the score with
+# a stdlib Python test, engraves it to PDF and PNG, fails on any LilyPond
+# error or warning, and hands the score over as a workflow artifact.
+# No MIDI is made. The cantata is quiet.
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/trifle-cantata/**', '.github/workflows/trifle-cantata.yml']
+  pull_request:
+    paths: ['projects/trifle-cantata/**', '.github/workflows/trifle-cantata.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: projects/trifle-cantata
+
+jobs:
+  engrave:
+    name: check and engrave the Trifle Cantata
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the score (stdlib Python, no LilyPond needed)
+        run: python3 -m unittest discover -s . -v
+      - name: Fetch the engraver
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends lilypond
+          lilypond --version
+      - name: Engrave (fails on any error or warning)
+        run: |
+          set -o pipefail
+          mkdir -p out
+          lilypond --pdf --png -dresolution=120 -o out/trifle-cantata trifle.ly 2>&1 | tee out/engrave.log
+          if grep -Eiq 'error|warning|programming' out/engrave.log; then
+            echo "::error::LilyPond complained while engraving the cantata (see above)"
+            exit 1
+          fi
+          ls -l out
+          test -s out/trifle-cantata.pdf
+          ls out/trifle-cantata*.png
+      - name: The programme
+        if: always()
+        run: |
+          {
+            echo "## Trifle Cantata in Custard Minor (Gallery CLVIII)"
+            echo
+            if [ -s out/trifle-cantata.pdf ]; then
+              echo "Engraved without a sound. Download the **trifle-cantata-score** artifact for the PDF and PNG."
+            else
+              echo "The custard did not set: see the logs above."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trifle-cantata-score
+          path: |
+            projects/trifle-cantata/out/*.pdf
+            projects/trifle-cantata/out/*.png
+            projects/trifle-cantata/out/engrave.log
+          if-no-files-found: error
+          retention-days: 30
