@@ -25,6 +25,7 @@ HELP = """Commands (type one, then Enter):
   tag python           only rooms with this tag (tag, alone, lists the tags)
   untag python         drop a tag (untag, alone, drops them all)
   starred, new, live   quick tags: starred rooms, rooms new to you, live rooms
+  arrivals             only the rooms that opened since your last visit
   sort newest          change the order: """ + ", ".join(fd.SORTS) + """
   clear                forget every filter
   ledger               your visitor's card: stars, favourites, rooms not yet seen
@@ -48,7 +49,7 @@ def tidy(lines):
     return out
 
 
-QUICK = {"starred": "starred", "new": "new to you", "live": "live"}
+QUICK = {"arrivals": "arrivals", "starred": "starred", "new": "new to you", "live": "live"}
 
 
 class Reader:
@@ -80,6 +81,8 @@ class Reader:
         bits = [f"{i + 1}. {r.title}"]
         if led.starred(r.key):
             bits.append("starred")
+        if r.key in led.arrivals:
+            bits.append("just arrived")
         n = led.visits(r.key)
         bits.append(f"visited {n} time{'s' if n != 1 else ''}" if n else "new to you")
         if r.live_only:
@@ -288,6 +291,10 @@ def run(ascii_only=True, inp=None):
     r.say("The Underground Museum, reader mode. Plain lines, nothing moves.",
           f"{len(r.rooms)} rooms. Type list to hear them, a number to open one, "
           "help for every command, quit to leave.")
+    news = fd.arrivals_sentence(fd.note_arrivals(r.rooms, r.ledger))
+    if news:
+        r.say(news.replace("(A shows only the arrivals.)", "(Type arrivals to list only them.)")
+              .replace("(A shows arrivals.)", "(Type arrivals to list it.)"))
     if r.ledger.last_room:
         i = next((n for n, x in enumerate(r.rooms) if x.key == r.ledger.last_room), None)
         if i is not None:

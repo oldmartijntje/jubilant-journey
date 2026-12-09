@@ -468,6 +468,35 @@ class FrontDesk(unittest.TestCase):
         self.assertEqual(b.fd.ago(1, now=1 + 5 * 86400), "5 days ago")
 
 
+class Arrivals(unittest.TestCase):
+    """The Basement grows: rooms that opened since your last visit are marked."""
+
+    def test_first_visit_has_no_arrivals_then_new_rooms_do(self):
+        rooms = b.all_rooms()
+        led = b.fd.Ledger()
+        self.assertEqual(b.fd.note_arrivals(rooms[:-2], led), [])
+        arrived = b.fd.note_arrivals(rooms, led)
+        self.assertEqual([r.key for r in arrived], [r.key for r in rooms[-2:]])
+        self.assertIn("2 new rooms", b.fd.arrivals_sentence(arrived))
+        self.assertEqual(b.fd.arrange(rooms, led, tags={"arrivals"}),
+                         [len(rooms) - 2, len(rooms) - 1])
+        ui = b.UI(rooms, ledger=led)
+        ui.sel = len(rooms) - 1
+        left, right = b.door_text(ui, ui.sel, True)
+        self.assertIn("\u2726", left)
+        self.assertIn("just arrived", right)
+        b.handle_key(ui, ord("A"))
+        self.assertEqual(ui.tags, {"arrivals"})
+        self.assertEqual(b.fd.note_arrivals(rooms, led), [])     # next visit: nothing new
+
+    def test_known_rooms_survive_in_the_ledger(self):
+        path = os.path.join(tempfile.mkdtemp(prefix="ledger-"), "ledger.json")
+        led = b.fd.load_ledger(path)
+        b.fd.note_arrivals(b.all_rooms()[:5], led)
+        again = b.fd.load_ledger(path)
+        self.assertEqual(len(b.fd.note_arrivals(b.all_rooms()[:7], again)), 2)
+
+
 class VisitorCard(unittest.TestCase):
     def test_card_tells_you_where_you_have_been(self):
         rooms = b.all_rooms()

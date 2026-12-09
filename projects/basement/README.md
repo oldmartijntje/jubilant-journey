@@ -135,6 +135,7 @@ built a front desk. The pure logic lives in `frontdesk.py`, and `reader.py` is t
 | `s` `S` | order: by wing, newest gallery, oldest, A–Z (ignoring "The"), by maker, most visited, most recently visited, starred first |
 | `f` or `*` | star the room (in the corridor or inside a room) |
 | `F` `u` `L` | quick tags: only starred, only new to you, only live |
+| `A` | only the **new arrivals**: rooms that opened since your last visit. They wear a ✦ (or `+` in ASCII) and say *just arrived*, and the corridor greets you with their names. Your first visit has none, since everything is new then |
 | `x` | clear the finder and the tags. Esc and Ctrl-C clear them too: back one step |
 | `R` | surprise me: a random room, preferring ones you've never opened |
 | `?` | every key, on one card |

@@ -71,6 +71,8 @@ class Ledger:
     rooms: dict = field(default_factory=dict)      # key -> {"visits", "plays", "last", "star"}
     settings: dict = field(default_factory=default_settings)
     last_room: str = ""
+    known: list = None                             # rooms that existed at your last visit
+    arrivals: set = field(default_factory=set)     # rooms new since then (this visit only)
     path: str = ""                                 # "" = never written (tests, --run)
 
     def entry(self, key):
@@ -108,6 +110,7 @@ class Ledger:
         if not self.path:
             return
         data = {"rooms": self.rooms, "settings": self.settings, "last_room": self.last_room,
+                "known": self.known,
                 "note": "The Basement's visitor's ledger. Delete it to forget everything."}
         try:
             os.makedirs(os.path.dirname(self.path), exist_ok=True)
@@ -135,6 +138,8 @@ def load_ledger(path=None):
             if k in SETTINGS and (choices is None or v in choices):
                 led.settings[k] = v
     led.last_room = str(data.get("last_room", ""))
+    if isinstance(data.get("known"), list):
+        led.known = [k for k in data["known"] if isinstance(k, str)]
     return led
 
 
@@ -170,7 +175,7 @@ RESIDENTS = (("gerald", "gerald"), ("goose", "gerald"), ("bloop", "bloop"),
 MOTION = {"karaoke", "weather", "moth-map", "aquarium", "bash-arcade", "snow-machine", "drum-machine"}
 
 TAG_FAMILIES = (
-    ("your ledger", ("starred", "visited", "new to you")),
+    ("your ledger", ("starred", "arrivals", "visited", "new to you")),
     ("how it runs", ("live", "game", "compiled", "moves", "still")),
     ("made by", tuple(t for _, t in MAKERS)),
     ("language", ()),          # filled from the rooms
@@ -213,6 +218,8 @@ def ledger_tags(room, ledger):
     tags = set()
     if ledger.starred(room.key):
         tags.add("starred")
+    if room.key in ledger.arrivals:
+        tags.add("arrivals")
     tags.add("visited" if ledger.visits(room.key) else "new to you")
     return tags
 
@@ -361,3 +368,24 @@ def visitor_card(rooms, ledger, now=None, star="*"):
     else:
         out += ["", "You've been in every room. The boiler hums approvingly."]
     return out
+
+
+def note_arrivals(rooms, ledger):
+    """Which rooms opened since your last visit? Remembers today's rooms for next time.
+
+    The very first visit has no arrivals (everything is new, and 'new to you' says so)."""
+    keys = [r.key for r in rooms]
+    ledger.arrivals = set(keys) - set(ledger.known) if ledger.known is not None else set()
+    ledger.known = keys
+    ledger.save()
+    return [r for r in rooms if r.key in ledger.arrivals]
+
+
+def arrivals_sentence(arrived):
+    if not arrived:
+        return ""
+    names = [r.title for r in arrived]
+    if len(names) == 1:
+        return f"A new room has opened since your last visit: {names[0]}. (A shows arrivals.)"
+    shown = ", ".join(names[:3]) + (f" and {len(names) - 3} more" if len(names) > 3 else "")
+    return f"{len(names)} new rooms since your last visit: {shown}. (A shows only the arrivals.)"

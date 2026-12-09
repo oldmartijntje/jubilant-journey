@@ -714,10 +714,11 @@ MOTH = "}{"
 
 GLYPHS = {
     "fancy": dict(star="★", live="▶", door="▯", cloud="☁", missing="·", rehearsing="♪",
-                  wall="║", bar="══", moves="~", times="×", arrows="↑↓", lr="←→", dot="·"),
+                  wall="║", bar="══", moves="~", times="×", arrows="↑↓", lr="←→", dot="·",
+                  arrival="✦"),
     "ascii": dict(star="*", live=">", door="-", cloud="c", missing=".", rehearsing="r",
                   wall="|", bar="==", moves="~", times="x", arrows="up/down", lr="left/right",
-                  dot="-"),
+                  dot="-", arrival="+"),
 }
 
 
@@ -820,7 +821,7 @@ HELP = [
     ("  t                              tags: pick some, every one you pick must apply", ""),
     ("  s  S                           change the order (wing, newest, A-Z, most visited...)", ""),
     ("  f or *                         star the room (or take the star off)", ""),
-    ("  F  u  L                        only starred, only new to you, only live rooms", ""),
+    ("  F  u  L  A                     only starred, new to you, live, or just arrived", ""),
     ("  x                              clear the finder and the tags", ""),
     ("  R                              surprise me (picks a room you haven't seen, if any)", ""),
     ("  o                              options: theme, ASCII, spacing, wrap, calm, mouse", ""),
@@ -996,6 +997,8 @@ def handle_key(ui, key, page=10):
             _toggle_tag(ui, "new to you")
         elif key == ord("L"):
             _toggle_tag(ui, "live")
+        elif key == ord("A"):
+            _toggle_tag(ui, "arrivals")
         elif key == ord("x"):
             clear_filters(ui)
         elif key == ord("R"):
@@ -1075,6 +1078,8 @@ def door_text(ui, idx, here):
     mark = {"ready": g["live"] if room.live else g["door"], "cloud": g["cloud"],
             "missing": g["missing"], "rehearsing": g["rehearsing"]}[state]
     star = g["star"] if ui.ledger.starred(room.key) else " "
+    if room.key in ui.ledger.arrivals and not ui.ledger.starred(room.key):
+        star = g["arrival"]
     moves = g["moves"] if ui.settings.get("calm") == "on" and "moves" in fd.room_tags(room) else " "
     who = MOTH if here else "  "
     note = "" if state == "ready" else f"  ({STATUS_WORDS[state]})"
@@ -1084,7 +1089,8 @@ def door_text(ui, idx, here):
     elif ui.sort not in ("wing", "maker"):
         extra.append(fd.maker_name(room))
     n = ui.ledger.visits(room.key)
-    extra.append(f"visited {n}{g['times']}, {fd.ago(ui.ledger.last(room.key))}" if n else "new")
+    extra.append(f"visited {n}{g['times']}, {fd.ago(ui.ledger.last(room.key))}" if n else
+                 ("just arrived" if room.key in ui.ledger.arrivals else "new"))
     return f"   {g['wall']} {who} {star}{mark}{moves} {room.title}{note}", "  " + f" {g['dot']} ".join(extra)
 
 
@@ -1335,6 +1341,7 @@ def main(stdscr, ledger=None):
     keys = [r.key for r in ui.rooms]
     if ui.ledger.last_room in keys:              # the moth waits where you last stood
         ui.sel = keys.index(ui.ledger.last_room)
+    ui.hint = fd.arrivals_sentence(fd.note_arrivals(ui.rooms, ui.ledger))
     attrs = theme_attrs(ui.settings.get("theme"), curses.has_colors())
     _mouse(ui.settings.get("mouse") == "on")
     while ui.mode != "quit":
