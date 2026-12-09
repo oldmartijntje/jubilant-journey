@@ -291,6 +291,12 @@ ROOMS = (
          "tclsh on this machine, so the lights stay off here; the tram runs in CI.",
          ("tclsh", "projects/snail-tram/timetable.tcl"),
          needs=("tclsh",), wing=W_CRAFT, tags=("tcl",)),
+    Room("teapot-weather", "The Teapot Met Office", "Dusty", "Gallery CLXI",
+         "The weather inside a teapot, read out like the shipping forecast: High Pressure "
+         "over the Spout, a Tea-Leaf Depression, a Steam Front advancing on the Lid. The "
+         "Graphviz charts are drawn in CI; down here you get the words.",
+         ("python3", "projects/teapot-weather/forecast.py"),
+         needs=("python3",), wing=W_WEATHER, tags=("graphviz",)),
 
     # --- The Workshop -----------------------------------------------------
     Room("night-bus", "The Night Bus", "Wick", "Gallery LXXXIII",

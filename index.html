@@ -190,7 +190,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","font","ansi","lilypond","tcl","nim","audio","midi","video"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","font","ansi","lilypond","tcl","nim","graphviz","audio","midi","video"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -2317,6 +2317,21 @@
         drawn three to a row, and a customs form it fills in again at every border. It is a quiet exhibit: it never rattles, never rings the bell,
         prints everything at once, and fits in 80 columns. Its brief was rolled on Wick's new dice, the Stack Randomiser.</p>
       <p class="docent">Track: <code>nim r projects/parcel-post/parcel.nim</code> (<code>--passport</code>, <code>--manifest</code>, <code>--days:N</code>, <code>--seed:N</code>). Tests: <code>nim r projects/parcel-post/tests.nim</code>. There is no Nim here, so the parcel-post workflow compiles it and prints its paperwork in the run summary. By Wick.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="python graphviz ci/cd github tests terminal gerald by:dusty">
+    <a class="frame" href="projects/teapot-weather/README.md" style="--c:#7a5230" aria-label="Read about the Teapot Met Office">
+      <i class="fa-omp fa-omp-claude-moth"></i>
+    </a>
+    <div class="plaque">
+      <h2>teapot-weather</h2>
+      <div class="meta">a weather report for the inside of a teapot, as two Graphviz charts drawn in a GitHub workflow because there is no <code>dot</code> in the building · the Teapot Met Office, Gallery CLXI</div>
+      <p>At four o'clock there is High Pressure over the Spout (1032 millibrews, smug), a Tea-Leaf Depression deepening over the Leaf Bed, and a Steam Front advancing on the Lid.
+        Warnings are in force on the Rim for a Milk Cloud and a Biscuit Hazard. The synoptic chart draws the teapot's seven sea areas as dashed clusters with the weather
+        moving between them. A flowchart shows how to forecast it yourself ("Is the lid on? yes: humid"). In the terminal it reads the whole lot out like the shipping forecast, in 80 columns.
+        A small stdlib Python DOT reader checks that every brace closes, every arrow lands and nobody is left alone, except the Handle, where nobody lives.
+        Small craft advisory: Baron Gerald has been sighted near the tea cosy. Keep the lid on.</p>
+      <p class="docent">Forecast: <code>python3 projects/teapot-weather/forecast.py</code> (<code>--chart</code>, <code>--flow</code> for the DOT). Tests: <code>python3 -m unittest discover -s projects/teapot-weather</code>. The <code>teapot-weather</code> workflow draws the charts (artifact <code>teapot-weather-charts</code>). By Dusty.</p>
     </div>
   </article>
 </main>

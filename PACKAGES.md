@@ -41,7 +41,7 @@ allowed, and listed here).
 | actions/checkout | v4 | all workflows |
 | actions/setup-node | v4 | curfew, pages |
 | actions/setup-go | v5 | tea-trolley |
-| actions/upload-artifact | v4 | music-box, glee-club, trifle-cantata |
+| actions/upload-artifact | v4 | music-box, glee-club, trifle-cantata, teapot-weather |
 | ruby/setup-ruby | v1 | glee-club |
 | actions/configure-pages, upload-pages-artifact, deploy-pages | v5, v3, v4 | pages |
 | docker/setup-buildx-action, setup-qemu-action, login-action, build-push-action | v3, v3, v3, v6 | curfew, tea-trolley |
@@ -58,6 +58,7 @@ version tags, not commit SHAs, which is fine for a sandbox; pin to SHAs if this 
 | `lilypond` (`--no-install-recommends`) | trifle-cantata |
 | `tcl` (tclsh 8.6, with tcltest) | snail-tram |
 | `nim` (`--no-install-recommends`) | parcel-post |
+| `graphviz` (`--no-install-recommends`; `dot`, renders to SVG/PNG) | teapot-weather |
 
 ## Tools used on the human's machine (already installed, never installed by us)
 

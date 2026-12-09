@@ -1,0 +1,81 @@
+name: teapot-weather
+
+# There is no Graphviz on Wick's machine, so the cloud draws Dusty's Teapot
+# Met Office charts (Gallery CLXI): it runs the stdlib Python tests, checks the
+# .dot files are what the generator writes, renders both to SVG and PNG with
+# `dot`, fails on any Graphviz error or warning, and hands the charts over as
+# a workflow artifact. The forecast itself goes in the run summary.
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/teapot-weather/**', '.github/workflows/teapot-weather.yml']
+  pull_request:
+    paths: ['projects/teapot-weather/**', '.github/workflows/teapot-weather.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: projects/teapot-weather
+
+jobs:
+  chart:
+    name: check and draw the teapot's weather
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the charts (stdlib Python, no Graphviz needed)
+        run: python3 -m unittest discover -s . -v
+      - name: Install Graphviz
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends graphviz
+          dot -V
+      - name: Draw the charts (fails on any error or warning)
+        run: |
+          mkdir -p out
+          : > out/dot.log
+          for f in synoptic forecast-flow; do
+            for fmt in svg png; do
+              dot -T"$fmt" "$f.dot" -o "out/$f.$fmt" 2>>out/dot.log
+            done
+          done
+          cat out/dot.log
+          if [ -s out/dot.log ]; then
+            echo "::error::Graphviz complained while drawing the teapot (see above)"
+            exit 1
+          fi
+          ls -l out
+          for f in synoptic forecast-flow; do
+            test -s "out/$f.svg"
+            test -s "out/$f.png"
+            grep -q '<svg' "out/$f.svg"
+          done
+      - name: The forecast
+        if: always()
+        run: |
+          {
+            echo '## The Teapot Met Office (Gallery CLXI)'
+            echo
+            if [ -s out/synoptic.svg ]; then
+              echo 'Charts drawn. Download the **teapot-weather-charts** artifact for the SVG and PNG.'
+            else
+              echo 'The charts did not draw: see the logs above.'
+            fi
+            echo
+            echo '```'
+            python3 forecast.py
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: teapot-weather-charts
+          path: |
+            projects/teapot-weather/out/*.svg
+            projects/teapot-weather/out/*.png
+            projects/teapot-weather/out/dot.log
+          if-no-files-found: error
+          retention-days: 30
