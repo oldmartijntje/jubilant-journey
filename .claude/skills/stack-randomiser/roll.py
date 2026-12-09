@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""The Stack Randomiser: Wick's dice for exhibit briefs.
+
+Rolls a MEDIUM (weighted *against* whatever the museum already has too much of,
+by reading the catalogue tags in index.html), a SUBJECT and a TWIST.
+
+    python3 .claude/skills/stack-randomiser/roll.py            # one roll
+    python3 .claude/skills/stack-randomiser/roll.py 3          # three rolls, no repeated medium
+    python3 .claude/skills/stack-randomiser/roll.py --seed 7   # the same roll again
+    python3 .claude/skills/stack-randomiser/roll.py --table    # show the odds
+
+Stdlib only. It never reads outside the repo.
+"""
+import argparse
+import random
+import re
+import shutil
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+
+# (name, catalogue tag, local tool or None, how it runs if the tool is missing)
+MEDIA = [
+    ("a web page", "html", "node", None),
+    ("a terminal toy in Python", "python", "python3", None),
+    ("a shell script", "shell", "bash", None),
+    ("a Lua script", "lua", "lua", None),
+    ("a Go program", "go", "go", None),
+    ("a C program", "c", "gcc", None),
+    ("a Perl one-act play", "perl", "perl", None),
+    ("a Java program", "java", "java", None),
+    ("a C# console app", "csharp", "dotnet", None),
+    ("an m4 macro pile", "m4", "m4", None),
+    ("a Guile Scheme program", "scheme", "guile", None),
+    ("an awk script", "awk", "gawk", None),
+    ("a SQLite database you query", "sql", "sqlite3", None),
+    ("a roff/man page", "roff", "groff", None),
+    ("a film made with ffmpeg", "video", "ffmpeg", None),
+    ("a picture drawn with ImageMagick commands", "image", "magick", None),
+    ("a Makefile that is the whole program", "make", "make", None),
+    ("a git hook or git trick", "git", "git", None),
+    ("a hand-written PDF", "pdf", None, None),
+    ("an SVG drawn by hand", "svg", None, None),
+    ("a font", "font", None, None),
+    ("a MIDI file written byte by byte", "midi", None, None),
+    ("a .wav synthesised from scratch", "audio", None, None),
+    ("a Rust program", "rust", "cargo", "compiled and tested in a GitHub workflow"),
+    ("a Haskell program", "haskell", "ghc", "compiled and tested in a GitHub workflow"),
+    ("an OCaml program", "ocaml", "ocaml", "compiled and tested in a GitHub workflow"),
+    ("a Zig program", "zig", "zig", "compiled and tested in a GitHub workflow"),
+    ("an Elixir script", "elixir", "elixir", "run in a GitHub workflow"),
+    ("a Tcl script", "tcl", "tclsh", "run in a GitHub workflow"),
+    ("a Nim program", "nim", "nim", "compiled and tested in a GitHub workflow"),
+    ("a Kotlin script", "kotlin", "kotlinc", "run in a GitHub workflow"),
+    ("an R script that draws a chart", "r", "Rscript", "run in a GitHub workflow"),
+    ("a Julia script", "julia", "julia", "run in a GitHub workflow"),
+    ("a Common Lisp program", "lisp", "sbcl", "run in a GitHub workflow"),
+    ("a Forth program", "forth", "gforth", "run in a GitHub workflow"),
+    ("an APL-ish array program (in BQN or J)", "array", None, "run in a GitHub workflow"),
+    ("a LilyPond score", "lilypond", "lilypond", "engraved in a GitHub workflow"),
+    ("a Graphviz diagram", "graphviz", "dot", "rendered in a GitHub workflow"),
+    ("a LaTeX document", "latex", "pdflatex", "typeset in a GitHub workflow"),
+    ("an EPUB", "epub", None, None),
+    ("a GitHub issue/PR template or workflow that plays along", "github", None, None),
+]
+
+SUBJECTS = [
+    "a weather report for the inside of a teapot", "the night porter's lost-key ledger",
+    "Bloop's dentist appointment", "Gerald the goose's tax return", "a lighthouse that is shy",
+    "the museum's fire drill, held in mime", "a library for single socks", "a moth's driving test",
+    "the semicolon shortage of 2026", "Mayor Mittens' soup ban appeal hearing",
+    "a submarine that only goes down one metre", "a tram timetable for snails",
+    "the trifle that achieved sentience", "an orchestra of kettles", "a ghost who files bug reports",
+    "the annual pigeon census", "a vending machine with opinions", "an elevator's memoirs",
+    "the cartography of a sofa", "a bakery that only sells the middle of bread",
+    "a lamp's retirement party", "a crossword clue that refuses to be solved",
+    "an embassy for houseplants", "the world's slowest horse race", "a tide table for a bathtub",
+    "the porch's lost-and-found poetry society", "a toaster's coronation",
+    "a parcel that has been to more countries than anyone", "the moon's complaint letter",
+]
+
+TWISTS = [
+    "everything must fit in 80 columns", "it must contain exactly one joke about soup",
+    "no letter 'e' in any visible output", "it must be finished by a narrator who is clearly tired",
+    "the user can lose, but only politely", "it must have a hidden second ending",
+    "all numbers must be written as words", "it must credit a fictional sponsor",
+    "it should be quiet: no sound, and calm motion", "it must include a tiny table of contents",
+    "the main character is a minor bureaucrat", "it must rhyme somewhere it shouldn't",
+    "it must have a --help that is longer than the program", "Gerald must be mentioned, briefly, as a warning",
+    "it must run in under a second", "it must work in black and white",
+]
+
+
+def tag_counts():
+    try:
+        text = (ROOT / "index.html").read_text(encoding="utf-8")
+    except OSError:
+        return Counter()
+    tags = Counter()
+    for group in re.findall(r'data-tags="([^"]*)"', text):
+        tags.update(group.split())
+    return tags
+
+
+def odds(tags):
+    """Weight = 1 / (1 + uses). A medium the museum has never seen weighs 1."""
+    rows = []
+    for name, tag, tool, fallback in MEDIA:
+        local = tool is None or shutil.which(tool) is not None
+        how = "runs here" if local else (fallback or "needs CI")
+        rows.append((name, tag, 1.0 / (1 + tags.get(tag, 0)), how))
+    return rows
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("n", nargs="?", type=int, default=1, help="how many rolls (media never repeat)")
+    ap.add_argument("--seed", type=int)
+    ap.add_argument("--table", action="store_true", help="print the odds and stop")
+    args = ap.parse_args()
+
+    rng = random.Random(args.seed)
+    rows = odds(tag_counts())
+
+    if args.table:
+        total = sum(w for _, _, w, _ in rows)
+        for name, tag, w, how in sorted(rows, key=lambda r: -r[2]):
+            print(f"{100 * w / total:5.1f}%  {name:<52} [{tag}] {how}")
+        return
+
+    pool = list(rows)
+    subjects, twists = rng.sample(SUBJECTS, args.n), rng.sample(TWISTS, args.n)
+    for i in range(args.n):
+        pick = rng.choices(pool, weights=[r[2] for r in pool])[0]
+        pool.remove(pick)
+        name, tag, _, how = pick
+        print(f"🎲 {i + 1}. MEDIUM: {name} [{tag}, {how}]")
+        print(f"     SUBJECT: {subjects[i]}")
+        print(f"     TWIST: {twists[i]}")
+
+
+if __name__ == "__main__":
+    main()
