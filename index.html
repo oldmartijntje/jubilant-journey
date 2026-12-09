@@ -2216,6 +2216,21 @@
       <p class="docent">Ticket: <code>python3 projects/cloakroom-tickets/ticket.py</code> (<code>--sample</code>, <code>--encode ticket</code>, <code>--invert</code>, <code>--svg</code>, <code>--pbm</code>). Tests: <code>python3 -m unittest discover -s projects/cloakroom-tickets</code>. By Dusty.</p>
     </div>
   </article>
+  <article class="exhibit" data-tags="python ansi tests terminal bloop ; by:flutter">
+    <a class="frame" href="projects/ansi-art/README.md" style="--c:#14143a" aria-label="Read about the BBS Art Scene">
+      <i class="fa-omp fa-omp-claude-moth"></i>
+    </a>
+    <div class="plaque">
+      <h2>ansi-art</h2>
+      <div class="meta">three hand-drawn .ans files in CP437 and ANSI escapes, each signed with a SAUCE record, and a viewer in the Python standard library · the BBS Art Scene, Gallery CLIV</div>
+      <p>Dial in at 2400 baud and the first thing a bulletin board sent you was art, painted in block characters and colour escapes and signed by a group.
+        Flutter founded one, Moth Crew, and drew its first pack: the porch lamp at 11:47 pm with every moth in town (the glow is worked out from the distance to the bulb),
+        a MOTH CREW logo in big shaded letters whose capitals wear antennae, and the login screen of The Porch BBS, where Bloop is Co-SysOp and the cursor climbs back up to type your handle.
+        The files are real: CP437 bytes, 80 columns, iCE colours, and a 128-byte SAUCE trailer naming title, author and group. <code>view.py</code> runs the escapes into a screen buffer,
+        and <code>--baud 2400</code> brings back the modem crawl, at 240 characters a second. Ctrl-C says NO CARRIER and hands your terminal back. It never makes a sound.</p>
+      <p class="docent">View: <code>python3 projects/ansi-art/view.py projects/ansi-art/porch-lamp.ans</code> (<code>--plain</code>, <code>--sauce</code>, <code>--baud 2400</code>, <code>--calm</code>, <code>--sample</code>). Build: <code>python3 projects/ansi-art/build.py</code>. Tests: <code>python3 -m unittest discover -s projects/ansi-art</code>. By Flutter.</p>
+    </div>
+  </article>
   <article class="exhibit" data-tags="scheme tests game terminal gerald bloop soup ; by:sir-bartholomew">
     <a class="frame" href="projects/investiture/README.md" style="--c:#5a1a1a" aria-label="Read about The Investiture">
       <i class="fa-omp fa-omp-claude-crown"></i>
