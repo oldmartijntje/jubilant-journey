@@ -297,6 +297,12 @@ ROOMS = (
          "Graphviz charts are drawn in CI; down here you get the words.",
          ("python3", "projects/teapot-weather/forecast.py"),
          needs=("python3",), wing=W_WEATHER, tags=("graphviz",)),
+    Room("lift-memoirs", "Going Up: The Memoirs of Lift No. 2", "Dusty", "Gallery CLXIV",
+         "Six black-and-white book plates drawn in ImageMagick commands. Down here you get "
+         "Plate IV in ASCII (Baron Gerald taking the stairs, all eleven flights) and the "
+         "contents. The real plates and the PDF are upstairs.",
+         ("bash", "projects/lift-memoirs/preview.sh"),
+         needs=("bash", "magick", "awk"), wing=W_CRAFT),
 
     # --- The Workshop -----------------------------------------------------
     Room("night-bus", "The Night Bus", "Wick", "Gallery LXXXIII",
