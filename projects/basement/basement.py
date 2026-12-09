@@ -243,6 +243,11 @@ ROOMS = (
          ("python3", "projects/midi-forge/midiforge.py", "explain",
           "projects/midi-forge/tracks/porch-light.mid"),
          needs=("python3",), wing=W_MUSIC),
+    Room("shy-lighthouse", "The Shy Lighthouse", "Flutter", "Gallery CLIX",
+         "A foghorn too embarrassed to honk, as a wav synthesised from scratch. Down here "
+         "you only get the score in words; the wav stays shut (it gets loud at 0:22).",
+         ("python3", "projects/shy-lighthouse/shy.py", "--describe"),
+         needs=("python3",), wing=W_MUSIC),
 
     # --- The Craft Cupboard -----------------------------------------------
     Room("cross-stitch", "Mrs Quireworth's Cross-Stitch", "Dusty", "Gallery CII",
