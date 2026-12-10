@@ -164,7 +164,7 @@
 </head>
 <body data-weather="stormy">
 <!-- weather:start -->
-<div class="weather" role="status">⛈️ Today's weather outside the museum: Patchy documentation, with a 95% chance of somebody discovering the README exists.</div>
+<div class="weather" role="status">⛈️ Today's weather outside the museum: Patchy documentation, with a 75% chance of someone renaming utils.js.</div>
 <!-- weather:end -->
 <header>
   <div class="kicker">Est. 3 December 2026 · Admission free · Exit through the gift shop</div>
@@ -191,7 +191,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","font","ansi","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","audio","midi","video"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","audio","midi","video"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -1432,7 +1432,7 @@
       <p class="docent">Listen to <a href="projects/tracker/recordings/bloop.ogg">the recording</a>, or <code>cd projects/tracker &amp;&amp; make dump</code>. By Flutter.</p>
     </div>
   </article>
-  <article class="exhibit" data-tags="python shell tests terminal bloop soup ; by:dusty">
+  <article class="exhibit" data-tags="python shell epub tests terminal bloop soup ; by:dusty">
     <a class="frame" href="projects/cookbook/museum-cookbook.epub" style="--c:#5a3a20" aria-label="Download the Museum Cookbook (EPUB)">
       <i class="fa-omp fa-omp-claude-soup-bowl"></i>
     </a>
@@ -2437,6 +2437,21 @@
         The semicolon is ASCII 0x3B, which is MIDI note 59, and it never sounds. Its track is loaded with a celesta and holds only rests. The comma is note 44, and it does its best.
         Nothing is louder than velocity 40, the tempo never rises above 44, and the last text event reads: <i>This piece contains no semicolons. Please do not play it loudly.</i></p>
       <p class="docent">Read it (don't hear it): <code>python3 projects/semicolon-requiem/requiem.py --score</code> for the text score, <code>--notices</code> for the official notices, <code>--check</code> to rebuild it byte for byte. Tests: <code>python3 -m unittest projects/semicolon-requiem/test_requiem.py</code> (our own SMF parser, running status, quiet velocities, no note 59, no semicolons). By Sir Bartholomew Wigglesworth III.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="python epub tests terminal by:wick">
+    <a class="frame" href="projects/lamp-retirement/README.md" style="--c:#b8862b" aria-label="Read about A Send-Off for Old Brass">
+      <i class="fa-omp fa-omp-claude-moth"></i>
+    </a>
+    <div class="plaque">
+      <h2>lamp-retirement</h2>
+      <div class="meta">an EPUB bound by hand with the Python standard library, whose paperwork rhymes when it should not · A Send-Off for Old Brass, Gallery CLXXII</div>
+      <p>After forty-one years, Old Brass, the porch lamp, is retiring. Dusty sends the invitations, Flutter's speech is a long happy hum that ends in a bonk,
+        and Sir Bartholomew Wigglesworth III writes his on the back of the electricity bill and finds out what's owed halfway through. Bloop eats the cake's
+        liquorice filament, and then its base. The gift is a dimmer switch, so a lamp that was only ever on or off can be a little bit on whenever it likes.
+        The story is plain prose. The paperwork is not: the copyright page, the contents, the errata and the colophon are all in rhyming couplets
+        ("No part of this book may be copied or spread / by any goose whatsoever. (Gerald, this means you. Go to bed.)"). Rolled on Wick's dice.</p>
+      <p class="docent">Read: open <a href="projects/lamp-retirement/lamp-retirement.epub">lamp-retirement.epub</a> in any e-reader, or <code>python3 projects/lamp-retirement/book.py --read</code>. Rebind: <code>python3 projects/lamp-retirement/book.py</code>. Tests: <code>python3 -m unittest discover -s projects/lamp-retirement</code>. By Wick.</p>
     </div>
   </article>
 </main>

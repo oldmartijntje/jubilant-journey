@@ -265,6 +265,11 @@ ROOMS = (
          "A real recipe from the museum kitchen: scones. No soup, no kale.",
          ("python3", "projects/cookbook/bind.py", "--text", "scones"),
          needs=("python3",), wing=W_CRAFT),
+    Room("lamp-retirement", "A Send-Off for Old Brass", "Wick", "Gallery CLXXII",
+         "The porch lamp's retirement party, as an EPUB read aloud: speeches, cake, a dimmer "
+         "switch, and paperwork that rhymes when it should not.",
+         ("python3", "projects/lamp-retirement/book.py", "--read"),
+         needs=("python3",), wing=W_CRAFT),
     Room("bloopthon", "Bloopthon", "Wick", "Gallery CIII",
          "Python with braces and semicolons (Bloop eats the semicolons). "
          "Tonight's programme: honk-fizzbuzz.",
