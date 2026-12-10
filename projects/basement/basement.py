@@ -535,6 +535,24 @@ ARCADE = (
           "projects/stubborn-clue/session.txt"),
          needs=("awk",), wing=W_ARCADE,
          live=("awk", "-v", "live=1", "-f", "projects/stubborn-clue/clue.awk")),
+    Room("toaster-coronation", "The Coronation of Toastimus I", "Dusty", "Gallery CLXXIII",
+         "A C# order of service for a toaster's coronation: the Kettle as Archbishop, the "
+         "anointing with butter, the oath, a crumpet for a crown, and POP! POP! POP! Read it "
+         "here, then press Enter to attend live. Please do not touch the crumb tray. "
+         "(Built from a copy, offline: no NuGet packages, not one.)",
+         ("{work}/toaster-coronation/out/toaster-coronation",),
+         shown="cd projects/toaster-coronation && dotnet run",
+         needs=("dotnet",),
+         copy=tuple((f"projects/toaster-coronation/{f}", f"toaster-coronation/{f}")
+                    for f in ("ToasterCoronation.csproj", "Program.cs", "Service.cs", "SelfTest.cs")),
+         build=(("dotnet", "build", "{work}/toaster-coronation/ToasterCoronation.csproj",
+                 "-nologo", "-v", "q", "-o", "{work}/toaster-coronation/out"),),
+         built="toaster-coronation/out/toaster-coronation",
+         sources=("projects/toaster-coronation/ToasterCoronation.csproj",
+                  "projects/toaster-coronation/Program.cs", "projects/toaster-coronation/Service.cs",
+                  "projects/toaster-coronation/SelfTest.cs"),
+         wing=W_ARCADE, tags=("csharp",),
+         live=("{work}/toaster-coronation/out/toaster-coronation", "--live")),
 )
 
 
