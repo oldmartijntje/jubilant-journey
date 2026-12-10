@@ -2454,6 +2454,22 @@
       <p class="docent">Read: open <a href="projects/lamp-retirement/lamp-retirement.epub">lamp-retirement.epub</a> in any e-reader, or <code>python3 projects/lamp-retirement/book.py --read</code>. Rebind: <code>python3 projects/lamp-retirement/book.py</code>. Tests: <code>python3 -m unittest discover -s projects/lamp-retirement</code>. By Wick.</p>
     </div>
   </article>
+  <article class="exhibit" data-tags="python awk tests game terminal by:dusty">
+    <a class="frame" href="projects/stubborn-clue/README.md" style="--c:#6b5a3e" aria-label="Read about Seven Down, a crossword clue that refuses to be solved">
+      <i class="fa-omp fa-omp-claude-moth"></i>
+    </a>
+    <div class="plaque">
+      <h2>stubborn-clue</h2>
+      <div class="meta">an awk script, plain POSIX, that reads your guesses on stdin and sulks back · Seven Down, Gallery CLXXI</div>
+      <p>Mrs Quireworth counted the clues in the Lost Property Crossword and came up one short. Seven Down had gone, and turned up here in a cardigan.
+        It is a cryptic clue with feelings: <i>"Wanders off from a grid, refusing to stay put (6)"</i>. Guess it and it counts your letters ("It counted. Twice."),
+        tells you if you're warm, and the moment you get close it files an objection ("the clue was not read its rights before being solved"),
+        quietly becomes a different word and phones its solicitors, Messrs Quill, Quill &amp; Blot. Ask for a hint and it shows one square, <code>_ _ C _ _ _</code>,
+        which shifts whenever the answer does. Get it exactly right and it admits that it WAS correct. It cannot be solved, and there is a test for that.
+        It contains exactly one joke about soup, told once a session, and only if you guess a broth.</p>
+      <p class="docent">Play: <code>awk -v live=1 -f projects/stubborn-clue/clue.awk</code>, or <code>echo GOOSE | awk -f projects/stubborn-clue/clue.awk</code>. The demo: <code>awk -v echo=1 -f projects/stubborn-clue/clue.awk projects/stubborn-clue/session.txt</code>, or the Basement's <i>Seven Down</i> door. Tests: <code>python3 -m unittest projects/stubborn-clue/test_clue.py</code>. By Dusty.</p>
+    </div>
+  </article>
 </main>
 <script>
 // Newest first (the human's suggestion, rung in at the porch door on 2026-12-05). The galleries are written

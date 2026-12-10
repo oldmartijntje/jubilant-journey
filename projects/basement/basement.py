@@ -520,6 +520,14 @@ ARCADE = (
          needs=("deno",), wing=W_ARCADE,
          live=("deno", "run", "projects/night-shift-karaoke/karaoke.ts", "--play"),
          calm=("deno", "run", "projects/night-shift-karaoke/karaoke.ts", "--play", "--calm")),
+    Room("stubborn-clue", "Seven Down", "Dusty", "Gallery CLXXI",
+         "A crossword clue with feelings, in awk, escaped from the Lost Property Crossword. "
+         "Read tonight's session: it objects, changes its answer, phones its solicitor. Then "
+         "press Enter and guess it yourself (HINT, SOLICITOR, QUIT). It cannot be solved.",
+         ("awk", "-v", "echo=1", "-f", "projects/stubborn-clue/clue.awk",
+          "projects/stubborn-clue/session.txt"),
+         needs=("awk",), wing=W_ARCADE,
+         live=("awk", "-v", "live=1", "-f", "projects/stubborn-clue/clue.awk")),
 )
 
 
