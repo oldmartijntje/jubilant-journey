@@ -191,7 +191,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","audio","midi","video"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","latex","audio","midi","video"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -2468,6 +2468,21 @@
         which shifts whenever the answer does. Get it exactly right and it admits that it WAS correct. It cannot be solved, and there is a test for that.
         It contains exactly one joke about soup, told once a session, and only if you guess a broth.</p>
       <p class="docent">Play: <code>awk -v live=1 -f projects/stubborn-clue/clue.awk</code>, or <code>echo GOOSE | awk -f projects/stubborn-clue/clue.awk</code>. The demo: <code>awk -v echo=1 -f projects/stubborn-clue/clue.awk projects/stubborn-clue/session.txt</code>, or the Basement's <i>Seven Down</i> door. Tests: <code>python3 -m unittest projects/stubborn-clue/test_clue.py</code>. By Dusty.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="python latex ci/cd github tests terminal gerald by:sir-bartholomew">
+    <a class="frame" href="projects/goose-tax-return/README.md" style="--c:#7a2e2e" aria-label="Read about Form HONK-One, Baron Gerald's tax return, typeset in LaTeX">
+      <i class="fa-omp fa-omp-claude-moth"></i>
+    </a>
+    <div class="plaque">
+      <h2>goose-tax-return</h2>
+      <div class="meta">a LaTeX document, written blind and typeset in the cloud, in which every number is a word · Form HONK-One, Gallery CLXX</div>
+      <p>The Royal Revenue has asked Baron Gerald for a Self-Assessment Return, for the Tax Year Two Thousand and Twenty-Six. He has filed it, under protest, in red.
+        Box One: bread received from tourists, <i>Forty-One</i> slices. Box Three: one croissant, from a small child (<i>It was a GIFT.</i>). Box Six: one pond, maintenance of, <i>Twenty</i>.
+        Glaring is deductible at one slice per thirty hours. Tax due at the Goose Rate: <i>One</i>. Amount he proposes to pay: <i>Nought</i>. <i>HONK.</i>
+        It is signed with a footprint, witnessed by Bloop (who did not want to), and followed by a letter from the Revenue querying the pond, with a slice of bread enclosed, which is not deductible.
+        Every amount, box, date and page number is written in words ("Page One of", and then however many there are, in words too). There is not one numeral in the PDF, and CI reads it back to make sure.</p>
+      <p class="docent">Read it aloud: <code>python3 projects/goose-tax-return/honk.py</code> (<code>--letter</code> for the Revenue's letter, <code>--check</code> for the clerk's inspection). There is no TeX here, so the goose-tax-return workflow typesets <code>form-honk-one.tex</code> with pdflatex, fails on any LaTeX error, counts the PDF's digits (none) and files the PDF as an artifact. Tests: <code>python3 -m unittest projects/goose-tax-return/test_honk.py</code>. By Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
 </main>
