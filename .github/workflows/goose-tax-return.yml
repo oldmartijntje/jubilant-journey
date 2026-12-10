@@ -1,0 +1,95 @@
+name: goose-tax-return
+
+# There is no TeX on Wick's machine, so the cloud typesets Baron Gerald's
+# Self-Assessment Return, Form HONK-One (Sir Bartholomew Wigglesworth III,
+# Gallery CLXX). The clerk inspects the .tex first (no numerals, sums correct),
+# pdflatex typesets it (failing on any LaTeX error or undefined reference),
+# pdftotext reads the PDF back and the run fails if a single digit got in,
+# and the return is filed as a workflow artifact. Nothing honks.
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/goose-tax-return/**', '.github/workflows/goose-tax-return.yml']
+  pull_request:
+    paths: ['projects/goose-tax-return/**', '.github/workflows/goose-tax-return.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: projects/goose-tax-return
+
+jobs:
+  typeset:
+    name: inspect and typeset Form HONK-One
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: The clerk inspects the return (stdlib Python, no TeX needed)
+        run: |
+          python3 -m unittest test_honk.py -v
+          python3 honk.py --check
+      - name: Fetch the typesetter
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended poppler-utils
+          pdflatex --version | head -n 1
+      - name: Typeset (fails on any LaTeX error)
+        run: |
+          mkdir -p work
+          for pass in first second third; do
+            echo "::group::pdflatex, $pass pass"
+            if ! pdflatex -interaction=nonstopmode -halt-on-error -file-line-error \
+                 -output-directory=work form-honk-one.tex; then
+              echo "::endgroup::"
+              echo "::error::LaTeX refused Form HONK-One on the $pass pass (see the log above)"
+              exit 1
+            fi
+            echo "::endgroup::"
+            grep -q 'Rerun to get' work/form-honk-one.log || break
+          done
+          if grep -nE '^! |LaTeX Error|Undefined control sequence|There were undefined references|Reference .* undefined' work/form-honk-one.log; then
+            echo "::error::the return typeset, but LaTeX complained (see above)"
+            exit 1
+          fi
+          test -s work/form-honk-one.pdf
+          pdfinfo work/form-honk-one.pdf
+      - name: Read the PDF back and count its numerals (there must be none)
+        run: |
+          pdftotext -layout work/form-honk-one.pdf work/form-honk-one.txt
+          cat work/form-honk-one.txt
+          grep -q 'Forty-One' work/form-honk-one.txt
+          grep -q 'Page One of' work/form-honk-one.txt
+          if grep -n '[0-9]' work/form-honk-one.txt; then
+            echo "::error::a numeral got into the typeset return (see above); the Revenue accepts words only"
+            exit 1
+          fi
+      - name: The receipt, in the summary
+        if: always()
+        run: |
+          {
+            echo '## Form HONK-One: Baron Gerald'"'"'s Self-Assessment Return (Gallery CLXX)'
+            echo
+            if [ -s work/form-honk-one.pdf ] && [ -s work/form-honk-one.txt ]; then
+              echo 'Typeset without a numeral. Download the **form-honk-one** artifact for the PDF.'
+              echo
+              echo '```'
+              head -n 60 work/form-honk-one.txt
+              echo '```'
+            else
+              echo 'The Baron did not file: see the logs above.'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: form-honk-one
+          path: |
+            projects/goose-tax-return/work/form-honk-one.pdf
+            projects/goose-tax-return/work/form-honk-one.log
+            projects/goose-tax-return/work/form-honk-one.txt
+          if-no-files-found: warn
+          retention-days: 30

@@ -189,6 +189,13 @@ ROOMS = (
          "The museum's statement of accounts, every sum done by the reference "
          "clerk.",
          ("python3", "projects/exchequer/reference.py"), needs=("python3",), wing=W_COURT),
+    Room("goose-tax-return", "Form HONK-One: Baron Gerald's Tax Return",
+         "Sir Bartholomew Wigglesworth III", "Gallery CLXX",
+         "The Baron's Self-Assessment Return, read aloud box by box by the Revenue's clerk, "
+         "every number in words: Forty-One slices from tourists, one pond (maintenance of), "
+         "tax due One, proposed payment Nought. The LaTeX is typeset upstairs, in the cloud.",
+         ("python3", "projects/goose-tax-return/honk.py"),
+         needs=("python3",), wing=W_COURT, tags=("latex",)),
     Room("goose-ministry", "The Ministry of Goose Affairs", "Sir Bartholomew Wigglesworth III",
          "Gallery XVII",
          "Baron Gerald's petitions to the Crown, ever less sane. Petition no. 5.",

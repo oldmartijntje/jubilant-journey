@@ -1,0 +1,229 @@
+% Form HONK-One: Self-Assessment Return, Tax Year Two Thousand and Twenty-Six.
+% Filed by Baron Gerald (the museum's goose), queried by the Royal Revenue
+% (the office of Sir Bartholomew Wigglesworth III). Gallery One Hundred and Seventy.
+%
+% THE RULE OF THIS FORM: every number is written in words. Every amount,
+% every box, every date, every page. The only digits allowed anywhere in this
+% file are lengths (as in a margin in millimetres) and LaTeX's own plumbing
+% (the argument count of a macro, and its hash parameters). honk.py --check
+% enforces this, and CI reads the typeset PDF back and counts its digits: none.
+%
+% Typeset in CI with pdflatex (texlive-latex-base and texlive-latex-recommended).
+
+\documentclass[11pt]{article}
+\usepackage[paperwidth=210mm,paperheight=297mm,margin=22mm,headheight=14pt,footskip=26pt]{geometry}
+\usepackage{fancyhdr}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{amssymb}
+
+% ---------------------------------------------------------------- words
+% Counters in words. A goose's return is never longer than twenty pages.
+\newcommand\goosewords[1]{\ifcase#1 Nought\or One\or Two\or Three\or Four\or
+  Five\or Six\or Seven\or Eight\or Nine\or Ten\or Eleven\or Twelve\or Thirteen\or
+  Fourteen\or Fifteen\or Sixteen\or Seventeen\or Eighteen\or Nineteen\or
+  Twenty\else Too Many To Count\fi}
+\renewcommand\thepage{\goosewords{\value{page}}}
+\renewcommand\thesection{Part \goosewords{\value{section}}}
+\renewcommand\thefootnote{\fnsymbol{footnote}}
+
+% ---------------------------------------------------------------- the form
+\newcommand\gerald[1]{{\color{BrickRed}\bfseries\slshape #1}}
+\newcommand\revenue[1]{{\color{NavyBlue}\itshape #1}}
+\newcommand\yes{$\boxtimes$}
+\newcommand\no{$\square$}
+\newcommand\honkbox[3]{\textbf{Box #1} & #2 & #3\\ \hline}
+\newcommand\honktotal[3]{\textbf{Box #1} & \textbf{#2} & \textbf{#3}\\ \hline}
+\newenvironment{boxes}
+  {\par\noindent\begin{tabular}{|p{31mm}|p{82mm}|p{38mm}|}\hline
+   \textbf{Box} & \textbf{Description} & \textbf{Amount (in words)}\\ \hline}
+  {\end{tabular}\par\medskip}
+\newcommand\footprint{\fbox{\parbox[c][24mm][c]{34mm}{\centering
+  {\Huge$\Psi$}\\[2mm]{\scriptsize\itshape left foot, in pond mud}}}}
+
+% ---------------------------------------------------------------- the page
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\scshape The Royal Revenue of the Sandbox Museum}
+\fancyhead[R]{\small Form HONK-One, Tax Year Two Thousand and Twenty-Six}
+\fancyfoot[L]{\footnotesize\itshape It is an offence to honk at an officer of the Revenue.}
+\fancyfoot[R]{\footnotesize Page \thepage\ of \pageref{goose-last}}
+\renewcommand\headrulewidth{0.4pt}
+\renewcommand\footrulewidth{0.4pt}
+\setlength\parindent{0pt}
+\setlength\parskip{4pt}
+
+\begin{document}
+
+\begin{center}
+  {\scshape The Royal Revenue of the Sandbox Museum}\\[2pt]
+  {\small Office of Sir Bartholomew Wigglesworth III, Collector of Crumbs and Keeper of the Ledger}\\[10pt]
+  {\LARGE\bfseries Self-Assessment Return}\\[4pt]
+  {\Large Form HONK-One}\\[4pt]
+  for the Tax Year from the First of January to the Thirty-First of December,\\
+  Two Thousand and Twenty-Six\\[6pt]
+  \rule{\linewidth}{0.8pt}
+\end{center}
+
+\textbf{Please write every number in words.} Numerals are not accepted by this
+office. Use black ink, or brown if you are a goose and ink is unavailable. Do not
+write outside the boxes. \gerald{I WILL WRITE WHERE I LIKE.}
+
+\section{About You}
+
+\begin{tabularx}{\linewidth}{|p{60mm}|X|}\hline
+Name & Baron Gerald (of the Pond) \gerald{THE Baron.}\\ \hline
+Address & The Pond, behind the museum, by the reeds\\ \hline
+Unique Taxpayer Reference & HONK HONK HONK HONK HONK\\ \hline
+Occupation & Baron. Professional glarer. Collector of bread.\\ \hline
+Are you a goose? & \yes\ Yes \quad \no\ No\\ \hline
+Has anyone checked? & \no\ Yes \quad \no\ No \quad \gerald{THEY WOULD NOT DARE.}\\ \hline
+Have you filed a return before? & \no\ Yes \quad \yes\ No \quad \gerald{I was never asked. I was TOLD.}\\ \hline
+\end{tabularx}
+
+\section{Income}
+
+All income is to be declared in slices of bread. Part-slices, crusts and pastries
+are to be converted at the rates in the Notes (which nobody reads).
+
+\begin{boxes}
+\honkbox{One}{Bread received from tourists, by hand or by throwing}{Forty-One}
+\honkbox{Two}{Crusts recovered from beneath the benches}{Seven}
+\honkbox{Three}{One croissant, received from a small child \gerald{It was a GIFT.}}{One}
+\honkbox{Four}{Biscuit received from Bloop \gerald{There was no biscuit. Bloop is lying.}}{Nought}
+\honktotal{Five}{Total income (add Boxes One to Four)}{Forty-Nine}
+\end{boxes}
+
+\section{Expenses Claimed}
+
+You may claim only expenses incurred wholly and exclusively for the purposes of
+being a goose.
+
+\begin{boxes}
+\honkbox{Six}{One pond, maintenance of (reeds tended, ripples installed, one duck evicted)}{Twenty}
+\honkbox{Seven}{Slices lost to ducks, by theft \gerald{SEVERAL ducks. I have their names.}}{Eight}
+\honkbox{Eight}{Wear and tear on the beak, from honking in the course of business}{Six}
+\honkbox{Nine}{Uniform: one bow tie, ceremonial, worn at openings}{Four}
+\honktotal{Ten}{Total expenses (add Boxes Six to Nine)}{Thirty-Eight}
+\end{boxes}
+
+\section{Allowable Deductions}
+
+Time spent glaring is deductible at the statutory rate of one slice for every
+thirty hours glared. Please give the hours in the description and the slices in
+the amount.
+
+\begin{boxes}
+\honkbox{Eleven}{Glaring at tourists who did not have bread (ninety hours)}{Three}
+\honkbox{Twelve}{Glaring at the porch light, which is too bright (sixty hours)}{Two}
+\honkbox{Thirteen}{Glaring at the Revenue (thirty hours) \gerald{ONGOING.}}{One}
+\honktotal{Fourteen}{Total deductions (add Boxes Eleven to Thirteen)}{Six}
+\end{boxes}
+
+\section{The Calculation}
+
+Goose Rate: one slice in every five slices of taxable bread.
+
+\begin{boxes}
+\honkbox{Fifteen}{Total income (from Box Five)}{Forty-Nine}
+\honkbox{Sixteen}{Less total expenses (from Box Ten)}{Thirty-Eight}
+\honkbox{Seventeen}{Less total deductions (from Box Fourteen)}{Six}
+\honkbox{Eighteen}{Taxable bread (Box Fifteen less Boxes Sixteen and Seventeen)}{Five}
+\honkbox{Nineteen}{Tax due at the Goose Rate (Box Eighteen, one slice in five)}{One}
+\honkbox{Twenty}{Amount you propose to pay \gerald{HONK.}}{Nought}
+\end{boxes}
+
+If the amount in Box Twenty is less than the amount in Box Nineteen, please explain
+why in the space below.
+
+\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\vspace{2mm}
+\gerald{Because it is MY bread. I glared for it. I stood by that pond in all
+weathers, including the weather that the museum makes up. The ducks pay nothing.
+The moths pay nothing. The porch light pays nothing and it is ON ALL NIGHT.
+I will not be giving a slice to a moth in a waistcoat. HONK.}\vspace{2mm}}}
+
+\section{Declaration}
+
+I declare that the information I have given on this return is correct and complete
+to the best of my knowledge, and that I have glared at everyone involved.
+
+\medskip
+\begin{tabularx}{\linewidth}{p{40mm}X}
+Signature of the taxpayer: & \footprint\\[6pt]
+Date: & the Tenth of December, Two Thousand and Twenty-Six\\[6pt]
+Witnessed by: & Bloop \gerald{(did not want to)}\\
+\end{tabularx}
+
+\medskip
+\begin{center}
+\small\itshape For official use only. Received by the Royal Revenue on the Tenth of
+December. Stamped once. Honked at twice.
+\end{center}
+
+\newpage
+
+% ---------------------------------------------------------------- the letter
+\begin{flushright}
+\scshape The Royal Revenue of the Sandbox Museum\\
+\upshape\small Office of Sir Bartholomew Wigglesworth III\\
+Collector of Crumbs, Keeper of the Ledger\\
+Second Shelf, the Court Below Stairs\\[8pt]
+Our reference: HONK-One / Pond / Seventeen\\
+The Tenth of December, Two Thousand and Twenty-Six
+\end{flushright}
+
+\medskip
+Baron Gerald\\
+The Pond, behind the museum\\
+By the reeds
+
+\medskip
+My Lord Baron,
+
+\textbf{Re: your Self-Assessment Return (Form HONK-One), Box Six: one pond, maintenance of}
+
+\revenue{It is with the utmost ceremony, and only after three cups of tea,} that I
+write to query your claim of \textbf{Twenty} slices for the maintenance of one pond.
+
+\begin{itemize}
+\item The pond is the museum's pond. It is not, as the margin of your return
+  states, ``MINE SINCE BEFORE THE MUSEUM''. The museum's own records begin on the
+  Third of December, and the pond appears in them on the first page.
+\item The ripples listed as ``installed'' are caused by the wind. The wind
+  invoices nobody, and I cannot allow you to invoice on its behalf.
+\item The eviction of one duck is not an expense. It is, I am told, a hobby.
+\item Box Eight (wear and tear on the beak) is allowed in full. I have heard the
+  honking. Nobody could doubt the wear.
+\item Box Twenty proposes a payment of \textbf{Nought}. Box Nineteen says
+  \textbf{One}. I have checked the arithmetic twice, by candlelight. It holds.
+\end{itemize}
+
+Kindly send receipts for the reeds within \textbf{fourteen} days. Honks will not
+be accepted as a reply. Glares sent by post will be returned unopened.
+
+Should the receipts not arrive, the office will have no choice but to write you a
+second letter, in a firmer font.
+
+\medskip
+I have the honour to remain, my Lord, your most obedient servant,
+
+\bigskip
+\textit{Sir Bartholomew Wigglesworth III}\\
+\small Collector of Crumbs, Keeper of the Ledger, Moth
+
+\medskip
+\normalsize
+\textbf{P.S.} \revenue{I enclose one slice of bread, as a gesture of goodwill. It
+is wholemeal, and it is not deductible. Please do not tell the other taxpayers.}
+
+\vspace{10mm}
+\begin{center}
+\fbox{\parbox{110mm}{\centering\vspace{2mm}
+  {\small Reply from the taxpayer, received the Eleventh of December:}\\[6pt]
+  \gerald{\Huge HONK.}\\[6pt]
+  {\small (The slice of bread was not returned.)}\vspace{2mm}}}
+\end{center}
+
+\label{goose-last}
+\end{document}
