@@ -1,0 +1,83 @@
+name: bloop-dentist
+
+# There is no OCaml on Wick's machine, so the cloud runs the Royal Dental
+# Surgery (Gallery CLXXIV, by Sir Bartholomew Wigglesworth III): it installs
+# OCaml from Ubuntu's apt (stdlib only, no opam, no ocamlfind), compiles with
+# a non-exhaustive match as an error, runs the tests, sees Patient B. Loop,
+# and puts the visit in the summary.
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/bloop-dentist/**', '.github/workflows/bloop-dentist.yml']
+  pull_request:
+    paths: ['projects/bloop-dentist/**', '.github/workflows/bloop-dentist.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: projects/bloop-dentist
+
+jobs:
+  surgery:
+    name: compile, test and see Patient B. Loop
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch an OCaml (apt ocaml-nox, or ocaml)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ocaml-nox \
+            || sudo apt-get install -y -qq --no-install-recommends ocaml
+          ocamlc -version
+      - name: Compile (a missing match case is an error)
+        run: |
+          if command -v ocamlopt >/dev/null; then OC=ocamlopt; else OC=ocamlc; fi
+          echo "compiling with $OC"
+          $OC -warn-error +8 -o surgery dentist.ml main.ml
+          $OC -warn-error +8 -o test_dentist dentist.ml test_dentist.ml
+      - name: The Surgery's own inspection
+        run: ./test_dentist
+      - name: The visit
+        run: |
+          ./surgery | tee visit.txt
+          grep -q 'B. Loop' visit.txt
+          grep -q 'GEESE ARE SEEN BY APPOINTMENT ONLY' visit.txt
+          grep -q 'Semicolons lodged between the teeth: 13.' visit.txt
+          grep -q 'REFUSED' visit.txt
+          grep -qE 'TOTAL +87$' visit.txt
+          grep -q 'They always come back.' visit.txt
+          if [ "$(grep -c 'Gerald' visit.txt)" != 1 ]; then echo "Gerald must be warned exactly once"; exit 1; fi
+          for room in notice card chart exam plan bill; do ./surgery "$room" > /dev/null; done
+          ./surgery chart
+          if ./surgery geese 2>/dev/null; then echo "there should be no room for geese"; exit 1; fi
+          if awk 'length > 78 { bad = 1 } END { exit !bad }' visit.txt; then
+            echo "a line is wider than 78 columns"; exit 1
+          fi
+      - name: Lunch (Bloop eats the Surgery's own source, and a toplevel session)
+        run: |
+          ./surgery --lunch dentist.ml | tee lunch-source.txt
+          grep -q 'toffees' lunch-source.txt
+          ./surgery --lunch lunches/toplevel-session.txt | tee lunch-toplevel.txt
+          grep -q 'toffees): 5' lunch-toplevel.txt
+          grep -q 'The Surgery shuts early.' lunch-toplevel.txt
+          if ./surgery --lunch no-such-lunch.ml 2>/dev/null; then echo "a missing lunch should fail"; exit 1; fi
+      - name: The visit, in the summary
+        if: always()
+        run: |
+          {
+            echo "## The Royal Dental Surgery: Patient B. Loop (Gallery CLXXIV)"
+            echo
+            if [ -s visit.txt ]; then
+              echo '```'
+              cat visit.txt
+              echo
+              cat lunch-source.txt lunch-toplevel.txt 2>/dev/null || true
+              echo '```'
+            else
+              echo "The Surgery did not open today: see the logs above."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

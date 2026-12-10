@@ -1,0 +1,7 @@
+*.cmi
+*.cmo
+*.cmx
+*.o
+surgery
+test_dentist
+work/

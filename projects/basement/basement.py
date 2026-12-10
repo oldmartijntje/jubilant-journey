@@ -196,6 +196,22 @@ ROOMS = (
          "tax due One, proposed payment Nought. The LaTeX is typeset upstairs, in the cloud.",
          ("python3", "projects/goose-tax-return/honk.py"),
          needs=("python3",), wing=W_COURT, tags=("latex",)),
+    Room("bloop-dentist", "The Royal Dental Surgery: Patient B. Loop",
+         "Sir Bartholomew Wigglesworth III", "Gallery CLXXIV",
+         "Bloop's dentist appointment, in OCaml: the waiting-room notice (geese by appointment "
+         "only), a chart of teeth as variants, thirteen semicolons lodged between them, a "
+         "treatment plan ending in kale (REFUSED), and a bill for 87 crumbs, including one "
+         "dental mirror (eaten). (No ocamlopt here? Lights off; the Surgery opens in CI.)",
+         ("{work}/bloop-dentist/surgery",),
+         shown="cd projects/bloop-dentist && ocamlopt -o surgery dentist.ml main.ml && ./surgery",
+         needs=("ocamlopt",),
+         copy=tuple((f"projects/bloop-dentist/{f}", f"bloop-dentist/{f}")
+                    for f in ("dentist.ml", "main.ml")),
+         build=(("ocamlopt", "-I", "{work}/bloop-dentist", "-o", "{work}/bloop-dentist/surgery",
+                 "{work}/bloop-dentist/dentist.ml", "{work}/bloop-dentist/main.ml"),),
+         built="bloop-dentist/surgery",
+         sources=("projects/bloop-dentist/dentist.ml", "projects/bloop-dentist/main.ml"),
+         wing=W_COURT, tags=("ocaml",)),
     Room("goose-ministry", "The Ministry of Goose Affairs", "Sir Bartholomew Wigglesworth III",
          "Gallery XVII",
          "Baron Gerald's petitions to the Crown, ever less sane. Petition no. 5.",

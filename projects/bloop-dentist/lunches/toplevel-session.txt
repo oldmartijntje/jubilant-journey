@@ -1,0 +1,7 @@
+# A toplevel session Bloop found on the floor of the Basement and ate.
+# (Nobody types ;; in a real file. People type it at the toplevel, and Bloop
+# waits under the desk.)
+let biscuits = 3;;
+let crumbs = biscuits * 12;;
+print_endline "is anybody there";;
+#quit;;

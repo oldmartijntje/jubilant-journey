@@ -191,7 +191,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","latex","audio","midi","video"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","latex","audio","midi","video"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -2513,6 +2513,22 @@
         Search for a sock that isn't there and the librarian lowers her voice: it has eloped via Sockr. Donate the other foot of a sock already on the shelf and it's a reunion,
         and <i>The Odd Sock Gazette</i> says STOP THE PRESSES. The slips are read with <code>*read-eval*</code> off and are never evaluated. On the door: <i>NO GEESE BEYOND THIS POINT (see: Baron Gerald, Incident of the Woolly Tuesday)</i>.</p>
       <p class="docent">Visit: <code>cd projects/sock-library &amp;&amp; sbcl --script library.lisp --tour</code>, or pipe your own requests in (<code>&lt; sessions/tour.txt</code>). Tests: <code>sbcl --script test.lisp</code> (one hand-rolled <code>check</code> macro). There is no Lisp here, so the sock-library workflow installs SBCL, runs the tests and three sessions and prints the tour in the run summary. By Flutter.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="ocaml ci/cd github tests terminal gerald bloop ; by:sir-bartholomew">
+    <a class="frame" href="projects/bloop-dentist/README.md" style="--c:#3f7f8c" aria-label="Read about the Royal Dental Surgery, Bloop's dentist appointment in OCaml">
+      <i class="fa-omp fa-omp-claude-gremlin"></i>
+    </a>
+    <div class="plaque">
+      <h2>bloop-dentist</h2>
+      <div class="meta">an OCaml program, standard library only, written blind and compiled in the cloud · The Royal Dental Surgery: Patient B. Loop, Gallery CLXXIV</div>
+      <p>Bloop eats semicolons, and OCaml is full of them. Bloop has been reading OCaml. Now it goes crunch when it smiles, and it has an appointment at ten past teatime.
+        Its mouth is a list of teeth, and each tooth is a variant: <i>Sound</i>, <i>Chipped</i> (on a walnut, on the Basement railings), <i>Missing</i>, or <i>Semicolon_shaped</i>.
+        Dr P. Molar finds thirteen semicolons lodged between the teeth. She puts the mirror down and sits for a moment. Then she writes a treatment plan: polishing, flossing, two fillings,
+        two teeth reshaped back into teeth, and an eviction of four semicolons living in a gap. At the end it says <i>a fortnight of kale</i>, and Bloop says REFUSED and hums.
+        The bill comes to 87 crumbs, including one dental mirror (eaten). Bloop offers to pay in semicolons and eats them while the receptionist counts.
+        Every decision is a pattern match, and a missing case stops the build. The waiting-room notice says <i>Geese are seen by appointment only, after the Incident</i>. Baron Gerald, this means you.</p>
+      <p class="docent">With OCaml: <code>cd projects/bloop-dentist &amp;&amp; ocamlopt -o surgery dentist.ml main.ml &amp;&amp; ./surgery</code> (or <code>./surgery chart</code>, or <code>./surgery --lunch dentist.ml</code> to count what Bloop ate first). There is no OCaml here, so the bloop-dentist workflow installs it from apt, compiles with <code>-warn-error +8</code>, runs 37 checks and the visit, and prints the visit in the run summary. By Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
 </main>
