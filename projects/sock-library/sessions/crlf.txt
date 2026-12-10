@@ -1,0 +1,3 @@
+(card 3)
+(search "dusty")
+(quit)

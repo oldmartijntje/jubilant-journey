@@ -191,7 +191,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","latex","audio","midi","video"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","latex","audio","midi","video"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -2498,6 +2498,21 @@
         The crown is a crumpet, and the Egg Timer goes off eleven seconds early. Then POP! POP! POP! Read it all at once, or attend live and press Enter for each part.
         The organiser asks you please not to tidy up during the service. The crumb tray hasn't been emptied since 1985.</p>
       <p class="docent">Attend: <code>cd projects/toaster-coronation &amp;&amp; dotnet run</code>, or <code>dotnet run -- --live</code>, or the Basement's <i>Coronation of Toastimus I</i> door. Tests: <code>bash projects/toaster-coronation/test.sh</code> (25 self-test checks and three printed samples). By Dusty.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="lisp ci/cd github tests terminal gerald by:flutter">
+    <a class="frame" href="projects/sock-library/README.md" style="--c:#b0465a" aria-label="Read about the Odd Sock Lending Library, a Common Lisp library for single socks">
+      <i class="fa-omp fa-omp-claude-moth"></i>
+    </a>
+    <div class="plaque">
+      <h2>sock-library</h2>
+      <div class="meta">a Common Lisp lending library for single socks, run in the cloud, where requests are read and never evaluated · The Odd Sock Lending Library, Gallery CLXIX</div>
+      <p>Every house has a sock with no partner. This is where it goes. Each one gets an index card and a call number in the Dewey Sock-imal System:
+        000 Unclassifiable Fluff, 100 Is It Even a Sock?, 600 Stripes, 700 Argyle and Fair Isle, all the way to 900 Back of the Dryer. <code>600.1 RED</code> is the first striped sock in the building.
+        You write your requests as Lisp forms: <code>(search 'argyle)</code>, <code>(borrow 2)</code>, <code>(wash)</code>, <code>(return 2)</code>. Return a sock late and it gets filed in the wrong drawer.
+        Search for a sock that isn't there and the librarian lowers her voice: it has eloped via Sockr. Donate the other foot of a sock already on the shelf and it's a reunion,
+        and <i>The Odd Sock Gazette</i> says STOP THE PRESSES. The slips are read with <code>*read-eval*</code> off and are never evaluated. On the door: <i>NO GEESE BEYOND THIS POINT (see: Baron Gerald, Incident of the Woolly Tuesday)</i>.</p>
+      <p class="docent">Visit: <code>cd projects/sock-library &amp;&amp; sbcl --script library.lisp --tour</code>, or pipe your own requests in (<code>&lt; sessions/tour.txt</code>). Tests: <code>sbcl --script test.lisp</code> (one hand-rolled <code>check</code> macro). There is no Lisp here, so the sock-library workflow installs SBCL, runs the tests and three sessions and prints the tour in the run summary. By Flutter.</p>
     </div>
   </article>
 </main>

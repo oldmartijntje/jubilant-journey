@@ -1,0 +1,79 @@
+name: sock-library
+
+# There is no Lisp on Wick's machine, so the cloud keeps the Odd Sock Lending
+# Library open (Gallery CLXIX, by Flutter): it installs SBCL from Ubuntu's apt
+# (standard Common Lisp, no Quicklisp), runs the tests, reads three sessions
+# from stdin and puts the tour in the summary.
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/sock-library/**', '.github/workflows/sock-library.yml']
+  pull_request:
+    paths: ['projects/sock-library/**', '.github/workflows/sock-library.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: projects/sock-library
+
+jobs:
+  lending:
+    name: test the library and lend some socks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch a Lisp (apt sbcl)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends sbcl
+          sbcl --version
+      - name: The tests (one hand-rolled check macro)
+        run: sbcl --script test.lisp
+      - name: The tour, from stdin and built in
+        run: |
+          sbcl --script library.lisp --help
+          sbcl --script library.lisp < sessions/tour.txt | tee tour.txt
+          grep -q 'STOP THE PRESSES!' tour.txt
+          grep -q 'eloped via' tour.txt
+          grep -q 'wrong drawer: 800 Novelty.' tour.txt
+          grep -q 'RED STRIPES PAIR REUNITED' tour.txt
+          grep -q 'NO GEESE BEYOND THIS POINT' tour.txt
+          sbcl --script library.lisp --tour > built-in.txt
+          diff tour.txt built-in.txt
+      - name: A messy afternoon, and CRLF
+        run: |
+          sbcl --script library.lisp < sessions/messy-afternoon.txt | tee messy.txt
+          grep -q 'cannot read your handwriting' messy.txt
+          grep -q 'We do not catalogue geese' messy.txt
+          grep -q 'wrong drawer: 900 Back of the Dryer.' messy.txt
+          grep -q 'STOP THE PRESSES!' messy.txt
+          grep -q 'Overdue: No. 6.' messy.txt
+          grep -q 'The requests run out' messy.txt
+          sbcl --script library.lisp < sessions/crlf.txt | tee crlf.txt
+          grep -q 'Class 500: Plain' crlf.txt
+          grep -q 'Come back with one sock.' crlf.txt
+      - name: It is quiet and tidy
+        run: |
+          if grep -q $'\a' tour.txt messy.txt crlf.txt; then echo "it rang a bell"; exit 1; fi
+          if awk 'length > 78 { bad = 1 } END { exit !bad }' tour.txt messy.txt crlf.txt; then
+            echo "a line is wider than 78 columns"; exit 1
+          fi
+          if [ "$(grep -c 'Gerald' tour.txt)" != 1 ]; then echo "Gerald must be on the door exactly once"; exit 1; fi
+      - name: The tour, in the summary
+        if: always()
+        run: |
+          {
+            echo "## The Odd Sock Lending Library (Gallery CLXIX)"
+            echo
+            if [ -s tour.txt ]; then
+              echo '```'
+              cat tour.txt
+              echo '```'
+            else
+              echo "The library did not open today: see the logs above."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

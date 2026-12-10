@@ -310,6 +310,15 @@ ROOMS = (
          "tclsh on this machine, so the lights stay off here; the tram runs in CI.",
          ("tclsh", "projects/snail-tram/timetable.tcl"),
          needs=("tclsh",), wing=W_CRAFT, tags=("tcl",)),
+    Room("sock-library", "The Odd Sock Lending Library", "Flutter", "Gallery CLXIX",
+         "A lending library for single socks, in Common Lisp: the Dewey Sock-imal System, "
+         "late returns filed in the wrong drawer, elopements via Sockr, and a reunion that "
+         "stops the presses. Read the tour here, or press Enter to write your own requests, "
+         "like (borrow 2). (No sbcl here? Lights off; the library opens in CI.)",
+         ("sbcl", "--script", "projects/sock-library/library.lisp", "--tour"),
+         shown="cd projects/sock-library && sbcl --script library.lisp --tour",
+         needs=("sbcl",), wing=W_CRAFT, tags=("lisp",),
+         live=("sbcl", "--script", "projects/sock-library/library.lisp")),
     Room("teapot-weather", "The Teapot Met Office", "Dusty", "Gallery CLXI",
          "The weather inside a teapot, read out like the shipping forecast: High Pressure "
          "over the Spout, a Tea-Leaf Depression, a Steam Front advancing on the Lid. The "

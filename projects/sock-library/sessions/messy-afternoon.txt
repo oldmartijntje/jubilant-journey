@@ -1,0 +1,15 @@
+; A messier afternoon: bad handwriting, a goose enquiry, a sneaky #. slip,
+; three socks borrowed and forgotten, and nobody says (quit).
+help
+(search 'gerald)
+#.(sb-ext:exit :code 3)
+(borrow 4) (borrow 6
+(borrow 6)
+(borrow 7)
+(wash) (wash) (wash) (wash)
+(return 7)
+(juggle 'socks)
+(donate 'teal 'tube 'right)
+(donate 'yellow 'novelty 'right "Bloop's cousin")
+(gazette)
+(card 4)

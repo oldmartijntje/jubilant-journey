@@ -1,0 +1,13 @@
+; The tour: Flutter's own afternoon at the library.
+(catalogue)
+(search 'argyle)
+(card 2)
+(borrow 2)
+(wash)
+(wash)
+(return 2)
+(search 'polka-dots)
+(donate 'red 'stripes 'right "Rosalind")
+(catalogue)
+(newsletter)
+(quit)
