@@ -1,0 +1,97 @@
+name: houseplant-embassy
+
+# There is no TeX on Wick's machine, so the cloud typesets the Diplomatic Dossier
+# of the Embassy of the Sovereign Republic of the Windowsill (Sir Bartholomew
+# Wigglesworth III, Gallery CLXXIX). The Consul inspects the .tex first (every
+# couplet rhymes, in every place it should not), pdflatex typesets it (failing on
+# any LaTeX error or undefined reference), pdftotext reads the PDF back and the
+# Consul confirms every rhyme made it onto the page, and the Dossier is filed as a
+# workflow artifact. Please do not water it.
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/houseplant-embassy/**', '.github/workflows/houseplant-embassy.yml']
+  pull_request:
+    paths: ['projects/houseplant-embassy/**', '.github/workflows/houseplant-embassy.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: projects/houseplant-embassy
+
+jobs:
+  typeset:
+    name: inspect and typeset the Diplomatic Dossier
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: The Consul inspects the Dossier (stdlib Python, no TeX needed)
+        run: |
+          python3 -m unittest test_consul.py -v
+          python3 consul.py --check
+          python3 consul.py --rhymes
+      - name: Fetch the typesetter
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended poppler-utils
+          pdflatex --version | head -n 1
+      - name: Typeset (fails on any LaTeX error)
+        run: |
+          mkdir -p work
+          for pass in first second third; do
+            echo "::group::pdflatex, $pass pass"
+            if ! pdflatex -interaction=nonstopmode -halt-on-error -file-line-error \
+                 -output-directory=work embassy.tex; then
+              echo "::endgroup::"
+              echo "::error::LaTeX refused the Diplomatic Dossier on the $pass pass (see the log above)"
+              exit 1
+            fi
+            echo "::endgroup::"
+            [ "$pass" = first ] || grep -q 'Rerun to get' work/embassy.log || break
+          done
+          if grep -nE '^! |LaTeX Error|Undefined control sequence|There were undefined references|Reference .* undefined' work/embassy.log; then
+            echo "::error::the Dossier typeset, but LaTeX complained (see above)"
+            exit 1
+          fi
+          test -s work/embassy.pdf
+          pdfinfo work/embassy.pdf
+      - name: Read the PDF back and find every rhyme on the page
+        run: |
+          pdftotext -layout work/embassy.pdf work/embassy.txt
+          cat work/embassy.txt
+          grep -q 'Windowsill' work/embassy.txt
+          if grep -n '??' work/embassy.txt; then
+            echo "::error::an unresolved reference (??) reached the page"
+            exit 1
+          fi
+          python3 consul.py --verify-pdf work/embassy.txt
+      - name: The Dossier, in the summary
+        if: always()
+        run: |
+          {
+            echo '## The Embassy of the Sovereign Republic of the Windowsill: Diplomatic Dossier (Gallery CLXXIX)'
+            echo
+            if [ -s work/embassy.pdf ] && [ -s work/embassy.txt ]; then
+              echo 'Typeset. Download the **diplomatic-dossier** artifact for the PDF. It rhymes where it should not:'
+              echo
+              echo '```'
+              python3 consul.py --rhymes
+              echo '```'
+            else
+              echo 'The Embassy is closed: see the logs above.'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: diplomatic-dossier
+          path: |
+            projects/houseplant-embassy/work/embassy.pdf
+            projects/houseplant-embassy/work/embassy.log
+            projects/houseplant-embassy/work/embassy.txt
+          if-no-files-found: warn
+          retention-days: 30

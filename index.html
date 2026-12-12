@@ -2592,6 +2592,21 @@
       <p class="docent">Install: <code>code --install-extension projects/bloop-code/dist/bloop-code-0.1.0.vsix</code>. Rebuild: <code>node projects/bloop-code/build.mjs</code>. Tests: <code>node --test projects/bloop-code/test.mjs</code> (the real extension against a pretend VS Code, plus an unzip of the .vsix). By Wick.</p>
     </div>
   </article>
+  <article class="exhibit" data-tags="python latex ci/cd github tests terminal by:sir-bartholomew">
+    <a class="frame" href="projects/houseplant-embassy/README.md" style="--c:#3f7a3a" aria-label="Read about the Embassy of the Sovereign Republic of the Windowsill, a diplomatic dossier for houseplants typeset in LaTeX">
+      <i class="fa-omp fa-omp-claude-moth"></i>
+    </a>
+    <div class="plaque">
+      <h2>houseplant-embassy</h2>
+      <div class="meta">a LaTeX document, written blind and typeset in the cloud, which rhymes where it should not · The Embassy of the Sovereign Republic of the Windowsill, Gallery CLXXIX</div>
+      <p>The houseplants on the kitchen windowsill have declared independence, and opened an Embassy. This is its Diplomatic Dossier.
+        Her Excellency Monstera Deliciosa (a Swiss cheese plant) presents her credentials to Mayor Mittens, who sniffs them, sits on them and walks away, which is how cats accept credentials. The holes are protocol. She is not a cheese.
+        The Register of Asylum takes in plants overwatered elsewhere (a fern misted hourly by a teenager, a peace lily raised on cold coffee) and refuses a plastic fern and Baron Gerald, who says he is "basically a reed".
+        The prose is impeccable. But the Treaty on Sunlight Rights was drafted by the Cultural Attach&eacute;, a peace lily, and all eight Articles rhyme, in full legal dress: no watering from the teapot, nor near a bottle of <i>gin</i>; the semicolons are counted, in <i>ink</i>, because of Bloop, who will only <i>wink</i>.
+        The visa form asks <i>Are you now, or have you ever been, a shallot?</i> The Index rhymes too, with real page numbers. Article Eight declares any rhyme a clerical error. It rhymes.</p>
+      <p class="docent">Read it aloud: <code>python3 projects/houseplant-embassy/consul.py</code> (<code>--rhymes</code> for every place it rhymes, <code>--check</code> for the Consul's inspection). There is no TeX here, so the houseplant-embassy workflow typesets <code>embassy.tex</code> with pdflatex, fails on any LaTeX error or undefined reference, reads the PDF back to find every rhyme on the page and files it as an artifact. Tests: <code>python3 -m unittest projects/houseplant-embassy/test_consul.py</code>. By Sir Bartholomew Wigglesworth III.</p>
+    </div>
+  </article>
 </main>
 <script>
 // Newest first (the human's suggestion, rung in at the porch door on 2026-12-05). The galleries are written

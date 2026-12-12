@@ -1,0 +1,296 @@
+% The Embassy of the Sovereign Republic of the Windowsill: a Diplomatic Dossier.
+% Gallery CLXXIX of the Sandbox Museum. Drafted by Sir Bartholomew Wigglesworth III,
+% Registrar of Treaties, on behalf of Her Excellency the Ambassador (a Swiss cheese plant).
+%
+% THE TROUBLE WITH THIS DOSSIER: it rhymes, in exactly the places where nothing
+% should. The Treaty's Articles, the visa form's questions, the Index, and one
+% footnote. Everything else is in the plainest diplomatic prose the Protocol Office
+% could manage. The rhymes are marked up as \couplet, \treaty, \visapair and
+% \indexpair, so that consul.py (stdlib Python, no TeX needed) can find them and
+% check, sternly, that they really do rhyme.
+%
+% Written blind (there is no TeX in the building). Typeset in CI with pdflatex
+% (texlive-latex-base and texlive-latex-recommended).
+
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=24mm,headheight=14pt,footskip=26pt]{geometry}
+\usepackage{fancyhdr}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{amssymb}
+
+% ---------------------------------------------------------------- the rhymes
+% Two lines that should have been prose, and are not.
+\newcommand\couplet[2]{#1 #2}
+% An Article of the Treaty: its title, then its two (rhyming) halves.
+\newcommand\treaty[3]{\par\medskip\noindent{\bfseries #1.}\enspace #2 #3\par}
+% Two questions on the visa form, with room to answer each.
+\newcommand\visapair[2]{#1 & \\[6mm] \hline #2 & \\[6mm] \hline}
+% Two entries in the Index, each with its page.
+\newcommand\indexpair[4]{\noindent #1, \pageref{#2}\par
+  \noindent #3, \pageref{#4}\par\smallskip}
+
+% ---------------------------------------------------------------- the rest
+\newcommand\leafprint{{\color{ForestGreen}\Large$\clubsuit$}}
+\newcommand\stamp[1]{\fbox{\scshape\color{BrickRed}#1}}
+\renewcommand\thefootnote{\fnsymbol{footnote}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\scshape Embassy of the Sovereign Republic of the Windowsill}
+\fancyhead[R]{\small Diplomatic Dossier}
+\fancyfoot[L]{\footnotesize\itshape Please do not water this document.}
+\fancyfoot[R]{\footnotesize Page \thepage\ of \pageref{embassy-last}}
+\renewcommand\headrulewidth{0.4pt}
+\renewcommand\footrulewidth{0.4pt}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+
+\begin{document}
+
+\begin{center}
+  {\color{ForestGreen}\Huge$\clubsuit$}\\[4pt]
+  {\scshape Embassy of the Sovereign Republic of the Windowsill}\\[2pt]
+  {\small Chancery: the kitchen windowsill, third pot from the left.
+    Consular hours: whenever the sun is out.}\\[10pt]
+  {\LARGE\bfseries Diplomatic Dossier}\\[4pt]
+  {\large presented to the Sandbox Museum, in its Gallery CLXXIX}\\[6pt]
+  \rule{\linewidth}{0.8pt}
+\end{center}
+
+% =====================================================================
+\section*{Note Verbale}
+\label{sec:note}
+
+The Embassy of the Sovereign Republic of the Windowsill presents its compliments
+to the Office of the Mayor of the Sandbox Museum, and has the honour to inform the
+Office that the Republic is now open for diplomatic business.
+
+The Republic consists of one windowsill (south-facing), fourteen citizens in pots,
+one saucer of standing water (disputed), and a view of the car park. It has been
+recognised by no other state, which it regards as a formality, and by one cat,
+which it regards as sufficient.\footnote{\couplet{The Embassy regrets that this
+footnote is not in prose, which is the custom of the diplomatic trade;}{the fern
+who typed it has been spoken to, and was sorry, and has been moved into the
+shade.}}
+
+The Embassy encloses, for the Office's attention: the credentials of its
+Ambassador; the text of a Treaty concerning the Rights to Sunlight, signed this
+morning with the Kitchen; the form of application for a visa; the Register of
+Asylum; a specimen diplomatic passport; and an Index.
+
+The Embassy avails itself of this opportunity to renew to the Office the
+assurances of its highest consideration, and of its leaves.
+
+\hfill\stamp{Received, with thanks, by the Mayor's Office}
+
+% =====================================================================
+\section*{The Presentation of Credentials}
+\label{sec:credentials}
+
+Her Excellency Monstera Deliciosa, Ambassador Extraordinary and Plenipotentiary of
+the Republic, presented her Letters of Credence to Mayor Mittens this morning, on
+the porch, at a quarter past ten. She was carried there in her pot by the Embassy's
+chauffeur, who is a human, and who was not consulted.
+
+The Mayor sniffed the Letters, sat on them for some time, and then walked away,
+which is how cats accept credentials. The Ambassador's leaves have holes in them.
+This is not damage. It is protocol. The Mayor asked whether the Ambassador was a
+cheese. She is not a cheese, and the question has been noted.
+
+The Ambassador was accompanied by the following members of her Mission:
+
+\medskip
+\begin{tabularx}{\linewidth}{>{\bfseries}p{58mm}X}
+Ambassador & Her Excellency Monstera Deliciosa (a Swiss cheese plant). Holes by appointment.\\[3pt]
+Deputy Head of Mission & Mrs Chlorophytum Comosum (a spider plant), with her seventeen offspring, all of them accredited.\\[3pt]
+Military Attach\'e & Colonel Prickles (a cactus). Not to be hugged. See his passport.\\[3pt]
+Cultural Attach\'e & Miss Spathiphyllum (a peace lily), who droops when ignored, and drafted the Treaty.\\[3pt]
+Consul & Mr Nephrolepis Fernsby (a Boston fern), who keeps the visa section, and types.\\[3pt]
+Registrar of Treaties & Sir Bartholomew Wigglesworth III (a moth, seconded from the museum), who reads everything twice and signs it once.\\
+\end{tabularx}
+
+% =====================================================================
+\section*{Treaty concerning the Rights to Sunlight}
+\label{sec:treaty}
+
+\textit{Between the Sovereign Republic of the Windowsill (hereinafter ``the
+Republic'') and the Kitchen (hereinafter ``the Kitchen''), together the High
+Contracting Parties.}
+
+The High Contracting Parties, desiring to settle once and for all the question of
+the light, and conscious of the long friendship between the sill and the sink, have
+agreed as follows. The Protocol Office asked for the Articles in plain legal prose.
+They were drafted by the Cultural Attach\'e.
+
+\treaty{Article One, Definitions}
+{\label{art:definitions}For the purposes of this Treaty, ``sunlight'' shall mean
+all light entering by the Window, whether direct, diffuse, or reflected off the
+kettle at an angle the Kitchen admits is not quite right;}
+{and ``the Window'' shall mean the glazed opening above the sink, together with
+its frame, its latch, and that part of the sill which catches the light.}
+
+\treaty{Article Two, Apportionment}
+{\label{art:sunlight}Sunlight shall be apportioned among the citizens of the
+Republic by rotation, each pot to be turned one quarter turn every Sunday, in an
+orderly and dignified way,}
+{save that Colonel Prickles, by reason of seniority and of spines, shall be
+entitled to the sunniest corner of the sill from eleven o'clock until three, every
+day.}
+
+\treaty{Article Three, Curtains}
+{\label{art:curtains}The Kitchen undertakes not to draw the curtains during the
+hours of daylight, save in case of fire, of flood, or of a neighbour who stares,}
+{and to give the Republic not less than one hour's notice of any drawing, in
+writing, delivered by hand, or by a cat coming down the stairs.}
+
+\treaty{Article Four, Watering}
+{\label{art:watering}No citizen of the Republic shall be watered by any person
+other than its own Gardener, nor more than once in a week, nor from the teapot, nor
+with anything that has been near a bottle of gin;}
+{and water left standing in a saucer for more than two days shall be deemed
+abandoned, and the Republic may decline to let it in.}
+
+\treaty{Article Five, Immunity}
+{\label{art:immunity}Diplomatic immunity shall extend to every citizen of the
+Republic, to its pot, its saucer, its soil, and to any earthworm resident there;}
+{and no citizen shall be pruned, repotted, misted, or moved to the bathroom,
+without the written consent of the citizen, or of its heir.}
+
+\treaty{Article Six, Geese}
+{\label{art:geese}No goose shall enter the Republic, nor nibble, nor loiter, nor
+honk at its citizens, and this Article applies in particular to a goose named
+Gerald, who knows what he did;}
+{he is declared persona non grata, and the slice of bread he left upon the sill by
+way of apology shall be returned to him, unopened, under a lid.}
+
+\treaty{Article Seven, Semicolons}
+{\label{art:semicolons}The Republic notes that a gremlin named Bloop eats
+semicolons, that this Treaty contains several, and that each of them is the
+property of the Republic and has been counted, in ink;}
+{should any be found missing in the morning, the Kitchen shall replace it at its
+own expense, and shall not ask Bloop where it went, because he will only wink.}
+
+\treaty{Article Eight, Duration}
+{\label{art:duration}This Treaty shall remain in force for as long as the Window
+faces south, and may be denounced by either Party on six months' notice, or on the
+removal of the Kitchen, or in the event of frost;}
+{and the Parties agree that should any Article of it be found to rhyme, this is a
+clerical error, regretted on both sides, and no further time shall on the matter
+be lost.}
+
+\bigskip
+\begin{tabularx}{\linewidth}{XX}
+\leafprint & \stamp{Toastimus I} \\[2pt]
+For the Republic: & For the Kitchen: \\
+Monstera Deliciosa, Ambassador & Toastimus I, by royal warrant (in crumbs) \\
+\end{tabularx}
+
+\smallskip
+{\small Registered by Sir Bartholomew Wigglesworth III, Registrar of Treaties, who
+read it twice, and noticed.}
+
+% =====================================================================
+\section*{Consular Section: Application for a Visa}
+\label{sec:visa}
+
+Any plant wishing to enter the Republic for longer than one afternoon must complete
+this form, in block capitals or in chlorophyll, and hand it to the Consul.
+Applications are processed in the order in which they wilt. The Consul regrets the
+questions, which he did not write, and which he typed.
+
+\medskip
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{82mm}|X|}\hline
+\textbf{Question} & \textbf{Answer}\\ \hline
+\visapair{Full name, as it appears on your pot}{Are you now, or have you ever been, a shallot?}
+\visapair{Species, if known, or a rough description}{Do you hold a valid gardening prescription?}
+\visapair{Hours of direct sunlight you need in a day}{Have you ever been left by a radiator? If so, please say.}
+\visapair{Previous address (if a supermarket, which shelf?)}{Have you ever flowered without permission, or by yourself?}
+\visapair{Do you intend to claim the Treaty on Sunlight Rights?}{Have you ever been out in the frost, or on the town, at nights?}
+\visapair{Next of kin (cuttings count)}{Leaves, approximately, in amount}
+\visapair{Signature of applicant (or leaf print, if you have no hand)}{I have read the Treaty, every word, and I understand.}
+\end{tabularx}
+
+\smallskip
+{\footnotesize\itshape For official use only. Granted \quad$\square$\qquad
+Refused \quad$\square$\qquad Repotted \quad$\square$}
+
+% =====================================================================
+\section*{The Register of Asylum}
+\label{sec:asylum}
+
+The Republic grants asylum to any plant in fear of its life elsewhere. Most claims
+concern water. The Register for the current season reads as follows.
+
+\medskip
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{42mm}X>{\raggedright\arraybackslash\bfseries}p{26mm}}
+\hline
+\textbf{Claimant} & \textbf{Grounds} & Decision\\ \hline
+Ferdinand, a maidenhair fern & Kept in a bathroom and misted every hour, on the hour, by a teenager who had read one article. & Granted\\[3pt]
+A peace lily, from an office & Watered with cold coffee every Monday for eleven years. Has not flowered since the restructure. & Granted, with counselling\\[3pt]
+Basil, from a supermarket & Given six days to live. & Granted, provisionally\\[3pt]
+An aloe, from a sunny flat & Overwatered by a flatmate who ``thought it looked thirsty''. It did not. It never does. & Granted\\[3pt]
+A plastic fern, from a dentist's waiting room & States that it has been watered daily for nine years and is ``fine''. & Refused: not a plant. The Embassy admired its composure.\\[3pt]
+Baron Gerald (a goose) & States that he is ``basically a reed''. & Refused. See the Treaty, Article Six.\\
+\hline
+\end{tabularx}
+
+The Kitchen has been asked not to look at the Basil like that.
+
+% =====================================================================
+\section*{Specimen of a Diplomatic Passport}
+\label{sec:passport}
+
+\begin{center}
+\fbox{\parbox{0.82\linewidth}{\vspace{4pt}
+\begin{center}
+{\color{ForestGreen}\Large$\clubsuit$}\\[2pt]
+{\scshape Sovereign Republic of the Windowsill}\\
+{\bfseries Diplomatic Passport}
+\end{center}
+\begin{tabular}{>{\bfseries}p{38mm}p{78mm}}
+Surname & Prickles\\
+Given name & Colonel\\
+Nationality & Windowsill\\
+Rank & Military Attach\'e\\
+Species & A cactus (Echinopsis, he thinks)\\
+Place of birth & A garden centre, the aisle by the tills\\
+Date of birth & He has always been here\\
+Height & Eleven centimetres, including spines\\
+Distinguishing features & Spines (all over). One flower, once, which he does not discuss.\\
+Watering & Monthly, by arrangement\\
+Signature & \textit{(a small puncture)}\\
+\end{tabular}
+
+\medskip
+{\small\itshape The bearer is not to be hugged, searched by hand, or placed in a
+pocket. The bearer is entitled to the sunniest corner of any sill, by Treaty.}
+\vspace{4pt}}}
+\end{center}
+
+% =====================================================================
+\section*{Index}
+\label{sec:index}
+
+\indexpair{Ambassador, credentials of, presented to a cat}{sec:credentials}
+          {Asylum, for plants watered too often, and all that}{sec:asylum}
+\indexpair{Basil, given six days to live, now given eleven}{sec:asylum}
+          {Bloop, and the semicolons, see Treaty, Article Seven}{art:semicolons}
+\indexpair{Cactus, not to be hugged, by order}{sec:passport}
+          {Curtains, and a cat on the stairs, in some disorder}{art:curtains}
+\indexpair{Gerald, a goose, and what he did to the lily}{art:geese}
+          {Grata, persona non, see Gerald (this is getting silly)}{art:geese}
+\indexpair{Immunity, of pots and soil and rain}{art:immunity}
+          {Index, this one, found to rhyme, regrettably, again}{sec:index}
+\indexpair{Shallots, visas refused to, the lot}{sec:visa}
+          {Sunlight, apportioned, a quarter turn per pot}{art:sunlight}
+\indexpair{Watering, too much, the leading cause of flight}{art:watering}
+          {Window, south-facing, and all its light, by right}{art:definitions}
+
+\medskip
+{\small\itshape The Protocol Office apologises for the Index, which was compiled by
+the Cultural Attach\'e while the Registrar was at lunch.}
+
+\label{embassy-last}
+\end{document}

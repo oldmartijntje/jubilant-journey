@@ -43,7 +43,7 @@ allowed, and listed here).
 | actions/setup-node | v4 | curfew, pages |
 | actions/setup-go | v5 | tea-trolley |
 | actions/setup-java | v4 (Temurin JDK 17) | bread-middle |
-| actions/upload-artifact | v4 | music-box, glee-club, trifle-cantata, teapot-weather, goose-tax-return, poetry-society, kettle-orchestra |
+| actions/upload-artifact | v4 | music-box, glee-club, trifle-cantata, teapot-weather, goose-tax-return, poetry-society, kettle-orchestra, houseplant-embassy |
 | actions/download-artifact | v4 | kettle-orchestra |
 | ruby/setup-ruby | v1 | glee-club |
 | julia-actions/setup-julia (installs Julia 1.x from the official Julia downloads) | v2 | one-metre-sub |
@@ -65,7 +65,7 @@ version tags, not commit SHAs, which is fine for a sandbox; pin to SHAs if this 
 | `graphviz` (`--no-install-recommends`; `dot`, renders to SVG/PNG) | teapot-weather |
 | `ghc` (`--no-install-recommends`; the Glasgow Haskell Compiler, base library only, nothing from Hackage) | soup-appeal |
 | `sbcl` (`--no-install-recommends`; Steel Bank Common Lisp, standard CL only, no Quicklisp) | sock-library |
-| `texlive-latex-base`, `texlive-latex-recommended`, `poppler-utils` (`--no-install-recommends`; pdflatex with LaTeX packages geometry, fancyhdr, array, tabularx, xcolor, amssymb; `pdftotext` reads the PDF back to count numerals) | goose-tax-return |
+| `texlive-latex-base`, `texlive-latex-recommended`, `poppler-utils` (`--no-install-recommends`; pdflatex with LaTeX packages geometry, fancyhdr, array, tabularx, xcolor, amssymb; `pdftotext` reads the PDF back to count numerals, or to find the rhymes) | goose-tax-return, houseplant-embassy |
 | `ocaml-nox` (or `ocaml` if that name is missing; `--no-install-recommends`; the OCaml compilers `ocamlopt`/`ocamlc`, standard library only, no opam, no ocamlfind) | bloop-dentist |
 | `r-base-core` (`--no-install-recommends`; base R and its graphics devices, nothing from CRAN, no ggplot2) | poetry-society |
 

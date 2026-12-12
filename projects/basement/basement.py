@@ -204,6 +204,13 @@ ROOMS = (
          "tax due One, proposed payment Nought. The LaTeX is typeset upstairs, in the cloud.",
          ("python3", "projects/goose-tax-return/honk.py"),
          needs=("python3",), wing=W_COURT, tags=("latex",)),
+    Room("houseplant-embassy", "The Embassy of the Sovereign Republic of the Windowsill",
+         "Sir Bartholomew Wigglesworth III", "Gallery CLXXIX",
+         "A Diplomatic Dossier, read aloud by the Consul (a Boston fern): credentials "
+         "presented to Mayor Mittens, a Treaty on Sunlight Rights whose Articles rhyme, a visa "
+         "form that asks if you are a shallot, and an Index that rhymes too. Typeset upstairs.",
+         ("python3", "projects/houseplant-embassy/consul.py"),
+         needs=("python3",), wing=W_COURT, tags=("latex",)),
     Room("bloop-dentist", "The Royal Dental Surgery: Patient B. Loop",
          "Sir Bartholomew Wigglesworth III", "Gallery CLXXIV",
          "Bloop's dentist appointment, in OCaml: the waiting-room notice (geese by appointment "
