@@ -82,6 +82,9 @@ node, python3, chromium (headless, always `--mute-audio`), ffmpeg, fluidsynth, I
 sqlite3, guile, gawk, sed, dotnet, java, gcc, lua, perl, m4. Nothing was installed for the museum.
 (ffmpeg, with its ffprobe, also encodes the Coronation Newsreel (`projects/newsreel`, VP9, no audio track) and lets its tests
 check that the film has no audio stream; the test is skipped where ffprobe is missing.)
+(ffmpeg also films VENDETTA-9 (`projects/opinionated-vending`) from one filter graph: `drawbox`, `drawtext` with the DejaVu fonts
+through fontconfig, `overlay`, `aevalsrc`, `anoisesrc`, `amix`, VP9 and Opus, with the chapters muxed in; its film tests are
+skipped where ffprobe is missing.)
 (ImageMagick 7's `magick`, with the DejaVu Serif fonts it finds, draws the plates of Going Up: The Memoirs of Lift No. 2
 (`projects/lift-memoirs`); its redraw test is skipped where magick or the fonts are missing.)
 

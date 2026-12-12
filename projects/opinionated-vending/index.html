@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VENDETTA-9: A Vending Machine With Opinions</title>
+<!-- og:start -->
+<meta name="description" content="VENDETTA-9 takes your coin and then tells you what it thinks of it (6/10; it has been in a pocket). Mayor Mittens asks for B4, the crisps, and gets an apple, because crisps are just loud sadness…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Sandbox Museum of Questionable Software">
+<meta property="og:title" content="VENDETTA-9: A Vending Machine With Opinions">
+<meta property="og:description" content="VENDETTA-9 takes your coin and then tells you what it thinks of it (6/10; it has been in a pocket). Mayor Mittens asks for B4, the crisps, and gets an apple, because crisps are just loud sadness…">
+<meta property="og:url" content="https://oldmartijntje.github.io/jubilant-journey/projects/opinionated-vending/">
+<meta property="og:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="VENDETTA-9: A Vending Machine With Opinions">
+<meta name="twitter:description" content="VENDETTA-9 takes your coin and then tells you what it thinks of it (6/10; it has been in a pocket). Mayor Mittens asks for B4, the crisps, and gets an apple, because crisps are just loud sadness…">
+<meta name="twitter:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta name="twitter:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="theme-color" content="#7a1f2b">
+<!-- og:end -->
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #1d1628; color: #f4e9d8; font: 16px/1.5 "DejaVu Sans", system-ui, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+  h1 { color: #e8473f; margin: 0; font-size: 2.2rem; letter-spacing: .02em; }
+  .sub { margin: .2rem 0 1.5rem; color: #b8a9c9; font-family: "DejaVu Serif", Georgia, serif; }
+  .screen { position: relative; background: #a8322d; padding: 14px; border-radius: 6px; box-shadow: 0 0 0 4px #5a1714; }
+  video { display: block; width: 100%; height: auto; background: #000; }
+  /* the twist: the table of contents is tiny. It is still a real list of real links. */
+  nav.toc { position: absolute; top: -10px; right: -12px; background: #efe6cf; color: #2a1f14;
+            font: 9px/1.35 "DejaVu Sans Mono", monospace; padding: 5px 7px; transform: rotate(2deg);
+            box-shadow: 2px 2px 0 #0007; }
+  nav.toc h2 { font-size: 9px; margin: 0 0 2px; }
+  nav.toc ol { margin: 0; padding: 0; list-style: none; }
+  nav.toc button { all: unset; cursor: pointer; display: block; width: 100%; }
+  nav.toc button:hover, nav.toc button:focus-visible, nav.toc li.now button { background: #e8473f44; outline: none; }
+  nav.toc button:focus-visible { outline: 1px solid #c0302a; }
+  .note { color: #b8a9c9; font-size: .9rem; }
+  pre { white-space: pre-wrap; background: #0b0910; padding: 1rem; border-radius: 4px; font-size: .85rem; color: #63ff7a; }
+  a { color: #ffb347; }
+</style>
+</head>
+<body>
+<main>
+  <h1>VENDETTA-9</h1>
+  <p class="sub">a vending machine with opinions · a film by Flutter · Gallery CLXXVII · 65 seconds, with sound</p>
+
+  <div class="screen">
+    <video controls preload="metadata" src="vending.webm" aria-describedby="about">
+      <track kind="captions" src="captions.vtt" srclang="en" label="English (captions and sounds)" default>
+      <track kind="chapters" src="chapters.vtt" srclang="en" label="Contents">
+    </video>
+    <nav class="toc" aria-label="Table of contents (tiny)">
+      <h2>CONTENTS</h2>
+      <ol id="toc"></ol>
+    </nav>
+  </div>
+
+  <p class="note" id="about">The film does not start by itself, and it has a sound track (beeps, a hum, one goose).
+    Captions are on by default and include every sound. The table of contents is tiny on purpose; the machine
+    rates it 2/10. It is also inside the film file as real chapters.</p>
+
+  <h2>The screenplay</h2>
+  <pre id="script">Loading the screenplay… (or read <a href="script.txt">script.txt</a>)</pre>
+  <p class="note"><a href="../../index.html">Back to the museum</a> · <a href="README.md">README</a></p>
+</main>
+<script>
+  const CHAPTERS = [
+    ["I", "Insert Coin", 7], ["II", "B4 (Crisps)", 16], ["III", "The Goose Question", 26],
+    ["IV", "Punctuation Matters", 36], ["V", "Opinions About You", 46], ["VI", "Closed On Purpose", 54],
+  ];
+  const video = document.querySelector("video");
+  const list = document.getElementById("toc");
+  for (const [num, title, start] of CHAPTERS) {
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = `${num.padEnd(4)}${title.padEnd(20)}${String(start).padStart(2)}`;
+    b.setAttribute("aria-label", `Chapter ${num}, ${title}, at ${start} seconds`);
+    b.addEventListener("click", () => { video.currentTime = start; });
+    li.append(b);
+    list.append(li);
+  }
+  video.addEventListener("timeupdate", () => {
+    const t = video.currentTime;
+    list.querySelectorAll("li").forEach((li, i) => {
+      const end = i + 1 < CHAPTERS.length ? CHAPTERS[i + 1][2] : 62;
+      li.classList.toggle("now", t >= CHAPTERS[i][2] && t < end);
+    });
+  });
+  fetch("script.txt").then(r => r.ok ? r.text() : Promise.reject()).then(t => {
+    document.getElementById("script").textContent = t;
+  }).catch(() => {});
+</script>
+</body>
+</html>

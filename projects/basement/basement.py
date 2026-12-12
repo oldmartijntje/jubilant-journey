@@ -542,8 +542,17 @@ NEWSREEL = Room("newsreel", "The Coronation Newsreel: the screenplay", "Sir Bart
                 needs=("python3",), wing=W_STAGE)
 
 
+VENDETTA = Room("opinionated-vending", "VENDETTA-9: the screenplay", "Flutter", "Gallery CLXXVII",
+                "A film (with sound, made entirely by ffmpeg) about a vending machine with "
+                "opinions: the Mayor gets an apple, Gerald gets a spare Tuesday, Bloop eats a "
+                "semicolon off the display. Down here, the screenplay and the tiny table of "
+                "contents; the film plays upstairs.",
+                ("python3", "projects/opinionated-vending/vend.py", "--script"),
+                needs=("python3",), wing=W_STAGE)
+
+
 def all_rooms(repo=REPO):
-    return ROOMS + (radio_room(repo), NEWSREEL) + ARCADE
+    return ROOMS + (radio_room(repo), NEWSREEL, VENDETTA) + ARCADE
 
 
 # Rooms you play rather than read. They only ever run live (Enter in the room, or --play).
