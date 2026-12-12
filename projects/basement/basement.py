@@ -307,6 +307,13 @@ ROOMS = (
          "(The score itself is engraved upstairs, in the cloud.)",
          ("python3", "projects/slowest-horse-race/race.py"),
          needs=("python3",), wing=W_MUSIC, tags=("lilypond", "github", "ci/cd")),
+    Room("sideways-escalator", "The Escalator That Wanted to Go Sideways", "Flutter",
+         "Gallery CLXXXVII",
+         "A MIDI file written byte by byte in under a millisecond: up is pitch, sideways is "
+         "pan, and in the fourth movement the escalator finally goes sideways. Down here, "
+         "the ride in words. The file is never played.",
+         ("python3", "projects/sideways-escalator/escalator.py", "--ride"),
+         needs=("python3",), wing=W_MUSIC, tags=("midi",)),
 
     # --- The Craft Cupboard -----------------------------------------------
     Room("cross-stitch", "Mrs Quireworth's Cross-Stitch", "Dusty", "Gallery CII",
