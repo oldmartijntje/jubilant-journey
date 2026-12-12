@@ -254,6 +254,22 @@ test('the dice cupboard: add, refuse twins, take back, rolls reported, the hook 
   assert.match(await page.text(), /The dice cupboard/);
 });
 
+test('the dice cupboard: Wick seeds his own bag once, taken-out items stay out, used subjects are marked', async () => {
+  const items = [{ kind: 'medium', text: 'a Zig program', tag: 'zig', tool: 'zig', how: 'compiled in a GitHub workflow' },
+    { kind: 'subject', text: 'a snail estate agent', used: true }, { kind: 'twist', text: 'it must whisper' }];
+  const a = await post('/api/dice/seed', { items, by: 'wick' });
+  assert.equal(a.body.added, 3);
+  assert.equal(a.body.pool.medium.find(m => m.text === 'a Zig program').how, 'compiled in a GitHub workflow');
+  assert.equal(a.body.pool.subject.find(m => m.text === 'a snail estate agent').used, true);
+  assert.equal((await get('/api/curfew')).body.unseenDice.length, 0, 'Wick is not told about his own bag');
+  assert.equal((await post('/api/dice/seed', { items })).body.added, 0);
+  await post('/api/dice/retire', { id: a.body.pool.twist.find(t => t.text === 'it must whisper').id });
+  assert.equal((await post('/api/dice/seed', { items })).body.added, 0, 'taken out stays out');
+  await post('/api/dice', { kind: 'subject', text: 'a kite with stage fright' });
+  const u = await post('/api/dice/used', { texts: ['A KITE WITH STAGE FRIGHT'] });
+  assert.equal(u.body.pool.subject.find(m => m.text === 'a kite with stage fright').used, true);
+});
+
 test('the bin: crumple, Bloop eats the semicolons, the hook hears once, fish it out, Gerald sits at five, bin day', async () => {
   const p = await post('/api/board', { text: 'Please; pretty please; add a label', by: 'wick' });
   const id = p.body.id;

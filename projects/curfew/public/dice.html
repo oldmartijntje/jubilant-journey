@@ -25,7 +25,13 @@
   .shelf { background: #2b1d14cc; border-radius: 8px; padding: 12px 14px; border-bottom: 6px solid #8a5a3a; min-height: 9rem; }
   .shelf h2 { margin: 0 0 2px; font-size: 1.05rem; }
   .shelf .hint { margin: 0 0 8px; font-size: .8rem; color: var(--dim); font-style: italic; }
-  .shelf ul { list-style: none; margin: 0; padding: 0; }
+  .shelf ul { list-style: none; margin: 0; padding: 0 4px 0 0; max-height: 22rem; overflow-y: auto; }
+  .shelf h2 .n { font: .75rem var(--mono); color: var(--dim); font-weight: 400; margin-left: 6px; }
+  .shelf li .who { font: .66rem var(--mono); color: var(--dim); margin-left: 6px; white-space: nowrap; }
+  .shelf li.mine .t::before { content: '✨ '; }
+  .shelf li.used .t { opacity: .5; text-decoration: line-through; text-decoration-color: #ffffff55; }
+  .filters { display: flex; gap: 14px; justify-content: center; margin: 0 0 12px; font-size: .85rem; color: var(--dim); }
+  .filters label { cursor: pointer; }
   .shelf li { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; padding: 5px 0; border-top: 1px dashed #ffffff1c; }
   .shelf li .t { flex: 1; }
   .shelf li .tag { font: .7rem var(--mono); color: var(--amber-soft); margin-left: 4px; }
@@ -64,10 +70,11 @@
 </header>
 <main>
   <p class="about">Before every brief, Wick rolls dice for each moth: a <b>medium</b> (weighed against what the museum already has too much of),
-    a <b>subject</b>, and a <b>twist</b>. Wick's own bag is in the repo. This cupboard is yours: whatever you put on these shelves goes into the bag too,
-    from the very next roll. A subject is used up once a moth gets it. Wick hears about anything you add.</p>
+    a <b>subject</b>, and a <b>twist</b>. All of it lives on these shelves: Wick's own bag, and yours (✨). Add something and it's in the next roll.
+    Take something out, his or yours, and the dice stop rolling it. A subject is used up once a moth gets it (struck through). Wick hears about anything you add.</p>
 
-  <div class="cupboard" aria-label="Your shelves">
+  <div class="filters"><label><input type="checkbox" id="onlyYours"> only yours (✨)</label><label><input type="checkbox" id="hideUsed"> hide used subjects</label></div>
+  <div class="cupboard" aria-label="The shelves">
     <div class="shelves">
       <section class="shelf" aria-labelledby="h-medium"><h2 id="h-medium">Media</h2><p class="hint">what it's made of: a language, a format, a contraption</p><ul id="medium"></ul></section>
       <section class="shelf" aria-labelledby="h-subject"><h2 id="h-subject">Subjects</h2><p class="hint">what it's about</p><ul id="subject"></ul></section>
@@ -100,21 +107,39 @@ const $ = id => document.getElementById(id);
 const PH = { subject: 'a lighthouse that is afraid of the dark', medium: 'a Vulkan program that renders one triangle', twist: 'it must apologise at least once' };
 const say = (t, err) => { $('msg').textContent = t; $('msg').classList.toggle('err', !!err); };
 let yours = new Set();
+let last = null;
+const isWick = it => /^wick/i.test(it.by || '');
 
 function render(d) {
+  last = d;
+  const onlyYours = $('onlyYours').checked, hideUsed = $('hideUsed').checked;
   for (const k of ['medium', 'subject', 'twist']) {
     const ul = $(k); ul.innerHTML = '';
-    const items = d.pool[k] || [];
-    if (!items.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = 'nothing on this shelf yet'; ul.append(li); }
+    const all = d.pool[k] || [];
+    const mine = all.filter(it => !isWick(it)).length;
+    const h = $('h-' + k); h.querySelector('.n')?.remove();
+    const n = document.createElement('span'); n.className = 'n';
+    n.textContent = `${all.length}` + (mine ? ` · ${mine} ✨` : '') + (k === 'subject' ? ` · ${all.filter(it => it.used).length} used` : '');
+    h.append(n);
+    const items = all.filter(it => (!onlyYours || !isWick(it)) && (!hideUsed || !it.used));
+    if (!items.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = onlyYours ? 'none of yours on this shelf yet' : 'nothing on this shelf yet'; ul.append(li); }
     for (const it of items) {
       const li = document.createElement('li');
+      if (!isWick(it)) li.classList.add('mine');
+      if (it.used) li.classList.add('used');
       const t = document.createElement('span'); t.className = 't'; t.textContent = it.text;
       if (it.tag) { const g = document.createElement('span'); g.className = 'tag'; g.textContent = '[' + it.tag + ']'; t.append(g); }
-      const b = document.createElement('button'); b.type = 'button'; b.textContent = 'take back';
-      b.setAttribute('aria-label', 'Take back: ' + it.text);
-      b.onclick = () => act('/api/dice/retire', { id: it.id }, () => say('Taken back out. Nobody rolled it.'));
+      const w = document.createElement('span'); w.className = 'who';
+      w.textContent = isWick(it) ? "Wick's" : '';
+      if (it.used) w.textContent += (w.textContent ? ' · ' : '') + 'used';
+      if (it.how && k === 'medium') w.title = it.how;
+      t.append(w);
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = isWick(it) ? 'take out' : 'take back';
+      b.setAttribute('aria-label', (isWick(it) ? "Take Wick's out: " : 'Take back: ') + it.text);
+      b.onclick = () => (!isWick(it) || confirm(`Take "${it.text}" out of Wick's bag? The dice won't roll it any more.`)) &&
+        act('/api/dice/retire', { id: it.id }, () => say(isWick(it) ? "Out of Wick's bag. He'll notice, and won't mind." : 'Taken back out. Nobody rolled it.'));
       li.append(t, b); ul.append(li);
-      yours.add(it.text.toLowerCase());
+      if (!isWick(it)) yours.add(it.text.toLowerCase());
     }
   }
   const tb = $('rolls'); tb.innerHTML = '';
@@ -137,6 +162,7 @@ async function act(path, body, then) {
   } catch (e) { say(e.message, true); }
 }
 
+$('onlyYours').onchange = $('hideUsed').onchange = () => last && render(last);
 $('kind').onchange = () => { const k = $('kind').value; $('text').placeholder = PH[k]; $('tag').hidden = k !== 'medium'; };
 $('add').onsubmit = e => {
   e.preventDefault();

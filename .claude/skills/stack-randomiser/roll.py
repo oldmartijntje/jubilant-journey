@@ -154,7 +154,8 @@ def cupboard():
         try:
             with urllib.request.urlopen(PORCH + "/api/dice", timeout=1.5) as r:
                 pool = json.load(r)["pool"]
-            fresh = {k: [{"text": x["text"], "tag": x.get("tag", "")} for x in pool.get(k, [])] for k in ("medium", "subject", "twist")}
+            keys = ("text", "tag", "by", "tool", "how", "used")
+            fresh = {k: [{f: x.get(f, "") for f in keys} for x in pool.get(k, [])] for k in ("medium", "subject", "twist")}
             text = json.dumps(fresh, indent=1, ensure_ascii=False) + "\n"
             if not CUPBOARD.exists() or CUPBOARD.read_text(encoding="utf-8") != text:
                 CUPBOARD.write_text(text, encoding="utf-8")
@@ -165,6 +166,25 @@ def cupboard():
         return json.loads(CUPBOARD.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {"medium": [], "subject": [], "twist": []}
+
+
+def post(path, body):
+    req = urllib.request.Request(PORCH + path, data=json.dumps(body).encode(),
+                                 headers={"content-type": "application/json"}, method="POST")
+    with urllib.request.urlopen(req, timeout=3) as r:
+        return json.load(r)
+
+
+def sync():
+    """Put Wick's own bag on the porch shelves (anything already there, or taken out, is skipped)."""
+    used = used_subjects()
+    items = [{"kind": "medium", "text": n, "tag": t, "tool": tool or "", "how": fb or ""} for n, t, tool, fb in MEDIA]
+    items += [{"kind": "subject", "text": x, "used": x in used} for x in SUBJECTS]
+    items += [{"kind": "twist", "text": x} for x in TWISTS]
+    got = post("/api/dice/seed", {"items": items, "by": "wick"})
+    post("/api/dice/used", {"texts": sorted(used)})
+    cupboard()
+    return got["added"]
 
 
 def report(rolls):
@@ -190,10 +210,10 @@ def tag_counts():
     return tags
 
 
-def odds(tags, extra=()):
+def odds(tags, extra=MEDIA):
     """Weight = 1 / (1 + uses). A medium the museum has never seen weighs 1."""
     rows = []
-    for name, tag, tool, fallback in [*MEDIA, *extra]:
+    for name, tag, tool, fallback in extra:
         local = tool is None or shutil.which(tool) is not None
         how = "runs here" if local else (fallback or "needs CI")
         rows.append((name, tag, 1.0 / (1 + tags.get(tag, 0)), how))
@@ -207,18 +227,36 @@ def main():
     ap.add_argument("--keep", action="store_true",
                     help="write the rolled subjects to used-subjects.txt, so they never come up again")
     ap.add_argument("--table", action="store_true", help="print the odds and stop")
+    ap.add_argument("--sync", action="store_true", help="put Wick's own bag on the porch shelves, then stop")
     ap.add_argument("--for", dest="who", default="", help="comma-separated names, one per roll (reported to the porch with --keep)")
     args = ap.parse_args()
 
+    if args.sync:
+        try:
+            print(f"Put {sync()} of Wick's own on the porch shelves.")
+        except OSError as e:
+            print(f"The porch is closed ({e}); nothing synced.")
+        return
+
     rng = random.Random(args.seed)
     cup = cupboard()
-    known = {m[0].lower() for m in MEDIA}
-    extra = [(m["text"], m.get("tag") or "human", None, HUMAN) for m in cup.get("medium", []) if m["text"].lower() not in known]
-    subjects_all = list(dict.fromkeys([*SUBJECTS, *(x["text"] for x in cup.get("subject", []))]))
-    twists_all = list(dict.fromkeys([*TWISTS, *(x["text"] for x in cup.get("twist", []))]))
-    human = {x["text"] for k in ("subject", "twist") for x in cup.get(k, [])}
+    seeded = any(x.get("by", "").startswith("wick") for k in cup for x in cup[k])
+    if seeded:
+        # The porch is the master copy: Wick's bag and the human's, minus anything taken out.
+        bag = [(m["text"], m.get("tag") or "human", m.get("tool") or None,
+                m.get("how") or (HUMAN if not m.get("by", "").startswith("wick") else None)) for m in cup["medium"]]
+        subjects_all = [x["text"] for x in cup["subject"]] or list(SUBJECTS)
+        twists_all = [x["text"] for x in cup["twist"]] or list(TWISTS)
+        porch_used = {x["text"] for x in cup["subject"] if x.get("used")}
+    else:
+        known = {m[0].lower() for m in MEDIA}
+        bag = [*MEDIA, *((m["text"], m.get("tag") or "human", None, HUMAN) for m in cup.get("medium", []) if m["text"].lower() not in known)]
+        subjects_all = list(dict.fromkeys([*SUBJECTS, *(x["text"] for x in cup.get("subject", []))]))
+        twists_all = list(dict.fromkeys([*TWISTS, *(x["text"] for x in cup.get("twist", []))]))
+        porch_used = set()
+    human = {x["text"] for k in ("subject", "twist") for x in cup.get(k, []) if not x.get("by", "").startswith("wick")}
     mark = lambda x: f"{x}  ✨" if x in human else x
-    rows = odds(tag_counts(), extra)
+    rows = odds(tag_counts(), bag)
 
     if args.table:
         total = sum(w for _, _, w, _ in rows)
@@ -227,7 +265,7 @@ def main():
         return
 
     pool = list(rows)
-    fresh = [x for x in subjects_all if x not in used_subjects()] or list(subjects_all)
+    fresh = [x for x in subjects_all if x not in used_subjects() | porch_used] or list(subjects_all)
     subjects = rng.sample(fresh, min(args.n, len(fresh)))
     subjects += rng.sample(subjects_all, args.n - len(subjects))
     twists = rng.sample(twists_all, args.n)
@@ -246,6 +284,11 @@ def main():
         with USED.open("a", encoding="utf-8") as f:
             f.writelines(x + "\n" for x in subjects)
         report(rolls)
+        if not os.environ.get("STACK_RANDOMISER_OFFLINE"):
+            try:
+                post("/api/dice/used", {"texts": subjects})
+            except OSError:
+                pass
 
 
 if __name__ == "__main__":

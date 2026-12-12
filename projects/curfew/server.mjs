@@ -118,6 +118,10 @@ export function openDb(file) {
     );
   `);
   try { db.exec('ALTER TABLE state ADD COLUMN pin_hash TEXT'); } catch { /* already there */ }
+  // The dice cupboard holds Wick's own bag too (2026-12-13): how a medium runs, and which subjects are used up.
+  for (const col of ["tool TEXT NOT NULL DEFAULT ''", "how TEXT NOT NULL DEFAULT ''", 'used INTEGER NOT NULL DEFAULT 0']) {
+    try { db.exec(`ALTER TABLE dice ADD COLUMN ${col}`); } catch { /* already there */ }
+  }
   // The porch bin (the human's idea, 2026-12-05): a wastepaper basket beside the board.
   for (const col of ["binned_at TEXT", "bin_by TEXT NOT NULL DEFAULT ''", "bin_note TEXT NOT NULL DEFAULT ''",
     'bin_read INTEGER NOT NULL DEFAULT 1', 'crumples INTEGER NOT NULL DEFAULT 0', 'eaten INTEGER NOT NULL DEFAULT 0']) {
@@ -244,7 +248,7 @@ export function createApp({ dbFile = process.env.CURFEW_DB || path.join(here, 'd
 
   // ---- the dice cupboard ----
   const DICE_KINDS = ['medium', 'subject', 'twist'];
-  const diceOut = r => ({ id: r.id, at: r.at, kind: r.kind, text: r.text, tag: r.tag, by: r.by });
+  const diceOut = r => ({ id: r.id, at: r.at, kind: r.kind, text: r.text, tag: r.tag, by: r.by, tool: r.tool, how: r.how, used: !!r.used });
   const slug = t => String(t ?? '').toLowerCase().replace(/[^a-z0-9+#]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24);
   function dice() {
     const rows = db.prepare('SELECT * FROM dice WHERE retired = 0 ORDER BY id').all().map(diceOut);
@@ -268,6 +272,27 @@ export function createApp({ dbFile = process.env.CURFEW_DB || path.join(here, 'd
     if (!r) throw new Error('nothing in the cupboard with that number');
     db.prepare('UPDATE dice SET retired = 1, seen = 1 WHERE id = ?').run(r.id);
     log('dice', clip(by, 40) || 'the user', `took a ${r.kind} back out of the dice cupboard: ${r.text}`);
+    return dice();
+  }
+  // Wick's dice put their own bag on the shelves. Never twice, and never back after someone took it out.
+  function diceSeed(items, by) {
+    if (!Array.isArray(items)) throw new Error('send {"items": [{"kind", "text", "tag"?, "tool"?, "how"?, "used"?}]}');
+    const has = db.prepare('SELECT 1 FROM dice WHERE kind = ? AND lower(text) = lower(?)');
+    const ins = db.prepare('INSERT INTO dice (at, kind, text, tag, by, tool, how, used, seen) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)');
+    let added = 0;
+    for (const it of items.slice(0, 500)) {
+      const t = clip(String(it.text ?? '').trim(), 140);
+      if (!DICE_KINDS.includes(it.kind) || t.length < 3 || has.get(it.kind, t)) continue;
+      ins.run(now().toISOString(), it.kind, t, clip(it.tag, 24), clip(by, 40) || 'wick', clip(it.tool, 40), clip(it.how, 80), it.used ? 1 : 0);
+      added++;
+    }
+    if (added) log('dice', clip(by, 40) || 'wick', `put ${added} of Wick's own on the dice shelves`);
+    return { added, ...dice() };
+  }
+  function diceUsed(texts) {
+    if (!Array.isArray(texts)) throw new Error('send {"texts": ["a subject", …]}');
+    const up = db.prepare("UPDATE dice SET used = 1 WHERE kind = 'subject' AND lower(text) = lower(?)");
+    for (const t of texts.slice(0, 500)) up.run(clip(t, 140));
     return dice();
   }
   function diceRolls(list) {
@@ -619,6 +644,8 @@ export function createApp({ dbFile = process.env.CURFEW_DB || path.join(here, 'd
         case 'GET /api/dice': return send(res, 200, dice());
         case 'POST /api/dice': { const b = await readBody(req); return send(res, 201, diceAdd(b.kind, b.text, b.tag, b.by || 'the user')); }
         case 'POST /api/dice/retire': { const b = await readBody(req); return send(res, 200, diceRetire(b.id, b.by || 'the user')); }
+        case 'POST /api/dice/seed': { const b = await readBody(req); return send(res, 200, diceSeed(b.items, b.by || 'wick')); }
+        case 'POST /api/dice/used': { const b = await readBody(req); return send(res, 200, diceUsed(b.texts)); }
         case 'POST /api/dice/rolls': { const b = await readBody(req); return send(res, 201, diceRolls(b.rolls)); }
         case 'POST /api/dice/seen': { db.prepare('UPDATE dice SET seen = 1 WHERE seen = 0').run(); return send(res, 200, dice()); }
         case 'POST /api/knock/seen': { db.prepare('UPDATE knocks SET seen = 1 WHERE seen = 0').run(); return send(res, 200, knocks('')); }
@@ -682,6 +709,8 @@ const API_HELP = `curfew API: a porch light for Claude
   GET  /api/dice              {"pool": {"medium", "subject", "twist"}, "rolls"}: the human's additions, and recent rolls
   POST /api/dice              {"kind": "medium"|"subject"|"twist", "text", "tag"?, "by"?}  put one in the cupboard
   POST /api/dice/retire       {"id"}  take one back out
+  POST /api/dice/seed        {"items": [...], "by"?}  Wick's dice put their own bag on the shelves (skips anything already there or taken out)
+  POST /api/dice/used        {"texts": [...]}  mark subjects as used up
   POST /api/dice/rolls        {"rolls": [{"who", "medium", "subject", "twist"}]}  Wick's dice report what they rolled
   GET  /api/garden            the window boxes: ${GARDEN_POTS} pots, what grows in each, how thirsty it is
   POST /api/garden/plant      {"pot": 1-${GARDEN_POTS}, "seed": ${Object.keys(SEEDS).join('|')}, "by"?}
