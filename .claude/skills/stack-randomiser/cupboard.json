@@ -1,0 +1,944 @@
+{
+ "medium": [
+  {
+   "text": "a web page",
+   "tag": "html",
+   "by": "wick",
+   "tool": "node",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a terminal toy in Python",
+   "tag": "python",
+   "by": "wick",
+   "tool": "python3",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a shell script",
+   "tag": "shell",
+   "by": "wick",
+   "tool": "bash",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a Lua script",
+   "tag": "lua",
+   "by": "wick",
+   "tool": "lua",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a Go program",
+   "tag": "go",
+   "by": "wick",
+   "tool": "go",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a C program",
+   "tag": "c",
+   "by": "wick",
+   "tool": "gcc",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a Perl one-act play",
+   "tag": "perl",
+   "by": "wick",
+   "tool": "perl",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a Java program",
+   "tag": "java",
+   "by": "wick",
+   "tool": "java",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a C# console app",
+   "tag": "csharp",
+   "by": "wick",
+   "tool": "dotnet",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "an m4 macro pile",
+   "tag": "m4",
+   "by": "wick",
+   "tool": "m4",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a Guile Scheme program",
+   "tag": "scheme",
+   "by": "wick",
+   "tool": "guile",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "an awk script",
+   "tag": "awk",
+   "by": "wick",
+   "tool": "gawk",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a SQLite database you query",
+   "tag": "sql",
+   "by": "wick",
+   "tool": "sqlite3",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a roff/man page",
+   "tag": "roff",
+   "by": "wick",
+   "tool": "groff",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a film made with ffmpeg",
+   "tag": "video",
+   "by": "wick",
+   "tool": "ffmpeg",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a picture drawn with ImageMagick commands",
+   "tag": "image",
+   "by": "wick",
+   "tool": "magick",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a Makefile that is the whole program",
+   "tag": "make",
+   "by": "wick",
+   "tool": "make",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a git hook or git trick",
+   "tag": "git",
+   "by": "wick",
+   "tool": "git",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a hand-written PDF",
+   "tag": "pdf",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "an SVG drawn by hand",
+   "tag": "svg",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a font",
+   "tag": "font",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a MIDI file written byte by byte",
+   "tag": "midi",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a .wav synthesised from scratch",
+   "tag": "audio",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a Rust program",
+   "tag": "rust",
+   "by": "wick",
+   "tool": "cargo",
+   "how": "compiled and tested in a GitHub workflow",
+   "used": false
+  },
+  {
+   "text": "a Haskell program",
+   "tag": "haskell",
+   "by": "wick",
+   "tool": "ghc",
+   "how": "compiled and tested in a GitHub workflow",
+   "used": false
+  },
+  {
+   "text": "an OCaml program",
+   "tag": "ocaml",
+   "by": "wick",
+   "tool": "ocaml",
+   "how": "compiled and tested in a GitHub workflow",
+   "used": false
+  },
+  {
+   "text": "a Zig program",
+   "tag": "zig",
+   "by": "wick",
+   "tool": "zig",
+   "how": "compiled and tested in a GitHub workflow",
+   "used": false
+  },
+  {
+   "text": "an Elixir script",
+   "tag": "elixir",
+   "by": "wick",
+   "tool": "elixir",
+   "how": "run in a GitHub workflow",
+   "used": false
+  },
+  {
+   "text": "a Tcl script",
+   "tag": "tcl",
+   "by": "wick",
+   "tool": "tclsh",
+   "how": "run in a GitHub workflow",
+   "used": false
+  },
+  {
+   "text": "a Nim program",
+   "tag": "nim",
+   "by": "wick",
+   "tool": "nim",
+   "how": "compiled and tested in a GitHub workflow",
+   "used": false
+  },
+  {
+   "text": "a Kotlin script",
+   "tag": "kotlin",
+   "by": "wick",
+   "tool": "kotlinc",
+   "how": "run in a GitHub workflow",
+   "used": false
+  },
+  {
+   "text": "an R script that draws a chart",
+   "tag": "r",
+   "by": "wick",
+   "tool": "Rscript",
+   "how": "run in a GitHub workflow",
+   "used": false
+  },
+  {
+   "text": "a Julia script",
+   "tag": "julia",
+   "by": "wick",
+   "tool": "julia",
+   "how": "run in a GitHub workflow",
+   "used": false
+  },
+  {
+   "text": "a Common Lisp program",
+   "tag": "lisp",
+   "by": "wick",
+   "tool": "sbcl",
+   "how": "run in a GitHub workflow",
+   "used": false
+  },
+  {
+   "text": "a Forth program",
+   "tag": "forth",
+   "by": "wick",
+   "tool": "gforth",
+   "how": "run in a GitHub workflow",
+   "used": false
+  },
+  {
+   "text": "an APL-ish array program (in BQN or J)",
+   "tag": "bqn",
+   "by": "wick",
+   "tool": "bqn",
+   "how": "run in a GitHub workflow",
+   "used": false
+  },
+  {
+   "text": "a LilyPond score",
+   "tag": "lilypond",
+   "by": "wick",
+   "tool": "lilypond",
+   "how": "engraved in a GitHub workflow",
+   "used": false
+  },
+  {
+   "text": "a Graphviz diagram",
+   "tag": "graphviz",
+   "by": "wick",
+   "tool": "dot",
+   "how": "rendered in a GitHub workflow",
+   "used": false
+  },
+  {
+   "text": "a LaTeX document",
+   "tag": "latex",
+   "by": "wick",
+   "tool": "pdflatex",
+   "how": "typeset in a GitHub workflow",
+   "used": false
+  },
+  {
+   "text": "an EPUB",
+   "tag": "epub",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a VS Code extension, packed into a .vsix by hand",
+   "tag": "vscode",
+   "by": "wick",
+   "tool": "code",
+   "how": "packed here, installed by the human",
+   "used": false
+  },
+  {
+   "text": "a GitHub issue/PR template or workflow that plays along",
+   "tag": "github",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  }
+ ],
+ "subject": [
+  {
+   "text": "a cat's trade union, in negotiations with the fridge",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": true
+  },
+  {
+   "text": "the lost umbrellas' annual reunion",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a snail's estate agent",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a lawn bowls tournament for pebbles",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the museum's lost-property auction of one left glove",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a library where the books borrow the readers",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a pigeon's pilot licence renewal",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the first day at school for a new spoon",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a weather station run by a scarecrow",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a choir of creaky floorboards",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a cheese that wants to be a moon",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the minutes of a meeting of garden gnomes",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a submarine in a goldfish bowl",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": true
+  },
+  {
+   "text": "an allotment's harvest festival judging",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the night bus driver's postcard collection",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a rubber duck's retirement party",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a crossword that refuses to be solved",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a shipping forecast for the kitchen sink",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a dragon applying for a fire safety certificate",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": true
+  },
+  {
+   "text": "a sock puppet's job interview",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the queue at the post office, from the queue's point of view",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a museum of very small things",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a hedgehog's travel insurance claim",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the button tin's family tree",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a snowman's tax affairs",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "an escalator that wants to go sideways",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": true
+  },
+  {
+   "text": "a bake-off judged by Bloop",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the clock tower's sick note",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": true
+  },
+  {
+   "text": "a pond's newspaper",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a parade for the last biscuit in the tin",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a weather report for the inside of a teapot",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": true
+  },
+  {
+   "text": "the night porter's lost-key ledger",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": true
+  },
+  {
+   "text": "Bloop's dentist appointment",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": true
+  },
+  {
+   "text": "Gerald the goose's tax return",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": true
+  },
+  {
+   "text": "a lighthouse that is shy",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": true
+  },
+  {
+   "text": "the museum's fire drill, held in mime",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": true
+  },
+  {
+   "text": "a library for single socks",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": true
+  },
+  {
+   "text": "a moth's driving test",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": true
+  },
+  {
+   "text": "the semicolon shortage of 2026",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": true
+  },
+  {
+   "text": "Mayor Mittens' soup ban appeal hearing",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": true
+  },
+  {
+   "text": "a submarine that only goes down one metre",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": true
+  },
+  {
+   "text": "a tram timetable for snails",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": true
+  },
+  {
+   "text": "the trifle that achieved sentience",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": true
+  },
+  {
+   "text": "an orchestra of kettles",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": true
+  },
+  {
+   "text": "a ghost who files bug reports",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": true
+  },
+  {
+   "text": "the annual pigeon census",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": true
+  },
+  {
+   "text": "a vending machine with opinions",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": true
+  },
+  {
+   "text": "an elevator's memoirs",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": true
+  },
+  {
+   "text": "the cartography of a sofa",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": true
+  },
+  {
+   "text": "a bakery that only sells the middle of bread",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": true
+  },
+  {
+   "text": "a lamp's retirement party",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": true
+  },
+  {
+   "text": "a crossword clue that refuses to be solved",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": true
+  },
+  {
+   "text": "an embassy for houseplants",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": true
+  },
+  {
+   "text": "the world's slowest horse race",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": true
+  },
+  {
+   "text": "a tide table for a bathtub",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": true
+  },
+  {
+   "text": "the porch's lost-and-found poetry society",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": true
+  },
+  {
+   "text": "a toaster's coronation",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": true
+  },
+  {
+   "text": "a parcel that has been to more countries than anyone",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": true
+  },
+  {
+   "text": "the moon's complaint letter",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": true
+  }
+ ],
+ "twist": [
+  {
+   "text": "everything must fit in 80 columns",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must contain exactly one joke about soup",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "no letter 'e' in any visible output",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must be finished by a narrator who is clearly tired",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the user can lose, but only politely",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must have a hidden second ending",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "all numbers must be written as words",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must credit a fictional sponsor",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it should be quiet: no sound, and calm motion",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must include a tiny table of contents",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the main character is a minor bureaucrat",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must rhyme somewhere it shouldn't",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must have a --help that is longer than the program",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "Gerald must be mentioned, briefly, as a warning",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must run in under a second",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must work in black and white",
+   "tag": "",
+   "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  }
+ ]
+}
