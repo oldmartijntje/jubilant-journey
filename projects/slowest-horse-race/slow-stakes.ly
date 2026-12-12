@@ -16,6 +16,14 @@
 
 \version "2.24.0"
 
+% A little smaller, so the field fits on the page. (The first engraving in
+% CI warned that page 1 was over-full and had to be squashed.)
+#(set-global-staff-size 16)
+
+\paper {
+  ragged-last-bottom = ##t
+}
+
 \header {
   title = "The Slow Stakes"
   subtitle = "the world's slowest horse race, for four horses and a commentator"
@@ -106,7 +114,9 @@ monday = {
   \midi { }
 }
 
-% The stewards' notice.
+% The stewards' notice, on its own page: the result takes a while.
+\pageBreak
+
 \markup {
   \vspace #2
   \column {

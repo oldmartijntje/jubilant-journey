@@ -113,6 +113,12 @@ class TheScore(unittest.TestCase):
             last = RACE[var][-1]["notes"][-1]
             self.assertTrue(last[3], f"{var} has no fermata over the finish line")
 
+    def test_it_fits_on_the_page(self):
+        # CI's first engraving warned "compressing over-full page": smaller staves,
+        # and the stewards' notice goes over the page.
+        self.assertIn("#(set-global-staff-size 16)", CODE)
+        self.assertLess(CODE.index("\\midi"), CODE.index("\\pageBreak"), "the notice starts a new page")
+
     def test_the_race_ends_with_a_final_barline(self):
         self.assertIn('\\bar "|."', CODE)
 
