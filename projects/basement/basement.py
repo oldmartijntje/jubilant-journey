@@ -376,7 +376,7 @@ ROOMS = (
          "and a warning about a goose near the taps. (No elixir here? Lights off; the "
          "harbourmaster publishes in CI.)",
          ("elixir", "projects/bathtub-tides/tides.exs"),
-         shown="cd projects/bathtub-tides && elixir tides.exs --week",
+         shown="cd projects/bathtub-tides && elixir tides.exs",
          needs=("elixir",), wing=W_WEATHER, tags=("elixir",)),
     Room("lift-memoirs", "Going Up: The Memoirs of Lift No. 2", "Dusty", "Gallery CLXIV",
          "Six black-and-white book plates drawn in ImageMagick commands. Down here you get "
