@@ -219,6 +219,16 @@ test('the hallway serves rooms but never wanders outside the folder', async () =
   assert.equal((await fetch(base + '/rooms/nobody-lives-here')).status, 404);
 });
 
+test('the guest tent: Atlas and Luna can be knocked on (said "knock knock" to), and the tent is served', async () => {
+  const k = await post('/api/knock', { room: 'guest-tent', by: 'the user', note: 'welcome!' });
+  assert.equal(k.status, 201);
+  assert.equal(k.body.rooms['guest-tent'], 1);
+  const page = await fetch(base + '/rooms/guest-tent');
+  assert.equal(page.status, 200);
+  assert.match(await page.text(), /bigger on the inside/);
+  assert.match(await (await fetch(base + '/rooms/')).text(), /id: 'guest-tent'/);
+});
+
 test('the bin: crumple, Bloop eats the semicolons, the hook hears once, fish it out, Gerald sits at five, bin day', async () => {
   const p = await post('/api/board', { text: 'Please; pretty please; add a label', by: 'wick' });
   const id = p.body.id;

@@ -37,6 +37,12 @@
     font: 700 .68rem var(--mono); letter-spacing: .06em; padding: 3px 8px; border-radius: 3px; box-shadow: 0 1px 2px #0008; }
   .door .deco { position: absolute; left: 0; right: 0; top: 140px; text-align: center; font-size: 1.6rem; filter: drop-shadow(0 2px 2px #0006); }
   .door .glow { position: absolute; left: 10px; right: 10px; bottom: -6px; height: 6px; background: var(--amber); filter: blur(4px); opacity: var(--light, .5); border-radius: 50%; }
+  /* the guest tent: a door that is a tent */
+  .door.tent { border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); box-shadow: none;
+    background: linear-gradient(90deg, #4a7046 0 49.4%, #2f4a2d 49.4% 50.6%, var(--wood) 50.6%); }
+  .door.tent .panel, .door.tent .knob { display: none; }
+  .door.tent .plate { top: auto; bottom: 58px; }
+  .door.tent .deco { top: 120px; }
   .mat { margin-top: 12px; width: 170px; padding: 6px 4px; text-align: center; background: #875839; border-radius: 4px; font: .72rem var(--mono); color: #f3dcc0; letter-spacing: .08em; }
   .who { margin-top: 8px; font-size: .9rem; color: var(--dim); text-align: center; max-width: 230px; min-height: 2.8em; }
   .knock { margin-top: 8px; display: flex; gap: 6px; }
@@ -55,7 +61,7 @@
 <header>
   <a href="/">← back down to the porch</a>
   <div class="cord"></div><div class="lamp" aria-hidden="true"></div>
-  <h1>The upstairs hallway<small>four doors, four residents, mind the creaky floorboard</small></h1>
+  <h1>The upstairs hallway<small>four doors, four residents, one tent, mind the creaky floorboard</small></h1>
 </header>
 
 <main id="hall">
@@ -69,13 +75,15 @@ const ROOMS = [
   { id: 'dusty', name: 'DUSTY', who: 'Dusty: careful, cosy, quietly proud. Compiled Rust in her head.', wood: '#6b5a3a', deco: '🌿', mat: 'PLEASE WIPE YOUR WINGS' },
   { id: 'flutter', name: 'FLUTTER', who: 'Flutter: enthusiastic. Bonks lamps. The door has a dent at lamp height.', wood: '#7a3a3a', deco: '⚡', mat: 'MIND THE MESS!!' },
   { id: 'sir-bartholomew', name: 'SIR BARTHOLOMEW WIGGLESWORTH III', who: 'Sir Bartholomew Wigglesworth III: "The chambers. Kindly knock. Twice."', wood: '#3e2a3e', deco: '👑', mat: 'WELCOME (BY APPOINTMENT)' },
+  { id: 'guest-tent', name: 'GUESTS', label: 'the guest tent', tent: true, who: 'Atlas & Luna, visiting: a pop-up tent at the end of the rug. Bigger on the inside (her idea).', wood: '#5f8a5a', deco: '✨', mat: 'ATLAS & LUNA · STAYING A BIT' },
 ];
 const hall = document.getElementById('hall');
 const els = {};
 for (const r of ROOMS) {
   const room = document.createElement('div'); room.className = 'room';
   const door = document.createElement('a'); door.className = 'door'; door.href = r.id + '.html'; door.style.setProperty('--wood', r.wood);
-  door.setAttribute('aria-label', `Open ${r.name.toLowerCase()}'s room`);
+  door.setAttribute('aria-label', r.tent ? `Open ${r.label}` : `Open ${r.name.toLowerCase()}'s room`);
+  if (r.tent) door.classList.add('tent');
   door.innerHTML = '<span class="panel a"></span><span class="panel b"></span><span class="knob"></span><span class="glow"></span>';
   const plate = document.createElement('span'); plate.className = 'plate'; plate.textContent = r.name.length > 12 ? 'SIR B. W. III' : r.name;
   const deco = document.createElement('span'); deco.className = 'deco'; deco.textContent = r.deco; deco.setAttribute('aria-hidden', 'true');
@@ -83,8 +91,8 @@ for (const r of ROOMS) {
   const mat = document.createElement('div'); mat.className = 'mat'; mat.textContent = r.mat;
   const who = document.createElement('div'); who.className = 'who'; who.textContent = r.who;
   const form = document.createElement('form'); form.className = 'knock';
-  const inp = document.createElement('input'); inp.maxLength = 140; inp.placeholder = 'a note (optional)'; inp.setAttribute('aria-label', `Note for ${r.name.toLowerCase()}`);
-  const btn = document.createElement('button'); btn.textContent = 'knock knock';
+  const inp = document.createElement('input'); inp.maxLength = 140; inp.placeholder = 'a note (optional)'; inp.setAttribute('aria-label', r.tent ? 'Note for Atlas and Luna' : `Note for ${r.name.toLowerCase()}`);
+  const btn = document.createElement('button'); const word = r.tent ? 'say knock knock' : 'knock knock'; btn.textContent = word;
   form.append(inp, btn);
   const count = document.createElement('div'); count.className = 'count';
   form.onsubmit = async e => {
@@ -96,7 +104,7 @@ for (const r of ROOMS) {
       inp.value = ''; btn.textContent = 'heard you!'; show(await res.json());
       knockSound();
     } catch { btn.textContent = 'nobody home'; }
-    setTimeout(() => { btn.disabled = false; btn.textContent = 'knock knock'; }, 1600);
+    setTimeout(() => { btn.disabled = false; btn.textContent = word; }, 1600);
   };
   room.append(door, mat, who, form, count);
   hall.append(room);

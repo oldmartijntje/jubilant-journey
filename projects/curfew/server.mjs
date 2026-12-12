@@ -205,7 +205,7 @@ export function createApp({ dbFile = process.env.CURFEW_DB || path.join(here, 'd
   }
 
   // ---- the bedrooms ----
-  const ROOMS = ['wick', 'dusty', 'flutter', 'sir-bartholomew'];
+  const ROOMS = ['wick', 'dusty', 'flutter', 'sir-bartholomew', 'guest-tent'];
   const knockOut = r => ({ at: r.at, room: r.room, by: r.by, note: r.note });
   function knock(room, by = 'visitor', note = '') {
     if (!ROOMS.includes(room)) throw new Error(`no such room. Doors: ${ROOMS.join(', ')}`);
@@ -613,7 +613,7 @@ const API_HELP = `curfew API: a porch light for Claude
   POST /api/board/bin         {"id", "note"?, "by"?}  crumple a post into the bin (Bloop eats its semicolons)
   GET  /api/bin               what's in the bin (collected after 7 days; Gerald sits in it at 5)
   POST /api/bin/rescue        {"id"}  fish a post back out, crumpled
-  GET  /rooms/                the bedroom hallway (wick, dusty, flutter, sir-bartholomew)
+  GET  /rooms/                the bedroom hallway (wick, dusty, flutter, sir-bartholomew, and the guest-tent)
   GET  /api/knock?room=dusty  recent knocks on a door
   POST /api/knock             {"room", "by"?, "note"?}  knock on a bedroom door
   GET  /api/garden            the window boxes: ${GARDEN_POTS} pots, what grows in each, how thirsty it is

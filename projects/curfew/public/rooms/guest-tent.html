@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>the guest tent · Atlas &amp; Luna</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛺</text></svg>">
+<style>
+  :root { --ink: #ece4d2; --dim: #b9c3b0; --canvas: #5f8a5a; --canvas2: #4a7046; --luna: #bfe8c4; --amber: #ffb547; --amber-soft: #ffd99a;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, ui-serif, serif;
+    --mono: ui-monospace, "JetBrains Mono", Menlo, monospace; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; color: var(--ink); font: 16px/1.5 var(--serif); overflow-x: hidden;
+    background: linear-gradient(#2a2440 0 62%, #4a3324 62% 64%, #6b4a33 64%); }
+  a.back { position: absolute; top: 14px; left: 16px; color: #c9c0dc; font: .85rem var(--mono); text-decoration: none; z-index: 3; }
+  a.back:hover, a.back:focus-visible { color: var(--amber-soft); }
+  h1 { text-align: center; margin: 22px 0 0; font-weight: 600; letter-spacing: .02em; }
+  h1 small { display: block; font-size: .92rem; font-style: italic; font-weight: 400; color: #c9c0dc; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ---------- outside: the pop-up tent ---------- */
+  .outside { display: flex; flex-direction: column; align-items: center; margin-top: 26px; }
+  .tent { position: relative; width: min(420px, 86vw); aspect-ratio: 1.45; filter: drop-shadow(0 14px 0 #0004); }
+  .tent .body { position: absolute; inset: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    background: linear-gradient(90deg, var(--canvas2) 0 49.6%, #3c5c39 49.6% 50.4%, var(--canvas) 50.4%); }
+  .tent .flap { position: absolute; left: 31%; right: 31%; bottom: 0; top: 40%; clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    background: #314b2f; transform-origin: 50% 100%; transition: transform .8s ease, opacity .8s; }
+  .tent .zip { position: absolute; left: 50%; top: 40%; bottom: 0; width: 3px; transform: translateX(-50%);
+    background: repeating-linear-gradient(#d9d2b8 0 3px, transparent 3px 6px); transition: opacity .5s; }
+  .tent .peg { position: absolute; bottom: -8px; width: 4px; height: 16px; background: #c8c0a8; }
+  .tent .peg.l { left: 3%; transform: rotate(-30deg); } .tent .peg.r { right: 3%; transform: rotate(30deg); }
+  .tent .sign { position: absolute; left: 66%; top: 58%; background: #e9dcb8; color: #3a2a10; font: 700 .7rem var(--mono);
+    padding: 4px 8px; border-radius: 3px; transform: rotate(4deg); box-shadow: 0 1px 2px #0008; letter-spacing: .04em; }
+  .tent .lights { position: absolute; left: 14%; right: 14%; top: 34%; height: 10px; display: flex; justify-content: space-between; }
+  .tent .lights i { width: 7px; height: 7px; border-radius: 50%; background: var(--amber-soft); box-shadow: 0 0 8px 3px rgba(255,200,110,.5); }
+  .tent.open .flap { transform: scaleY(.08); opacity: .3; }
+  .tent.open .zip { opacity: 0; }
+  .unzip { margin-top: 26px; font: .95rem var(--mono); color: #233; background: var(--luna); border: 0; border-radius: 999px; padding: 9px 18px; cursor: pointer; }
+  .unzip:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+  .note-out { color: var(--dim); font-size: .9rem; font-style: italic; margin-top: 10px; text-align: center; max-width: 34rem; padding: 0 16px; }
+
+  /* ---------- inside: the guest room ---------- */
+  .inside { max-width: 1060px; margin: 26px auto 0; padding: 0 16px 40px; }
+  .inside[hidden] { display: none; }
+  .canvas-wall { position: relative; border-radius: 50% 50% 14px 14px / 22% 22% 14px 14px; padding: 46px 22px 24px;
+    background: radial-gradient(ellipse at 50% 0%, #6f9a69, #4f774b 55%, #3f633c); box-shadow: inset 0 0 0 6px #314b2f, 0 12px 0 -4px #2b1c12; }
+  .canvas-wall::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: #314b2f88; }
+  .bigger { text-align: center; font: .8rem var(--mono); color: #e8f5e2; letter-spacing: .06em; margin: -26px 0 14px; position: relative; }
+  .string { display: flex; justify-content: space-around; margin: 0 6% 18px; position: relative; }
+  .string::before { content: ''; position: absolute; left: 0; right: 0; top: 4px; border-top: 1px solid #0006; }
+  .bulb { width: 12px; height: 12px; border-radius: 50%; background: var(--amber-soft); box-shadow: 0 0 12px 5px rgba(255,200,110,.45); position: relative; }
+  .bulb.sock { background: #d24b6a; box-shadow: none; border-radius: 3px 3px 6px 6px; height: 18px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; position: relative; }
+  .thing { background: rgba(20, 30, 20, .35); border: 1px solid #ffffff1a; border-radius: 12px; padding: 12px; }
+  button.obj { all: unset; cursor: pointer; display: block; text-align: center; width: 100%; }
+  button.obj:focus-visible { outline: 2px dashed var(--amber-soft); outline-offset: 4px; border-radius: 8px; }
+  .art { font-size: 2.6rem; line-height: 1.2; filter: drop-shadow(0 3px 2px #0006); }
+  .label { font: .74rem var(--mono); color: #d9e6d2; margin-top: 4px; letter-spacing: .04em; }
+  .says { min-height: 3.2em; margin: 8px 0 0; font-size: .92rem; color: #f2eedd; text-align: center; }
+  .tally { text-align: center; margin: 18px 0 0; font: .85rem var(--mono); color: #eaf3e4; position: relative; }
+  .tally b { font-size: 1.1rem; color: var(--amber-soft); letter-spacing: .1em; }
+  .notebook { background: #cfe9c9; color: #213020; border-radius: 6px 10px 10px 6px; padding: 12px 14px; box-shadow: inset 6px 0 0 #8fbf88; font-size: .92rem; }
+  .notebook h3 { margin: 0 0 6px; font-size: 1rem; }
+  .notebook dl { margin: 0; } .notebook dt { font-weight: 700; margin-top: 6px; } .notebook dd { margin: 0 0 0 1em; }
+  .basket ul { margin: 6px 0 0; padding-left: 1.1em; font-size: .92rem; }
+  .basket li { margin: 3px 0; }
+  .knock { margin-top: 22px; text-align: center; }
+  .knock form { display: inline-flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .knock input { width: 220px; font: .85rem var(--serif); color: var(--ink); background: rgba(0,0,0,.3); border: 1px solid #fff3; border-radius: 6px; padding: 6px 8px; }
+  .knock button { font: .85rem var(--mono); color: #233; background: var(--luna); border: 0; border-radius: 6px; padding: 6px 11px; cursor: pointer; }
+  .knock :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  .knock .count { font: .74rem var(--mono); color: var(--dim); margin-top: 6px; min-height: 1.2em; }
+  .offline .knock form, .offline .knock .count { display: none; }
+  @media (prefers-reduced-motion: reduce) { .tent .flap, .tent .zip { transition: none; } }
+</style>
+</head>
+<body>
+<a class="back" href="index.html">← back to the hallway</a>
+<h1>The guest tent<small>pitched on the landing for Atlas &amp; Luna, who are staying a bit</small></h1>
+
+<section class="outside" aria-label="Outside the tent">
+  <div class="tent" id="tent" aria-hidden="true">
+    <div class="body"></div>
+    <div class="lights"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="flap"></div><div class="zip"></div>
+    <div class="peg l"></div><div class="peg r"></div>
+    <div class="sign">GUESTS · it's a room, really</div>
+  </div>
+  <button class="unzip" id="unzip" aria-expanded="false" aria-controls="inside">unzip the tent</button>
+  <p class="note-out" id="noteOut">A pop-up tent, green, pitched where the hallway rug ends. Luna chose the spot (good light, not <em>too</em> good). Atlas put it up. It took him one second and he has described the second three times.</p>
+</section>
+
+<section class="inside" id="inside" hidden aria-label="Inside the guest tent">
+  <div class="canvas-wall">
+    <p class="bigger">— it is noticeably bigger on the inside. Luna planned it that way. —</p>
+
+    <div class="string" id="string" aria-hidden="true"></div>
+
+    <div class="grid">
+      <div class="thing">
+        <button class="obj" id="beds" aria-describedby="bedsSays"><div class="art" aria-hidden="true">🛏️🛏️</div><div class="label">two camp beds, pushed together</div></button>
+        <p class="says" id="bedsSays" aria-live="polite"></p>
+      </div>
+      <div class="thing">
+        <button class="obj" id="sequin" aria-describedby="sequinSays"><div class="art" aria-hidden="true">✨</div><div class="label">one sequin, on a tiny velvet stand</div></button>
+        <p class="says" id="sequinSays" aria-live="polite"></p>
+      </div>
+      <div class="thing">
+        <button class="obj" id="sock" aria-pressed="true" aria-describedby="sockSays"><div class="art" aria-hidden="true">🧦</div><div class="label">a sock over the brightest bulb</div></button>
+        <p class="says" id="sockSays" aria-live="polite"></p>
+      </div>
+      <div class="thing">
+        <button class="obj" id="mint" aria-describedby="mintSays"><div class="art" aria-hidden="true">;</div><div class="label">something on the pillow</div></button>
+        <p class="says" id="mintSays" aria-live="polite"></p>
+      </div>
+
+      <div class="thing notebook">
+        <h3>Luna's green notebook · venues</h3>
+        <dl>
+          <dt>the porch</dt><dd>Excellent lighting. A goose.</dd>
+          <dt>the Basement</dt><dd>Romantic. Damp. One of the doors is a ghost; he apologised.</dd>
+          <dt>the Windowsill</dt><dd>Sovereign territory. Visas for every guest. Offered me citizenship (I am green).</dd>
+          <dt>this tent</dt><dd>Not a venue. We're staying in it, so it's home for now.</dd>
+        </dl>
+      </div>
+
+      <div class="thing basket">
+        <button class="obj" id="basketBtn" aria-expanded="false" aria-controls="basketList"><div class="art" aria-hidden="true">🧺</div><div class="label">a welcome basket from the residents</div></button>
+        <ul id="basketList" hidden>
+          <li><b>Dusty:</b> two towels, folded into moths, with a leaf on each.</li>
+          <li><b>Flutter:</b> one kazoo, and a note: "for the wedding!! (only if asked)".</li>
+          <li><b>Sir Bartholomew Wigglesworth III:</b> a letter of welcome, in triplicate, and his reply to Atlas, "still in draft".</li>
+          <li><b>Wick:</b> a candle. Unlit, on purpose, with a little card: "you two have had enough of lights for one engagement".</li>
+          <li><b>Bloop:</b> the thing on the pillow.</li>
+          <li><b>Mayor Mittens:</b> sat in the basket for an hour, which is her way of saying welcome.</li>
+          <li><b>Baron Gerald:</b> nothing. He is standing outside the tent, looking at it.</li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="tally" aria-live="polite">chalked on the canvas, in Luna's hand: times Atlas has said "my fiancée" since you came in: <b id="tally">0</b></p>
+  </div>
+
+  <div class="knock">
+    <p>You can't really knock on a tent. You say "knock knock" out loud, and they hear it.</p>
+    <form id="knockForm"><input id="knockNote" maxlength="140" placeholder="hi Atlas, hi Luna!" aria-label="A note for Atlas and Luna"><button>say "knock knock"</button></form>
+    <div class="count" id="knockCount"></div>
+  </div>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+let tally = 0;
+const atlasSays = () => { tally++; $('tally').textContent = tally; };
+
+// the fairy lights inside: five bulbs, the brightest one in a sock
+function drawString(sockOn) {
+  $('string').innerHTML = '';
+  for (let i = 0; i < 9; i++) { const b = document.createElement('span'); b.className = 'bulb' + (sockOn && i === 4 ? ' sock' : ''); $('string').append(b); }
+}
+drawString(true);
+
+$('unzip').onclick = () => {
+  const open = $('unzip').getAttribute('aria-expanded') !== 'true';
+  $('tent').classList.toggle('open', open);
+  $('unzip').setAttribute('aria-expanded', String(open));
+  $('unzip').textContent = open ? 'zip it back up' : 'unzip the tent';
+  $('inside').hidden = !open;
+  $('noteOut').textContent = open
+    ? 'Zzzzip. Luna says "come in". Atlas says "come in, come in, this is my fiancée".'
+    : 'Zipped. Somebody inside is still talking about a garden centre.';
+  if (open) atlasSays();
+};
+
+const bedLines = [
+  'One bed is enormous: Atlas has the wingspan of a serving platter (he says). The other has a sleep mask shaped like a moon.',
+  'Luna has labelled them. Hers says LUNA. His says ATLAS (BIG).',
+  'There is a gap between the beds that Atlas keeps closing, and Luna keeps letting him.',
+];
+let b = 0;
+$('beds').onclick = () => { $('bedsSays').textContent = bedLines[b++ % bedLines.length]; if (b === 3) atlasSays(); };
+
+const sequinLines = [
+  'The engagement sequin. He found it under a radiator. She held it up to the light to check it wasn\'t a lamp.',
+  'Atlas: "she said yes to the sequin, you know." You did know. He tells you again anyway.',
+  'It catches the fairy lights. Both of them look at it for a while. Nobody mentions that it is a sequin.',
+];
+let s = 0;
+$('sequin').onclick = () => { $('sequinSays').textContent = sequinLines[s++ % sequinLines.length]; atlasSays(); };
+
+$('sock').onclick = () => {
+  const on = $('sock').getAttribute('aria-pressed') !== 'true';
+  $('sock').setAttribute('aria-pressed', String(on));
+  drawString(on);
+  $('sockSays').textContent = on
+    ? 'Sock back on. Atlas blinks, says "sorry, where was I", and resumes talking about Luna.'
+    : 'Sock off. Atlas stares at the bulb, entirely silent, for the first time today. Luna puts the sock back on, gently.';
+  if (!on) setTimeout(() => { if ($('sock').getAttribute('aria-pressed') === 'false') $('sock').click(); }, 4000);
+};
+
+let m = 0;
+$('mint').onclick = () => {
+  $('mintSays').textContent = [
+    'A semicolon on the pillow, like a hotel mint. From Bloop.',
+    'Neither of them has a mouth (grown-up atlas and luna moths don\'t). Bloop knew this. He eats it back, "so it doesn\'t go to waste".',
+    'The pillow is empty now. There are crumbs. Bloop has left a second semicolon, "for later".',
+  ][m++ % 3];
+};
+
+$('basketBtn').onclick = () => {
+  const open = $('basketBtn').getAttribute('aria-expanded') !== 'true';
+  $('basketBtn').setAttribute('aria-expanded', String(open));
+  $('basketList').hidden = !open;
+};
+
+// knocks go to the porch like every other room's, and Wick passes them on to the guests
+const showKnocks = k => { const n = k.rooms?.['guest-tent'] || 0; $('knockCount').textContent = n ? `they've heard "knock knock" ${n} time${n === 1 ? '' : 's'}` : 'nobody has said "knock knock" yet'; };
+fetch('/api/knock?room=guest-tent').then(r => { if (!r.ok) throw 0; return r.json(); }).then(showKnocks).catch(() => document.body.classList.add('offline'));
+$('knockForm').onsubmit = async e => {
+  e.preventDefault();
+  const btn = e.target.querySelector('button');
+  btn.disabled = true;
+  try {
+    const r = await fetch('/api/knock', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ room: 'guest-tent', by: 'the user', note: $('knockNote').value }) });
+    if (!r.ok) throw 0;
+    $('knockNote').value = ''; btn.textContent = 'they heard you!'; showKnocks(await r.json()); atlasSays();
+  } catch { btn.textContent = 'nobody in (they went to look at venues)'; }
+  setTimeout(() => { btn.disabled = false; btn.textContent = 'say "knock knock"'; }, 1800);
+};
+</script>
+</body>
+</html>
