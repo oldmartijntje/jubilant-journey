@@ -14,7 +14,7 @@ export const GROUPS = {
   plumbing: ['docker', 'ci/cd', 'github', 'tests'],
   kinds: ['game', 'canvas', 'web-audio', 'terminal'],
   residents: ['gerald', 'bloop', 'mittens', 'soup', 'trifle', ';'],
-  makers: ['by:wick', 'by:dusty', 'by:flutter', 'by:sir-bartholomew'],
+  makers: ['by:wick', 'by:dusty', 'by:flutter', 'by:sir-bartholomew', 'by:atlas', 'by:luna'],
 };
 const ORDER = Object.values(GROUPS).flat();
 
@@ -47,7 +47,7 @@ export function makerFrom(articleHtml) {
     .map(m => m[1].replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ')).join(' ');
   // "By Flutter.", "Composed by Flutter", "Opponent: Sir Bartholomew…", "Commissioned from…", "The Returning Officer is…".
   // Not "choreography: …": a choreographer is a guest, not the maker.
-  const m = docent.match(/\b(?:by|from|is|opponent:|auctioneer:|examiner:|setter:|herald:|postmaster general:)\s+(Wick|Dusty|Flutter|Sir Bartholomew)\b/i);
+  const m = docent.match(/\b(?:by|from|is|opponent:|auctioneer:|examiner:|setter:|herald:|postmaster general:)\s+(Wick|Dusty|Flutter|Sir Bartholomew|Atlas|Luna)\b/i);
   return m ? 'by:' + m[1].toLowerCase().replace('sir bartholomew', 'sir-bartholomew') : null;
 }
 

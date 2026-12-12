@@ -164,7 +164,7 @@ def ago(ts, now=None):
 # --------------------------------------------------------------------------
 
 MAKERS = (("wick", "by:wick"), ("dusty", "by:dusty"), ("flutter", "by:flutter"),
-          ("bartholomew", "by:sir-bartholomew"))
+          ("bartholomew", "by:sir-bartholomew"), ("atlas", "by:atlas"), ("luna", "by:luna"))
 FORMATS = {"node": "js", "python3": "python", "python": "python", "java": "java",
            "lua": "lua", "lua5.4": "lua", "perl": "perl", "bash": "shell", "sh": "shell",
            "gcc": "c", "cargo": "rust", "go": "go", "deno": "typescript", "sqlite3": "sql", "ruby": "ruby", "dotnet": "csharp"}

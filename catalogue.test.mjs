@@ -42,6 +42,8 @@ test('reads makers from the docent line', () => {
   assert.equal(makerFrom('<p class="docent">Stations by Dusty.</p>'), 'by:dusty');
   assert.equal(makerFrom('<p class="docent">Auctioneer: Sir Bartholomew Wigglesworth III.</p>'), 'by:sir-bartholomew');
   assert.equal(makerFrom('<p class="docent">Run <code>x</code>. By Wick.</p>'), 'by:wick');
+  assert.equal(makerFrom('<p class="docent">Tests: <code>x</code>. By Atlas (visiting).</p>'), 'by:atlas');
+  assert.equal(makerFrom('<p class="docent">By Luna (visiting).</p>'), 'by:luna');
   assert.equal(makerFrom('<p class="docent">Click the frame.</p>'), null);
 });
 
