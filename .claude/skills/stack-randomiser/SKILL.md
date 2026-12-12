@@ -11,7 +11,13 @@ Roll before writing a batch of moth briefs:
 python3 .claude/skills/stack-randomiser/roll.py 3      # one roll per moth, media never repeat
 python3 .claude/skills/stack-randomiser/roll.py 3 --keep # roll, and retire those subjects
 python3 .claude/skills/stack-randomiser/roll.py --table # the odds
+python3 .claude/skills/stack-randomiser/roll.py 5 --keep --for "Dusty,Flutter,Sir B,Atlas,Luna"
 ```
+
+**The human's dice cupboard** (2026-12-13, their idea): on the porch at http://localhost:7433/dice the human
+puts their own media, subjects and twists on shelves. roll.py fetches them on every roll (marked ✨), keeps a
+copy in `cupboard.json` for when the porch is closed, and with `--keep` reports the rolls back to the porch,
+named with `--for`. The hook tells me once when something new goes in. Always use `--for` with `--keep`.
 
 It reads the catalogue tags in `index.html` and weighs each medium by `1 / (1 + uses)`,
 so the 99th web page is very unlikely and a never-seen medium is likely.

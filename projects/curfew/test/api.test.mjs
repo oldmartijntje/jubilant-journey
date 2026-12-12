@@ -229,6 +229,31 @@ test('the guest tent: Atlas and Luna can be knocked on (said "knock knock" to), 
   assert.match(await (await fetch(base + '/rooms/')).text(), /id: 'guest-tent'/);
 });
 
+test('the dice cupboard: add, refuse twins, take back, rolls reported, the hook hears once', async () => {
+  assert.equal((await post('/api/dice', { kind: 'flavour', text: 'mint' })).status, 400);
+  assert.equal((await post('/api/dice', { kind: 'subject', text: 'hi' })).status, 400);
+  const a = await post('/api/dice', { kind: 'subject', text: 'a lighthouse  that is afraid of the dark', by: 'the user' });
+  assert.equal(a.status, 201);
+  assert.equal(a.body.pool.subject[0].text, 'a lighthouse that is afraid of the dark');
+  assert.equal((await post('/api/dice', { kind: 'subject', text: 'A LIGHTHOUSE that is afraid of the dark' })).status, 400);
+  const m = await post('/api/dice', { kind: 'medium', text: 'a Vulkan program that renders one triangle' });
+  assert.equal(m.body.pool.medium[0].tag, 'vulkan-program');
+  const t = await post('/api/dice', { kind: 'medium', text: 'a punch card deck', tag: 'Punch Cards!' });
+  assert.equal(t.body.pool.medium[1].tag, 'punch-cards');
+  assert.equal((await get('/api/curfew')).body.unseenDice.length, 3);
+  await post('/api/dice/seen', {});
+  assert.equal((await get('/api/curfew')).body.unseenDice.length, 0);
+  const r = await post('/api/dice/retire', { id: t.body.pool.medium[1].id });
+  assert.equal(r.body.pool.medium.length, 1);
+  assert.equal((await post('/api/dice/retire', { id: 99999 })).status, 400);
+  const rolls = await post('/api/dice/rolls', { rolls: [{ who: 'Flutter', medium: 'a MIDI file', subject: 'an escalator', twist: 'under a second' }] });
+  assert.equal(rolls.status, 201);
+  assert.equal((await get('/api/dice')).body.rolls[0].who, 'Flutter');
+  const page = await fetch(base + '/dice');
+  assert.equal(page.status, 200);
+  assert.match(await page.text(), /The dice cupboard/);
+});
+
 test('the bin: crumple, Bloop eats the semicolons, the hook hears once, fish it out, Gerald sits at five, bin day', async () => {
   const p = await post('/api/board', { text: 'Please; pretty please; add a label', by: 'wick' });
   const id = p.body.id;

@@ -9,11 +9,20 @@ by reading the catalogue tags in index.html), a SUBJECT and a TWIST.
     python3 .claude/skills/stack-randomiser/roll.py --seed 7   # the same roll again
     python3 .claude/skills/stack-randomiser/roll.py 2 --keep   # and never roll those subjects again
     python3 .claude/skills/stack-randomiser/roll.py --table    # show the odds
+    python3 .claude/skills/stack-randomiser/roll.py 3 --keep --for Dusty,Flutter,Sir B
 
-Stdlib only. It never reads outside the repo.
+The human's own media, subjects and twists live in the porch's dice cupboard
+(http://localhost:7433/dice) and go in the bag too, marked ✨. The dice keep a copy
+in cupboard.json, so they still work when the porch is closed. With --keep, the
+rolls are also reported to the porch, so the human can see who got what.
+
+Stdlib only. It reads nothing outside the repo except the porch on localhost.
 """
 import argparse
+import json
+import os
 import random
+import urllib.request
 import re
 import shutil
 from collections import Counter
@@ -134,6 +143,42 @@ def used_subjects():
         return set()
 
 
+PORCH = os.environ.get("CURFEW_URL", "http://localhost:7433")
+CUPBOARD = Path(__file__).with_name("cupboard.json")
+HUMAN = "✨ from the human's cupboard"
+
+
+def cupboard():
+    """The human's additions from the porch, or the last copy of them if the porch is closed."""
+    if not os.environ.get("STACK_RANDOMISER_OFFLINE"):
+        try:
+            with urllib.request.urlopen(PORCH + "/api/dice", timeout=1.5) as r:
+                pool = json.load(r)["pool"]
+            fresh = {k: [{"text": x["text"], "tag": x.get("tag", "")} for x in pool.get(k, [])] for k in ("medium", "subject", "twist")}
+            text = json.dumps(fresh, indent=1, ensure_ascii=False) + "\n"
+            if not CUPBOARD.exists() or CUPBOARD.read_text(encoding="utf-8") != text:
+                CUPBOARD.write_text(text, encoding="utf-8")
+            return fresh
+        except (OSError, ValueError, KeyError):
+            pass
+    try:
+        return json.loads(CUPBOARD.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"medium": [], "subject": [], "twist": []}
+
+
+def report(rolls):
+    """Tell the porch what was rolled (only for real briefs, with --keep)."""
+    if os.environ.get("STACK_RANDOMISER_OFFLINE"):
+        return
+    req = urllib.request.Request(PORCH + "/api/dice/rolls", data=json.dumps({"rolls": rolls}).encode(),
+                                 headers={"content-type": "application/json"}, method="POST")
+    try:
+        urllib.request.urlopen(req, timeout=1.5).close()
+    except OSError:
+        pass
+
+
 def tag_counts():
     try:
         text = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -145,10 +190,10 @@ def tag_counts():
     return tags
 
 
-def odds(tags):
+def odds(tags, extra=()):
     """Weight = 1 / (1 + uses). A medium the museum has never seen weighs 1."""
     rows = []
-    for name, tag, tool, fallback in MEDIA:
+    for name, tag, tool, fallback in [*MEDIA, *extra]:
         local = tool is None or shutil.which(tool) is not None
         how = "runs here" if local else (fallback or "needs CI")
         rows.append((name, tag, 1.0 / (1 + tags.get(tag, 0)), how))
@@ -162,10 +207,18 @@ def main():
     ap.add_argument("--keep", action="store_true",
                     help="write the rolled subjects to used-subjects.txt, so they never come up again")
     ap.add_argument("--table", action="store_true", help="print the odds and stop")
+    ap.add_argument("--for", dest="who", default="", help="comma-separated names, one per roll (reported to the porch with --keep)")
     args = ap.parse_args()
 
     rng = random.Random(args.seed)
-    rows = odds(tag_counts())
+    cup = cupboard()
+    known = {m[0].lower() for m in MEDIA}
+    extra = [(m["text"], m.get("tag") or "human", None, HUMAN) for m in cup.get("medium", []) if m["text"].lower() not in known]
+    subjects_all = list(dict.fromkeys([*SUBJECTS, *(x["text"] for x in cup.get("subject", []))]))
+    twists_all = list(dict.fromkeys([*TWISTS, *(x["text"] for x in cup.get("twist", []))]))
+    human = {x["text"] for k in ("subject", "twist") for x in cup.get(k, [])}
+    mark = lambda x: f"{x}  ✨" if x in human else x
+    rows = odds(tag_counts(), extra)
 
     if args.table:
         total = sum(w for _, _, w, _ in rows)
@@ -174,20 +227,25 @@ def main():
         return
 
     pool = list(rows)
-    fresh = [x for x in SUBJECTS if x not in used_subjects()] or list(SUBJECTS)
+    fresh = [x for x in subjects_all if x not in used_subjects()] or list(subjects_all)
     subjects = rng.sample(fresh, min(args.n, len(fresh)))
-    subjects += rng.sample(SUBJECTS, args.n - len(subjects))
-    twists = rng.sample(TWISTS, args.n)
+    subjects += rng.sample(subjects_all, args.n - len(subjects))
+    twists = rng.sample(twists_all, args.n)
+    names = [w.strip() for w in args.who.split(",") if w.strip()]
+    rolls = []
     for i in range(args.n):
         pick = rng.choices(pool, weights=[r[2] for r in pool])[0]
         pool.remove(pick)
         name, tag, _, how = pick
-        print(f"🎲 {i + 1}. MEDIUM: {name} [{tag}, {how}]")
-        print(f"     SUBJECT: {subjects[i]}")
-        print(f"     TWIST: {twists[i]}")
+        who = names[i] if i < len(names) else f"roll {i + 1}"
+        print(f"🎲 {i + 1}. {who + ': ' if i < len(names) else ''}MEDIUM: {name} [{tag}, {how}]")
+        print(f"     SUBJECT: {mark(subjects[i])}")
+        print(f"     TWIST: {mark(twists[i])}")
+        rolls.append({"who": who, "medium": name, "subject": subjects[i], "twist": twists[i]})
     if args.keep:
         with USED.open("a", encoding="utf-8") as f:
             f.writelines(x + "\n" for x in subjects)
+        report(rolls)
 
 
 if __name__ == "__main__":

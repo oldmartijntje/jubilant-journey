@@ -96,6 +96,26 @@ export function openDb(file) {
       note TEXT NOT NULL DEFAULT '',
       seen INTEGER NOT NULL DEFAULT 0
     );
+    -- The dice cupboard (2026-12-13): the human's own media, subjects and twists for Wick's dice,
+    -- and the rolls Wick's briefs were written from.
+    CREATE TABLE IF NOT EXISTS dice (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      at TEXT NOT NULL,
+      kind TEXT NOT NULL,
+      text TEXT NOT NULL,
+      tag TEXT NOT NULL DEFAULT '',
+      by TEXT NOT NULL,
+      retired INTEGER NOT NULL DEFAULT 0,
+      seen INTEGER NOT NULL DEFAULT 0
+    );
+    CREATE TABLE IF NOT EXISTS dice_rolls (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      at TEXT NOT NULL,
+      who TEXT NOT NULL,
+      medium TEXT NOT NULL,
+      subject TEXT NOT NULL,
+      twist TEXT NOT NULL
+    );
   `);
   try { db.exec('ALTER TABLE state ADD COLUMN pin_hash TEXT'); } catch { /* already there */ }
   // The porch bin (the human's idea, 2026-12-05): a wastepaper basket beside the board.
@@ -221,6 +241,41 @@ export function createApp({ dbFile = process.env.CURFEW_DB || path.join(here, 'd
     return { knocks: list.map(knockOut), rooms };
   }
 
+
+  // ---- the dice cupboard ----
+  const DICE_KINDS = ['medium', 'subject', 'twist'];
+  const diceOut = r => ({ id: r.id, at: r.at, kind: r.kind, text: r.text, tag: r.tag, by: r.by });
+  const slug = t => String(t ?? '').toLowerCase().replace(/[^a-z0-9+#]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24);
+  function dice() {
+    const rows = db.prepare('SELECT * FROM dice WHERE retired = 0 ORDER BY id').all().map(diceOut);
+    const pool = Object.fromEntries(DICE_KINDS.map(k => [k, rows.filter(r => r.kind === k)]));
+    const rolls = db.prepare('SELECT * FROM dice_rolls ORDER BY id DESC LIMIT 30').all()
+      .map(r => ({ at: r.at, who: r.who, medium: r.medium, subject: r.subject, twist: r.twist }));
+    return { pool, rolls };
+  }
+  function diceAdd(kind, text, tag, by) {
+    if (!DICE_KINDS.includes(kind)) throw new Error(`kind must be one of: ${DICE_KINDS.join(', ')}`);
+    const t = clip(String(text ?? '').replace(/\s+/g, ' ').trim(), 140);
+    if (t.length < 3) throw new Error('a little longer, please (3 characters at least)');
+    if (db.prepare('SELECT 1 FROM dice WHERE retired = 0 AND kind = ? AND lower(text) = lower(?)').get(kind, t)) throw new Error('that one is already in the cupboard');
+    const g = kind === 'medium' ? (slug(tag) || slug(t.replace(/^(an?|the)\s+/i, '').split(/\s+/).slice(0, 2).join(' '))) : '';
+    db.prepare('INSERT INTO dice (at, kind, text, tag, by) VALUES (?, ?, ?, ?, ?)').run(now().toISOString(), kind, t, g, clip(by, 40) || 'the user');
+    log('dice', clip(by, 40) || 'the user', `put a ${kind} in the dice cupboard: ${t}`);
+    return dice();
+  }
+  function diceRetire(id, by) {
+    const r = db.prepare('SELECT * FROM dice WHERE id = ? AND retired = 0').get(Number(id));
+    if (!r) throw new Error('nothing in the cupboard with that number');
+    db.prepare('UPDATE dice SET retired = 1, seen = 1 WHERE id = ?').run(r.id);
+    log('dice', clip(by, 40) || 'the user', `took a ${r.kind} back out of the dice cupboard: ${r.text}`);
+    return dice();
+  }
+  function diceRolls(list) {
+    if (!Array.isArray(list) || !list.length) throw new Error('send {"rolls": [{"who", "medium", "subject", "twist"}]}');
+    const ins = db.prepare('INSERT INTO dice_rolls (at, who, medium, subject, twist) VALUES (?, ?, ?, ?, ?)');
+    for (const r of list.slice(0, 12)) ins.run(now().toISOString(), clip(r.who, 60) || 'somebody', clip(r.medium, 140), clip(r.subject, 140), clip(r.twist, 140));
+    return dice();
+  }
 
   // ---- the porch garden ----
   // Each pot banks growth only while it has water. Water lasts the seed's drinkH hours; after that the plant is thirsty
@@ -359,6 +414,7 @@ export function createApp({ dbFile = process.env.CURFEW_DB || path.join(here, 'd
       },
       unseenKnocks: db.prepare('SELECT * FROM knocks WHERE seen = 0 ORDER BY id').all().map(knockOut),
       garden: gardenNews(),
+      unseenDice: db.prepare('SELECT * FROM dice WHERE seen = 0 AND retired = 0 ORDER BY id').all().map(diceOut),
     };
   }
 
@@ -559,6 +615,12 @@ export function createApp({ dbFile = process.env.CURFEW_DB || path.join(here, 'd
         case 'POST /api/board/read': { db.prepare('UPDATE board SET reply_read = 1 WHERE reply_read = 0').run(); broadcast(); return send(res, 200, board()); }
         case 'GET /api/knock': return send(res, 200, knocks(url.searchParams.get('room') || ''));
         case 'POST /api/knock': { const b = await readBody(req); return send(res, 201, knock(b.room, b.by || 'visitor', b.note)); }
+        case 'GET /dice': return send(res, 200, fs.readFileSync(path.join(here, 'public', 'dice.html')), 'text/html; charset=utf-8');
+        case 'GET /api/dice': return send(res, 200, dice());
+        case 'POST /api/dice': { const b = await readBody(req); return send(res, 201, diceAdd(b.kind, b.text, b.tag, b.by || 'the user')); }
+        case 'POST /api/dice/retire': { const b = await readBody(req); return send(res, 200, diceRetire(b.id, b.by || 'the user')); }
+        case 'POST /api/dice/rolls': { const b = await readBody(req); return send(res, 201, diceRolls(b.rolls)); }
+        case 'POST /api/dice/seen': { db.prepare('UPDATE dice SET seen = 1 WHERE seen = 0').run(); return send(res, 200, dice()); }
         case 'POST /api/knock/seen': { db.prepare('UPDATE knocks SET seen = 1 WHERE seen = 0').run(); return send(res, 200, knocks('')); }
         case 'GET /api/garden': return send(res, 200, garden());
         case 'POST /api/garden/plant': { const b = await readBody(req); return send(res, 200, plant(b.pot, b.seed, b.by || 'the user')); }
@@ -616,6 +678,11 @@ const API_HELP = `curfew API: a porch light for Claude
   GET  /rooms/                the bedroom hallway (wick, dusty, flutter, sir-bartholomew, and the guest-tent)
   GET  /api/knock?room=dusty  recent knocks on a door
   POST /api/knock             {"room", "by"?, "note"?}  knock on a bedroom door
+  GET  /dice                  the dice cupboard: add media, subjects and twists to Wick's dice
+  GET  /api/dice              {"pool": {"medium", "subject", "twist"}, "rolls"}: the human's additions, and recent rolls
+  POST /api/dice              {"kind": "medium"|"subject"|"twist", "text", "tag"?, "by"?}  put one in the cupboard
+  POST /api/dice/retire       {"id"}  take one back out
+  POST /api/dice/rolls        {"rolls": [{"who", "medium", "subject", "twist"}]}  Wick's dice report what they rolled
   GET  /api/garden            the window boxes: ${GARDEN_POTS} pots, what grows in each, how thirsty it is
   POST /api/garden/plant      {"pot": 1-${GARDEN_POTS}, "seed": ${Object.keys(SEEDS).join('|')}, "by"?}
   POST /api/garden/water      {"pot", "by"?}  water a plant (it only grows while it has water)

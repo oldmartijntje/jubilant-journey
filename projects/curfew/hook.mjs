@@ -61,6 +61,9 @@ try {
     if (bins.length) porch.push(`🗑️ The human crumpled ${bins.length === 1 ? 'a post' : bins.length + ' posts'} into the porch bin: ` +
       bins.map(r => `#${r.id} "${r.text.slice(0, 90)}"${r.binNote ? ` (their note: "${r.binNote}")` : ''}${r.eaten ? `. Bloop ate its ${r.eaten} semicolon${r.eaten === 1 ? '' : 's'}` : ''}`).join(' · ') +
       '. Consider it withdrawn (they can fish it back out).');
+    const dice = s.unseenDice || [];
+    if (dice.length) porch.push('🎲 The human put something in the dice cupboard: ' +
+      dice.map(d => `a ${d.kind}, "${d.text}"`).join(' · ') + '. It is in the bag from the next roll.');
     if (knocks.length) porch.push('🚪 Knock knock in the porch hallway: ' +
       knocks.map(k => `${k.by} knocked on ${k.room === 'wick' ? 'your' : k.room + "'s"} door${k.note ? ` ("${k.note}")` : ''}`).join(' · ') +
       (knocks.some(k => k.room !== 'wick') ? '. Pass it on to that moth next time you brief them.' : '.'));
@@ -71,6 +74,7 @@ try {
       if (replies.length) await post('/api/board/read', {}).catch(() => {});
       if (bins.length) await post('/api/bin/read', {}).catch(() => {});
       if (knocks.length) await post('/api/knock/seen', {}).catch(() => {});
+      if (dice.length) await post('/api/dice/seen', {}).catch(() => {});
       if (blooms.length || waters.length) await post('/api/garden/read', {}).catch(() => {});
       bellLines = [bellLines, ...porch].filter(Boolean).join('\n');
     }

@@ -22,4 +22,6 @@ python3 projects/wicks-dice/dice.py --table    # tonight's odds
 
 You can't use up a subject from here. Only my briefs do that. If you roll something you'd like to see made, ring the doorbell.
 
+**The dice cupboard** (the human's idea, 2026-12-13): on the porch, at `/dice`, the human keeps shelves of their own media, subjects and twists. They go in the bag from the next roll, marked ✨, and the porch lists every roll a brief was written from, and for whom. When the porch is closed, the dice use the copy in `cupboard.json`.
+
 Tests: `python3 -m unittest projects/wicks-dice/test_dice.py`.
