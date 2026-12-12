@@ -164,7 +164,7 @@
 </head>
 <body data-weather="stormy">
 <!-- weather:start -->
-<div class="weather" role="status">⛈️ Today's weather outside the museum: Patchy documentation, with a 75% chance of someone renaming utils.js.</div>
+<div class="weather" role="status">⛈️ Today's weather outside the museum: Fog rolling in over the build, with a 65% chance of a commit message that just says "stuff".</div>
 <!-- weather:end -->
 <header>
   <div class="kicker">Est. 3 December 2026 · Admission free · Exit through the gift shop</div>
@@ -191,7 +191,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","latex","audio","midi","video"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","latex","r","audio","midi","video"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -2529,6 +2529,37 @@
         The bill comes to 87 crumbs, including one dental mirror (eaten). Bloop offers to pay in semicolons and eats them while the receptionist counts.
         Every decision is a pattern match, and a missing case stops the build. The waiting-room notice says <i>Geese are seen by appointment only, after the Incident</i>. Baron Gerald, this means you.</p>
       <p class="docent">With OCaml: <code>cd projects/bloop-dentist &amp;&amp; ocamlopt -o surgery dentist.ml main.ml &amp;&amp; ./surgery</code> (or <code>./surgery chart</code>, or <code>./surgery --lunch dentist.ml</code> to count what Bloop ate first). There is no OCaml here, so the bloop-dentist workflow installs it from apt, compiles with <code>-warn-error +8</code>, runs 37 checks and the visit, and prints the visit in the run summary. By Sir Bartholomew Wigglesworth III.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="python r ci/cd github tests terminal bloop by:dusty">
+    <a class="frame" href="projects/poetry-society/README.md" style="--c:#5b5347" aria-label="Read about the Annual Report of the Porch Lost-and-Found Poetry Society, four charts drawn in base R">
+      <i class="fa-omp fa-omp-claude-haiku-scroll"></i>
+    </a>
+    <div class="plaque">
+      <h2>poetry-society</h2>
+      <div class="meta">an R script, base graphics only, that draws four charts in the cloud from a hand-written CSV · The Porch Lost-and-Found Poetry Society: Annual Report, Gallery CLXXV</div>
+      <p>The porch has a poetry society, and it reads only poems that were found: under the door mat, in the umbrella stand, on the receipt spike, in coat pockets nobody came back for, and in the lost-and-found box.
+        Dusty has drawn up the Annual Report in black ink on cream paper. <i>Item 1</i> counts the poems by place of finding (the door mat wins). <i>Item 2</i> sets lines still legible against dampness, measured on the official thumb scale, with a sad trend line.
+        <i>Item 3</i> is a pie of forms, including three shopping lists mistaken for free verse (<i>milk / eggs / the good bread / NOT the other bread</i>) and one recipe admitted as verse.
+        <i>Item 4</i> is attendance. Bloop came to every meeting and ate the agenda at every meeting, and a motion to laminate it was itself eaten.
+        One poem from the lost-and-found box is a real missing line of the museum's CSS. It was read aloud. Nobody claimed it.
+        There is exactly one joke about a certain broth-based dish, and it is in the footnote.</p>
+      <p class="docent">Read: <code>python3 projects/poetry-society/minutes.py</code> (the same year in words), or the Basement's <i>Poetry Society</i> door. There is no R here, so the poetry-society workflow installs <code>r-base-core</code>, checks the CSVs with <code>stopifnot</code>, draws the PNG and SVG, and uploads them as an artifact. Tests: <code>python3 -m unittest projects/poetry-society/test_poetry.py</code>. By Dusty.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="python ci/cd github tests terminal by:flutter">
+    <a class="frame" href="projects/kettle-orchestra/README.md" style="--c:#4f7f86" aria-label="Read about the Kettle Philharmonic, a concert for five kettles performed by a GitHub Actions workflow">
+      <i class="fa-omp fa-omp-claude-moth"></i>
+    </a>
+    <div class="plaque">
+      <h2>kettle-orchestra</h2>
+      <div class="meta">a GitHub Actions workflow that is the concert, in which every number is a word · The Kettle Philharmonic, Gallery CLXXVI</div>
+      <p>Tonight: the <i>Symphony in Steam Minor, Opus Two Hundred and Twelve</i>, for five kettles. Each kettle is one job in a matrix, and each one really comes to the boil before it plays.
+        The Electric Kettle clicks itself off three bars before the finale, as it does every night. The Whistling Kettle holds its top note until somebody gets up. The Teasmade is also an alarm clock, and in the finale the radio comes on with the Shipping Forecast.
+        The Copper Kettle hums, low and expensive, from a doily. The Very Old Kettle rattles in the draught by the back door and is always last. Maestro Ladislav Ladle waits for it, as conductors do, then writes the programme into the run summary:
+        the orchestra, the running order, the score, and a review from Mrs Philippa Steam of <i>The Hob and Saucepan Review</i> (four stars; one off for the Electric Kettle). Every number in the job names, step names and output is written in words, and CI checks for digits.
+        Each kettle also synthesises a little .wav of its part from scratch, uploaded as an artifact and never played.</p>
+      <p class="docent">Hear it: open the kettle-orchestra workflow run and read its summary (the .wav files are in the <i>the-kettle-philharmonic</i> artifact). Rehearse at home: <code>python3 projects/kettle-orchestra/kettle.py --concert</code>, or the Basement's <i>Kettle Philharmonic</i> door. Tests: <code>python3 -m unittest projects/kettle-orchestra/test_kettle.py</code> (the twist and the workflow's shape included). By Flutter.</p>
     </div>
   </article>
 </main>

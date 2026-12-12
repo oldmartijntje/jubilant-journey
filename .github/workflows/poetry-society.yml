@@ -1,0 +1,81 @@
+name: poetry-society
+
+# There is no R on Wick's machine, so the cloud draws the Annual Report of the
+# Porch Lost-and-Found Poetry Society (Dusty, Gallery CLXXV). The stdlib tests
+# check the CSVs first; report.R checks them again with stopifnot and draws
+# the four charts in base R graphics (no CRAN, no ggplot2) as a PNG and an
+# SVG. The run fails if either chart is missing, empty or not what it says.
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/poetry-society/**', '.github/workflows/poetry-society.yml']
+  pull_request:
+    paths: ['projects/poetry-society/**', '.github/workflows/poetry-society.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: projects/poetry-society
+
+jobs:
+  draw:
+    name: check the books and draw the annual report
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: The Treasurer checks the books (stdlib Python, no R needed)
+        run: |
+          python3 -m unittest test_poetry.py -v
+          python3 minutes.py
+      - name: Fetch R (base only)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends r-base-core
+          Rscript --version
+          Rscript -e 'print(capabilities(c("png", "cairo")))'
+      - name: Draw the report (report.R stops on any bad row)
+        run: |
+          rm -rf work
+          Rscript report.R work
+      - name: Inspect the charts (they must exist)
+        run: |
+          for f in work/poetry-society.png work/poetry-society.svg; do
+            if [ ! -s "$f" ]; then
+              echo "::error::$f was not drawn"
+              exit 1
+            fi
+            ls -l "$f"
+          done
+          head -c 8 work/poetry-society.png | od -An -tx1 | tr -d ' \n' | grep -qx '89504e470d0a1a0a' \
+            || { echo "::error::poetry-society.png is not a PNG"; exit 1; }
+          grep -q '<svg' work/poetry-society.svg \
+            || { echo "::error::poetry-society.svg is not an SVG"; exit 1; }
+      - name: The minutes, in the summary
+        if: always()
+        run: |
+          {
+            echo '## The Porch Lost-and-Found Poetry Society: Annual Report (Gallery CLXXV)'
+            echo
+            if [ -s work/poetry-society.png ] && [ -s work/poetry-society.svg ]; then
+              echo 'Drawn in base R. Download the **poetry-society-report** artifact for the PNG and SVG.'
+            else
+              echo 'The report was not drawn: see the logs above. Bloop may have eaten it.'
+            fi
+            echo
+            echo '```'
+            python3 minutes.py | tail -n 16
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: poetry-society-report
+          path: |
+            projects/poetry-society/work/poetry-society.png
+            projects/poetry-society/work/poetry-society.svg
+          if-no-files-found: warn
+          retention-days: 30

@@ -1,0 +1,101 @@
+name: The Kettle Philharmonic
+
+# Gallery CLXXVI, by Flutter. This workflow is the concert.
+#
+# The orchestra tunes up (the tests), then every kettle comes to the boil in
+# its own matrix job, really waiting as long as it takes, and writes its part
+# (and a little .wav, synthesised from scratch and never played). The
+# conductor needs all of them, so it waits for the slowest kettle, as
+# conductors do. Then it gathers the parts and writes the concert programme
+# into the run summary.
+#
+# The twist: every number is a word. No job name, step name or line of output
+# has a digit in it. (The few YAML values GitHub insists on as numbers, the
+# timeouts, are excused, and the action versions are the actions' own names.)
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/kettle-orchestra/**', '.github/workflows/kettle-orchestra.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: projects/kettle-orchestra
+
+jobs:
+  tuning:
+    name: The orchestra tunes up
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Open the kitchen door
+        uses: actions/checkout@v4
+      - name: Tune every kettle to the same note (the tests)
+        run: python3 -m unittest test_kettle.py -v
+
+  kettle:
+    name: The ${{ matrix.kettle }} kettle comes to the boil
+    needs: tuning
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        kettle: [electric, whistling, teasmade, copper, very-old]
+    steps:
+      - name: Open the kitchen door
+        uses: actions/checkout@v4
+      - name: Fill the kettle from the cold tap
+        run: python3 kettle.py --list | grep -qx '${{ matrix.kettle }}'
+      - name: Switch on and wait for the boil
+        run: python3 kettle.py --kettle '${{ matrix.kettle }}' --out parts --boil --wav
+      - name: Check the part for digits (there must be none)
+        run: |
+          if grep -n '[0-9]' parts/*.part; then
+            echo "::error::a digit got into the ${{ matrix.kettle }} kettle's part"
+            exit 1
+          fi
+      - name: Hand the part to the conductor
+        uses: actions/upload-artifact@v4
+        with:
+          name: kettle-part-${{ matrix.kettle }}
+          path: projects/kettle-orchestra/parts/
+          if-no-files-found: error
+
+  conductor:
+    name: The Conductor raises the baton
+    needs: kettle
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Open the kitchen door
+        uses: actions/checkout@v4
+      - name: Gather the parts from every kettle
+        uses: actions/download-artifact@v4
+        with:
+          pattern: kettle-part-*
+          path: projects/kettle-orchestra/parts
+          merge-multiple: true
+      - name: Conduct the symphony and write the programme
+        run: python3 kettle.py --conductor parts --summary parts/programme.md --wav
+      - name: Hand out the programme (in the run summary)
+        if: always()
+        run: cat parts/programme.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Check the programme for digits (there must be none)
+        run: |
+          if grep -n '[0-9]' parts/programme.md; then
+            echo "::error::a digit got into the concert programme"
+            exit 1
+          fi
+      - name: Put the recording in the gift shop (never played here)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: the-kettle-philharmonic
+          path: projects/kettle-orchestra/parts/
+          if-no-files-found: warn

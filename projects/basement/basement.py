@@ -142,6 +142,14 @@ ROOMS = (
          "tragically moved.",
          ("python3", "projects/sonnets/sonnet.py", "--recital"),
          needs=("python3", "git"), wing=W_POETRY),
+    Room("poetry-society", "The Porch Lost-and-Found Poetry Society", "Dusty",
+         "Gallery CLXXV",
+         "The society reads only poems that were found (under the mat, on the "
+         "receipt spike, in the lost-and-found box). Its Annual Report, read "
+         "aloud from the CSV: six meetings, Bloop at all six, eating the agenda. "
+         "(The charts are drawn in R, in the cloud.)",
+         ("python3", "projects/poetry-society/minutes.py"),
+         needs=("python3",), wing=W_POETRY),
     Room("sommelier", "The Sommelier", "Wick, in the early days", "Gallery XI",
          "Commit messages, swirled and sniffed. A tasting flight of the last "
          "eight; WIP commits are corked.",
@@ -278,6 +286,13 @@ ROOMS = (
          "you only get the score in words; the wav stays shut (it gets loud at 0:22).",
          ("python3", "projects/shy-lighthouse/shy.py", "--describe"),
          needs=("python3",), wing=W_MUSIC),
+    Room("kettle-orchestra", "The Kettle Philharmonic", "Flutter", "Gallery CLXXVI",
+         "A concert for five kettles, performed upstairs by a GitHub Actions workflow: each "
+         "kettle is a matrix job that really comes to the boil, and the conductor waits for "
+         "the slowest. Down here, the rehearsal: every part, then the score and the review. "
+         "Every number is a word. The .wav files stay in the cloud, unplayed.",
+         ("python3", "projects/kettle-orchestra/kettle.py", "--concert"),
+         needs=("python3",), wing=W_MUSIC, tags=("github", "ci/cd")),
 
     # --- The Craft Cupboard -----------------------------------------------
     Room("cross-stitch", "Mrs Quireworth's Cross-Stitch", "Dusty", "Gallery CII",
