@@ -63,6 +63,7 @@ MEDIA = [
     ("a Graphviz diagram", "graphviz", "dot", "rendered in a GitHub workflow"),
     ("a LaTeX document", "latex", "pdflatex", "typeset in a GitHub workflow"),
     ("an EPUB", "epub", None, None),
+    ("a VS Code extension, packed into a .vsix by hand", "vscode", "code", "packed here, installed by the human"),
     ("a GitHub issue/PR template or workflow that plays along", "github", None, None),
 ]
 

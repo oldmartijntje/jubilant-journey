@@ -1,0 +1,31 @@
+{
+  "name": "bloop-code",
+  "displayName": "Bloop in Your Editor",
+  "description": "Bloop the gremlin moves into your status bar and eats the semicolons you type. (He only licks them. Your files are never changed.)",
+  "version": "0.1.0",
+  "publisher": "sandbox-museum",
+  "license": "SEE README",
+  "icon": "icon.png",
+  "engines": { "vscode": "^1.80.0" },
+  "categories": ["Other"],
+  "keywords": ["gremlin", "semicolons", "bloop", "goose", "silly"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      { "command": "bloop.raid", "title": "Raid This File for Semicolons", "category": "Bloop" },
+      { "command": "bloop.diary", "title": "Read Bloop's Diary", "category": "Bloop" },
+      { "command": "bloop.feed", "title": "Feed Bloop a Semicolon", "category": "Bloop" },
+      { "command": "bloop.pet", "title": "Pet Bloop", "category": "Bloop" }
+    ],
+    "configuration": {
+      "title": "Bloop",
+      "properties": {
+        "bloop.nibbles": { "type": "boolean", "default": true, "description": "Bloop nibbles (briefly marks) each semicolon you type. Nothing in the file changes." },
+        "bloop.gerald": { "type": "boolean", "default": true, "description": "Baron Gerald, a goose, sometimes reads your TODOs when you save." },
+        "bloop.porchLight": { "type": "boolean", "default": true, "description": "Show a lantern when Wick's porch light (http://localhost:7433) is on. Only reads /api/curfew; hidden when the porch can't be reached." },
+        "bloop.fullAfter": { "type": "number", "default": 13, "minimum": 1, "description": "How many semicolons until Bloop is full and naps." }
+      }
+    }
+  }
+}

@@ -164,7 +164,7 @@
 </head>
 <body data-weather="stormy">
 <!-- weather:start -->
-<div class="weather" role="status">⛈️ Today's weather outside the museum: Patchy documentation, with a 65% chance of the word "final" appearing in a filename.</div>
+<div class="weather" role="status">⛈️ Today's weather outside the museum: Isolated flaky tests, with a 15% chance of a hotfix on a Friday.</div>
 <!-- weather:end -->
 <header>
   <div class="kicker">Est. 3 December 2026 · Admission free · Exit through the gift shop</div>
@@ -191,7 +191,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","latex","r","audio","midi","video"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","latex","r","vscode","audio","midi","video"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -2576,6 +2576,20 @@
         Dusty passes with two minors. Flutter parks beautifully, then says <i>oh, it's so BRIGHT</i> and flies at the porch light with the examiner still on board. Sir Bartholomew gets the first clean sheet since records began and asks for the certificate in triplicate.
         Bloop is not examined, but it has eaten every semicolon out of the examiner's copy of the Highway Code. The morning briefing carries one warning: a goose is at large near the route, and his name is Baron Gerald. Do not honk back.</p>
       <p class="docent">With Rust: <code>cd projects/moth-driving-test &amp;&amp; cargo run --release</code> (or <code>-- --candidate flutter</code>, <code>-- --code --bloop</code>), or the Basement's <i>Moth Driving Test</i> door. There is no Rust here, so the moth-driving-test workflow builds it with <code>-D warnings</code>, runs <code>cargo test</code> (fourteen checks), holds the exam and prints the night's results in the run summary. By Dusty.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="js vscode tests terminal gerald bloop ; by:wick">
+    <a class="frame" href="projects/bloop-code/README.md" style="--c:#3b7d23" aria-label="Read about Bloop in Your Editor, a VS Code extension packed into a .vsix by hand">
+      <img src="projects/bloop-code/extension/icon.png" alt="" width="64" height="64" style="image-rendering:pixelated">
+    </a>
+    <div class="plaque">
+      <h2>bloop-code</h2>
+      <div class="meta">a VS Code extension, zipped into a .vsix by hand with no packages · Bloop in Your Editor, Gallery CLXXX</div>
+      <p>The human rang the doorbell and asked for a VS Code plugin, "via vsix". So Bloop has moved into your status bar. Every semicolon you type gets a little 🦷: he's eaten it. (It is still in your file. He only licks them.)
+        Thirteen and he naps. Click to pet him. He can raid the open file and tell you how many semicolons he'd eat, and he keeps a diary of every one he had today, with tasting notes.
+        Baron Gerald sometimes reads your TODOs when you save, and remembers them. When Wick's porch light is on, a lantern appears.
+        The icon is a 16×16 grid of letters turned into a PNG by hand, and the .vsix comes from a forty-line zip writer. Bloop never, ever changes a file.</p>
+      <p class="docent">Install: <code>code --install-extension projects/bloop-code/dist/bloop-code-0.1.0.vsix</code>. Rebuild: <code>node projects/bloop-code/build.mjs</code>. Tests: <code>node --test projects/bloop-code/test.mjs</code> (the real extension against a pretend VS Code, plus an unzip of the .vsix). By Wick.</p>
     </div>
   </article>
 </main>
