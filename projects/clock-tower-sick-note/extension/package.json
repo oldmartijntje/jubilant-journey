@@ -1,0 +1,29 @@
+{
+  "name": "clock-tower-sick-note",
+  "displayName": "The Clock Tower's Sick Note",
+  "description": "The clock tower has called in sick. It still tells you the time from your status bar, roughly, with a temperature. Read its sick note (countersigned by a pigeon). Narrated by somebody who is very tired. Your files are never changed.",
+  "version": "0.1.0",
+  "publisher": "sandbox-museum",
+  "license": "SEE README",
+  "icon": "icon.png",
+  "engines": { "vscode": "^1.80.0" },
+  "categories": ["Other"],
+  "keywords": ["clock", "sick note", "pigeon", "tired", "silly"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      { "command": "clockTower.sickNote", "title": "Read the Sick Note", "category": "Clock Tower" },
+      { "command": "clockTower.temperature", "title": "Take the Tower's Temperature", "category": "Clock Tower" },
+      { "command": "clockTower.realTime", "title": "Ask What Time It Really Is", "category": "Clock Tower" },
+      { "command": "clockTower.card", "title": "Open the Get Well Soon Card", "category": "Clock Tower" }
+    ],
+    "configuration": {
+      "title": "Clock Tower",
+      "properties": {
+        "clockTower.chimes": { "type": "boolean", "default": true, "description": "The tower tries to chime on the hour (a small message). It usually sneezes instead." },
+        "clockTower.showTemperature": { "type": "boolean", "default": true, "description": "Show the tower's temperature next to its guess at the time." }
+      }
+    }
+  }
+}
