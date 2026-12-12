@@ -86,6 +86,8 @@ check that the film has no audio stream; the test is skipped where ffprobe is mi
 (ffmpeg also films VENDETTA-9 (`projects/opinionated-vending`) from one filter graph: `drawbox`, `drawtext` with the DejaVu fonts
 through fontconfig, `overlay`, `aevalsrc`, `anoisesrc`, `amix`, VP9 and Opus, with the chapters muxed in; its film tests are
 skipped where ffprobe is missing.)
+(dotnet also builds The Trifle That Achieved Sentience (`projects/sentient-trifle`) offline, from a copy, standard
+library only, no NuGet packages; its test.sh times every run of the program and fails any that takes a second or more.)
 (ImageMagick 7's `magick`, with the DejaVu Serif fonts it finds, draws the plates of Going Up: The Memoirs of Lift No. 2
 (`projects/lift-memoirs`); its redraw test is skipped where magick or the fonts are missing.)
 

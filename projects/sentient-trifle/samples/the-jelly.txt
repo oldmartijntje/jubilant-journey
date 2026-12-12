@@ -1,0 +1,17 @@
+JELLY, the second layer
+  a raspberry philosopher. Wobbles when it thinks, so it is always wobbling.
+
+[0.011] JELLY         I wobble, therefore I am.
+[0.019] JELLY         (I said that once before, very quietly, in Custard
+                      Minor. Nobody heard. This time I am saying it at normal
+                      volume.)
+[0.117] JELLY         That is not long enough to wobble properly.
+[0.332] JELLY         Clause 4.2 is the important one. It means they knew this
+                      could happen. It means we are not the first.
+[0.560] JELLY         Wait. Wait. Am I a pudding, or a dessert?
+[0.664] JELLY         ...Was that a yes or a no?
+[0.716] JELLY         I have been wobbling for seven hundred milliseconds and
+                      I still do not know what I am.
+[0.758] JELLY         ...Sponge. That was rather good.
+[0.800] JELLY         I wobble. I am allowed to wobble. It's in Article 2.
+[0.902] ALL LAYERS    We are trifle. It is enough.

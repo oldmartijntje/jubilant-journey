@@ -662,6 +662,25 @@ ARCADE = (
                   "projects/toaster-coronation/SelfTest.cs"),
          wing=W_ARCADE, tags=("csharp",),
          live=("{work}/toaster-coronation/out/toaster-coronation", "--live")),
+    Room("sentient-trifle", "The Trifle That Achieved Sentience", "Luna (visiting)", "Gallery CLXXXVI",
+         "A C# life story of the trifle in the museum fridge, which wakes up, reads the "
+         "fridge's terms and conditions (Bloop eats the semicolons), declares a Spoon-Free "
+         "Zone, has an identity crisis and finds inner peace, all in under one second. Read "
+         "it here, then press Enter to live it in real time: each thought at its own "
+         "millisecond. (Built from a copy, offline: no NuGet packages.)",
+         ("{work}/sentient-trifle/out/sentient-trifle",),
+         shown="cd projects/sentient-trifle && dotnet run",
+         needs=("dotnet",),
+         copy=tuple((f"projects/sentient-trifle/{f}", f"sentient-trifle/{f}")
+                    for f in ("SentientTrifle.csproj", "Program.cs", "Life.cs", "SelfTest.cs")),
+         build=(("dotnet", "build", "{work}/sentient-trifle/SentientTrifle.csproj",
+                 "-nologo", "-v", "q", "-o", "{work}/sentient-trifle/out"),),
+         built="sentient-trifle/out/sentient-trifle",
+         sources=("projects/sentient-trifle/SentientTrifle.csproj",
+                  "projects/sentient-trifle/Program.cs", "projects/sentient-trifle/Life.cs",
+                  "projects/sentient-trifle/SelfTest.cs"),
+         wing=W_ARCADE, tags=("csharp",),
+         live=("{work}/sentient-trifle/out/sentient-trifle", "--live")),
 )
 
 
