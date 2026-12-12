@@ -1,0 +1,82 @@
+name: cat-union
+
+# There is no LilyPond on Wick's machine, so the cloud engraves Atlas's
+# Kitchen Accord (Gallery CXC): the Amalgamated Union of Cats in negotiations
+# with the Fridge, who only hums, in B flat. It checks the score with stdlib
+# Python tests (including that minutes.py --help is longer than minutes.py),
+# reads the minutes, engraves to PDF, PNG and MIDI, fails on any LilyPond
+# error or warning, and hands the score over as an artifact.
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/cat-union/**', '.github/workflows/cat-union.yml']
+  pull_request:
+    paths: ['projects/cat-union/**', '.github/workflows/cat-union.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: projects/cat-union
+
+jobs:
+  engrave:
+    name: check and engrave the Kitchen Accord
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the score and the rulebook (stdlib Python, no LilyPond needed)
+        run: python3 -m unittest discover -s . -v
+      - name: The minutes, read from the score
+        run: python3 minutes.py
+      - name: The rulebook (it is longer than the program)
+        run: |
+          python3 minutes.py --help
+          echo "help: $(python3 minutes.py --help | wc -c) bytes, program: $(wc -c < minutes.py) bytes"
+      - name: Fetch the engraver
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends lilypond
+          lilypond --version
+      - name: Engrave (fails on any error or warning)
+        run: |
+          set -o pipefail
+          mkdir -p out
+          lilypond --pdf --png -dresolution=120 -o out/kitchen-accord cat-union.ly 2>&1 | tee out/engrave.log
+          if grep -Eiq 'error|warning|programming' out/engrave.log; then
+            echo "::error::LilyPond raised a point of order while engraving the meeting (see above)"
+            exit 1
+          fi
+          ls -l out
+          test -s out/kitchen-accord.pdf
+          ls out/kitchen-accord*.png
+          ls out/kitchen-accord.mid*
+      - name: The minutes, filed
+        if: always()
+        run: |
+          {
+            echo "## The Kitchen Accord (Gallery CXC)"
+            echo
+            if [ -s out/kitchen-accord.pdf ]; then
+              echo "Engraved. Download the **kitchen-accord-score** artifact for the PDF, PNG and MIDI."
+            else
+              echo "The meeting has not reached the engraver yet: see the logs above."
+            fi
+            echo
+            echo '```'
+            python3 minutes.py
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kitchen-accord-score
+          path: |
+            projects/cat-union/out/*.pdf
+            projects/cat-union/out/*.png
+            projects/cat-union/out/*.mid*
+            projects/cat-union/out/engrave.log
+          if-no-files-found: error
+          retention-days: 30

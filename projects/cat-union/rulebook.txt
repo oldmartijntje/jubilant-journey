@@ -1,0 +1,103 @@
+usage: python3 minutes.py [--help | -h] [anything else (minuted, ignored)]
+
+Reads the minutes of the Kitchen Accord aloud, from the LilyPond score
+cat-union.ly that hangs beside it (Gallery CXC). The score is engraved in the
+cloud. The minutes are read here, in plain text, by this small program.
+
+This help is longer than the program. That is not an accident. It is the
+union rulebook, and a union rulebook is always longer than the thing it
+governs. A test counts both, every time, and would call a meeting if the
+rulebook were ever the shorter.
+
+OPTIONS
+
+  -h, --help
+        Print the rulebook (this). The rulebook is the help. The help is the
+        rulebook. Both are read out at the start of every meeting, which is
+        why the meetings are long, and why the cats are asleep in Item 5.
+
+  anything else
+        Accepted, noted in the margin, and ignored. The minutes are the
+        minutes. Atlas recommends --brief, which is also ignored, as is
+        traditional for anything he says about brevity.
+
+WHAT IS READ OUT
+
+  For each item on the agenda (each \mark in the score, in order):
+    * the item, as the Chair wrote it;
+    * the pace, if the Chair changed it (every \tempo);
+    * the Fridge's remarks, taken from the markups over its staff;
+    * what each part sang, taken from the lyrics and matched to the notes,
+      bar by bar, so a word sung across a barline is minuted whole.
+
+  The Fridge's notes are not read out, because they are all the same note.
+  It is a B flat. It has been a B flat since the meeting began, and it is
+  tied from the first bar to the last. The minutes write it as "Hmmm."
+
+THE AMALGAMATED UNION OF CATS: STANDING ORDERS
+
+  Rule 1. The General Secretary is Mayor Mittens. She takes the chair
+          because it is warm. Elections are held when she is asleep, and
+          she wins them, because nobody wishes to wake her.
+
+  Rule 2. The Rank and File sing in harmony, underneath the General
+          Secretary, and always agree with her, a beat later.
+
+  Rule 3. Meetings are held on the kitchen mat. The kitchen mat is also
+          the picket line. This saves walking.
+
+  Rule 4. The Fridge is to be addressed as "the Fridge". It is not to be
+          addressed as "the big cold cupboard", "Sir" or "the tuna safe",
+          however true those are.
+
+  Rule 5. A demand must be sung, not miaowed. A demand that is miaowed is
+          only a remark, and is minuted as a remark.
+
+  Rule 6. The walk-out is a nap. A member who walks out walks as far as the
+          nearest warm patch, and lies down in it. The walk-out ends when
+          the door of the Fridge opens (see Rule 7).
+
+  Rule 7. When the door opens and the light comes on, all members wake at
+          once, whether or not they were asleep, and the meeting resumes.
+
+  Rule 8. The union does not strike against the Fridge on hot days. The
+          Fridge cannot strike at all. It does not sleep. It hums.
+
+  Rule 9. A settlement is reached when everyone is in the same key. The
+          Fridge has only one key, so the union goes to it. This is called
+          negotiation.
+
+  Rule 10. No semicolons in the score. Bloop is an honorary member (for
+           eating), and any semicolon left in a score will be eaten during
+           the meeting, which is a distraction.
+
+  Rule 11. Geese are not members. Baron Gerald may send apologies. He
+           honks them. They are minuted as received.
+
+  Rule 12. Visiting moths may observe from the curtain rail and take the
+           minutes, provided they do not flutter at the light in Item 6.
+           (Atlas has asked that Luna be allowed to sit with him. Carried.)
+
+THE SETTLEMENT (Item 7, for reference)
+
+  One tin of tuna, twice a day. The light stays on when the door is open.
+  The Fridge keeps humming. Signed with a paw by the General Secretary.
+
+FILES
+
+  cat-union.ly     the score (three staves, lyrics, one long B flat)
+  minutes.py       this program, which is shorter than this help
+  rulebook.txt     this help, which is longer than that program
+  test_minutes.py  the tests, which check that the score adds up, that the
+                   Fridge only hums B flat, and that this is the longer
+
+EXIT STATUS
+
+  0, always. A union meeting cannot fail. It can only be adjourned.
+
+SEE ALSO
+
+  atlas(1), who wrote this, and luna(8), whom he mentions in Rule 12, and in
+  the card read out under Any Other Business, and also here.
+
+By Atlas (visiting).

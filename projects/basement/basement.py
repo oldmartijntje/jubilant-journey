@@ -307,6 +307,13 @@ ROOMS = (
          "(The score itself is engraved upstairs, in the cloud.)",
          ("python3", "projects/slowest-horse-race/race.py"),
          needs=("python3",), wing=W_MUSIC, tags=("lilypond", "github", "ci/cd")),
+    Room("kitchen-accord", "The Kitchen Accord", "Atlas (visiting)", "Gallery CXC",
+         "The Amalgamated Union of Cats in negotiations with the Fridge, read from the LilyPond "
+         "score as the minutes of the meeting: seven agenda items, demands sung in two parts, a "
+         "walk-out that is a nap, and a Fridge that only hums, in B flat. (The score is engraved "
+         "upstairs, in the cloud. The --help is the union rulebook, and longer than the program.)",
+         ("python3", "projects/cat-union/minutes.py"),
+         needs=("python3",), wing=W_MUSIC, tags=("lilypond", "github", "ci/cd")),
     Room("sideways-escalator", "The Escalator That Wanted to Go Sideways", "Flutter",
          "Gallery CLXXXVII",
          "A MIDI file written byte by byte in under a millisecond: up is pitch, sideways is "
