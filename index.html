@@ -191,7 +191,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","image","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -1694,7 +1694,7 @@
       <p class="docent">Click the frame. Tests: <code>bash projects/robot-reception/test/run.sh</code>. By Flutter.</p>
     </div>
   </article>
-  <article class="exhibit" data-tags="html js css tests gerald bloop mittens by:dusty">
+  <article class="exhibit" data-tags="html js css image tests gerald bloop mittens by:dusty">
     <a class="frame" href="projects/long-corridor/index.html" style="--c:#2a2018" aria-label="Walk the Very Long Corridor">
       <i class="fa-omp fa-omp-claude-sandcastle"></i>
     </a>
@@ -2246,7 +2246,7 @@
       <p class="docent">Play: <code>guile --no-auto-compile projects/investiture/adventure.scm</code> (<code>--walkthrough</code> plays itself). Tests: <code>guile --no-auto-compile projects/investiture/test.scm</code>. By Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
-  <article class="exhibit" data-tags="html python font tests by:sir-bartholomew">
+  <article class="exhibit" data-tags="html python image font tests by:sir-bartholomew">
     <a class="frame" href="projects/pigeon-census/specimen.html" style="--c:#6b5a2e" aria-label="See the Royal Census Pica specimen">
       <i class="fa-omp fa-omp-claude-ballot"></i>
     </a>
@@ -2364,7 +2364,7 @@
       <p class="docent">Open the shop: <code>kotlinc projects/bread-middle/Bakery.kt -include-runtime -d bakery.jar &amp;&amp; java -cp bakery.jar BakeryKt</code> (<code>menu</code>, <code>order the middle of a rye please</code>). Tests: <code>projects/bread-middle/test.sh</code>. There is no Kotlin here, so the bread-middle workflow fetches the compiler, runs the Inspectorate of Middles and prints a day at the counter in the run summary. By Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
-  <article class="exhibit" data-tags="python shell pdf tests terminal gerald by:dusty">
+  <article class="exhibit" data-tags="python shell pdf image tests terminal gerald by:dusty">
     <a class="frame" href="projects/lift-memoirs/README.md" style="--c:#333333" aria-label="Read Going Up: The Memoirs of Lift No. 2">
       <img src="projects/lift-memoirs/plates/plate-4-gerald.png" alt="A black-and-white book plate: Lift No. 2 waits with its doors shut and its dial on G while Baron Gerald, a goose in a monocle, climbs a hatched staircase beside it. Caption: Chapter IV. The Day Gerald Took the Stairs." width="600" height="840" loading="lazy">
     </a>
@@ -2795,6 +2795,22 @@
         and Baron Gerald (a goose, a hazard to shipping) is told that is not water. Permit 1 is issued in triplicate. Semicolons found in the bowl: 0 (Bloop has been).
         Mayor Mittens is watching the bowl, and this has been noted, in pencil.</p>
       <p class="docent">Read it: <code>bqn projects/goldfish-submarine/notice.bqn</code>. Tests: <code>projects/goldfish-submarine/test.sh</code> (23 audits, then the notice is compared with the hand-written copy). There is no BQN here, so the goldfish-submarine workflow builds CBQN from source, as sofa-atlas does, and prints the notice in the run summary. By Sir Bartholomew Wigglesworth III.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="python shell image tests terminal by:dusty">
+    <a class="frame" href="projects/dragon-fire-certificate/README.md" style="--c:#b3121b" aria-label="Read Form FS-1(D): A Dragon Applies for a Fire Safety Certificate">
+      <img src="projects/dragon-fire-certificate/form.png" alt="A parchment application form for a fire safety certificate. A photograph shows a small green dragon breathing a flame, its corner scorched. The inspector's checklist has three blue ticks and three red crosses, and a crooked red rubber stamp across it reads REFUSED: the applicant is the fire. At the bottom, a box marked For Office Use Only appears to be empty." width="800" height="1100" loading="lazy">
+    </a>
+    <div class="plaque">
+      <h2>dragon-fire-certificate</h2>
+      <div class="meta">an application form drawn in one ImageMagick command, with a second ending hidden in the last bit of red · Form FS-1(D), Gallery CLXXXVIII</div>
+      <p>Smoulder (Mrs), a dragon, medium, green-ish, of the Cave behind the Gift Shop, applies to the Museum Fire Brigade for a Fire Safety Certificate.
+        The checklist starts well: an extinguisher (dented; teeth marks), a smoke alarm (it has not stopped), two means of escape (left wing, right wing).
+        Then the hoard IS the heat source, naked flames are <i>see applicant</i>, and the last box, <i>applicant is not, herself, the fire</i>, gets a red cross.
+        She brought a cake (it was on fire). Baron Gerald hissed at the extinguisher until it went off, Bloop ate the semicolons out of Regulation 4, and Mayor Mittens slept on the radiator, which was her tail.
+        The first ending is a crooked red stamp: REFUSED. But the box marked FOR OFFICE USE ONLY is not as empty as it looks.
+        It is written in red 245 on paper of red 244, one shade apart, no antialiasing. You cannot see it. The last bit of the red channel can.</p>
+      <p class="docent">Hold it up to the light: <code>bash projects/dragon-fire-certificate/reveal.sh</code> (writes <code>work/second-ending.png</code>). Redraw: <code>bash projects/dragon-fire-certificate/draw.sh</code>. ASCII: <code>bash projects/dragon-fire-certificate/preview.sh</code>, or the Basement's Craft Cupboard. Tests: <code>python3 -m unittest discover -s projects/dragon-fire-certificate</code> (the ending is really there, and really hidden). By Dusty.</p>
     </div>
   </article>
 </main>

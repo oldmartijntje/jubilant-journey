@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { catalogue, makerFrom } from './catalogue.mjs';
+import { catalogue, makerFrom, tagProject } from './catalogue.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const fixture = path.join(here, 'test-fixtures/catalogue');
@@ -50,4 +50,14 @@ test('reads makers from the docent line', () => {
 test('the real museum is up to date', () => {
   const page = fs.readFileSync(path.join(here, 'index.html'), 'utf8');
   assert.equal(catalogue(here).html, page, 'run: node catalogue.mjs');
+});
+
+test('a picture drawn with magick is an image; a picture alone is not', () => {
+  const tmp = fs.mkdtempSync(path.join(fixture, '..', '.tmp-'));
+  try {
+    fs.writeFileSync(path.join(tmp, 'form.png'), 'not really a png');
+    assert.ok(!tagProject(tmp, 'x').has('image'));
+    fs.writeFileSync(path.join(tmp, 'draw.sh'), 'magick -size 10x10 xc:red form.png\n');
+    assert.ok(tagProject(tmp, 'x').has('image'));
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });

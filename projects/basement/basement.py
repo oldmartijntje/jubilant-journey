@@ -398,6 +398,13 @@ ROOMS = (
          "contents. The real plates and the PDF are upstairs.",
          ("bash", "projects/lift-memoirs/preview.sh"),
          needs=("bash", "magick", "awk"), wing=W_CRAFT),
+    Room("dragon-fire-certificate", "Form FS-1(D): A Dragon Applies for a Fire Safety Certificate",
+         "Dusty", "Gallery CLXXXVIII",
+         "A dragon's application form, drawn in ImageMagick commands, in ASCII: the checklist, "
+         "the scorched photograph, and the red stamp (REFUSED: the applicant IS the fire). The "
+         "box marked FOR OFFICE USE ONLY looks empty. Upstairs, reveal.sh says otherwise.",
+         ("bash", "projects/dragon-fire-certificate/preview.sh"),
+         needs=("bash", "magick", "awk"), wing=W_CRAFT),
     Room("moon-letter", "The Moon's Letter of Complaint", "Dusty", "Gallery CLXVII",
          "A letter about the porch light, one sentence per commit, built fresh in a throwaway "
          "git repository (never this one) and drawn by git log --graph as a crescent moon. "
