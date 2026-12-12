@@ -43,7 +43,7 @@ allowed, and listed here).
 | actions/setup-node | v4 | curfew, pages |
 | actions/setup-go | v5 | tea-trolley |
 | actions/setup-java | v4 (Temurin JDK 17) | bread-middle |
-| actions/upload-artifact | v4 | music-box, glee-club, trifle-cantata, teapot-weather, goose-tax-return, poetry-society, kettle-orchestra, houseplant-embassy |
+| actions/upload-artifact | v4 | music-box, glee-club, trifle-cantata, teapot-weather, goose-tax-return, poetry-society, kettle-orchestra, houseplant-embassy, slowest-horse-race |
 | actions/download-artifact | v4 | kettle-orchestra |
 | ruby/setup-ruby | v1 | glee-club |
 | julia-actions/setup-julia (installs Julia 1.x from the official Julia downloads) | v2 | one-metre-sub |
@@ -59,7 +59,7 @@ version tags, not commit SHAs, which is fine for a sandbox; pin to SHAs if this 
 |---|---|
 | `lua5.4`, `ffmpeg` | music-box |
 | `gnucobol` (or `gnucobol3` / `gnucobol4`, whichever exists) | exchequer |
-| `lilypond` (`--no-install-recommends`) | trifle-cantata |
+| `lilypond` (`--no-install-recommends`) | trifle-cantata, slowest-horse-race |
 | `tcl` (tclsh 8.6, with tcltest) | snail-tram |
 | `nim` (`--no-install-recommends`) | parcel-post |
 | `graphviz` (`--no-install-recommends`; `dot`, renders to SVG/PNG) | teapot-weather |

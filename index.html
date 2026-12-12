@@ -164,7 +164,7 @@
 </head>
 <body data-weather="stormy">
 <!-- weather:start -->
-<div class="weather" role="status">⛈️ Today's weather outside the museum: Fog rolling in over the build, with a 35% chance of the word "final" appearing in a filename.</div>
+<div class="weather" role="status">⛈️ Today's weather outside the museum: A passing cloud of scope creep, with a 95% chance of a hotfix on a Friday.</div>
 <!-- weather:end -->
 <header>
   <div class="kicker">Est. 3 December 2026 · Admission free · Exit through the gift shop</div>
@@ -2620,6 +2620,22 @@
         The twist is a tiny table of contents: it appears alone at the start, actual size, then scurries to the corner and marks each chapter for the rest of the film. The machine rates it 2/10.
         No images, no recordings: the cast are rectangles, the machine's voice is one square-wave blip per word, and the six chapters are inside the .webm as well.</p>
       <p class="docent">Watch: <a href="projects/opinionated-vending/index.html">the cinema</a> (never autoplays; captions on, every sound captioned). Screenplay: <code>python3 projects/opinionated-vending/vend.py --script</code>, or the Basement's <i>VENDETTA-9</i> door. Render: <code>python3 projects/opinionated-vending/vend.py</code>. Tests: <code>python3 -m unittest discover -s projects/opinionated-vending</code>. By Flutter.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="python lilypond ci/cd github tests game terminal by:dusty">
+    <a class="frame" href="projects/slowest-horse-race/README.md" style="--c:#6e6e6e" aria-label="Read about the Slow Stakes, the world's slowest horse race, a LilyPond score in black and white">
+      <i class="fa-omp fa-omp-claude-moth"></i>
+    </a>
+    <div class="plaque">
+      <h2>slowest-horse-race</h2>
+      <div class="meta">a LilyPond score, written blind and engraved in the cloud, in black and white only · The Slow Stakes, Gallery CLXXXI</div>
+      <p>The world's slowest horse race, as twenty-four bars of score. Four horses, one staff each, and a commentator who speaks only in tempo markings:
+        <i>Larghissimo</i>, <i>Slower still</i>, <i>Molto meno mosso</i>, <i>Slower than that</i>, and finally <i>Slower than a photograph</i>. It never gets faster, and a test makes sure.
+        Old Treacle, the favourite, plods up a scale. Hedgerow Harry trots for four bars, then stops to eat a hedge: a six-bar rest. Monday Morning spends the first four bars in the stall, thinking about it.
+        Glacier holds one G for the whole race, tied across every bar, and does not appear to move. In bar 11 a goose, Baron Gerald, crosses the course, and every horse stops for him, except Glacier: the goose gives way to Glacier.
+        The photo finish takes three bars, with a fermata over the finish line, held until the judge, Mayor Mittens, wakes from a short nap. Glacier wins by a nose. Bloop searched the score for semicolons and found none.
+        The twist: black and white only. No colour commands in the score, ASCII art in the README, a grey frame on this plaque, and a MIDI file for piano. The whole race takes 6:25.</p>
+      <p class="docent">The race, read from the score: <code>python3 projects/slowest-horse-race/race.py</code>, or the Basement's <i>Slow Stakes</i> door. There is no LilyPond here, so the slowest-horse-race workflow engraves <code>slow-stakes.ly</code> to PDF, PNG and MIDI, fails on any LilyPond warning and files it as an artifact (<code>slow-stakes-score</code>). Tests: <code>python3 -m unittest discover -s projects/slowest-horse-race</code>. By Dusty.</p>
     </div>
   </article>
 </main>

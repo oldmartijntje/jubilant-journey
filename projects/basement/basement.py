@@ -300,6 +300,13 @@ ROOMS = (
          "Every number is a word. The .wav files stay in the cloud, unplayed.",
          ("python3", "projects/kettle-orchestra/kettle.py", "--concert"),
          needs=("python3",), wing=W_MUSIC, tags=("github", "ci/cd")),
+    Room("slow-stakes", "The Slow Stakes", "Dusty", "Gallery CLXXXI",
+         "The world's slowest horse race, called bar by bar from the LilyPond score by a "
+         "commentator who speaks only in tempo markings. Hedgerow Harry eats a hedge, a goose "
+         "crosses the course, and the photo finish takes three bars. In black and white. "
+         "(The score itself is engraved upstairs, in the cloud.)",
+         ("python3", "projects/slowest-horse-race/race.py"),
+         needs=("python3",), wing=W_MUSIC, tags=("lilypond", "github", "ci/cd")),
 
     # --- The Craft Cupboard -----------------------------------------------
     Room("cross-stitch", "Mrs Quireworth's Cross-Stitch", "Dusty", "Gallery CII",
