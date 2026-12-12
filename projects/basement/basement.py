@@ -502,6 +502,20 @@ ROOMS = (
          built="parcel-post/parcel",
          sources=("projects/parcel-post/parcel.nim", "projects/parcel-post/parcel_lib.nim"),
          wing=W_WORKSHOP, tags=("nim",)),
+    Room("mime-fire-drill", "The Mime Fire Drill", "Atlas (visiting)", "Gallery CLXXXV",
+         "The museum's Fire Marshal is a mime. He pulls an invisible alarm, walks into an "
+         "invisible wall, and mimes six instructions. Here is his own rehearsal. You can "
+         "lose, but only politely, with a small bow. (No Nim on this machine? The lights "
+         "stay off; it is compiled in CI.)",
+         ("{work}/mime-fire-drill/mime", "--rehearsal"),
+         shown="nim r projects/mime-fire-drill/mime.nim --rehearsal",
+         needs=("nim",), probe=("nim", "--version"),
+         build=(("nim", "c", "-d:release", "--hints:off",
+                 "--nimcache:{work}/mime-fire-drill/nimcache",
+                 "-o:{work}/mime-fire-drill/mime", "projects/mime-fire-drill/mime.nim"),),
+         built="mime-fire-drill/mime",
+         sources=("projects/mime-fire-drill/mime.nim", "projects/mime-fire-drill/drill_lib.nim"),
+         wing=W_WORKSHOP, tags=("nim",)),
     Room("bread-middle", "Wigglesworth & Sons, Purveyors of the Middle",
          "Sir Bartholomew Wigglesworth III", "Gallery CLXIII",
          "A Kotlin bakery that sells only the middle of bread, by Royal Warrant. The "

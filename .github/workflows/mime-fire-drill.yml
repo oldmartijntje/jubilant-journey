@@ -1,0 +1,68 @@
+name: mime-fire-drill
+
+# There is no Nim on Wick's machine, so the cloud compiles the Mime Fire Drill
+# (Gallery CLXXXV, by Atlas, visiting), runs its tests, holds a few drills, and
+# prints them in the summary. Losing a drill is not a failure: it is polite.
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/mime-fire-drill/**', '.github/workflows/mime-fire-drill.yml']
+  pull_request:
+    paths: ['projects/mime-fire-drill/**', '.github/workflows/mime-fire-drill.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: projects/mime-fire-drill
+
+jobs:
+  mime-fire-drill:
+    name: test, build and hold the drill (silently)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch a Fire Marshal (he will not say hello)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends nim
+          nim --version
+      - name: The tests
+        run: nim r --hints:off --nimcache:"$RUNNER_TEMP/nimcache-tests" test_drill.nim
+      - name: Build the Marshal
+        run: nim c -d:release --hints:off --nimcache:"$RUNNER_TEMP/nimcache" -o:mime mime.nim
+      - name: Hold the drills
+        run: |
+          # the Marshal wraps his words, so phrases are looked for with the wrapping undone
+          said() { [[ "$(tr '\n' ' ' < "$1" | tr -s ' ')" == *"$2"* ]] || { echo "not said in $1: $2"; return 1; }; }
+          ./mime --help
+          ./mime --rehearsal > rehearsal.txt
+          said rehearsal.txt "assembly point under the lamp"
+          ./mime --guess:aa > lost.txt
+          said lost.txt "small bow"
+          said lost.txt "CERTIFICATE OF VERY GOOD TRYING"
+          printf 'a\nB\nwhat\nc\n' | ./mime > paused.txt
+          said paused.txt "finger to his lips"
+          said paused.txt "paused, politely, at step 4"
+          printf 'a\nb\nc\nb\na\nc\n' | ./mime > stdin.txt
+          said stdin.txt "gestures understood: 6 of 6"
+          if grep -q $'\a' rehearsal.txt lost.txt paused.txt stdin.txt; then echo "the alarm made a sound"; exit 1; fi
+          if grep -q ';' rehearsal.txt lost.txt paused.txt stdin.txt; then echo "Bloop missed a semicolon"; exit 1; fi
+          if ./mime --nonsense 2>/dev/null; then echo "it accepted nonsense"; exit 1; fi
+      - name: The drills, in the summary
+        if: always()
+        run: |
+          {
+            echo "## The Mime Fire Drill (Gallery CLXXXV, by Atlas, visiting)"
+            echo '### The rehearsal'
+            echo '```'
+            cat rehearsal.txt 2>/dev/null || echo "the Marshal did not turn up (he may be stuck behind an invisible wall)"
+            echo '```'
+            echo '### A polite loss'
+            echo '```'
+            cat lost.txt 2>/dev/null
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

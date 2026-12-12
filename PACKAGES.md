@@ -62,7 +62,7 @@ version tags, not commit SHAs, which is fine for a sandbox; pin to SHAs if this 
 | `gnucobol` (or `gnucobol3` / `gnucobol4`, whichever exists) | exchequer |
 | `lilypond` (`--no-install-recommends`) | trifle-cantata, slowest-horse-race |
 | `tcl` (tclsh 8.6, with tcltest) | snail-tram |
-| `nim` (`--no-install-recommends`) | parcel-post |
+| `nim` (`--no-install-recommends`) | parcel-post, mime-fire-drill |
 | `graphviz` (`--no-install-recommends`; `dot`, renders to SVG/PNG) | teapot-weather |
 | `ghc` (`--no-install-recommends`; the Glasgow Haskell Compiler, base library only, nothing from Hackage) | soup-appeal |
 | `sbcl` (`--no-install-recommends`; Steel Bank Common Lisp, standard CL only, no Quicklisp) | sock-library |
