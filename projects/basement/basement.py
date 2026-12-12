@@ -465,6 +465,22 @@ ROOMS = (
          built="moth-driving-test/target/release/moth-driving-test",
          sources=("projects/moth-driving-test/Cargo.toml", "projects/moth-driving-test/src"),
          wing=W_WORKSHOP),
+    Room("night-porter-ledger", "The Night Porter's Lost-Key Ledger",
+         "Sir Bartholomew Wigglesworth III", "Gallery CLXXXII",
+         "Ten lost keys, entered in Zig by the Deputy Assistant Under-Keeper of Keys (Third "
+         "Class): a ring held by a goose, a key to nothing, a key swallowed by Bloop, and the "
+         "key to the city, under the Mayor. Every form in triplicate, every number in words. "
+         "(No Zig on this machine? The lights stay off; it is compiled in CI.)",
+         ("{work}/night-porter-ledger/ledger",),
+         shown="cd projects/night-porter-ledger && zig run main.zig",
+         needs=("zig",), probe=("zig", "version"),
+         copy=(("projects/night-porter-ledger/main.zig", "night-porter-ledger/main.zig"),),
+         build=(("zig", "build-exe", "{work}/night-porter-ledger/main.zig", "-O", "ReleaseSafe",
+                 "--cache-dir", "{work}/night-porter-ledger/zig-cache",
+                 "-femit-bin={work}/night-porter-ledger/ledger"),),
+         built="night-porter-ledger/ledger",
+         sources=("projects/night-porter-ledger/main.zig",),
+         wing=W_WORKSHOP, tags=("zig",)),
     Room("parcel-post", "The Well-Travelled Parcel", "Wick", "Gallery CLX",
          "A Nim parcel addressed to Wick, c/o The Porch, which has been to more countries "
          "than anyone and is never delivered. Its passport, nine stamps long. "

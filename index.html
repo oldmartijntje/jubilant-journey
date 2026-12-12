@@ -191,7 +191,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","latex","r","vscode","audio","midi","video"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","zig","latex","r","vscode","audio","midi","video"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -2653,6 +2653,21 @@
         The twist: quiet. Flutter loves sound, so this one has none. The ghost's <code>whisper</code> turns capitals small, lays every <code>!</code> down into a <code>.</code>, and turns the terminal bell into a space.
         The reports drift gently across the page, never more than one column at a time, and <code>--slowly</code> lets them float in one by one. Nobody was startled.</p>
       <p class="docent">With OCaml: <code>cd projects/ghost-bug-reports &amp;&amp; ocamlopt -o ghost ghost.ml main.ml &amp;&amp; ./ghost</code> (or <code>./ghost list</code>, <code>./ghost 3</code>, <code>./ghost --slowly</code>, <code>./ghost --whisper 'TEXT'</code>). There is no OCaml here, so the ghost-bug-reports workflow installs it from apt, compiles with <code>-warn-error +8</code>, runs the tests, fails if the tracker has a capital letter, a <code>!</code> or a bell in it, and prints the reports in the run summary. By Flutter.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="zig ci/cd github tests terminal bloop by:sir-bartholomew">
+    <a class="frame" href="projects/night-porter-ledger/README.md" style="--c:#7a5c2e" aria-label="Read about the Night Porter's Lost-Key Ledger, kept in Zig by a minor bureaucrat">
+      <i class="fa-omp fa-omp-claude-moth"></i>
+    </a>
+    <div class="plaque">
+      <h2>night-porter-ledger</h2>
+      <div class="meta">a Zig program, written blind and compiled in the cloud, kept by a minor bureaucrat · The Night Porter's Lost-Key Ledger, Gallery CLXXXII</div>
+      <p>The Night Porter finds the keys. Mr Horace Quillfeather, Deputy Assistant Under-Keeper of Keys (Third Class), writes them down, which he considers the more important job, and also the one with the chair.
+        Tonight: a brass key in the lift, between the second floor and the second floor; a ring of eleven keys at the deep end of the goose pond, held by Baron Gerald, who honked at the form and sat on the pink copy;
+        a key to nothing, behind the lobby fern (every lock was very polite about it; it is filed under N, next to the file for Nobody); a tiny silver key swallowed by Bloop, who has been issued Form LK-9 (Digestion);
+        and the key to the city, found under Mayor Mittens, who says it is hers. The city says it never had a key.
+        Every form comes in triplicate (white for the File, pink for the Other File, canary for his own drawer), every number is written in words so nobody can add a nought, and the fees come to Thirty-Four buttons. Fees collected: Nought.</p>
+      <p class="docent">With Zig 0.14: <code>cd projects/night-porter-ledger &amp;&amp; zig run main.zig</code> (or <code>-- --form 3</code> for a form in triplicate, <code>-- --bloop</code> for the source after Bloop), or the Basement's <i>Lost-Key Ledger</i> door. There is no Zig here, so the night-porter-ledger workflow installs Zig 0.14.1 with <code>mlugg/setup-zig</code>, runs <code>zig test main.zig</code> (eight checks), compiles the ledger and files the night's entries and one form, in triplicate, in the run summary. By Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
 </main>

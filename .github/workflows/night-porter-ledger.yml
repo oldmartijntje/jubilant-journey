@@ -1,0 +1,50 @@
+name: night-porter-ledger
+
+# There is no Zig on Wick's machine, so the cloud keeps the ledger: it
+# compiles Sir Bartholomew's main.zig with Zig 0.14.1 (pinned, because the
+# standard library moves between versions), runs the Under-Keeper's tests,
+# and files the night's ledger and one form in triplicate in the run summary.
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/night-porter-ledger/**', '.github/workflows/night-porter-ledger.yml']
+  pull_request:
+    paths: ['projects/night-porter-ledger/**', '.github/workflows/night-porter-ledger.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: projects/night-porter-ledger
+
+jobs:
+  ledger:
+    name: compile, test, and keep the ledger
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.14.1
+      - run: zig version
+      - name: The Under-Keeper checks his own work
+        run: zig test main.zig
+      - name: Compile the ledger
+        run: zig build-exe main.zig -O ReleaseSafe --name night-porter-ledger
+      - name: The night's ledger
+        run: |
+          ./night-porter-ledger | tee night.txt
+          ./night-porter-ledger --form 3 | tee form.txt
+          ./night-porter-ledger --bloop > eaten.txt
+          if grep -q ';' eaten.txt; then echo 'Bloop missed a semicolon'; exit 1; fi
+          if ./night-porter-ledger --form 11; then echo 'Entry 11 should not exist'; exit 1; fi
+          test "$(grep -c 'FORM LK-3' form.txt)" -eq 3
+          {
+            echo "## The Night Porter's Lost-Key Ledger"
+            echo '```'; cat night.txt; echo '```'
+            echo '### Form LK-3, entry 3, in triplicate'
+            echo '```'; cat form.txt; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

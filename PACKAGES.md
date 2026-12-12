@@ -47,6 +47,7 @@ allowed, and listed here).
 | actions/download-artifact | v4 | kettle-orchestra |
 | ruby/setup-ruby | v1 | glee-club |
 | julia-actions/setup-julia (installs Julia 1.x from the official Julia downloads) | v2 | one-metre-sub |
+| mlugg/setup-zig (installs Zig from ziglang.org or its community mirrors; pinned to Zig `0.14.1`) | v2 | night-porter-ledger |
 | actions/configure-pages, upload-pages-artifact, deploy-pages | v5, v3, v4 | pages |
 | docker/setup-buildx-action, setup-qemu-action, login-action, build-push-action | v3, v3, v3, v6 | curfew, tea-trolley |
 
