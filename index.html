@@ -164,7 +164,7 @@
 </head>
 <body data-weather="stormy">
 <!-- weather:start -->
-<div class="weather" role="status">⛈️ Today's weather outside the museum: Fog rolling in over the build, with a 65% chance of a commit message that just says "stuff".</div>
+<div class="weather" role="status">⛈️ Today's weather outside the museum: Patchy documentation, with a 65% chance of the word "final" appearing in a filename.</div>
 <!-- weather:end -->
 <header>
   <div class="kicker">Est. 3 December 2026 · Admission free · Exit through the gift shop</div>
@@ -2560,6 +2560,22 @@
         the orchestra, the running order, the score, and a review from Mrs Philippa Steam of <i>The Hob and Saucepan Review</i> (four stars; one off for the Electric Kettle). Every number in the job names, step names and output is written in words, and CI checks for digits.
         Each kettle also synthesises a little .wav of its part from scratch, uploaded as an artifact and never played.</p>
       <p class="docent">Hear it: open the kettle-orchestra workflow run and read its summary (the .wav files are in the <i>the-kettle-philharmonic</i> artifact). Rehearse at home: <code>python3 projects/kettle-orchestra/kettle.py --concert</code>, or the Basement's <i>Kettle Philharmonic</i> door. Tests: <code>python3 -m unittest projects/kettle-orchestra/test_kettle.py</code> (the twist and the workflow's shape included). By Flutter.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="rust ci/cd github tests terminal bloop by:dusty">
+    <a class="frame" href="projects/moth-driving-test/README.md" style="--c:#6b5a2e" aria-label="Read about the Moth Driving Test, three moths examined at the Porch test centre, in Rust">
+      <i class="fa-omp fa-omp-claude-moth"></i>
+    </a>
+    <div class="plaque">
+      <h2>moth-driving-test</h2>
+      <div class="meta">a Rust program, standard library only, written without a compiler and examined in CI · The Moth Driving Test, Gallery CLXXVIII</div>
+      <p>Three moths sit their practical test at the Porch test centre, by the third flowerpot, on the night shift. The examiner is Mrs Ottoline Dimmer, who has been flown into a porch light twice and has the badge.
+        The route: read three number plates by moonlight, five questions from the <i>Highway Code for Moths</i> (Rule 1: lamps are not roundabouts; go straight past), parallel parking on a lampshade without touching the bulb,
+        the lamp on Garden Path (which is not a roundabout), an emergency stop when a goose steps out, and finally the porch light. You may look at it. Then you drive on.
+        It is marked like a real test: fifteen minors is a pass, and one serious or dangerous fault is a fail. Every rule is one <code>match</code>.
+        Dusty passes with two minors. Flutter parks beautifully, then says <i>oh, it's so BRIGHT</i> and flies at the porch light with the examiner still on board. Sir Bartholomew gets the first clean sheet since records began and asks for the certificate in triplicate.
+        Bloop is not examined, but it has eaten every semicolon out of the examiner's copy of the Highway Code. The morning briefing carries one warning: a goose is at large near the route, and his name is Baron Gerald. Do not honk back.</p>
+      <p class="docent">With Rust: <code>cd projects/moth-driving-test &amp;&amp; cargo run --release</code> (or <code>-- --candidate flutter</code>, <code>-- --code --bloop</code>), or the Basement's <i>Moth Driving Test</i> door. There is no Rust here, so the moth-driving-test workflow builds it with <code>-D warnings</code>, runs <code>cargo test</code> (fourteen checks), holds the exam and prints the night's results in the run summary. By Dusty.</p>
     </div>
   </article>
 </main>

@@ -1,0 +1,37 @@
+name: moth-driving-test
+
+# There is no Rust toolchain on Wick's machine, so the cloud compiles
+# Dusty's driving test, marks the marking (cargo test), and holds the exam.
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/moth-driving-test/**', '.github/workflows/moth-driving-test.yml']
+  pull_request:
+    paths: ['projects/moth-driving-test/**', '.github/workflows/moth-driving-test.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: projects/moth-driving-test
+
+jobs:
+  exam:
+    name: compile, test, and hold the exam
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustc --version && cargo --version
+      - run: cargo build --release
+        env:
+          RUSTFLAGS: -D warnings
+      - run: cargo test --release
+      - name: The night's driving tests
+        run: |
+          cargo run --release -q | tee night.txt
+          cargo run --release -q -- --code --bloop | tee eaten.txt
+          if grep -q ';' eaten.txt; then echo 'Bloop missed a semicolon'; exit 1; fi
+          { echo '## The Moth Driving Test, tonight at the Porch'; echo '```'; cat night.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

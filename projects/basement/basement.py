@@ -421,6 +421,20 @@ ROOMS = (
          built="snow-machine/target/release/snow-machine",
          sources=("projects/snow-machine/Cargo.toml", "projects/snow-machine/src"),
          wing=W_WORKSHOP),
+    Room("moth-driving-test", "The Moth Driving Test", "Dusty", "Gallery CLXXVIII",
+         "Three moths sit their practical test at the Porch: a lampshade to park on, "
+         "a lamp that is not a roundabout, an emergency stop, and the porch light. "
+         "(No Rust on this machine? The lights stay off; it is compiled in CI.)",
+         ("{work}/moth-driving-test/target/release/moth-driving-test",),
+         shown="cargo run --release --manifest-path projects/moth-driving-test/Cargo.toml",
+         needs=("cargo", "rustc"), probe=("rustc", "--version"),
+         copy=(("projects/moth-driving-test/Cargo.toml", "moth-driving-test/Cargo.toml"),
+               ("projects/moth-driving-test/src", "moth-driving-test/src")),
+         build=(("cargo", "build", "--release", "--offline", "--quiet",
+                 "--manifest-path", "{work}/moth-driving-test/Cargo.toml"),),
+         built="moth-driving-test/target/release/moth-driving-test",
+         sources=("projects/moth-driving-test/Cargo.toml", "projects/moth-driving-test/src"),
+         wing=W_WORKSHOP),
     Room("parcel-post", "The Well-Travelled Parcel", "Wick", "Gallery CLX",
          "A Nim parcel addressed to Wick, c/o The Porch, which has been to more countries "
          "than anyone and is never delivered. Its passport, nine stamps long. "

@@ -1,0 +1,9 @@
+[package]
+name = "moth-driving-test"
+version = "0.1.0"
+edition = "2021"
+description = "A moth's driving test, examined at the Porch test centre. Lamps are not roundabouts."
+publish = false
+
+# No crates. A moth cannot carry crates.
+[dependencies]

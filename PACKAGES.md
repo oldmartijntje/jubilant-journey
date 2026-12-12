@@ -14,6 +14,7 @@ the same commit.**
 |---|---|---|
 | curfew | `projects/curfew/package.json` | none (Node built-ins only, `node:sqlite` etc.) |
 | snow-machine | `projects/snow-machine/Cargo.toml` | none (`[dependencies]` is empty) |
+| moth-driving-test | `projects/moth-driving-test/Cargo.toml` | none (`[dependencies]` is empty; Rust is preinstalled on the GitHub runner, no toolchain action) |
 | tea-trolley | `projects/tea-trolley/go.mod` | none (Go standard library) |
 | lost-property-crossword | `projects/lost-property-crossword/go.mod` | none (Go standard library; raw terminal via `syscall`) |
 | almanac-fs | `projects/almanac-fs/Almanac.fsproj` | none (no PackageReference) |
