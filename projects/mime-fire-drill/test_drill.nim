@@ -18,13 +18,13 @@ proc everyText(): seq[string] =
   for i in 0 ..< Steps.len:
     for k in 0 .. 2:
       if k != Steps[i].answer:
-        result.add drill(key[0 ..< i] & $Letters[k]).text
+        result.add drill(key[0 ..< i] & $drill_lib.Letters[k]).text
 
 suite "the drill":
   test "the answer key is six letters, a b or c":
     let key = answerKey()
     check key.len == 6
-    for c in key: check c in Letters
+    for c in key: check c in drill_lib.Letters
 
   test "the answers are not all the same letter":
     let key = answerKey()
@@ -77,7 +77,7 @@ suite "losing, but only politely":
     for i in 0 ..< Steps.len:
       for k in 0 .. 2:
         if k == Steps[i].answer: continue
-        let d = drill(key[0 ..< i] & $Letters[k])
+        let d = drill(key[0 ..< i] & $drill_lib.Letters[k])
         check d.outcome == UsheredOut
         check d.reached == i
         check d.text.has("small bow")
