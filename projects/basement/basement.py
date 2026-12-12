@@ -562,6 +562,13 @@ ROOMS = (
          "quietly. (No bqn on this machine? The lights stay off; it is surveyed in CI.)",
          ("bqn", "projects/sofa-atlas/atlas.bqn"),
          needs=("bqn",), wing=W_WORKSHOP, tags=("bqn",)),
+    Room("goldfish-submarine", "The Office of the Harbourmaster of the Bowl",
+         "Sir Bartholomew Wigglesworth III", "Gallery CLXXXIX",
+         "A Notice to Mariners for a submarine in a goldfish bowl, in BQN, from the Deputy "
+         "Harbourmaster (Acting): sonar, soundings, Form D/1 in triplicate, the castle a "
+         "restricted zone. (No bqn on this machine? The lights stay off; it is filed in CI.)",
+         ("bqn", "projects/goldfish-submarine/notice.bqn"),
+         needs=("bqn",), wing=W_WORKSHOP, tags=("bqn",)),
     Room("soup-appeal", "In re: Soup", "Flutter", "Gallery CLXV",
          "Mayor Mittens hears an appeal against his own soup ban, in Haskell. You are counsel "
          "for the soup: present the spoon, call Bloop and a lukewarm minestrone, object, flatter, "

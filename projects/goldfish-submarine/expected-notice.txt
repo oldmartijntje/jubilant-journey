@@ -1,0 +1,55 @@
+OFFICE OF THE HARBOURMASTER OF THE BOWL (DEPUTY, ACTING)
+Notice to Mariners No. 189. Issued once, quietly, and stamped.
+
+SONAR CHART OF THE BOWL (one row = 2 cm of depth, the cat is to the north)
+        |~~~~~~~~~~~~~~~~~|    
+       /:::::::.........1..\   
+      /:::S:::::....2.......\  
+     /:::::::4:.3............\ 
+    |..:::::::................|
+    |...::w::.......C.C.C.....|
+    |....:w:w.......CCCCC.....|
+     \....www.......CCCCC..../ 
+      \...www.......CCCCC.../  
+       \___________________/   
+
+KEY
+  S    HMS Pending, the submarine (crew: none, sealed by the Office)
+  1-4  Mr Fins, a goldfish, at pings 1 to 4 (he is not a vessel)
+  :    sonar coverage, 5 cells from HMS Pending
+  C    the castle ornament, a RESTRICTED ZONE
+  w    weed (unlicensed, tolerated)
+  ~    the surface, depth 0 cm
+
+SONAR LOG
+  Ping 1: row 2, column 21, range 15. No contact.
+  Ping 2: row 3, column 17, range 10. No contact.
+  Ping 3: row 4, column 13, range 7. No contact.
+  Ping 4: row 4, column 10, range 4. CONTACT. The goldfish has been informed.
+
+SOUNDINGS AT THE OFFICIAL STATIONS (water from surface to gravel)
+  Station A, column 4: 14 cm
+  Station B, column 8: 18 cm
+  Station C, column 14: 18 cm
+  Station D, column 19: 10 cm
+  Station E, column 24: 14 cm
+
+DIVE PERMITS (Form D/1)
+  HMS Pending, to row 8, column 5: GRANTED, to a depth of 14 cm
+  HMS Pending, to row 7, column 18: DENIED, restricted zone (the castle)
+  Baron Gerald, to row 1, column 2: DENIED, that is not water
+  Mr Fins: no permit required (a standing exemption, granted by nobody)
+  Clearance from HMS Pending to the restricted zone: 13 cells
+
+HAZARDS TO SHIPPING
+  Baron Gerald, a goose. He is outside the bowl and would like not to be.
+  Semicolons found in the bowl: 0. (Bloop has been.)
+  Mayor Mittens is watching the bowl. This has been noted, in pencil.
+
+FORM D/1, PERMIT 1, IN TRIPLICATE
+  White copy: GRANTED, to a depth of 14 cm
+  Pink copy: GRANTED, to a depth of 14 cm
+  Canary copy: GRANTED, to a depth of 14 cm
+
+Signed, the Deputy Harbourmaster of the Bowl (Acting),
+Sir Bartholomew Wigglesworth III. Filed in the Office, which is a shoebox.
