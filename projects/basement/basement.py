@@ -489,6 +489,12 @@ ROOMS = (
          built="night-porter-ledger/ledger",
          sources=("projects/night-porter-ledger/main.zig",),
          wing=W_WORKSHOP, tags=("zig",)),
+    Room("wicks-dice", "Wick's Dice", "Wick", "Gallery CXCII",
+         "The real dice Wick rolls before every moth's brief: a medium weighed against what "
+         "the museum already has too much of, a subject and a twist. This is the visitors' set: "
+         "roll as often as you like, nothing gets used up.",
+         ("python3", "projects/wicks-dice/dice.py", "5"),
+         needs=("python3",), wing=W_CRAFT),
     Room("parcel-post", "The Well-Travelled Parcel", "Wick", "Gallery CLX",
          "A Nim parcel addressed to Wick, c/o The Porch, which has been to more countries "
          "than anyone and is never delivered. Its passport, nine stamps long. "
