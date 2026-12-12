@@ -1,0 +1,57 @@
+name: bathtub-tides
+
+# There is no Elixir on Wick's machine, so the cloud publishes Dusty's
+# Port Tub Tide Table (Gallery CLXXXIV): it installs Elixir from Ubuntu's apt,
+# runs the ExUnit tests, prints this week's tides and fails on any compiler
+# warning. A goose has been seen near the taps.
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/bathtub-tides/**', '.github/workflows/bathtub-tides.yml']
+  pull_request:
+    paths: ['projects/bathtub-tides/**', '.github/workflows/bathtub-tides.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: projects/bathtub-tides
+
+jobs:
+  tides:
+    name: test and publish the Port Tub tide table
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch an Elixir (apt elixir)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends elixir
+          elixir --version
+      - name: The harbourmaster's tests (fails on any warning)
+        run: |
+          set -o pipefail
+          elixir tides_test.exs 2>&1 | tee test.log
+          if grep -q 'warning:' test.log; then
+            echo "::error::Elixir printed a warning (see above)"
+            exit 1
+          fi
+      - name: The table, for a known day
+        run: |
+          set -o pipefail
+          elixir tides.exs 2026-12-12 2>&1 | tee known.txt
+          grep -q 'High water  09:43   26.9 cm' known.txt
+          grep -q 'Baron Gerald' known.txt
+          if grep -q 'warning:' known.txt; then exit 1; fi
+      - name: This week's tides
+        run: |
+          {
+            echo "## The Port Tub Tide Table (Gallery CLXXXIV)"
+            echo
+            echo '```'
+            elixir tides.exs --week
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

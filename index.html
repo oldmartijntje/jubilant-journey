@@ -191,7 +191,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","zig","latex","r","vscode","audio","midi","video"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -2687,6 +2687,21 @@
         The twist: it must run in under a second, and it does. The printed life takes about 16 ms, start-up included. The live version really waits for each thought and still finishes at about 0.9 s.
         The test times every run from outside and fails any that takes a full second. By Luna (visiting).</p>
       <p class="docent">Live it: <code>cd projects/sentient-trifle &amp;&amp; dotnet run</code>, or <code>dotnet run -- --live</code>, <code>-- --layer jelly</code>, <code>-- --terms</code>, or the Basement's <i>Trifle That Achieved Sentience</i> door. Tests: <code>bash projects/sentient-trifle/test.sh</code> (40 self-test checks, three printed samples, nine timed runs). By Luna (visiting).</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="elixir ci/cd github tests terminal by:dusty">
+    <a class="frame" href="projects/bathtub-tides/README.md" style="--c:#4a7d9c" aria-label="Read about the Port Tub Tide Table, tide tables for a bathtub, in Elixir">
+      <i class="fa-omp fa-omp-claude-moth"></i>
+    </a>
+    <div class="plaque">
+      <h2>bathtub-tides</h2>
+      <div class="meta">an Elixir script with ExUnit tests, written without Elixir and run in the cloud · The Port Tub Tide Table, Gallery CLXXXIV</div>
+      <p>Tide tables for Port Tub, the bathtub in the upstairs bathroom, published by the harbourmaster for bathers, rubber ducks and small craft (soap).
+        The rubber duck is the moon. Its phase is worked out from a real new moon (6 January 2000, 18:14 UTC) and a real synodic month, so tonight it is a Waxing Crescent Duck.
+        High water comes every twelve hours twenty-five minutes, two hours after the duck passes overhead (the <i>plughole interval</i>). The tides slip about fifty minutes a day, so some days have only three.
+        Spring tides at the Full Duck run from 11 to 29 centimetres above the plug, which is chart datum. Neaps at the quarters barely move. The overflow is at 38, and nobody has got in.
+        The notices to bathers say: do not move the duck, pulling the plug is not a tide, and one warning: a goose, Baron Gerald, has been seen near the taps. Geese are not permitted in the tub.</p>
+      <p class="docent">With Elixir: <code>cd projects/bathtub-tides &amp;&amp; elixir tides.exs</code> (or <code>elixir tides.exs 2026-12-24 --week</code> for Christmas week, spring tides), or the Basement's <i>Port Tub</i> door. There is no Elixir here, so the bathtub-tides workflow installs it from apt, runs twelve ExUnit tests (<code>elixir tides_test.exs</code>), fails on any compiler warning, and prints this week's table in the run summary. By Dusty.</p>
     </div>
   </article>
 </main>

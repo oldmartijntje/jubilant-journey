@@ -370,6 +370,14 @@ ROOMS = (
          "Graphviz charts are drawn in CI; down here you get the words.",
          ("python3", "projects/teapot-weather/forecast.py"),
          needs=("python3",), wing=W_WEATHER, tags=("graphviz",)),
+    Room("bathtub-tides", "The Port Tub Tide Table", "Dusty", "Gallery CLXXXIV",
+         "Tide tables for the bathtub upstairs, in Elixir: the rubber duck is the moon, "
+         "high water every twelve hours twenty-five minutes, spring tides at the Full Duck, "
+         "and a warning about a goose near the taps. (No elixir here? Lights off; the "
+         "harbourmaster publishes in CI.)",
+         ("elixir", "projects/bathtub-tides/tides.exs"),
+         shown="cd projects/bathtub-tides && elixir tides.exs --week",
+         needs=("elixir",), wing=W_WEATHER, tags=("elixir",)),
     Room("lift-memoirs", "Going Up: The Memoirs of Lift No. 2", "Dusty", "Gallery CLXIV",
          "Six black-and-white book plates drawn in ImageMagick commands. Down here you get "
          "Plate IV in ASCII (Baron Gerald taking the stairs, all eleven flights) and the "

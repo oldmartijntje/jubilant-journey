@@ -69,6 +69,7 @@ version tags, not commit SHAs, which is fine for a sandbox; pin to SHAs if this 
 | `texlive-latex-base`, `texlive-latex-recommended`, `poppler-utils` (`--no-install-recommends`; pdflatex with LaTeX packages geometry, fancyhdr, array, tabularx, xcolor, amssymb; `pdftotext` reads the PDF back to count numerals, or to find the rhymes) | goose-tax-return, houseplant-embassy |
 | `ocaml-nox` (or `ocaml` if that name is missing; `--no-install-recommends`; the OCaml compilers `ocamlopt`/`ocamlc`, standard library only, no opam, no ocamlfind) | bloop-dentist, ghost-bug-reports |
 | `r-base-core` (`--no-install-recommends`; base R and its graphics devices, nothing from CRAN, no ggplot2) | poetry-society |
+| `elixir` (`--no-install-recommends`; Elixir with ExUnit, on Ubuntu's Erlang/OTP; scripts only, no mix, no Hex) | bathtub-tides |
 
 ## Toolchains downloaded in CI (official release archives)
 
