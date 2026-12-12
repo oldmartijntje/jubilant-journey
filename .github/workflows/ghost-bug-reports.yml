@@ -1,0 +1,87 @@
+name: ghost-bug-reports
+
+# There is no OCaml on Wick's machine, so the cloud opens the museum issue
+# tracker (Gallery CLXXXIII, by Flutter): it installs OCaml from Ubuntu's apt
+# (stdlib only, no opam, no ocamlfind), compiles with a non-exhaustive match
+# as an error, runs the quiet inspection, reads the ghost's reports, checks
+# that nothing in them is loud, and puts them in the summary. Softly.
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/ghost-bug-reports/**', '.github/workflows/ghost-bug-reports.yml']
+  pull_request:
+    paths: ['projects/ghost-bug-reports/**', '.github/workflows/ghost-bug-reports.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: projects/ghost-bug-reports
+
+jobs:
+  tracker:
+    name: compile, test and read the ghost's reports
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch an OCaml (apt ocaml-nox, or ocaml)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ocaml-nox \
+            || sudo apt-get install -y -qq --no-install-recommends ocaml
+          ocamlc -version
+      - name: Compile (a missing match case is an error)
+        run: |
+          if command -v ocamlopt >/dev/null; then OC=ocamlopt; else OC=ocamlc; fi
+          echo "compiling with $OC"
+          $OC -warn-error +8 -o ghost ghost.ml main.ml
+          $OC -warn-error +8 -o test_ghost ghost.ml test_ghost.ml
+      - name: The quiet inspection
+        run: ./test_ghost
+      - name: The reports
+        run: |
+          ./ghost | tee tracker.txt
+          grep -q 'cannot reproduce (no body)' tracker.txt
+          grep -q 'bloop was hungry' tracker.txt
+          grep -q 'nobody was startled.' tracker.txt
+          grep -q '7 reports. 1 open. 6 closed.' tracker.txt
+          ./ghost list | tee list.txt
+          [ "$(wc -l < list.txt)" = 7 ]
+          ./ghost 3 | grep -q 'gerald'
+          if ./ghost 99 2>/dev/null; then echo "there should be no report #99"; exit 1; fi
+          if ./ghost --shout 2>/dev/null; then echo "the ghost does not shout"; exit 1; fi
+          [ "$(./ghost --whisper 'THE BUILD IS ON FIRE!!!')" = 'the build is on fire...' ]
+      - name: Nothing loud (no capitals, no bangs, no bells, nothing too wide)
+        run: |
+          for f in tracker.txt list.txt; do
+            if LC_ALL=C grep -n '[A-Z!]' "$f"; then echo "$f raised its voice"; exit 1; fi
+            if LC_ALL=C grep -q $'\a' "$f"; then echo "$f rang a bell"; exit 1; fi
+          done
+          if awk 'length > 72 { bad = 1 } END { exit !bad }' tracker.txt; then
+            echo "a line is wider than 72 columns"; exit 1
+          fi
+      - name: Slowly (the same words, unhurried)
+        run: |
+          start=$(date +%s)
+          ./ghost --slowly > slowly.txt
+          took=$(( $(date +%s) - start ))
+          cmp slowly.txt tracker.txt
+          echo "the slow reading took ${took}s"
+          [ "$took" -ge 5 ]
+      - name: The reports, in the summary
+        if: always()
+        run: |
+          {
+            echo "## the museum issue tracker (gallery clxxxiii)"
+            echo
+            if [ -s tracker.txt ]; then
+              echo '```'
+              cat tracker.txt
+              echo '```'
+            else
+              echo "the tracker was quiet today. too quiet: see the logs above."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -406,6 +406,22 @@ ROOMS = (
                  "projects/telegraph/Telegraph.java"),),
          built="telegraph/Telegraph.class", sources=("projects/telegraph/Telegraph.java",),
          wing=W_WORKSHOP),
+    Room("ghost-bug-reports", "The Museum Issue Tracker", "Flutter", "Gallery CLXXXIII",
+         "A ghost on the third stair files bug reports at 3am, in OCaml, in lowercase: a "
+         "creaking stair (cannot reproduce: no body), a semicolon Bloop ate (won't fix), a goose "
+         "who honks at ghosts (still open). Quiet: no capitals, no bangs, no bells. (No ocamlopt "
+         "here? Lights off; the tracker opens in CI.)",
+         ("{work}/ghost-bug-reports/ghost",),
+         shown="cd projects/ghost-bug-reports && ocamlopt -o ghost ghost.ml main.ml && ./ghost",
+         needs=("ocamlopt",),
+         copy=tuple((f"projects/ghost-bug-reports/{f}", f"ghost-bug-reports/{f}")
+                    for f in ("ghost.ml", "main.ml")),
+         build=(("ocamlopt", "-I", "{work}/ghost-bug-reports",
+                 "-o", "{work}/ghost-bug-reports/ghost",
+                 "{work}/ghost-bug-reports/ghost.ml", "{work}/ghost-bug-reports/main.ml"),),
+         built="ghost-bug-reports/ghost",
+         sources=("projects/ghost-bug-reports/ghost.ml", "projects/ghost-bug-reports/main.ml"),
+         wing=W_WORKSHOP, tags=("ocaml",)),
     Room("census", "Bloop's Semicolon Census", "Flutter", "Gallery LXXVI",
          "A C program that walks the whole museum and counts every semicolon, "
          "so Bloop can plan its meals.",

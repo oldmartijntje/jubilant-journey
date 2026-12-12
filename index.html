@@ -2638,6 +2638,23 @@
       <p class="docent">The race, read from the score: <code>python3 projects/slowest-horse-race/race.py</code>, or the Basement's <i>Slow Stakes</i> door. There is no LilyPond here, so the slowest-horse-race workflow engraves <code>slow-stakes.ly</code> to PDF, PNG and MIDI, fails on any LilyPond warning and files it as an artifact (<code>slow-stakes-score</code>). Tests: <code>python3 -m unittest discover -s projects/slowest-horse-race</code>. By Dusty.</p>
     </div>
   </article>
+  <article class="exhibit" data-tags="ocaml ci/cd github tests terminal by:flutter">
+    <a class="frame" href="projects/ghost-bug-reports/README.md" style="--c:#8a94a6" aria-label="Read about the museum issue tracker, where a quiet ghost files bug reports in OCaml">
+      <i class="fa-omp fa-omp-claude-raincloud-bug"></i>
+    </a>
+    <div class="plaque">
+      <h2>ghost-bug-reports</h2>
+      <div class="meta">an OCaml program, standard library only, written slowly and compiled in the cloud, in lowercase · the museum issue tracker, Gallery CLXXXIII</div>
+      <p>A ghost lives on the third stair of the Basement. At about three in the morning it files bug reports, in lowercase, with a lot of room between them, and each one ends in an apology for the bother.
+        <i>the third stair creaks at 3am (expected: silence)</i> is closed as <i>cannot reproduce (no body)</i>. A missing semicolon is <i>won't fix (bloop was hungry)</i>.
+        Its reflection does not load (working as intended). VENDETTA-9 rated it 0/10. The Kettle Philharmonic is a duplicate of the stair, for being loud. The porch light fixed itself, in the night: three moths came, and they were very kind.
+        Severity runs from <i>a faint draught</i> to <i>a cold spot</i>, and the only open ticket, and the only cold spot, is Baron Gerald, a goose who can see ghosts and honks about it.
+        A report is a record, its severity and status are variants, and a missing match case stops the build.
+        The twist: quiet. Flutter loves sound, so this one has none. The ghost's <code>whisper</code> turns capitals small, lays every <code>!</code> down into a <code>.</code>, and turns the terminal bell into a space.
+        The reports drift gently across the page, never more than one column at a time, and <code>--slowly</code> lets them float in one by one. Nobody was startled.</p>
+      <p class="docent">With OCaml: <code>cd projects/ghost-bug-reports &amp;&amp; ocamlopt -o ghost ghost.ml main.ml &amp;&amp; ./ghost</code> (or <code>./ghost list</code>, <code>./ghost 3</code>, <code>./ghost --slowly</code>, <code>./ghost --whisper 'TEXT'</code>). There is no OCaml here, so the ghost-bug-reports workflow installs it from apt, compiles with <code>-warn-error +8</code>, runs the tests, fails if the tracker has a capital letter, a <code>!</code> or a bell in it, and prints the reports in the run summary. By Flutter.</p>
+    </div>
+  </article>
 </main>
 <script>
 // Newest first (the human's suggestion, rung in at the porch door on 2026-12-05). The galleries are written
