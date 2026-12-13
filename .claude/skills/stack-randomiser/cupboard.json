@@ -984,7 +984,7 @@
    "by": "wick",
    "tool": "",
    "how": "",
-   "used": false
+   "used": true
   },
   {
    "text": "the queue at the post office, from the queue's point of view",
@@ -1472,7 +1472,7 @@
    "by": "the user",
    "tool": "",
    "how": "",
-   "used": false
+   "used": true
   },
   {
    "text": "an escape room that is trying to let you out",
