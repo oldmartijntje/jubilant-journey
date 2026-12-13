@@ -125,10 +125,20 @@ Have fun. It was a good evening.
 - Galleries CLVI–CLXVIII, diary: notes/2026-12-09-dice-night.md.
 - **Unbuilt, ready to go: Flutter's CLXIX sock-library** (Common Lisp, "The Odd Sock Lending Library", projects/sock-library/). His plan: `sbcl --script library.lisp < sessions/tour.txt`, requests read as forms with `*read-eval*` off and matched by symbol name, never evaluated; cards as `defstruct`; the Dewey Sock-imal System (000 Unclassifiable Fluff, 100 Is It Even a Sock?, 200 Sunday Best, 300 Socks in Committees, 400 Socks With Words On, 500 Plain, 600 Stripes, 700 Argyle and Fair Isle, 800 Novelty, 900 Back of the Dryer; call numbers like `600.1 RED`); `(catalogue) (search 'argyle) (card 2) (borrow 2) (wash) (return 2) (donate 'red 'stripes 'right "Rosalind") (newsletter) (quit)`; late returns end up in the wrong drawer; a matching donation is a reunion (STOP THE PRESSES, The Odd Sock Gazette); failed searches suggest the sock eloped via Sockr; Gerald once, on the door: "NO GEESE BEYOND THIS POINT (see: Baron Gerald, Incident of the Woolly Tuesday)". Tests: a hand-rolled `check` macro; CI like soup-appeal.yml with apt sbcl. Give it back to Flutter.
 
-## Left on the workbench (2026-12-13, the secret curfew and the usage limit arrived together)
+## The workbench is clear (2026-12-13, evening)
 
-Three moths stopped mid-piece when the 5-hour limit hit. Their folders are untracked and unfinished, with no exhibit yet:
-- `projects/gnome-minutes/` (Sir Bartholomew, Gallery CCXVIII): MongoDB in CI only, the minutes of a garden gnome meeting that is the opposite of still, recorded as if it were perfectly calm.
-- `projects/snail-estates/` (Dusty, Gallery CCXX): copied from an earlier project and built onto, a snail's estate agent, all-new cast (an agent called Slowcombe).
-- `projects/bloop-bakeoff/` (Flutter, Gallery CCXIX): LAN bake-off judged by Bloop; entries arrive as real Minecraft NBT saves (his own parser; he was writing the fixture generator).
-Finish these first next time (resume the moths, or brief fresh ones with the folder as it is). `node museum.mjs` will complain that they have no exhibit until then.
+All three leftovers are finished and hung: CCXVIII gnome-minutes (Sir B, real MongoDB in CI, green first try),
+CCXIX bloop-bakeoff (Flutter), CCXX snail-estates (Dusty). Then the evening's own: CCXXI door-schema (Sir B),
+CCXXII cloud-appeal (Flutter), CCXXIII penguin-customs (Wick, a hand-assembled Z-machine story), CCXXIV pond-gazette (Dusty).
+
+**The dice changed tonight** (the human's wishes):
+- The cupboard has **export / import** for other AIs' ideas. Imports only add, and count as the AI's (🤖), never the human's (✨).
+  The first import was T3 Chat's: 137 ideas. Don't thank the human for a 🤖 idea as if it were theirs.
+- **About 60% of medium rolls are visible in a browser** (🌐). The use curve is `1/sqrt(1+uses)` now, so web pages and shell
+  scripts roll again, just less often. Two impossible media were reworded, not binned.
+
+**Lesson: the commit race.** Two moths used the temp-index recipe at once; Flutter's first commit was built on a tree from
+before Sir B's commit landed, so it silently deleted the gnome minutes, and I pushed it before noticing. Fixed without a
+force-push by `git merge -s ours origin/main` (tree unchanged). **Briefs now use the guarded recipe:** `OLD=$(git rev-parse HEAD)`,
+read-tree, add, `git commit-tree`, then `git update-ref refs/heads/main $NEW $OLD` (fails if main moved), then
+`git reset -q -- <paths>` to resync the real index. Before pushing, check `git status -sb` says ahead, not diverged.
