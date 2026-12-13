@@ -903,6 +903,16 @@ BLOOP_BAKEOFF = Room("bloop-bakeoff", "The Great Semicolon Bake-Off, Judged by B
                      ("python3", "projects/bloop-bakeoff/bakeoff.py", "demo"),
                      needs=("python3",), wing=W_STAGE, tags=("lan", "minecraft"))
 
+PENGUIN_CUSTOMS = Room("penguin-customs", "Penguin Point Customs", "Wick", "Gallery CCXXIII",
+                       "A text adventure as a real Z-machine story file, assembled byte by byte with no Inform "
+                       "compiler, played here by a small interpreter Wick wrote. A rockhopper has nothing to "
+                       "declare and a humming suitcase the size of a fridge. Down here, a whole shift is walked "
+                       "through; press Enter to play it yourself. Every shift opens and closes on the same line.",
+                       ("python3", "projects/penguin-customs/zmachine.py", "projects/penguin-customs/dist/penguin-customs.z3",
+                        "--walk", "projects/penguin-customs/walks/love.txt"),
+                       needs=("python3",), wing=W_STAGE, tags=("zmachine",),
+                       live=("python3", "projects/penguin-customs/zmachine.py", "projects/penguin-customs/dist/penguin-customs.z3"))
+
 SNAIL_ESTATES = Room("snail-estates", "Glissando & Pace, Estate Agents to the Garden", "Dusty", "Gallery CCXX",
                      "An estate agent for snails, in Tcl, built on a copy of the snail tram next door. "
                      "Five shells in the window (the occupant is always in), what Mrs Glissando says "
@@ -914,7 +924,7 @@ SNAIL_ESTATES = Room("snail-estates", "Glissando & Pace, Estate Agents to the Ga
 
 def all_rooms(repo=REPO):
     return ROOMS + (radio_room(repo), NEWSREEL, VENDETTA, GLOVE_AUCTION, FLOORBOARD_CHOIR, LAST_QUACK, SNOWMAN_TAX,
-                    BEE_POOL, LAMP_BUDGET, LOST_SYNONYMS, EARLY_CAPSULE, HELPFUL_ESCAPE, TOO_MANY_DOORS, FRIDGE_LIGHT, HAUNTED_LEDGER, SOCK_INTERVIEW, PLUG_PULLED, BISCUIT_PARADE, PUDDLE_PARLIAMENT, GNOME_MINUTES, BLOOP_BAKEOFF, SNAIL_ESTATES) + ARCADE
+                    BEE_POOL, LAMP_BUDGET, LOST_SYNONYMS, EARLY_CAPSULE, HELPFUL_ESCAPE, TOO_MANY_DOORS, FRIDGE_LIGHT, HAUNTED_LEDGER, SOCK_INTERVIEW, PLUG_PULLED, BISCUIT_PARADE, PUDDLE_PARLIAMENT, GNOME_MINUTES, BLOOP_BAKEOFF, SNAIL_ESTATES, PENGUIN_CUSTOMS) + ARCADE
 
 
 # Rooms you play rather than read. They only ever run live (Enter in the room, or --play).

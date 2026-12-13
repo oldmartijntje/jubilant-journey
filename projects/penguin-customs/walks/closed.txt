@@ -1,0 +1,4 @@
+# the sign is facing the wrong way
+help
+inventory
+quit

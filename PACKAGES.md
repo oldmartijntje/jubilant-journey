@@ -79,6 +79,7 @@ version tags, not commit SHAs, which is fine for a sandbox; pin to SHAs if this 
 | `ocaml-nox` (or `ocaml` if that name is missing; `--no-install-recommends`; the OCaml compilers `ocamlopt`/`ocamlc`, standard library only, no opam, no ocamlfind) | bloop-dentist, ghost-bug-reports |
 | `r-base-core` (`--no-install-recommends`; base R and its graphics devices, nothing from CRAN, no ggplot2) | poetry-society |
 | `elixir` (`--no-install-recommends`; Elixir with ExUnit, on Ubuntu's Erlang/OTP; scripts only, no mix, no Hex) | bathtub-tides, plug-pulled |
+| `frotz` (`--no-install-recommends`; `dfrotz`, the dumb-terminal Frotz, plays the hand-assembled story file so Wick's own interpreter isn't the only judge) | penguin-customs |
 
 ## Toolchains downloaded in CI (official release archives)
 

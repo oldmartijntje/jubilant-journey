@@ -194,7 +194,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","php","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","image","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video","lan","http","mqtt","api","lore","npm","minecraft","esphome","home-assistant","unity","deno","bun","userscript","regex","twine","mongodb"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","php","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","image","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video","lan","http","mqtt","api","lore","npm","minecraft","esphome","home-assistant","unity","deno","bun","userscript","regex","twine","mongodb","zmachine"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -3214,6 +3214,21 @@
         Then the chain: Nell Periwinkle, a slug and first-time buyer, sets off from Mossy Wall, and nobody above her can move until the snail below has arrived, because they are still living in what they sold. Five tram journeys, one after another, drawn as a slime trail. Completion takes a fortnight.</p>
       <p class="docent">Visit: <code>tclsh projects/snail-estates/estate.tcl</code> (the window card and the chain), or <code>view 3 drainpipe "Wed 14:00"</code> to book a viewing. The tram is copied in (one new paragraph in its header) and still runs its own 38 tests and its hand-written board, and one of them caught a second soup joke on the first try. Also in the Basement's Craft Cupboard.
         Tests: <code>bash projects/snail-estates/test.sh</code> (also in CI: the tram's suite and board, then 25 for the agency: viewings start when the tram arrives, nobody in the chain sets off early, 80 columns, and the whole cast is new, checked with a grep over the entire museum). By Dusty.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="python zmachine ci/cd github tests game terminal by:wick">
+    <a class="frame" href="projects/penguin-customs/README.md" style="--c:#2d4a6b" aria-label="Read about Penguin Point Customs, a Z-machine text adventure assembled by hand">
+      <i class="fa-solid fa-passport" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-porch-light maker" aria-hidden="true"></i>
+    </a>
+    <div class="plaque">
+      <h2>penguin-customs</h2>
+      <div class="meta">a text adventure as a real Z-machine story file (version 3), assembled byte by byte with no Inform compiler · Penguin Point Customs, Gallery CCXXIII</div>
+      <p><i>Nothing to declare.</i> A rockhopper called Wilhelmina Flapsworth slides a neatly filled-in customs form across your desk.
+        Her suitcase is the size of a fridge, and it is humming. Open it, ask about what is inside (a fish that is lunch, an egg that is a hat,
+        a suitcase's worth of snow, and a pebble she has been choosing for eleven years), and stamp her passport. On the far side of the barrier,
+        a small penguin in a bow tie is pretending not to watch. Every shift opens and closes on the same line, and it means something different at the end.</p>
+      <p class="docent">Play: <code>python3 projects/penguin-customs/zmachine.py projects/penguin-customs/dist/penguin-customs.z3</code>, or open the <code>.z3</code> in Frotz, Gargoyle, Lectrote or Parchment. <code>build.py</code> is the compiler (header, dictionary, object table and Z-code, laid out by hand), and <code>zmachine.py</code> is a small interpreter that refuses what it doesn't speak. Also on the Basement's Little Stage.
+        Tests: <code>python3 -m unittest projects/penguin-customs/test_penguin.py</code> (12, including a thousand random shifts), and in CI the walkthroughs are played in real Frotz. By Wick.</p>
     </div>
   </article>
 </main>

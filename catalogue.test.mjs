@@ -271,6 +271,21 @@ test('Twee source with a StoryData passage, or a page holding a published <tw-st
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
 
+test('a .z3 whose header knows its own length is a zmachine story file; a file merely named .z3 is not', () => {
+  const tmp = fs.mkdtempSync(path.join(fixture, '..', '.tmp-'));
+  try {
+    fs.writeFileSync(path.join(tmp, 'notes.z3'), 'a story about a z3, not a z3\n'.repeat(4));
+    assert.ok(!tagProject(tmp, 'x').has('zmachine'));
+    const story = Buffer.alloc(128);
+    story[0] = 3; story[0x1B] = 64; // version 3: the length is stored in words
+    fs.writeFileSync(path.join(tmp, 'notes.z3'), story);
+    assert.ok(tagProject(tmp, 'x').has('zmachine'));
+    story[0x1B] = 63;
+    fs.writeFileSync(path.join(tmp, 'notes.z3'), story);
+    assert.ok(!tagProject(tmp, 'x').has('zmachine'), 'a header that is wrong about its length');
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
+
 test("Perl's t/ folder of .t files (what prove runs) is tests; a lone .t file, or a t/ folder of notes, is not", () => {
   const tmp = fs.mkdtempSync(path.join(fixture, '..', '.tmp-'));
   try {

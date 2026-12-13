@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 // The order of the groups (and of the tags inside them) is the order they appear in data-tags.
 export const GROUPS = {
-  formats: ['html', 'js', 'typescript', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'sed', 'jq', 'vim', 'shell', 'java', 'scheme', 'perl', 'php', 'sql', 'roff', 'make', 'm4', 'asm', 'fsharp', 'csharp', 'cobol', 'fortran', 'prolog', 'ruby', 'xslt', 'brainfuck', 'bloopthon', 'wasm', 'glsl', 'wgsl', 'css', 'svg', 'pdf', 'image', 'font', 'ansi', 'epub', 'lilypond', 'tcl', 'nim', 'graphviz', 'julia', 'kotlin', 'haskell', 'bqn', 'lisp', 'ocaml', 'elixir', 'zig', 'latex', 'r', 'vscode', 'audio', 'midi', 'video', 'lan', 'http', 'mqtt', 'api', 'lore', 'npm', 'minecraft', 'esphome', 'home-assistant', 'unity', 'deno', 'bun', 'userscript', 'regex', 'twine', 'mongodb'],
+  formats: ['html', 'js', 'typescript', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'sed', 'jq', 'vim', 'shell', 'java', 'scheme', 'perl', 'php', 'sql', 'roff', 'make', 'm4', 'asm', 'fsharp', 'csharp', 'cobol', 'fortran', 'prolog', 'ruby', 'xslt', 'brainfuck', 'bloopthon', 'wasm', 'glsl', 'wgsl', 'css', 'svg', 'pdf', 'image', 'font', 'ansi', 'epub', 'lilypond', 'tcl', 'nim', 'graphviz', 'julia', 'kotlin', 'haskell', 'bqn', 'lisp', 'ocaml', 'elixir', 'zig', 'latex', 'r', 'vscode', 'audio', 'midi', 'video', 'lan', 'http', 'mqtt', 'api', 'lore', 'npm', 'minecraft', 'esphome', 'home-assistant', 'unity', 'deno', 'bun', 'userscript', 'regex', 'twine', 'mongodb', 'zmachine'],
   plumbing: ['docker', 'ci/cd', 'github', 'tests'],
   kinds: ['game', 'canvas', 'web-audio', 'terminal'],
   residents: ['gerald', 'bloop', 'mittens', 'soup', 'trifle', ';'],
@@ -137,6 +137,15 @@ export function tagProject(projectDir, name, workflows = []) {
   // or a published story (an .html file with a <tw-storydata> holding <tw-passagedata> passages).
   if (files.some(f => /\.(twee|tw)$/.test(f) && /^:: ?StoryData\b/m.test(fs.readFileSync(path.join(projectDir, f), 'utf8')))
     || files.some(f => /\.html?$/.test(f) && /<tw-storydata\b[\s\S]*<tw-passagedata\b/.test(fs.readFileSync(path.join(projectDir, f), 'utf8')))) tags.add('twine');
+
+  // zmachine: an Infocom-style story file (.z1 to .z8, .dat or .zblorb aside): byte 0 is the version, 1 to 8,
+  // and the header's file length (scaled by version) is the file's own size. A file merely named .z3 is not.
+  const zScale = v => (v <= 3 ? 2 : v <= 5 ? 4 : 8);
+  if (files.some(f => {
+    if (!/\.z[1-8]$/i.test(f)) return false;
+    const b = fs.readFileSync(path.join(projectDir, f));
+    return b.length >= 64 && b[0] >= 1 && b[0] <= 8 && ((b[0x1A] << 8) | b[0x1B]) * zScale(b[0]) === b.length;
+  })) tags.add('zmachine');
 
   // mongodb: it talks to MongoDB itself: a mongosh script (db.getSiblingDB(…), db.getCollection(…)) or a driver
   // (pymongo, the mongodb npm package). Saying the word in a README is not enough.

@@ -1,0 +1,62 @@
+name: penguin-customs
+
+# Penguin Point Customs (Wick) is a Z-machine story file assembled by hand, and
+# the only interpreter on Wick's machine is the one Wick wrote, which would
+# happily agree with its own mistakes. So the cloud plays it in a real one:
+# dfrotz, the dumb-terminal Frotz from the Ubuntu frotz package. All three
+# walkthroughs must open and close on the same line, in Frotz too.
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/penguin-customs/**', '.github/workflows/penguin-customs.yml']
+  pull_request:
+    paths: ['projects/penguin-customs/**', '.github/workflows/penguin-customs.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: projects/penguin-customs
+
+jobs:
+  customs:
+    name: play the story in real Frotz
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: The story file is what build.py makes, and the tests pass
+        run: |
+          python3 build.py --check
+          python3 -m unittest -v test_penguin.py
+      - name: Fetch a real Z-machine interpreter (apt frotz)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends frotz
+          dpkg -L frotz | grep -E 'bin/|games/' || true
+          DFROTZ=$(command -v dfrotz || ls /usr/games/dfrotz 2>/dev/null || true)
+          if [ -z "$DFROTZ" ]; then echo "no dfrotz in the frotz package"; exit 1; fi
+          echo "DFROTZ=$DFROTZ" >> "$GITHUB_ENV"
+          "$DFROTZ" -v | head -3 || true
+      - name: Three shifts at the desk, played in Frotz
+        run: |
+          set -o pipefail
+          echo '## Penguin Point Customs, played in real Frotz' >> "$GITHUB_STEP_SUMMARY"
+          for walk in love plain closed; do
+            grep -v '^#' "walks/$walk.txt" | "$DFROTZ" -m -p -q -w 78 dist/penguin-customs.z3 > "$RUNNER_TEMP/$walk.txt"
+            # Frotz shows a prompt ("> ") and maybe a status line; the story's own lines are what count.
+            sed -e 's/^> *//' -e 's/^>//' "$RUNNER_TEMP/$walk.txt" | sed -e 's/[[:space:]]*$//' | grep -v '^$' > "$RUNNER_TEMP/$walk.lines"
+            echo "--- $walk: first and last lines"; head -2 "$RUNNER_TEMP/$walk.lines"; echo ...; tail -2 "$RUNNER_TEMP/$walk.lines"
+            first=$(grep -m1 -v 'Score:' "$RUNNER_TEMP/$walk.lines")
+            last=$(tail -1 "$RUNNER_TEMP/$walk.lines")
+            [ "$first" = "Nothing to declare." ] || { echo "::error::$walk opens with: $first"; cat "$RUNNER_TEMP/$walk.txt"; exit 1; }
+            [ "$last" = "Nothing to declare." ] || { echo "::error::$walk closes with: $last"; cat "$RUNNER_TEMP/$walk.txt"; exit 1; }
+            grep -q 'End of shift' "$RUNNER_TEMP/$walk.txt"
+            { echo "### $walk"; echo '```'; cat "$RUNNER_TEMP/$walk.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          done
+          grep -q 'Herbert said yes' "$RUNNER_TEMP/love.txt"
+          grep -q 'You found 4 of 4 things' "$RUNNER_TEMP/love.txt"
+          grep -q 'You found 0 of 4 things' "$RUNNER_TEMP/closed.txt"
+          echo "Frotz agrees: every shift opens and closes on the same line."

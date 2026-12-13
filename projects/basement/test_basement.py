@@ -309,6 +309,19 @@ class Rooms(unittest.TestCase):
         self.assertIn("He does not eat kale.", text)
         self.assertIn("not a Minecraft save", text)
 
+    def test_penguin_customs_opens_and_closes_on_the_same_line(self):
+        r = b.find_room("penguin-customs")
+        self.assertEqual((r.maker, r.wing), ("Wick", b.W_STAGE))
+        self.assertTrue(r.live)
+        for tag in ("zmachine", "python", "by:wick", "live"):
+            self.assertIn(tag, b.fd.room_tags(r))
+        res = b.run_room(r)
+        self.assertEqual(res.status, "ok", "\n".join(res.lines[-8:]))
+        said = [l.strip() for l in res.lines if l.strip()]
+        self.assertEqual(said[0], "Nothing to declare.")
+        self.assertEqual(said[-1], "Nothing to declare.")
+        self.assertIn("Herbert said yes", " ".join(" ".join(res.lines).split()))
+
     def test_cloud_and_rehearsal_messages(self):
         ghost = b.Room("ghost", "Ghost", "nobody", "-", "-", ("no-such-compiler-xyz",),
                        needs=("no-such-compiler-xyz",), build=(("no-such-compiler-xyz",),))
