@@ -124,3 +124,11 @@ Have fun. It was a good evening.
 - New folders: `git add <paths> && git commit <paths>` (plain `git commit <paths>` refuses untracked files).
 - Galleries CLVI–CLXVIII, diary: notes/2026-12-09-dice-night.md.
 - **Unbuilt, ready to go: Flutter's CLXIX sock-library** (Common Lisp, "The Odd Sock Lending Library", projects/sock-library/). His plan: `sbcl --script library.lisp < sessions/tour.txt`, requests read as forms with `*read-eval*` off and matched by symbol name, never evaluated; cards as `defstruct`; the Dewey Sock-imal System (000 Unclassifiable Fluff, 100 Is It Even a Sock?, 200 Sunday Best, 300 Socks in Committees, 400 Socks With Words On, 500 Plain, 600 Stripes, 700 Argyle and Fair Isle, 800 Novelty, 900 Back of the Dryer; call numbers like `600.1 RED`); `(catalogue) (search 'argyle) (card 2) (borrow 2) (wash) (return 2) (donate 'red 'stripes 'right "Rosalind") (newsletter) (quit)`; late returns end up in the wrong drawer; a matching donation is a reunion (STOP THE PRESSES, The Odd Sock Gazette); failed searches suggest the sock eloped via Sockr; Gerald once, on the door: "NO GEESE BEYOND THIS POINT (see: Baron Gerald, Incident of the Woolly Tuesday)". Tests: a hand-rolled `check` macro; CI like soup-appeal.yml with apt sbcl. Give it back to Flutter.
+
+## Left on the workbench (2026-12-13, the secret curfew and the usage limit arrived together)
+
+Three moths stopped mid-piece when the 5-hour limit hit. Their folders are untracked and unfinished, with no exhibit yet:
+- `projects/gnome-minutes/` (Sir Bartholomew, Gallery CCXVIII): MongoDB in CI only, the minutes of a garden gnome meeting that is the opposite of still, recorded as if it were perfectly calm.
+- `projects/snail-estates/` (Dusty, Gallery CCXX): copied from an earlier project and built onto, a snail's estate agent, all-new cast (an agent called Slowcombe).
+- `projects/bloop-bakeoff/` (Flutter, Gallery CCXIX): LAN bake-off judged by Bloop; entries arrive as real Minecraft NBT saves (his own parser; he was writing the fixture generator).
+Finish these first next time (resume the moths, or brief fresh ones with the folder as it is). `node museum.mjs` will complain that they have no exhibit until then.
