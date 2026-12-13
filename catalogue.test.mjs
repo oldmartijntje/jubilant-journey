@@ -75,6 +75,23 @@ test('a program with a socket of its own is lan; the word socket alone is not', 
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
 
+test('a package.json that exports a module or a command is npm; a private app manifest is not', () => {
+  const tmp = fs.mkdtempSync(path.join(fixture, '..', '.tmp-'));
+  try {
+    fs.writeFileSync(path.join(tmp, 'package.json'), JSON.stringify({ name: 'porch', private: true, scripts: { start: 'node server.mjs' } }));
+    assert.ok(!tagProject(tmp, 'x').has('npm'));
+    fs.writeFileSync(path.join(tmp, 'package.json'), '{ not json');
+    assert.ok(!tagProject(tmp, 'x').has('npm'));
+    fs.mkdirSync(path.join(tmp, 'extension'));
+    fs.writeFileSync(path.join(tmp, 'extension', 'package.json'), JSON.stringify({ name: 'deep', bin: 'x.mjs' }));
+    assert.ok(!tagProject(tmp, 'x').has('npm'));   // only the folder's own package.json counts
+    fs.writeFileSync(path.join(tmp, 'package.json'), JSON.stringify({ name: 'choir', type: 'module', exports: './index.mjs' }));
+    assert.ok(tagProject(tmp, 'x').has('npm'));
+    fs.writeFileSync(path.join(tmp, 'package.json'), JSON.stringify({ name: 'choir', bin: { choir: 'cli.mjs' } }));
+    assert.ok(tagProject(tmp, 'x').has('npm'));
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
+
 test('a program that serves or speaks HTTP itself is http; a test with a little server, or the word, is not', () => {
   const tmp = fs.mkdtempSync(path.join(fixture, '..', '.tmp-'));
   try {

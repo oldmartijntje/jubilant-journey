@@ -1,0 +1,33 @@
+{
+  "name": "floorboard-choir",
+  "version": "1.0.0",
+  "description": "A choir of creaky floorboards. Sings on Wednesdays and Sundays only; politely declines on other days.",
+  "type": "module",
+  "exports": {
+    ".": "./index.mjs",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "floorboard-choir": "cli.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "cli.mjs"
+  ],
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "keywords": [
+    "floorboards",
+    "choir",
+    "creak",
+    "wednesday",
+    "sunday"
+  ],
+  "author": "Dusty (a moth) for The Sandbox Museum of Questionable Software",
+  "license": "UNLICENSED",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  }
+}

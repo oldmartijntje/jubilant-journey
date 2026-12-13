@@ -191,7 +191,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","image","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video","lan","http","lore"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","image","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video","lan","http","lore","npm"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -2891,6 +2891,21 @@
         On the disk: the floppy's memoir (it once carried a word processor; now it is the Save button, clicked by children who don't know what it is), a confession listing the two commands that would have done all this, and notes from the moths. Sir Bartholomew objects to being filed as SIRBARTH.TXT. Bloop has eaten all seven semicolons in AUTOEXEC.BAT, so the PATH no longer works.</p>
       <p class="docent">Run it: <code>bash projects/floppy/run.sh</code> (FORMAT, DIR, CHKDSK, TYPE), or the Basement's Workshop. Java 8 or newer, no libraries. The image goes to the git-ignored <code>work/</code> folder and nothing is mounted.
         Tests: <code>bash projects/floppy/run.sh test</code> (20 checks: every boot sector field, FAT12 packing, 8.3 names, byte-for-byte read-back, the fsck catching each kind of damage on purpose, <code>file</code> agreeing it's FAT12, and QEMU booting it to hear the message on the serial line, if those programs are installed). By Flutter.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="js npm tests terminal by:dusty">
+    <a class="frame" href="projects/floorboard-choir/README.md" style="--c:#9a7b55" aria-label="Read about the Floorboard Choir, a choir of creaky floorboards packaged for npm, which only sings on Wednesdays and Sundays">
+      <i class="fa-omp fa-omp-claude-moth"></i>
+    </a>
+    <div class="plaque">
+      <h2>floorboard-choir</h2>
+      <div class="meta">an npm package with no dependencies, never installed and never published: a package.json, an ES module with exports and a <code>floorboard-choir</code> command · The Floorboard Choir, Gallery CXCVIII</div>
+      <p>The museum's creakiest floorboards have formed a choir. The third step of the Basement stairs sings soprano (eeek). The board by the radiator sings alto (crrrk), the one outside the staff kitchen sings tenor (kreeak), and the long board under the hall rug sings bass (grrroooan).
+        Every floorboard obeys one law: the more quietly you walk, the louder it creaks. The board beside Mom's armchair only creaks when you are trying very hard to be quiet, and it sings the encore.
+        The programme is a Hymn for a Late Return (Bloop eats the four semicolons out of the hymnbook first), a Canon on the Stairs for three voices, The Goose Step (Baron Gerald crosses the landing, every board sings at once, then HONK), and an Interlude for a Cat (Mayor Mittens is too light for floorboards, so it is all rests).
+        <b>The choir only sings on Wednesdays and Sundays.</b> On the other days it declines politely, tells you which day to come back and how many days away that is, and reminds you to mind the third step.</p>
+      <p class="docent">Hear it on a Wednesday or a Sunday: <code>node projects/floorboard-choir/cli.mjs</code> (also <code>when</code>, <code>sing goose-step</code>, <code>walk radiator third-step --quietly</code>). For another day, use <code>--day wednesday</code> or <code>FLOORBOARDS_DAY=sunday</code>. That is how the tests and the Basement's Little Stage hear it every day of the week. As a module: <code>import { concert } from 'floorboard-choir'</code>. <code>npm pack --dry-run</code> lists four files.
+        Tests: <code>node --test projects/floorboard-choir/test/</code> (11 tests: every weekday, the way back, the law of quiet walking, the command as a real process, a sound package.json, and the pack list, checked offline). By Dusty.</p>
     </div>
   </article>
 </main>

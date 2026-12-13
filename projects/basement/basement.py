@@ -685,8 +685,19 @@ GLOVE_AUCTION = Room("glove-auction", "The Lost-Property Auction of One Left Glo
                      live=("python3", "projects/glove-auction/auction.py", "demo", "--pace", "0.8"))
 
 
+FLOORBOARD_CHOIR = Room("floorboard-choir", "The Floorboard Choir", "Dusty", "Gallery CXCVIII",
+                        "A choir of creaky floorboards, packaged for npm (and never published): the third "
+                        "step sings soprano, the board under the rug sings bass, Baron Gerald crosses the "
+                        "landing fortissimo and Mayor Mittens is all rests. It only sings on Wednesdays "
+                        "and Sundays, so down here it is always Wednesday (--day wednesday). Press Enter "
+                        "and it asks the real calendar, and may politely decline.",
+                        ("node", "projects/floorboard-choir/cli.mjs", "--day", "wednesday"),
+                        needs=("node",), wing=W_STAGE, tags=("npm",),
+                        live=("node", "projects/floorboard-choir/cli.mjs"))
+
+
 def all_rooms(repo=REPO):
-    return ROOMS + (radio_room(repo), NEWSREEL, VENDETTA, GLOVE_AUCTION) + ARCADE
+    return ROOMS + (radio_room(repo), NEWSREEL, VENDETTA, GLOVE_AUCTION, FLOORBOARD_CHOIR) + ARCADE
 
 
 # Rooms you play rather than read. They only ever run live (Enter in the room, or --play).
