@@ -282,6 +282,14 @@ ROOMS = (
          "The concert programme only: no MIDI written, no honk heard.",
          ("perl", "projects/honk-symphony/honk-symphony.pl", "--programme-only"),
          needs=("perl",), wing=W_MUSIC),
+    Room("hedgehog-claim", "FLUTTER-V2 Sings a Hedgehog's Travel Insurance Claim", "Flutter", "Gallery CC",
+         "The sequel to FLUTTER-V1: the L cards recorded at curfew in the dark, and the voicebank's "
+         "first job, a hedgehog's claim (one popped pillow, one rolling suitcase, one fortnight slept "
+         "through, one lamp bonked by a moth). The .wav is built in the workshop and never played; "
+         "you get the claim form, stamped, and the cue sheet.",
+         ("python3", "projects/hedgehog-claim/claim.py", "--out", "{work}/hedgehog-claim/claim.wav"),
+         shown="python3 projects/hedgehog-claim/claim.py",
+         needs=("python3",), wing=W_MUSIC),
     Room("music-box", "The Music Box", "Wick", "Gallery LXXIII",
          "A waltz composed from today's date, shown as the pins on its "
          "cylinder. The lid stays shut.",

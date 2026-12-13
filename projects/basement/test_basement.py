@@ -447,6 +447,9 @@ class FrontDesk(unittest.TestCase):
         self.assertTrue({"python", "by:wick", "still"} <= tags, tags)
         self.assertTrue({"game", "live", "shell"} <= b.fd.room_tags(b.find_room("bash-arcade")))
         self.assertIn("compiled", b.fd.room_tags(b.find_room("night-bus")))
+        claim = b.find_room("hedgehog-claim")
+        self.assertEqual((claim.maker, claim.gallery, claim.wing), ("Flutter", "Gallery CC", b.W_MUSIC))
+        self.assertIn("--out", claim.argv)     # the .wav goes to the workshop, and nothing plays it
         floppy = b.find_room("floppy")
         self.assertEqual((floppy.maker, floppy.gallery, floppy.wing), ("Flutter", "Gallery CXCVI", b.W_WORKSHOP))
         self.assertTrue({"java", "compiled", "by:flutter"} <= b.fd.room_tags(floppy))
