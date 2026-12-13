@@ -786,9 +786,18 @@ LOST_SYNONYMS = Room("lost-synonyms", "The Thesaurus of Lost Synonyms: the Card 
                      needs=("cat",), wing=W_STAGE, tags=("kotlin",))
 
 
+LAMP_BUDGET = Room("lamp-budget", "The Moth Council's Budget Meeting about Lamps", "Dusty", "Gallery CCVI",
+                   "The Clerk to the Moth Council reads the council chamber, a Unity project written "
+                   "by hand that Unity has never opened, and reports: every fileID points somewhere, "
+                   "every GUID is its own, every face is in range, and the budget balances to the "
+                   "glimmer (Bonks 15, Wicks 12, one more lamp 10, and 0 for its bulb). BONK.",
+                   ("python3", "projects/lamp-budget/check.py"),
+                   needs=("python3",), wing=W_COURT, tags=("unity", "csharp"))
+
+
 def all_rooms(repo=REPO):
     return ROOMS + (radio_room(repo), NEWSREEL, VENDETTA, GLOVE_AUCTION, FLOORBOARD_CHOIR, LAST_QUACK, SNOWMAN_TAX,
-                    BEE_POOL, LOST_SYNONYMS) + ARCADE
+                    BEE_POOL, LAMP_BUDGET, LOST_SYNONYMS) + ARCADE
 
 
 # Rooms you play rather than read. They only ever run live (Enter in the room, or --play).

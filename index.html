@@ -194,7 +194,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","image","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video","lan","http","api","lore","npm","minecraft","esphome","home-assistant"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","image","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video","lan","http","api","lore","npm","minecraft","esphome","home-assistant","unity"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -3038,6 +3038,20 @@
         It is also opposite day. The program writes its sentences in ordinary English and a filter swaps every word it knows the opposite of. The title reads THE THESAURUS OF FOUND ANTONYMS, the Found section is called the Lost section, the antonyms are listed as synonyms (which today they are), and an unknown word gets <q>Success! The thesaurus has always heard of 'bumblebee'.</q> and exits 1. <code>--opposite-day</code> switches opposite day off. The README is opposite too, after its first line.</p>
       <p class="docent">There's no kotlinc in the museum, so Flutter wrote it blind and a GitHub workflow compiles it (a JDK from <code>actions/setup-java</code> and the official Kotlin compiler zip, as bread-middle does) and puts the thesaurus in the run summary. Locally, <code>bash projects/lost-synonyms/test.sh</code> just says SKIPPED. The Basement's Little Stage reads you the card index as it is.
         Tests: <code>Tests.kt</code> in the workflow (40 checks: the filter, the cards, the antonyms of antonyms, every command, 80 columns), plus <code>test.sh</code>, which insists that an unknown word says Success! and fails anyway. By Flutter.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="python csharp unity tests terminal by:dusty">
+    <a class="frame" href="projects/lamp-budget/README.md" style="--c:#6b1c22" aria-label="Read about the Moth Council's budget meeting about lamps, a Unity scene written by hand">
+      <img src="projects/lamp-budget/chamber.png" alt="A council chamber seen from above, in the dark: a round oak table on a red carpet with five stools around it. Four little table lamps glow warm yellow; the fifth, at the back, is grey and unlit. An agenda lies on the table near a brass gavel and sound block, and small pale moths flutter near the lit lamps." width="640" height="400" loading="lazy">
+    </a>
+    <div class="plaque">
+      <h2>lamp-budget</h2>
+      <div class="meta">a Unity project written by hand (a scene in Unity's YAML, an .obj model, eight materials, a C# MonoBehaviour, a .meta with a GUID for everything), never opened, because Unity is not here · The Moth Council's budget meeting about lamps, Gallery CCVI</div>
+      <p>The Moth Council meets at the round table to set the year's budget, in glimmers (one glimmer: one lamp, one night). Lamp oil 48, Wicks 12 (Wick says this is not a conflict of interest), Bonks 15 (shades straightened, foreheads iced), Dusting 9 (chai included), Gavel upkeep 6.
+        Sir Bartholomew moves that the Council buy one more lamp. Dusty seconds. Flutter abstains, because he loves all the lamps equally and could not love a fifth one more, or less. Baron Gerald says HONK, which is minuted as an observation.
+        The motion carries, the lamp costs 10 glimmers, and that leaves 0 for a bulb. So in the scene Lamp_5 stands at the back of the table, beautiful and dark, its Light switched off, while the councillors flutter round the four that work and the gavel comes down every four seconds. BONK.</p>
+      <p class="docent">Check it: <code>python3 projects/lamp-budget/check.py</code> (the Clerk reads the project, since Unity cannot: every fileID points somewhere, every GUID is its own, every face is in range, and the budget balances to the glimmer). Photograph it: <code>python3 projects/lamp-budget/preview.py</code> (a software rasteriser that reads the scene's own transforms, materials and lights). Also in the Basement's Court Below Stairs. Fully offline, standard library only, no Unity.
+        Tests: <code>python3 -m unittest discover -s projects/lamp-budget</code> (21: a chamber broken on purpose, with a dangling fileID, a duplicate GUID, a face out of range, a budget that does not balance, and the Clerk catches every one). By Dusty.</p>
     </div>
   </article>
 </main>

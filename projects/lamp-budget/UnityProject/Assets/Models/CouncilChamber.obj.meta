@@ -1,0 +1,63 @@
+fileFormatVersion: 2
+guid: 1cf4df3482f84f46375cbc4456a326fd
+ModelImporter:
+  serializedVersion: 22200
+  internalIDToNameTable:
+  - first:
+      43: 4300000
+    second: Floor
+  - first:
+      43: 4300002
+    second: Table
+  - first:
+      43: 4300004
+    second: Lamp
+  - first:
+      43: 4300006
+    second: LampShade
+  - first:
+      43: 4300008
+    second: Gavel
+  - first:
+      43: 4300010
+    second: SoundBlock
+  - first:
+      43: 4300012
+    second: Agenda
+  - first:
+      43: 4300014
+    second: AgendaInk
+  - first:
+      43: 4300016
+    second: Stool
+  - first:
+      43: 4300018
+    second: Moth
+  externalObjects: {}
+  materials:
+    materialImportMode: 0
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+  animations:
+    animationType: 0
+    importAnimation: 0
+  meshes:
+    globalScale: 1
+    useFileScale: 1
+    meshCompression: 0
+    isReadable: 0
+    optimizeMeshPolygons: 1
+    optimizeMeshVertices: 1
+    weldVertices: 1
+  tangentSpace:
+    normalSmoothAngle: 30
+    normalImportMode: 0
+    tangentImportMode: 3
+  importAnimation: 0
+  importVisibility: 0
+  importCameras: 0
+  importLights: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

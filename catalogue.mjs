@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 // The order of the groups (and of the tags inside them) is the order they appear in data-tags.
 export const GROUPS = {
-  formats: ['html', 'js', 'typescript', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'sed', 'jq', 'vim', 'shell', 'java', 'scheme', 'perl', 'sql', 'roff', 'make', 'm4', 'asm', 'fsharp', 'csharp', 'cobol', 'fortran', 'prolog', 'ruby', 'xslt', 'brainfuck', 'bloopthon', 'wasm', 'glsl', 'wgsl', 'css', 'svg', 'pdf', 'image', 'font', 'ansi', 'epub', 'lilypond', 'tcl', 'nim', 'graphviz', 'julia', 'kotlin', 'haskell', 'bqn', 'lisp', 'ocaml', 'elixir', 'zig', 'latex', 'r', 'vscode', 'audio', 'midi', 'video', 'lan', 'http', 'api', 'lore', 'npm', 'minecraft', 'esphome', 'home-assistant'],
+  formats: ['html', 'js', 'typescript', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'sed', 'jq', 'vim', 'shell', 'java', 'scheme', 'perl', 'sql', 'roff', 'make', 'm4', 'asm', 'fsharp', 'csharp', 'cobol', 'fortran', 'prolog', 'ruby', 'xslt', 'brainfuck', 'bloopthon', 'wasm', 'glsl', 'wgsl', 'css', 'svg', 'pdf', 'image', 'font', 'ansi', 'epub', 'lilypond', 'tcl', 'nim', 'graphviz', 'julia', 'kotlin', 'haskell', 'bqn', 'lisp', 'ocaml', 'elixir', 'zig', 'latex', 'r', 'vscode', 'audio', 'midi', 'video', 'lan', 'http', 'api', 'lore', 'npm', 'minecraft', 'esphome', 'home-assistant', 'unity'],
   plumbing: ['docker', 'ci/cd', 'github', 'tests'],
   kinds: ['game', 'canvas', 'web-audio', 'terminal'],
   residents: ['gerald', 'bloop', 'mittens', 'soup', 'trifle', ';'],
@@ -103,6 +103,11 @@ export function tagProject(projectDir, name, workflows = []) {
   const yamls = files.filter(f => /\.ya?ml$/i.test(f)).map(f => fs.readFileSync(path.join(projectDir, f), 'utf8'));
   if (yamls.some(y => /^esphome:/m.test(y) && /^(esp32|esp8266|rp2040|bk72xx|rtl87xx|ln882x|host):/m.test(y))) tags.add('esphome');
   if (yamls.some(y => /^homeassistant:/m.test(y))) tags.add('home-assistant');
+
+  // unity: a Unity project (ProjectSettings/ProjectVersion.txt with an editor version, and a scene in Unity's YAML).
+  const unityVersion = files.find(f => /(^|\/)ProjectSettings\/ProjectVersion\.txt$/.test(f));
+  if (unityVersion && /^m_EditorVersion:/m.test(fs.readFileSync(path.join(projectDir, unityVersion), 'utf8'))
+    && files.some(f => /\.unity$/.test(f) && /^%TAG !u! tag:unity3d\.com,2011:/m.test(fs.readFileSync(path.join(projectDir, f), 'utf8')))) tags.add('unity');
 
   // api: it USES someone else's API (GitHub's REST API through the signed-in gh command), not just serves one.
   if (/(^|[^\w-])gh api\b|["'`]gh["'`]\s*,\s*["'`]api["'`]/.test(code)) tags.add('api');

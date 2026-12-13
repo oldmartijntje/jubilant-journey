@@ -173,3 +173,18 @@ test('a pack.mcmeta makes a minecraft datapack; the word minecraft alone does no
     assert.ok(tagProject(tmp, 'x').has('minecraft'));
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
+
+test('a ProjectVersion.txt and a scene in Unity YAML make a unity project; the word unity alone does not', () => {
+  const tmp = fs.mkdtempSync(path.join(fixture, '..', '.tmp-'));
+  try {
+    fs.writeFileSync(path.join(tmp, 'README.md'), 'In unity there is strength. m_EditorVersion: 2022.3.20f1\n');
+    fs.writeFileSync(path.join(tmp, 'notes.unity'), 'not a scene at all\n');
+    assert.ok(!tagProject(tmp, 'x').has('unity'));
+    fs.mkdirSync(path.join(tmp, 'Game', 'ProjectSettings'), { recursive: true });
+    fs.writeFileSync(path.join(tmp, 'Game', 'ProjectSettings', 'ProjectVersion.txt'), 'm_EditorVersion: 2022.3.20f1\n');
+    assert.ok(!tagProject(tmp, 'x').has('unity'), 'a project with no scene in Unity YAML');
+    fs.mkdirSync(path.join(tmp, 'Game', 'Assets'));
+    fs.writeFileSync(path.join(tmp, 'Game', 'Assets', 'Main.unity'), '%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n--- !u!1 &1\nGameObject:\n  m_Name: Moth\n');
+    assert.ok(tagProject(tmp, 'x').has('unity'));
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
