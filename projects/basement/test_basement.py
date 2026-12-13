@@ -242,6 +242,18 @@ class Rooms(unittest.TestCase):
         self.assertIn("PORT TUB IS A DRY DOCK", text)
         self.assertIn("Gallery CLXXXIV", text)
 
+    def test_biscuit_parade_walks_to_the_lid(self):
+        r = b.find_room("biscuit-parade")
+        self.assertEqual((r.maker, r.wing), ("Flutter", b.W_STAGE))
+        for tag in ("twine", "python", "by:flutter"):
+            self.assertIn(tag, b.fd.room_tags(r))
+        res = b.run_room(r)
+        self.assertEqual(res.status, "ok", "\n".join(res.lines[-8:]))
+        text = " ".join(" ".join(res.lines).split())
+        self.assertIn("~~ Slow Tune ~~", text)
+        self.assertIn("Primrose, the Last Biscuit Emerita", text)
+        self.assertIn("(The tin is quiet now.)", text)
+
     def test_cloud_and_rehearsal_messages(self):
         ghost = b.Room("ghost", "Ghost", "nobody", "-", "-", ("no-such-compiler-xyz",),
                        needs=("no-such-compiler-xyz",), build=(("no-such-compiler-xyz",),))

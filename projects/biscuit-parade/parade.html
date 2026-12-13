@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Last Biscuit in the Tin</title>
+<style>
+/* Tin Lid: the page is the inside of a tartan shortbread tin, the passage is the paper liner. */
+:root { --tartan-a: #7a1f24; --tartan-b: #1f3b2c; --gold: #d8b25a; --liner: #fbf3e2; --ink: #3a2414; --crust: #c98a3c; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; color: var(--ink);
+  font: 1.08rem/1.6 Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
+  background-color: var(--tartan-a);
+  background-image:
+    repeating-linear-gradient(90deg, rgba(31, 59, 44, .55) 0 22px, transparent 22px 60px, rgba(216, 178, 90, .35) 60px 63px, transparent 63px 90px),
+    repeating-linear-gradient(0deg, rgba(31, 59, 44, .55) 0 22px, transparent 22px 60px, rgba(216, 178, 90, .35) 60px 63px, transparent 63px 90px);
+}
+.tin { max-width: 40rem; margin: 2.5rem auto; padding: 0 1rem 2rem; }
+.lid {
+  text-align: center; padding: 1.6rem 1rem 1.2rem; border-radius: 50% / 28%;
+  background: radial-gradient(ellipse at 50% 35%, #2c5440, var(--tartan-b) 70%);
+  border: 6px double var(--gold); color: var(--liner); box-shadow: 0 6px 0 #10241a, 0 10px 24px rgba(0, 0, 0, .35);
+}
+.kicker { margin: 0; letter-spacing: .25em; text-transform: uppercase; font-size: .72rem; color: var(--gold); }
+h1 { margin: .2rem 0 0; font-size: clamp(1.5rem, 5vw, 2.2rem); font-weight: normal; font-style: italic; }
+.passage {
+  margin-top: 1.6rem; padding: 1.4rem 1.6rem 1.2rem; background: var(--liner); border-radius: 6px; outline: none;
+  /* the frilly paper edge */
+  --frill: radial-gradient(circle 7px at 0 50%, transparent 6px, #000 7px) left / 51% 18px repeat-y,
+    radial-gradient(circle 7px at 100% 50%, transparent 6px, #000 7px) right / 51% 18px repeat-y;
+  -webkit-mask: var(--frill); mask: var(--frill);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, .3);
+}
+.passage h2 { margin: 0 0 .6rem; font-size: .8rem; letter-spacing: .2em; text-transform: uppercase; color: var(--crust); }
+.passage p { margin: 0 0 .9rem; }
+.passage.ending { background: #fff8e6; border-top: 4px solid var(--gold); }
+.choices { display: flex; flex-direction: column; gap: .55rem; margin-top: 1.1rem; }
+button { font: inherit; cursor: pointer; }
+button.link {
+  text-align: left; padding: .55rem 1rem .55rem 2.2rem; border: 2px solid var(--crust); border-radius: 999px;
+  background: #fff linear-gradient(90deg, var(--gold) 0 1.4rem, transparent 1.4rem); color: var(--ink);
+  transition: transform .15s ease, background-color .15s ease;
+}
+p button.link { padding: .05rem .6rem; }
+button.link:hover, button.link:focus-visible { background-color: #fde9c2; transform: translateX(4px); }
+button:focus-visible { outline: 3px solid var(--tartan-b); outline-offset: 2px; }
+.controls { display: flex; justify-content: space-between; margin-top: 1rem; }
+.controls button { background: var(--tartan-b); color: var(--liner); border: 2px solid var(--gold); border-radius: 6px; padding: .35rem .9rem; }
+.controls button:disabled { opacity: .45; cursor: default; }
+@media (prefers-reduced-motion: reduce) { button.link { transition: none; } button.link:hover { transform: none; } }
+</style>
+</head>
+<body>
+<div class="tin">
+  <header class="lid"><p class="kicker">an interactive parade</p><h1>The Last Biscuit in the Tin</h1></header>
+  <main id="passage" class="passage" aria-live="polite" tabindex="-1">
+    <noscript><p>This story is played by a few lines of JavaScript. Without them, the whole of it is in <code>story.twee</code>, next to this page, in plain text.</p></noscript>
+  </main>
+  <nav class="controls" aria-label="Story controls">
+    <button type="button" id="back" disabled>&larr; Back</button>
+    <button type="button" id="restart">Start again</button>
+  </nav>
+</div>
+<!-- The story, as Twine 2 keeps it. Twine 2 can import this file: Library > Import. -->
+<tw-storydata name="The Last Biscuit in the Tin" startnode="1" creator="twee.py" creator-version="1.0.0" format="Tin Lid" format-version="1.0.0" ifid="CAFA00AF-DE66-45AF-A0B0-3A0C337C87CB" options="" tags="" zoom="1" hidden><style role="stylesheet" id="twine-user-stylesheet" type="text/twine-css"></style><script role="script" id="twine-user-script" type="text/twine-javascript"></script>
+<tw-passagedata pid="1" name="The Tin" tags="start" position="100,100" size="100,100">The lid comes off with a &#x27;&#x27;pop&#x27;&#x27;, and morning light pours into the tin like custard.
+
+You are Primrose, a shortbread round with a sugar crust and one slightly crooked edge. You look left. You look right. There is nobody else. There is the frilly paper liner, a scattering of crumbs, and a faint smell of ginger where somebody used to be.
+
+You are the last biscuit in the tin.
+
+Somewhere near the hinge, a crumb clears its throat. &quot;Ahem. On behalf of the Crumbs of the Tin, Lower Corner Division,&quot; it squeaks, &quot;we would like to throw you a &#x27;&#x27;parade&#x27;&#x27;.&quot;
+
+[[Accept the parade-&gt;Muster]]
+[[Hide under the paper liner-&gt;The Liner]]</tw-passagedata>
+<tw-passagedata pid="2" name="The Liner" tags="" position="275,100" size="100,100">It is dim under the paper liner, and it rustles when you breathe. Pressed into the folds are little shapes: the outline of a bourbon, two jam-sized holes, a pale pink rectangle.
+
+&quot;Don&#x27;t mind us,&quot; says the pink rectangle, very faintly. &quot;We&#x27;re only the impressions. The &#x27;&#x27;Departed&#x27;&#x27;.&quot;
+
+The tin&#x27;s former occupants have left their marks in the paper, and the paper, it turns out, remembers how to talk.
+
+[[Listen to the Departed]]
+[[Go back out and face the music-&gt;Muster]]</tw-passagedata>
+<tw-passagedata pid="3" name="Listen to the Departed" tags="" position="450,100" size="100,100">&quot;Reginald,&quot; says the bourbon-shaped dent. &quot;Bourbon. Eaten on a Tuesday, during a crossword. Seven across. I never found out the answer.&quot;
+
+&quot;We were the Jammie twins,&quot; say the two jam-sized holes together. &quot;We went in the same bite. We wouldn&#x27;t have had it any other way.&quot;
+
+&quot;And I was a pink wafer,&quot; says the rectangle. &quot;I left in August. Nobody was sure I was a biscuit. I wasn&#x27;t sure either. It was lovely.&quot;
+
+There is a fourth dent, long and lumpy, that says nothing at all. &quot;That&#x27;s the Fig Roll,&quot; whispers Reginald. &quot;Nobody remembers eating it. Nobody remembers it &#x27;&#x27;leaving&#x27;&#x27;.&quot;
+
+&quot;Go on,&quot; says the wafer. &quot;Have your parade. We all had one. Well. We all had a &#x27;&#x27;moment&#x27;&#x27;.&quot;
+
+[[Muster&lt;-Climb out from under the liner]]</tw-passagedata>
+<tw-passagedata pid="4" name="Muster" tags="" position="625,100" size="100,100">&#x27;&#x27;Tink. Tink. Tink.&#x27;&#x27;
+
+Grand Marshal Ethel Teaspoon taps her bowl three times on the side of the tin and the whole place stands to attention. She is silver, slightly bent from a yoghurt incident, and she takes ceremony //very// seriously.
+
+&quot;Crumbs of the Tin! Fall in!&quot; Forty-one crumbs form neat rows. Sergeant Grit, the largest crumb (a corner of something with a raisin in it), salutes with his raisin.
+
+Then, from behind the liner&#x27;s frill, the band: the Custard Cream Marching Band, eight custard creams in two neat stacks, led by Bandmaster Cornelius Custard on a sugar-paper tuba. Their filling squeaks when they march. They are //extremely// proud of it.
+
+&quot;Your Shortness,&quot; says the Grand Marshal, bowing to you, &quot;how will you travel?&quot;
+
+[[Ride the doily float-&gt;The Float]]
+[[March on foot with the crumbs-&gt;On Foot]]</tw-passagedata>
+<tw-passagedata pid="5" name="The Float" tags="" position="800,100" size="100,100">The float is a paper doily, pulled by two sugar cubes in little harnesses made of ribbon from a long-ago birthday. You climb aboard. It is the most lace you have ever stood on.
+
+The parade sets off around the inside of the tin, clockwise, because Grand Marshal Teaspoon says anticlockwise is for gravy. The band plays //The Rich Tea Rag//. The crumbs throw themselves into the air with joy, and a little bit with nerves.
+
+&quot;Faster tempo!&quot; calls Cornelius Custard. &quot;She&#x27;s a //shortbread//, lads, she can take it!&quot;
+
+[[Wave to the Departed-&gt;The Rim]]
+[[Ask the band for a slower tune-&gt;Slow Tune]]</tw-passagedata>
+<tw-passagedata pid="6" name="Slow Tune" tags="" position="100,275" size="100,100">&quot;Something slower?&quot; says Bandmaster Custard. He looks at the band. The band looks at him. Their filling squeaks thoughtfully.
+
+They play //Ode to a Biscuit Not Yet Dunked//, very slowly, in a key that only custard creams can reach. The sugar cubes sway. The doily drifts. A crumb at the back starts crying and says it is fine, it just has something in its eye, which for a crumb is a lot.
+
+When it ends, nobody claps for a moment, because nobody wants it to have ended. Then Grand Marshal Teaspoon taps her bowl, once, very gently, and the parade moves on.
+
+[[The Rim]]</tw-passagedata>
+<tw-passagedata pid="7" name="On Foot" tags="" position="275,275" size="100,100">You march with the crumbs. Left, right, left, right. Sergeant Grit calls the time. &quot;Crumb, crumb, crumb-crumb-crumb!&quot;
+
+On the third lap, something small comes away from your crooked edge and rolls into the ranks. It is a crumb. It is //your// crumb. It looks up at you, blinking.
+
+&quot;Hello,&quot; it says. &quot;Am I in the parade?&quot;
+
+[[Pick up the new crumb-&gt;Pip]]
+[[March on-&gt;The Rim]]</tw-passagedata>
+<tw-passagedata pid="8" name="Pip" tags="" position="450,275" size="100,100">You scoop it up and set it on your sugar crust, where it sits like a tiny passenger on a very round bus.
+
+&quot;I&#x27;m going to call you Pip,&quot; you tell it.
+
+&quot;I&#x27;m going to call you //Captain//,&quot; says Pip, and you decide, on balance, that you will allow this.
+
+Sergeant Grit inspects Pip, pronounces it &quot;a fine crumb, good grain,&quot; and gives it the honorary rank of Crumb First Class. Pip is so proud it nearly falls off.
+
+[[Onward to the rim-&gt;The Rim]]</tw-passagedata>
+<tw-passagedata pid="9" name="The Rim" tags="" position="625,275" size="100,100">The parade climbs the side of the tin, which takes a long time if you are a crumb and no time at all if you are a teaspoon. At the top you stand on the rim and look out.
+
+The kitchen is enormous. There is a window with a cactus in it. There is a kettle, and the kettle has started to &#x27;&#x27;rumble&#x27;&#x27;.
+
+Down in the liner the Departed are cheering, very faintly, in paper voices. The band plays a fanfare. Then a shadow falls across the tin: a large, warm, slightly floury Hand, reaching for the lid. Or for you. It is hard to tell, with hands.
+
+Grand Marshal Teaspoon lowers her bowl. &quot;Your Shortness. This is your moment. What will it be?&quot;
+
+[[Step forward, crooked edge first-&gt;Teatime]]
+[[Duck behind the tuba-&gt;The Lid Closes]]
+[[Look past the Hand, at the cupboard-&gt;The Cupboard]]</tw-passagedata>
+<tw-passagedata pid="10" name="The Cupboard" tags="" position="800,275" size="100,100">The cupboard door is open. On the shelf, in the light, sits a &#x27;&#x27;packet&#x27;&#x27;. A new, unopened, crinkling packet of ginger nuts. Twenty of them, at least, standing in a line, shoulder to shoulder, not knowing anything.
+
+The Hand is not reaching for you. The Hand is reaching for the packet.
+
+&quot;Oh,&quot; says Cornelius Custard.
+
+&quot;Oh,&quot; says Sergeant Grit.
+
+&quot;Oh no,&quot; says the band, which had been playing a song called //Last of the Line//.
+
+[[Welcome them-&gt;Not Last]]
+[[Keep the parade for yourself-&gt;The Lid Closes]]</tw-passagedata>
+<tw-passagedata pid="11" name="Teatime" tags="ending" position="100,450" size="100,100">You step forward. The Hand lifts you gently, like a medal.
+
+Below you is a mug of tea, steaming, with a little milk in it, the colour of a warm afternoon. The band plays //God Save the Crumb// at full squeak. Grand Marshal Teaspoon stands to attention in the sugar bowl. The crumbs cheer until they are hoarse.
+
+You go in once. You come out. You hold together for exactly the right amount of time, which is the whole art of being a biscuit, and almost nobody gets it right.
+
+Then there is a happy sigh, from somewhere above the mug.
+
+&#x27;&#x27;THE END.&#x27;&#x27; //You were the last biscuit, and you were delicious.//</tw-passagedata>
+<tw-passagedata pid="12" name="The Lid Closes" tags="ending" position="275,450" size="100,100">You duck behind Cornelius Custard&#x27;s tuba, and the Hand, finding no biscuit, puts the lid back on.
+
+&#x27;&#x27;Pop.&#x27;&#x27;
+
+It is dark in the tin. For a moment nobody says anything. Then the tuba plays one low note, and the crumbs start to march again, by feel, and the band starts up, and the Departed sing along from the liner.
+
+The parade goes on in the dark all afternoon, and all evening, and, as far as anybody knows, it is still going. Every year on this day Grand Marshal Teaspoon crowns you again: //Primrose, the Last Biscuit Emerita//. Your crooked edge is starting to go a little soft. You do not mind at all.
+
+&#x27;&#x27;THE END.&#x27;&#x27; //The parade never ended, which is the other way to win.//</tw-passagedata>
+<tw-passagedata pid="13" name="Not Last" tags="ending" position="450,450" size="100,100">The packet is opened with a &#x27;&#x27;crinkle&#x27;&#x27;, and twenty ginger nuts come tumbling into the tin, one after another, bouncing off the liner, very loud and very confused.
+
+&quot;Where are we?&quot; says one. &quot;Who are you?&quot; says another. &quot;Why is there a tuba?&quot;
+
+You straighten your crooked edge. &quot;Welcome to the tin,&quot; you say. &quot;I&#x27;m Primrose. I was the last biscuit.&quot; You look at them all. &quot;Now I suppose I&#x27;m the first.&quot;
+
+Grand Marshal Teaspoon taps her bowl. The band turns around in the middle of the song, which is very hard for custard creams. The crumbs throw themselves into the air. And the parade, which was for the last biscuit in the tin, turns round and becomes a parade for everyone who has just arrived.
+
+&#x27;&#x27;THE END.&#x27;&#x27; //Nobody is ever really the last biscuit. There is always another packet.//</tw-passagedata>
+</tw-storydata>
+<script>
+// Tin Lid 1.0.0, a very small story format. It plays the <tw-storydata> on this page:
+// one passage at a time, [[links]] as buttons, ''bold'', //italic//, a Back button.
+(function () {
+  'use strict';
+  var data = document.querySelector('tw-storydata');
+  var byName = {}, byPid = {};
+  Array.prototype.forEach.call(data.querySelectorAll('tw-passagedata'), function (p) {
+    byName[p.getAttribute('name')] = p; byPid[p.getAttribute('pid')] = p;
+  });
+  var start = byPid[data.getAttribute('startnode')].getAttribute('name');
+  var out = document.getElementById('passage'), back = document.getElementById('back');
+  var trail = [];
+
+  // [[text->Target]] (the last ->), [[Target<-text]] (the first <-), [[text|Target]], [[Target]]
+  function splitLink(inner) {
+    var i = inner.lastIndexOf('->');
+    if (i >= 0) return [inner.slice(0, i), inner.slice(i + 2)];
+    i = inner.indexOf('<-');
+    if (i >= 0) return [inner.slice(i + 2), inner.slice(0, i)];
+    i = inner.indexOf('|');
+    if (i >= 0) return [inner.slice(0, i), inner.slice(i + 1)];
+    return [inner, inner];
+  }
+
+  function inline(parent, text) {
+    text.split(/(''[\s\S]*?''|\/\/[\s\S]*?\/\/)/).forEach(function (bit) {
+      if (!bit) return;
+      var tag = bit.slice(0, 2) === "''" ? 'strong' : bit.slice(0, 2) === '//' ? 'em' : null;
+      if (tag && bit.length > 4) { var el = document.createElement(tag); el.textContent = bit.slice(2, -2); parent.appendChild(el); }
+      else parent.appendChild(document.createTextNode(bit));
+    });
+  }
+
+  function show(name) {
+    var p = byName[name];
+    out.textContent = '';
+    var h = document.createElement('h2'); h.textContent = name; out.appendChild(h);
+    if (/(^| )ending( |$)/.test(p.getAttribute('tags'))) out.className = 'passage ending'; else out.className = 'passage';
+    var choices = document.createElement('div'); choices.className = 'choices';
+    p.textContent.split(/\n{2,}/).forEach(function (para) {
+      var only = para.trim().split('\n').every(function (l) { return /^\[\[.*\]\]$/.test(l.trim()); });
+      var el = only ? choices : out.appendChild(document.createElement('p'));
+      para.split(/(\[\[[\s\S]*?\]\])/).forEach(function (bit) {
+        var m = bit.match(/^\[\[([\s\S]*)\]\]$/);
+        if (!m) { if (!only) inline(el, bit); return; }
+        var link = splitLink(m[1]), b = document.createElement('button');
+        b.type = 'button'; b.className = 'link'; b.textContent = link[0];
+        b.addEventListener('click', function () { trail.push(name); show(link[1]); });
+        el.appendChild(b);
+      });
+    });
+    if (choices.firstChild) out.appendChild(choices);
+    back.disabled = !trail.length;
+    out.focus({ preventScroll: true });
+  }
+
+  back.addEventListener('click', function () { if (trail.length) show(trail.pop()); });
+  document.getElementById('restart').addEventListener('click', function () { trail = []; show(start); });
+  show(start);
+
+  // #walk=0,1,b clicks choice 0, then choice 1, then Back (the smoke test walks a path this way).
+  var walk = location.hash.match(/^#walk=([\db,]+)$/);
+  if (walk) walk[1].split(',').forEach(function (step) {
+    if (step === 'b') back.click(); else out.querySelectorAll('button.link')[+step].click();
+  });
+})();
+</script>
+</body>
+</html>

@@ -255,3 +255,18 @@ test('a .regex file of rewrite rules is a regex program; a regex in passing, or 
     assert.ok(tagProject(tmp, 'x').has('regex'));
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
+
+test('Twee source with a StoryData passage, or a page holding a published <tw-storydata>, is twine; a mention is not', () => {
+  const tmp = fs.mkdtempSync(path.join(fixture, '..', '.tmp-'));
+  try {
+    fs.writeFileSync(path.join(tmp, 'README.md'), 'Import it into Twine: <tw-storydata>\n');
+    fs.writeFileSync(path.join(tmp, 'notes.twee'), ':: Start\nNo StoryData here.\n');
+    fs.writeFileSync(path.join(tmp, 'page.html'), '<p>we love tw-storydata</p>\n');
+    assert.ok(!tagProject(tmp, 'x').has('twine'));
+    fs.writeFileSync(path.join(tmp, 'page.html'), '<tw-storydata name="x" hidden><tw-passagedata pid="1" name="Start">hi</tw-passagedata></tw-storydata>\n');
+    assert.ok(tagProject(tmp, 'x').has('twine'));
+    fs.rmSync(path.join(tmp, 'page.html'));
+    fs.writeFileSync(path.join(tmp, 'story.twee'), ':: StoryTitle\nA\n\n:: StoryData\n{"ifid": "x"}\n\n:: Start\nhi\n');
+    assert.ok(tagProject(tmp, 'x').has('twine'));
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});

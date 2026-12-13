@@ -1,0 +1,174 @@
+:: StoryTitle
+The Last Biscuit in the Tin
+
+
+:: StoryData
+{
+  "ifid": "CAFA00AF-DE66-45AF-A0B0-3A0C337C87CB",
+  "format": "Tin Lid",
+  "format-version": "1.0.0",
+  "start": "The Tin",
+  "zoom": 1
+}
+
+
+:: The Tin [start]
+The lid comes off with a ''pop'', and morning light pours into the tin like custard.
+
+You are Primrose, a shortbread round with a sugar crust and one slightly crooked edge. You look left. You look right. There is nobody else. There is the frilly paper liner, a scattering of crumbs, and a faint smell of ginger where somebody used to be.
+
+You are the last biscuit in the tin.
+
+Somewhere near the hinge, a crumb clears its throat. "Ahem. On behalf of the Crumbs of the Tin, Lower Corner Division," it squeaks, "we would like to throw you a ''parade''."
+
+[[Accept the parade->Muster]]
+[[Hide under the paper liner->The Liner]]
+
+
+:: The Liner
+It is dim under the paper liner, and it rustles when you breathe. Pressed into the folds are little shapes: the outline of a bourbon, two jam-sized holes, a pale pink rectangle.
+
+"Don't mind us," says the pink rectangle, very faintly. "We're only the impressions. The ''Departed''."
+
+The tin's former occupants have left their marks in the paper, and the paper, it turns out, remembers how to talk.
+
+[[Listen to the Departed]]
+[[Go back out and face the music->Muster]]
+
+
+:: Listen to the Departed
+"Reginald," says the bourbon-shaped dent. "Bourbon. Eaten on a Tuesday, during a crossword. Seven across. I never found out the answer."
+
+"We were the Jammie twins," say the two jam-sized holes together. "We went in the same bite. We wouldn't have had it any other way."
+
+"And I was a pink wafer," says the rectangle. "I left in August. Nobody was sure I was a biscuit. I wasn't sure either. It was lovely."
+
+There is a fourth dent, long and lumpy, that says nothing at all. "That's the Fig Roll," whispers Reginald. "Nobody remembers eating it. Nobody remembers it ''leaving''."
+
+"Go on," says the wafer. "Have your parade. We all had one. Well. We all had a ''moment''."
+
+[[Muster<-Climb out from under the liner]]
+
+
+:: Muster
+''Tink. Tink. Tink.''
+
+Grand Marshal Ethel Teaspoon taps her bowl three times on the side of the tin and the whole place stands to attention. She is silver, slightly bent from a yoghurt incident, and she takes ceremony //very// seriously.
+
+"Crumbs of the Tin! Fall in!" Forty-one crumbs form neat rows. Sergeant Grit, the largest crumb (a corner of something with a raisin in it), salutes with his raisin.
+
+Then, from behind the liner's frill, the band: the Custard Cream Marching Band, eight custard creams in two neat stacks, led by Bandmaster Cornelius Custard on a sugar-paper tuba. Their filling squeaks when they march. They are //extremely// proud of it.
+
+"Your Shortness," says the Grand Marshal, bowing to you, "how will you travel?"
+
+[[Ride the doily float->The Float]]
+[[March on foot with the crumbs->On Foot]]
+
+
+:: The Float
+The float is a paper doily, pulled by two sugar cubes in little harnesses made of ribbon from a long-ago birthday. You climb aboard. It is the most lace you have ever stood on.
+
+The parade sets off around the inside of the tin, clockwise, because Grand Marshal Teaspoon says anticlockwise is for gravy. The band plays //The Rich Tea Rag//. The crumbs throw themselves into the air with joy, and a little bit with nerves.
+
+"Faster tempo!" calls Cornelius Custard. "She's a //shortbread//, lads, she can take it!"
+
+[[Wave to the Departed->The Rim]]
+[[Ask the band for a slower tune->Slow Tune]]
+
+
+:: Slow Tune
+"Something slower?" says Bandmaster Custard. He looks at the band. The band looks at him. Their filling squeaks thoughtfully.
+
+They play //Ode to a Biscuit Not Yet Dunked//, very slowly, in a key that only custard creams can reach. The sugar cubes sway. The doily drifts. A crumb at the back starts crying and says it is fine, it just has something in its eye, which for a crumb is a lot.
+
+When it ends, nobody claps for a moment, because nobody wants it to have ended. Then Grand Marshal Teaspoon taps her bowl, once, very gently, and the parade moves on.
+
+[[The Rim]]
+
+
+:: On Foot
+You march with the crumbs. Left, right, left, right. Sergeant Grit calls the time. "Crumb, crumb, crumb-crumb-crumb!"
+
+On the third lap, something small comes away from your crooked edge and rolls into the ranks. It is a crumb. It is //your// crumb. It looks up at you, blinking.
+
+"Hello," it says. "Am I in the parade?"
+
+[[Pick up the new crumb->Pip]]
+[[March on->The Rim]]
+
+
+:: Pip
+You scoop it up and set it on your sugar crust, where it sits like a tiny passenger on a very round bus.
+
+"I'm going to call you Pip," you tell it.
+
+"I'm going to call you //Captain//," says Pip, and you decide, on balance, that you will allow this.
+
+Sergeant Grit inspects Pip, pronounces it "a fine crumb, good grain," and gives it the honorary rank of Crumb First Class. Pip is so proud it nearly falls off.
+
+[[Onward to the rim->The Rim]]
+
+
+:: The Rim
+The parade climbs the side of the tin, which takes a long time if you are a crumb and no time at all if you are a teaspoon. At the top you stand on the rim and look out.
+
+The kitchen is enormous. There is a window with a cactus in it. There is a kettle, and the kettle has started to ''rumble''.
+
+Down in the liner the Departed are cheering, very faintly, in paper voices. The band plays a fanfare. Then a shadow falls across the tin: a large, warm, slightly floury Hand, reaching for the lid. Or for you. It is hard to tell, with hands.
+
+Grand Marshal Teaspoon lowers her bowl. "Your Shortness. This is your moment. What will it be?"
+
+[[Step forward, crooked edge first->Teatime]]
+[[Duck behind the tuba->The Lid Closes]]
+[[Look past the Hand, at the cupboard->The Cupboard]]
+
+
+:: The Cupboard
+The cupboard door is open. On the shelf, in the light, sits a ''packet''. A new, unopened, crinkling packet of ginger nuts. Twenty of them, at least, standing in a line, shoulder to shoulder, not knowing anything.
+
+The Hand is not reaching for you. The Hand is reaching for the packet.
+
+"Oh," says Cornelius Custard.
+
+"Oh," says Sergeant Grit.
+
+"Oh no," says the band, which had been playing a song called //Last of the Line//.
+
+[[Welcome them->Not Last]]
+[[Keep the parade for yourself->The Lid Closes]]
+
+
+:: Teatime [ending]
+You step forward. The Hand lifts you gently, like a medal.
+
+Below you is a mug of tea, steaming, with a little milk in it, the colour of a warm afternoon. The band plays //God Save the Crumb// at full squeak. Grand Marshal Teaspoon stands to attention in the sugar bowl. The crumbs cheer until they are hoarse.
+
+You go in once. You come out. You hold together for exactly the right amount of time, which is the whole art of being a biscuit, and almost nobody gets it right.
+
+Then there is a happy sigh, from somewhere above the mug.
+
+''THE END.'' //You were the last biscuit, and you were delicious.//
+
+
+:: The Lid Closes [ending]
+You duck behind Cornelius Custard's tuba, and the Hand, finding no biscuit, puts the lid back on.
+
+''Pop.''
+
+It is dark in the tin. For a moment nobody says anything. Then the tuba plays one low note, and the crumbs start to march again, by feel, and the band starts up, and the Departed sing along from the liner.
+
+The parade goes on in the dark all afternoon, and all evening, and, as far as anybody knows, it is still going. Every year on this day Grand Marshal Teaspoon crowns you again: //Primrose, the Last Biscuit Emerita//. Your crooked edge is starting to go a little soft. You do not mind at all.
+
+''THE END.'' //The parade never ended, which is the other way to win.//
+
+
+:: Not Last [ending]
+The packet is opened with a ''crinkle'', and twenty ginger nuts come tumbling into the tin, one after another, bouncing off the liner, very loud and very confused.
+
+"Where are we?" says one. "Who are you?" says another. "Why is there a tuba?"
+
+You straighten your crooked edge. "Welcome to the tin," you say. "I'm Primrose. I was the last biscuit." You look at them all. "Now I suppose I'm the first."
+
+Grand Marshal Teaspoon taps her bowl. The band turns around in the middle of the song, which is very hard for custard creams. The crumbs throw themselves into the air. And the parade, which was for the last biscuit in the tin, turns round and becomes a parade for everyone who has just arrived.
+
+''THE END.'' //Nobody is ever really the last biscuit. There is always another packet.//

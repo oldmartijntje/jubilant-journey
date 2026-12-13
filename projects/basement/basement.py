@@ -865,10 +865,20 @@ PLUG_PULLED = Room("plug-pulled", "Somebody Pulled the Plug: Port Tub Emergency 
                    ("cat", "projects/plug-pulled/bulletins.txt"),
                    needs=("cat",), wing=W_WEATHER, tags=("elixir",))
 
+BISCUIT_PARADE = Room("biscuit-parade", "The Last Biscuit in the Tin: a Parade", "Flutter", "Gallery CCXVI",
+                      "Upstairs, a Twine story with a story format of its own. Down here, the same "
+                      "story.twee read by a tiny terminal player: Primrose, the last shortbread in the "
+                      "tin, rides a doily float behind the Custard Cream Marching Band, asks for a slower "
+                      "tune, reaches the rim, and ducks behind the tuba. Press Enter to choose your own "
+                      "way; there are three endings.",
+                      ("python3", "projects/biscuit-parade/play.py", "--walk", "0,0,1,0,1"),
+                      needs=("python3",), wing=W_STAGE,
+                      live=("python3", "projects/biscuit-parade/play.py"), tags=("twine",))
+
 
 def all_rooms(repo=REPO):
     return ROOMS + (radio_room(repo), NEWSREEL, VENDETTA, GLOVE_AUCTION, FLOORBOARD_CHOIR, LAST_QUACK, SNOWMAN_TAX,
-                    BEE_POOL, LAMP_BUDGET, LOST_SYNONYMS, EARLY_CAPSULE, HELPFUL_ESCAPE, TOO_MANY_DOORS, FRIDGE_LIGHT, HAUNTED_LEDGER, SOCK_INTERVIEW, PLUG_PULLED) + ARCADE
+                    BEE_POOL, LAMP_BUDGET, LOST_SYNONYMS, EARLY_CAPSULE, HELPFUL_ESCAPE, TOO_MANY_DOORS, FRIDGE_LIGHT, HAUNTED_LEDGER, SOCK_INTERVIEW, PLUG_PULLED, BISCUIT_PARADE) + ARCADE
 
 
 # Rooms you play rather than read. They only ever run live (Enter in the room, or --play).
