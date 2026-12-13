@@ -1,0 +1,54 @@
+# The card index of the Thesaurus of Lost Synonyms. Gallery CCVIII. By Flutter.
+#
+# Every synonym was lost (Bloop says he did not eat them; nobody believes him).
+# Only the antonyms are left, one card per word:   word: antonym, antonym, ...
+# A card works both ways: if happy is the opposite of sad, sad is the opposite of happy.
+# The lost synonyms are found again as the antonyms of the antonyms.
+# A card with nothing after the colon is a word with no opposite. Its synonyms are lost for good.
+
+# feelings
+happy: sad, glum, miserable
+cheerful: sad, glum, gloomy
+glad: sad, sorry
+merry: glum, gloomy
+
+# sizes
+big: small, little, tiny
+large: small, little
+huge: tiny, minute
+enormous: tiny, minute
+
+# the lost property office
+found: lost, missing, mislaid
+located: lost, missing
+discovered: missing, hidden
+
+# doors
+open: closed, shut
+ajar: shut
+
+# outcomes
+success: failure, flop
+triumph: failure, defeat
+victory: defeat
+
+# order
+first: last, final
+start: end, finish
+beginning: end
+
+# answers
+yes: no, nope
+true: false, untrue
+correct: wrong, false, incorrect
+right: wrong, left
+
+# the sky
+day: night
+light: dark, dim
+bright: dark, dim, gloomy
+
+# words with no opposite at all
+purple:
+lamp:
+thesaurus:

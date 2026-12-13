@@ -49,7 +49,7 @@ from a CDN, Google Fonts or another site.
 | actions/checkout | v4 | all workflows |
 | actions/setup-node | v4 | curfew, pages |
 | actions/setup-go | v5 | tea-trolley |
-| actions/setup-java | v4 (Temurin JDK 17) | bread-middle |
+| actions/setup-java | v4 (Temurin JDK 17) | bread-middle, lost-synonyms |
 | actions/upload-artifact | v4 | music-box, glee-club, trifle-cantata, teapot-weather, goose-tax-return, poetry-society, kettle-orchestra, houseplant-embassy, slowest-horse-race, cat-union |
 | actions/download-artifact | v4 | kettle-orchestra |
 | ruby/setup-ruby | v1 | glee-club |
@@ -82,7 +82,7 @@ version tags, not commit SHAs, which is fine for a sandbox; pin to SHAs if this 
 
 | What | Version | From | Used by |
 |---|---|---|---|
-| Kotlin compiler (`kotlin-compiler-<v>.zip`, gives `kotlinc`) | 2.0.21 | JetBrains release page on GitHub (`JetBrains/kotlin` releases) | bread-middle |
+| Kotlin compiler (`kotlin-compiler-<v>.zip`, gives `kotlinc`) | 2.0.21 | JetBrains release page on GitHub (`JetBrains/kotlin` releases) | bread-middle, lost-synonyms |
 | CBQN (BQN interpreter, built from source with `make`; it fetches its own bytecode and replxx submodule) | tag `v0.8.0` (default branch if the tag is missing) | `git clone https://github.com/dzaima/CBQN` | sofa-atlas, goldfish-submarine |
 
 ## Tools used on the human's machine (already installed, never installed by us)

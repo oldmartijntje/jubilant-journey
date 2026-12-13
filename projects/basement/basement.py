@@ -776,9 +776,19 @@ BEE_POOL = Room("bee-pool", "The Royal Bee Pool: a Day at the Gala",
                 needs=("python3",), wing=W_COURT, tags=("home-assistant", "esphome"))
 
 
+LOST_SYNONYMS = Room("lost-synonyms", "The Thesaurus of Lost Synonyms: the Card Index", "Flutter", "Gallery CCVIII",
+                     "Every synonym in this thesaurus was lost; only the antonyms are left, one card a "
+                     "word. On opposite day the lost synonyms turn up two opposites away (the synonym "
+                     "of left is wrong). The thesaurus itself is Kotlin and only runs in the cloud, so "
+                     "down here you get the card index, read exactly as it is. It is not opposite day "
+                     "in the Basement.",
+                     ("cat", "projects/lost-synonyms/thesaurus.txt"),
+                     needs=("cat",), wing=W_STAGE, tags=("kotlin",))
+
+
 def all_rooms(repo=REPO):
     return ROOMS + (radio_room(repo), NEWSREEL, VENDETTA, GLOVE_AUCTION, FLOORBOARD_CHOIR, LAST_QUACK, SNOWMAN_TAX,
-                    BEE_POOL) + ARCADE
+                    BEE_POOL, LOST_SYNONYMS) + ARCADE
 
 
 # Rooms you play rather than read. They only ever run live (Enter in the room, or --play).
