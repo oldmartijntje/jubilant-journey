@@ -1,0 +1,95 @@
+/* The Long Queue for the Short Slide: a park on a long day. */
+:root {
+  --ink: #1d1b16;
+  --paper: #fbf6e9;
+  --edge: #d9cdb0;
+  --leaf: #1f4d3a;
+  --you: #b4410f;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0 auto;
+  max-width: 46rem;
+  padding: 1rem;
+  font: 1.05rem/1.55 Georgia, 'Iowan Old Style', serif;
+  color: var(--ink);
+  background: #e7efe1;
+}
+.card {
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--edge);
+  border-radius: 14px;
+  padding: 1rem 1.25rem;
+  margin: 0 0 1rem;
+}
+h1 { margin: 0 0 .25rem; font-size: 1.9rem; line-height: 1.2; }
+h2 { margin: 0 0 .5rem; font-size: 1.3rem; }
+h3 { margin: 1rem 0 .25rem; font-size: 1.05rem; }
+.lede { margin: 0; font-style: italic; }
+
+/* the scene */
+svg { display: block; width: 100%; height: auto; border-radius: 10px; }
+.sky { fill: #a9d4ee; transition: fill .8s; }
+.sky-1 .sky { fill: #8ec5ea; }
+.sky-2 .sky { fill: #f2b48a; }
+.sky-3 .sky { fill: #1f2a4a; }
+.sky-4 .sky { fill: #e9c7d7; }
+.sun { fill: #ffd23f; }
+.sky-3 .sun { fill: #f4f1e4; }
+.grass { fill: #5f9a4c; }
+.steps line { stroke: #6b4b2a; stroke-width: 3; }
+.chute { fill: none; stroke: #d2402d; stroke-width: 8; stroke-linecap: round; }
+.kid { fill: #34495e; }
+.sky-3 .kid { fill: #9aa7c0; }
+.you { fill: var(--you); }
+.you text { font: bold 13px Georgia, serif; fill: var(--ink); }
+.sky-3 .you text { fill: #f4f1e4; }
+.rider { fill: var(--you); transform: translate(588px, 186px); }
+
+/* The ride takes two ticks. Only for those who are fine with things that move. */
+@media (prefers-reduced-motion: no-preference) {
+  .rider.go { animation: whee 2s ease-in 1 both; }
+  @keyframes whee {
+    0% { transform: translate(492px, 68px); }
+    45% { transform: translate(530px, 112px); }
+    80% { transform: translate(552px, 176px); }
+    100% { transform: translate(588px, 186px); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky { transition: none; }
+}
+
+/* the tally */
+.tally { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .5rem; margin: .75rem 0 0; }
+.tally div { background: #fff; border: 1px solid var(--edge); border-radius: 8px; padding: .4rem .6rem; }
+.tally dt { font-size: .85rem; color: #4a4436; }
+.tally dd { margin: 0; font-weight: bold; }
+.top { margin: .75rem 0 0; }
+
+/* the buttons */
+.buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
+button {
+  font: inherit;
+  padding: .45rem 1rem;
+  border-radius: 999px;
+  border: 2px solid var(--leaf);
+  background: var(--leaf);
+  color: #ffffff;
+  cursor: pointer;
+}
+button[aria-pressed="true"] { background: #ffffff; color: var(--leaf); }
+button:disabled { background: #e4dccb; color: #4a4436; border-color: #b9ad91; cursor: not-allowed; }
+#again { background: var(--you); border-color: var(--you); }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--you); outline-offset: 3px; }
+a { color: #1f4d3a; }
+
+.now { font-weight: bold; min-height: 3em; margin: .75rem 0 0; }
+.log { max-height: 18rem; overflow: auto; margin: 0; padding-left: 2.2rem; }
+.log li { margin: .15rem 0; }
+.log:focus-visible { outline: 3px solid var(--you); }
+.sign { background: #fff8d8; border-style: dashed; }
+.sign p { margin: .4rem 0; }
+footer p { margin: .4rem 0; }

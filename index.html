@@ -3270,6 +3270,19 @@
         Tests: <code>node --test projects/pond-gazette/</code> (13: the header, the hunt in order, no Q anywhere while it is lost, and every edition read by the Inspector of Kindly Doorways: Exemplary) and <code>node projects/pond-gazette/dom-check.mjs</code> (headless and muted, on copies of real museum pages: keyboard in and out, the Q picked up in the Reading Room and handed in, nothing wobbling under reduced motion, nothing delivered to a page that is not the museum's). By Dusty.</p>
     </div>
   </article>
+  <article class="exhibit" data-tags="html js wasm css ci/cd github tests by:dusty">
+    <a class="frame" href="projects/slide-queue/" style="--c:#b4410f" aria-label="Join The Long Queue for the Short Slide, a queue run by a hand-written WebAssembly module that speaks only in words of one syllable">
+      <i class="fa-solid fa-people-line" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
+    </a>
+    <div class="plaque">
+      <h2>slide-queue</h2>
+      <div class="meta">a WebAssembly module written by hand in the text format, with no wat2wasm in the building, that runs a queue in words of one beat · The Long Queue for the Short Slide, Gallery CCXXV</div>
+      <p>There is a slide in the park. It is not long. The queue for it is. You join the back, with two score or so in front of you, and you wait: Ned goes down (<q>Whee. That took two ticks.</q>), Gus cuts in just in front of you (<q>Tut.</q>), Bert shuts the slide to mop it, a dog joins the queue, then thinks of a stick and goes, and the sun goes round and comes up once more. Then it is your turn. You climb the steps: <q>one, two, three, four, five, six, eight, nine, ten, twelve. Two steps have no name, so you skip them.</q> <q>Whee.</q> Was it worth it? Yes.
+        Each word the queue says has one beat, so it can't count the way we do: seven is <q>six and one</q>, eleven is <q>ten and one</q>, and the queue you joined may well be <q>three score and ten and six and one</q> long.</p>
+      <p class="docent">The queue lives in <code>queue.wat</code>, WebAssembly's text format, written by hand: a table of zero-ended strings in a data segment (with <code>@</code>, <code>%</code> and <code>#</code> for a name, a second name and a number said in words), a dice roll from a little LCG, the queue as one byte per head, and a recursive <code>$say</code> that counts in scores. There is no wabt here, so <code>wat.mjs</code> is a small assembler for exactly the WAT it uses (types in order of first use, minimal LEB128s, as wat2wasm does), and <code>queue.wasm</code> (2,588 bytes) is checked to be just what it makes. The page fetches it, so serve it over http. In CI, real <code>wat2wasm</code> from apt wabt builds the same text and must make the same bytes, and its build must run the same 300 queues.
+        Tests: <code>node --test projects/slide-queue/</code> (11: the bytes, the assembler, no seven and no eleven, every queue ending in a Yes, every word the wasm can say and every word on the page judged one beat by the Commit Haiku counter and a list of traps, and the Inspector of Kindly Doorways: Exemplary) and <code>node projects/slide-queue/test_dom.mjs</code> (headless and muted: let time pass, wait a lot till your turn, the ride moving only when motion is welcome, focus home, every word as the browser built it one beat). By Dusty.</p>
+    </div>
+  </article>
 </main>
 <script>
 // Newest first (the human's suggestion, rung in at the porch door on 2026-12-05). The galleries are written
