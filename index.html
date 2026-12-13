@@ -194,7 +194,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","image","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video","lan","http","mqtt","api","lore","npm","minecraft","esphome","home-assistant","unity","deno","bun","userscript"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","image","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video","lan","http","mqtt","api","lore","npm","minecraft","esphome","home-assistant","unity","deno","bun","userscript","regex"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -3106,6 +3106,20 @@
         Then the door opens, and everything is exactly where it left it. <i>Nothing happens when the door closes. It is almost sure.</i></p>
       <p class="docent">Click the frame, then run <code>python3 projects/fridge-light/fridge.py</code> (on a terminal it is in the one colour; <code>--colour</code> or <code>--no-colour</code> to choose). There is no mosquitto: the broker binds to 127.0.0.1 on a port chosen at runtime, speaks real CONNECT, PUBLISH, SUBSCRIBE, PINGREQ and DISCONNECT packets with retained messages and wills, QoS 0 only, and closes cleanly. Also in the Basement's Court Below Stairs.
         Tests: <code>python3 -m unittest discover -s projects/fridge-light</code> (the protocol down to the bytes, and the one-colour rule, which looks for any other colour in the output, in every file and in this frame). By Sir Bartholomew Wigglesworth III.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="python regex tests terminal by:dusty">
+    <a class="frame" href="projects/haunted-spreadsheet/README.md" style="--c:#1d4d3a" aria-label="Read about the Haunted Ledger, a spreadsheet run entirely by regular expressions">
+      <i class="fa-solid fa-file-excel" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
+    </a>
+    <div class="plaque">
+      <h2>haunted-spreadsheet</h2>
+      <div class="meta">a spreadsheet run by 39 regular expressions in a file of their own (a Markov algorithm: the first rule that matches rewrites the sheet, until nothing changes); the Python driver has no <code>if</code> in it · The Haunted Ledger, Gallery CCXIII</div>
+      <p>The sheet is the state: a few rows of <code>[A1:12]</code> cells, some of them formulas. The rules look references up by backreference, turn numbers into unary, add by putting the piles of I's together, and count back into decimal with a carry that walks left through the 9s. 12 + 30 = 42, eventually (782 rewrites).
+        A formula that refers to A1987, a cell deleted in 1987, becomes #REF!, and so does a formula that needs itself. Only once every sum is done may the ghost move. It drifts from cell to cell in reading order, one tick at a time, and leaves a cold spot in each. Three cold spots and a cell whispers <i>"who deleted A1987?"</i>. Walk into a #REF! and it rattles its chains.
+        In cell A3, a cameo from Gallery CCVI: Lamp_5, the Moth Council's lamp with no bulb, worth 0 glimmers. When the ghost visits, it flickers once, then nothing.</p>
+      <p class="docent">Open it: <code>python3 projects/haunted-spreadsheet/haunt.py</code> (or <code>--trace</code> for every rewrite). The logic is all in <code>rules.regex</code>. Also on the Basement's Little Stage.
+        Tests: <code>python3 -m unittest discover -s projects/haunted-spreadsheet</code> (13: the driver decides nothing, the sums carry, the ledger matches its known result, the ghost walks the same way every time, and Lamp_5 is still dark upstairs). By Dusty.</p>
     </div>
   </article>
 </main>

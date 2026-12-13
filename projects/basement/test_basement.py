@@ -216,6 +216,18 @@ class Rooms(unittest.TestCase):
         self.assertIn("Mayor Mittens banned the soup", text)
         self.assertIn("It has a list.", text)
 
+    def test_haunted_ledger_sums_and_haunts(self):
+        r = b.find_room("haunted-spreadsheet")
+        self.assertEqual((r.maker, r.wing), ("Dusty", b.W_STAGE))
+        for tag in ("regex", "python", "by:dusty"):
+            self.assertIn(tag, b.fd.room_tags(r))
+        res = b.run_room(r)
+        self.assertEqual(res.status, "ok", "\n".join(res.lines[-8:]))
+        text = "\n".join(res.lines)
+        self.assertIn("[C1:42", text)
+        self.assertIn("*rattles its chains*", text)
+        self.assertIn("then nothing changed", text)
+
     def test_cloud_and_rehearsal_messages(self):
         ghost = b.Room("ghost", "Ghost", "nobody", "-", "-", ("no-such-compiler-xyz",),
                        needs=("no-such-compiler-xyz",), build=(("no-such-compiler-xyz",),))

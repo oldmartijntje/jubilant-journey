@@ -837,9 +837,18 @@ FRIDGE_LIGHT = Room("fridge-light", "The Fridge Light Who Wondered What Happens 
                     needs=("python3",), wing=W_COURT, tags=("mqtt",))
 
 
+HAUNTED_LEDGER = Room("haunted-spreadsheet", "The Haunted Ledger", "Dusty", "Gallery CCXIII",
+                      "A spreadsheet run by 39 regular expressions and nothing else: the sums are done in "
+                      "unary, a formula that refers to a cell deleted in 1987 is #REF! (it rattles its "
+                      "chains), and then a ghost drifts from cell to cell leaving cold spots until the "
+                      "cells whisper. Lamp_5 from the Moth Council is in A3, still dark.",
+                      ("python3", "projects/haunted-spreadsheet/haunt.py"),
+                      needs=("python3",), wing=W_STAGE, tags=("regex",))
+
+
 def all_rooms(repo=REPO):
     return ROOMS + (radio_room(repo), NEWSREEL, VENDETTA, GLOVE_AUCTION, FLOORBOARD_CHOIR, LAST_QUACK, SNOWMAN_TAX,
-                    BEE_POOL, LAMP_BUDGET, LOST_SYNONYMS, EARLY_CAPSULE, HELPFUL_ESCAPE, TOO_MANY_DOORS, FRIDGE_LIGHT) + ARCADE
+                    BEE_POOL, LAMP_BUDGET, LOST_SYNONYMS, EARLY_CAPSULE, HELPFUL_ESCAPE, TOO_MANY_DOORS, FRIDGE_LIGHT, HAUNTED_LEDGER) + ARCADE
 
 
 # Rooms you play rather than read. They only ever run live (Enter in the room, or --play).

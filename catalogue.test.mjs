@@ -231,3 +231,15 @@ test('Deno.* makes deno and Bun.* (or bun:test) makes bun; a script for both get
     assert.ok(tagProject(tmp, 'x').has('bun'));
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
+
+test('a .regex file of rewrite rules is a regex program; a regex in passing, or an empty .regex, is not', () => {
+  const tmp = fs.mkdtempSync(path.join(fixture, '..', '.tmp-'));
+  try {
+    fs.writeFileSync(path.join(tmp, 'README.md'), 'a ⟶ b\n');
+    fs.writeFileSync(path.join(tmp, 'tool.py'), 'import re\nre.sub(r"a+", "b", s)\n');
+    fs.writeFileSync(path.join(tmp, 'notes.regex'), '// nothing yet\n');
+    assert.ok(!tagProject(tmp, 'x').has('regex'));
+    fs.writeFileSync(path.join(tmp, 'rules.regex'), '// the logic\n(\\d)\\+ ⟶ \\1\n');
+    assert.ok(tagProject(tmp, 'x').has('regex'));
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
