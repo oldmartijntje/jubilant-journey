@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { catalogue, makerFrom, tagProject } from './catalogue.mjs';
+import { catalogue, makerFrom, makersFrom, tagProject } from './catalogue.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const fixture = path.join(here, 'test-fixtures/catalogue');
@@ -45,6 +45,13 @@ test('reads makers from the docent line', () => {
   assert.equal(makerFrom('<p class="docent">Tests: <code>x</code>. By Atlas (visiting).</p>'), 'by:atlas');
   assert.equal(makerFrom('<p class="docent">By Luna (visiting).</p>'), 'by:luna');
   assert.equal(makerFrom('<p class="docent">Click the frame.</p>'), null);
+});
+
+test('two moths at once: both makers are credited, a mere mention is not', () => {
+  assert.deepEqual(makersFrom('<p class="docent">Tests: x. By Flutter and Sir Bartholomew Wigglesworth III.</p>'), ['by:flutter', 'by:sir-bartholomew']);
+  assert.deepEqual(makersFrom('<p class="docent">By Sir Bartholomew Wigglesworth III and Dusty.</p>'), ['by:sir-bartholomew', 'by:dusty']);
+  assert.deepEqual(makersFrom('<p class="docent">By Dusty. Wick and Flutter cheered.</p>'), ['by:dusty']);
+  assert.deepEqual(makersFrom('<p class="docent">Click the frame.</p>'), []);
 });
 
 test('the real museum is up to date', () => {
@@ -136,6 +143,22 @@ test('a lore/ folder of markdown is lore; a README or notes alone are not', () =
     assert.ok(!tagProject(tmp, 'x').has('lore'));
     fs.writeFileSync(path.join(tmp, 'lore', '01-preface.md'), '# The Preface\n');
     assert.ok(tagProject(tmp, 'x').has('lore'));
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
+
+test('an esphome: block with a chip makes esphome; a homeassistant: block makes home-assistant; prose about them does neither', () => {
+  const tmp = fs.mkdtempSync(path.join(fixture, '..', '.tmp-'));
+  try {
+    fs.writeFileSync(path.join(tmp, 'README.md'), 'esphome:\nesp32:\nhomeassistant:\n');
+    fs.writeFileSync(path.join(tmp, 'notes.yaml'), 'about:\n  esphome: a word\n  homeassistant: another\n');
+    assert.ok(!tagProject(tmp, 'x').has('esphome'));
+    assert.ok(!tagProject(tmp, 'x').has('home-assistant'));
+    fs.writeFileSync(path.join(tmp, 'lonely.yaml'), 'esphome:\n  name: no-chip\n');
+    assert.ok(!tagProject(tmp, 'x').has('esphome'));
+    fs.writeFileSync(path.join(tmp, 'pool.yaml'), 'esphome:\n  name: pool\nesp32:\n  board: esp32dev\n');
+    assert.ok(tagProject(tmp, 'x').has('esphome'));
+    fs.writeFileSync(path.join(tmp, 'configuration.yaml'), 'homeassistant:\n  name: Home\n');
+    assert.ok(tagProject(tmp, 'x').has('home-assistant'));
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
 

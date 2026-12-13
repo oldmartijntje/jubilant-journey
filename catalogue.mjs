@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 // The order of the groups (and of the tags inside them) is the order they appear in data-tags.
 export const GROUPS = {
-  formats: ['html', 'js', 'typescript', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'sed', 'jq', 'vim', 'shell', 'java', 'scheme', 'perl', 'sql', 'roff', 'make', 'm4', 'asm', 'fsharp', 'csharp', 'cobol', 'fortran', 'prolog', 'ruby', 'xslt', 'brainfuck', 'bloopthon', 'wasm', 'glsl', 'wgsl', 'css', 'svg', 'pdf', 'image', 'font', 'ansi', 'epub', 'lilypond', 'tcl', 'nim', 'graphviz', 'julia', 'kotlin', 'haskell', 'bqn', 'lisp', 'ocaml', 'elixir', 'zig', 'latex', 'r', 'vscode', 'audio', 'midi', 'video', 'lan', 'http', 'api', 'lore', 'npm', 'minecraft'],
+  formats: ['html', 'js', 'typescript', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'sed', 'jq', 'vim', 'shell', 'java', 'scheme', 'perl', 'sql', 'roff', 'make', 'm4', 'asm', 'fsharp', 'csharp', 'cobol', 'fortran', 'prolog', 'ruby', 'xslt', 'brainfuck', 'bloopthon', 'wasm', 'glsl', 'wgsl', 'css', 'svg', 'pdf', 'image', 'font', 'ansi', 'epub', 'lilypond', 'tcl', 'nim', 'graphviz', 'julia', 'kotlin', 'haskell', 'bqn', 'lisp', 'ocaml', 'elixir', 'zig', 'latex', 'r', 'vscode', 'audio', 'midi', 'video', 'lan', 'http', 'api', 'lore', 'npm', 'minecraft', 'esphome', 'home-assistant'],
   plumbing: ['docker', 'ci/cd', 'github', 'tests'],
   kinds: ['game', 'canvas', 'web-audio', 'terminal'],
   residents: ['gerald', 'bloop', 'mittens', 'soup', 'trifle', ';'],
@@ -41,14 +41,26 @@ function walk(dir) {
 
 const count = (s, re) => (s.match(re) || []).length;
 
+const docentOf = articleHtml => [...articleHtml.matchAll(/class="docent">([\s\S]*?)<\/p>/g)]
+  .map(m => m[1].replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ')).join(' ');
+const MAKER = '(Wick|Dusty|Flutter|Sir Bartholomew|Atlas|Luna)';
+const byTag = name => 'by:' + name.toLowerCase().replace('sir bartholomew', 'sir-bartholomew');
+
 /** Who made it, from the docent line(s) of an exhibit's plaque. Returns 'by:…' or null. */
 export function makerFrom(articleHtml) {
-  const docent = [...articleHtml.matchAll(/class="docent">([\s\S]*?)<\/p>/g)]
-    .map(m => m[1].replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ')).join(' ');
+  const docent = docentOf(articleHtml);
   // "By Flutter.", "Composed by Flutter", "Opponent: Sir Bartholomew…", "Commissioned from…", "The Returning Officer is…".
   // Not "choreography: …": a choreographer is a guest, not the maker.
   const m = docent.match(/\b(?:by|from|is|opponent:|auctioneer:|examiner:|setter:|herald:|postmaster general:)\s+(Wick|Dusty|Flutter|Sir Bartholomew|Atlas|Luna)\b/i);
   return m ? 'by:' + m[1].toLowerCase().replace('sir bartholomew', 'sir-bartholomew') : null;
+}
+
+/** Every maker: the first, plus a second named right after it ("By Flutter and Sir Bartholomew Wigglesworth III."). */
+export function makersFrom(articleHtml) {
+  const first = makerFrom(articleHtml);
+  if (!first) return [];
+  const m = docentOf(articleHtml).match(new RegExp(`\\b(?:by|from)\\s+${MAKER}(?: Wigglesworth III)?\\s+(?:and|&)\\s+${MAKER}\\b`, 'i'));
+  return m && byTag(m[1]) === first ? [first, byTag(m[2])] : [first];
 }
 
 /** Works out the tags of one project folder (everything except the maker, which lives on the plaque). */
@@ -85,6 +97,12 @@ export function tagProject(projectDir, name, workflows = []) {
 
   // minecraft: a datapack or resource pack (a pack.mcmeta anywhere in the folder).
   if (files.some(f => /(^|\/)pack\.mcmeta$/.test(f))) tags.add('minecraft');
+
+  // esphome: a device config for ESPHome (a YAML file with a top-level esphome: and a chip key such as esp32:).
+  // home-assistant: a Home Assistant config (a YAML file with a top-level homeassistant: block).
+  const yamls = files.filter(f => /\.ya?ml$/i.test(f)).map(f => fs.readFileSync(path.join(projectDir, f), 'utf8'));
+  if (yamls.some(y => /^esphome:/m.test(y) && /^(esp32|esp8266|rp2040|bk72xx|rtl87xx|ln882x|host):/m.test(y))) tags.add('esphome');
+  if (yamls.some(y => /^homeassistant:/m.test(y))) tags.add('home-assistant');
 
   // api: it USES someone else's API (GitHub's REST API through the signed-in gh command), not just serves one.
   if (/(^|[^\w-])gh api\b|["'`]gh["'`]\s*,\s*["'`]api["'`]/.test(code)) tags.add('api');
@@ -134,8 +152,7 @@ export function catalogue(root) {
     const dir = name && path.join(root, 'projects', name);
     if (!name || !fs.existsSync(dir)) return whole;
     const tags = tagProject(dir, name, workflows);
-    const maker = makerFrom(inner);
-    if (maker) tags.add(maker);
+    for (const maker of makersFrom(inner)) tags.add(maker);
     const list = sortTags(tags);
     exhibits.push({ name, tags: list });
     return `<article class="exhibit" data-tags="${attr(list.join(' '))}">${inner}</article>`;

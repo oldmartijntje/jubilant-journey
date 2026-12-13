@@ -194,7 +194,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","image","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video","lan","http","api","lore","npm","minecraft"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","image","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video","lan","http","api","lore","npm","minecraft","esphome","home-assistant"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -3011,6 +3011,20 @@
         Last of all, an iris closes on the full stop at the end of the tour. Mind the step on your way out. It is very small too.</p>
       <p class="docent">Click the frame, then open <code>projects/very-small-things/tour.webm</code> in a browser with <code>tour.vtt</code> for the captions. It never plays by itself and has no sound track. <code>python3 projects/very-small-things/render.py --cards</code> prints the title cards (also in the Basement's Little Stage).
         Tests: <code>python3 -m unittest discover -s projects/very-small-things</code> (every chroma sample of all 660 frames is checked: not a speck of colour). By Sir Bartholomew Wigglesworth III.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="python esphome home-assistant tests terminal by:flutter by:sir-bartholomew">
+    <a class="frame" href="projects/bee-pool/README.md" style="--c:#3d8fb0" aria-label="Read about the Bee Pool, an ESPHome lane monitor and a Home Assistant home for a bee who likes to swim, built by two moths at once">
+      <i class="fa-solid fa-person-swimming" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
+    </a>
+    <div class="plaque">
+      <h2>bee-pool</h2>
+      <div class="meta">an ESPHome config for a device that doesn't exist, and the Home Assistant home that uses it, built by two moths at the same time · The Bee Pool, Gallery CCVII</div>
+      <p>There is a bee who likes to swim. Her pool is four centimetres deep at the deep end. On one side of it Flutter built the Bee Pool Lane Monitor, an imaginary ESP32 with a thermometer in the water, an infrared lap beam, a ripple float that knows when a bee is in, a wing-wetness pad, a lane rope, a towel warmer the size of a postage stamp, and a buzzer that plays a swim-meet fanfare when she reaches her lap goal (the buzzer is imaginary, so the museum stays quiet).
+        On the other side Sir Bartholomew built the home: automations, scripts and a dashboard that read the device and poke it. Between them is a contract, <code>ENTITIES.md</code>, listing seventeen entities, one action and one event, and a workbench where the two moths left each other notes. Sir Bartholomew asked for a goose detector for Baron Gerald, a personal best and an announcement board, and got all three.
+        The swim stroke is guessed from lap time: butterfly, buzzstroke, doggy paddle, or floating happily. <i>The home does what the device says it can, and not one entity more: a test on each side of the pool.</i></p>
+      <p class="docent">ESPHome and Home Assistant aren't installed, so the moths check the YAML themselves: <code>python3 projects/bee-pool/esphome/check.py</code> (the bones, every secret a <code>!secret</code> with an obviously fake example, ids and pins, the tune, and the entity ids matched both ways against the contract and the home), and <code>--entities</code> lists what Home Assistant would see. Read the notes in <code>projects/bee-pool/WORKBENCH.md</code>.
+        Tests: <code>python3 projects/bee-pool/esphome/test_check.py</code> (20: the YAML reader, the clean device, and faults planted on purpose, such as a plain-text password and a diving board nobody asked for), plus Sir Bartholomew's own on the home side. By Flutter and Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
 </main>

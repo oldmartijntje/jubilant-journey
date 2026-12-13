@@ -1,0 +1,313 @@
+# Bee Pool Lane Monitor: a poolside ESPHome device for one bee who LIKES to swim.
+# Gallery CCVII. Device by Flutter; the home it talks to is by Sir Bartholomew Wigglesworth III.
+# The device does not exist. The pool is 4 cm deep at the deep end. The buzzer is imaginary and silent.
+# Every entity here is listed in ../ENTITIES.md; check.py makes sure the two agree.
+
+substitutions:
+  node_name: bee-pool
+  friendly: Bee Pool
+  too_cold: "18.0"   # °C; below this a bee's wings go stiff
+
+esphome:
+  name: ${node_name}
+  friendly_name: ${friendly}
+  comment: "Lane monitor for one swimming bee (lane 1 of 1)"
+  project:
+    name: "moths.bee_pool"
+    version: "1.0.0"
+  on_boot:
+    priority: -100
+    then:
+      - text.set:
+          id: announcement
+          value: "Pool open. Mind the bee."
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+logger:
+  level: INFO
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "Bee Pool Fallback"
+    password: !secret fallback_password
+
+captive_portal:
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+  actions:
+    - action: play_rtttl
+      variables:
+        song_str: string
+      then:
+        - rtttl.play:
+            rtttl: !lambda 'return song_str;'
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+time:
+  - platform: homeassistant
+    id: ha_time
+    on_time:
+      # Midnight: the bee goes to bed, the lap counter goes to zero.
+      - seconds: 0
+        minutes: 0
+        hours: 0
+        then:
+          - button.press: reset_laps
+
+globals:
+  - id: lap_count
+    type: int
+    restore_value: false
+    initial_value: '0'
+  - id: last_break_ms
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+  - id: best_lap_s
+    type: float
+    restore_value: true
+    initial_value: '999.0'
+  - id: goal_announced
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+
+one_wire:
+  - platform: gpio
+    pin: GPIO4
+
+output:
+  - platform: ledc
+    pin: GPIO25
+    id: buzzer_out
+
+rtttl:
+  output: buzzer_out
+  id: buzzer
+
+sensor:
+  - platform: dallas_temp
+    name: "Water Temperature"
+    id: water_temp
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    update_interval: 30s
+
+  - platform: template
+    name: "Laps"
+    id: laps
+    unit_of_measurement: "laps"
+    icon: "mdi:swim"
+    state_class: total_increasing
+    accuracy_decimals: 0
+    lambda: 'return id(lap_count);'
+    update_interval: never
+
+  - platform: template
+    name: "Last Lap Time"
+    id: last_lap_time
+    unit_of_measurement: "s"
+    device_class: duration
+    state_class: measurement
+    accuracy_decimals: 1
+    update_interval: never
+
+  - platform: template
+    name: "Personal Best"
+    id: personal_best
+    unit_of_measurement: "s"
+    device_class: duration
+    icon: "mdi:trophy"
+    accuracy_decimals: 1
+    lambda: |-
+      if (id(best_lap_s) >= 999.0f) return NAN;
+      return id(best_lap_s);
+    update_interval: 60s
+
+  - platform: adc
+    pin: GPIO34
+    name: "Wing Wetness"
+    id: wing_wetness
+    unit_of_measurement: "%"
+    icon: "mdi:water-percent"
+    attenuation: 12db
+    accuracy_decimals: 0
+    update_interval: 10s
+    filters:
+      # 0.2 V is a fluffy dry bee, 2.8 V is a soggy one.
+      - calibrate_linear:
+          - 0.2 -> 0.0
+          - 2.8 -> 100.0
+      - clamp:
+          min_value: 0
+          max_value: 100
+
+  - platform: wifi_signal
+    name: "WiFi Signal"
+    id: wifi_rssi
+    update_interval: 120s
+
+binary_sensor:
+  - platform: gpio
+    name: "Lap Beam"
+    id: lap_beam
+    pin:
+      number: GPIO32
+      inverted: true
+    filters:
+      - delayed_off: 200ms   # one bee, one lap, not one wing-flap
+    on_press:
+      then:
+        - lambda: |-
+            uint32_t now = millis();
+            if (id(last_break_ms) != 0) {
+              float lap = (now - id(last_break_ms)) / 1000.0f;
+              if (lap > 1.0f) {   // faster than 1 s is a splash, not a lap
+                id(lap_count) += 1;
+                id(last_lap_time).publish_state(lap);
+                if (lap < id(best_lap_s)) {
+                  id(best_lap_s) = lap;
+                  id(personal_best).publish_state(lap);
+                }
+              }
+            } else {
+              id(lap_count) += 1;
+            }
+            id(last_break_ms) = now;
+            id(laps).publish_state(id(lap_count));
+        - component.update: swim_stroke
+        - if:
+            condition:
+              lambda: 'return !id(goal_announced) && id(lap_count) >= (int) id(lap_goal).state;'
+            then:
+              - globals.set:
+                  id: goal_announced
+                  value: 'true'
+              - homeassistant.event:
+                  event: esphome.bee_pool_lap_goal_reached
+                  data:
+                    laps: !lambda 'return id(lap_count);'
+              - button.press: fanfare
+
+  - platform: gpio
+    name: "Bee In Water"
+    id: bee_in_water
+    device_class: occupancy
+    pin:
+      number: GPIO33
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    filters:
+      - delayed_off: 30s    # bees float a lot
+    on_release:
+      then:
+        - component.update: swim_stroke
+
+  - platform: gpio
+    name: "Goose Detected"
+    id: goose
+    device_class: presence
+    pin: GPIO27
+    filters:
+      - delayed_on: 2s      # a goose stays; a leaf does not
+      - delayed_off: 60s
+
+  - platform: template
+    name: "Too Cold To Swim"
+    id: too_cold
+    device_class: cold
+    lambda: |-
+      if (isnan(id(water_temp).state)) return {};
+      return id(water_temp).state < ${too_cold};
+
+switch:
+  - platform: gpio
+    name: "Lane Rope"
+    id: lane_rope
+    pin: GPIO26
+    icon: "mdi:pool"
+    restore_mode: RESTORE_DEFAULT_OFF
+
+  - platform: gpio
+    name: "Towel Warmer"
+    id: towel_warmer
+    pin: GPIO14
+    icon: "mdi:heating-coil"
+    restore_mode: ALWAYS_OFF
+    on_turn_on:
+      - delay: 20min
+      - switch.turn_off: towel_warmer
+
+button:
+  - platform: template
+    name: "Fanfare"
+    id: fanfare
+    icon: "mdi:bullhorn"
+    on_press:
+      - rtttl.play:
+          id: buzzer
+          rtttl: "swimmeet:d=8,o=6,b=180:c,e,g,4c7,p,g,4c7"
+
+  - platform: template
+    name: "Reset Laps"
+    id: reset_laps
+    icon: "mdi:counter"
+    on_press:
+      - lambda: |-
+          id(lap_count) = 0;
+          id(last_break_ms) = 0;
+          id(goal_announced) = false;
+          id(laps).publish_state(0);
+
+number:
+  - platform: template
+    name: "Lap Goal"
+    id: lap_goal
+    unit_of_measurement: "laps"
+    icon: "mdi:flag-checkered"
+    min_value: 1
+    max_value: 50
+    step: 1
+    initial_value: 12
+    optimistic: true
+    restore_value: true
+
+text_sensor:
+  - platform: template
+    name: "Swim Stroke"
+    id: swim_stroke
+    icon: "mdi:bee"
+    update_interval: 30s
+    lambda: |-
+      if (!id(bee_in_water).state) return {"dry"};
+      float t = id(last_lap_time).state;
+      if (isnan(t)) return {"floating happily"};
+      if (t < 3.0f) return {"butterfly"};
+      if (t < 6.0f) return {"buzzstroke"};
+      if (t < 12.0f) return {"doggy paddle"};
+      return {"floating happily"};
+
+text:
+  - platform: template
+    name: "Announcement"
+    id: announcement
+    mode: text
+    max_length: 32
+    optimistic: true
+    restore_value: true
+    initial_value: "Pool open. Mind the bee."
