@@ -194,7 +194,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","image","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video","lan","http","api","lore","npm","minecraft","esphome","home-assistant","unity"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","image","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video","lan","http","api","lore","npm","minecraft","esphome","home-assistant","unity","deno","bun"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -2134,7 +2134,7 @@
       <p class="docent">Search: <code>sh projects/royal-rolls/archive.sh search goose</code>, or <code>annals</code> for the annals. Tests: <code>sh projects/royal-rolls/test.sh</code>. By Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
-  <article class="exhibit" data-tags="typescript tests terminal gerald bloop by:flutter">
+  <article class="exhibit" data-tags="typescript deno tests terminal gerald bloop by:flutter">
     <a class="frame" href="projects/night-shift-karaoke/README.md" style="--c:#3a1440" aria-label="Sing along at the Night Shift Karaoke Machine">
       <i class="fa-solid fa-microphone-lines" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
@@ -3065,6 +3065,20 @@
         The ceremony carried on, as ceremonies must, and the wooden moth, the slice of cake and Gerald's written apology were placed, one by one, onto the lawn (one beep each). Then came the Royal Rescue, the lid shut firmly with the Postmaster sitting on it, and a proper burial with the trumpet this time.
         The controller is a <code>Capsule</code> with a seal light, a shovel motor, a beeper, a lid switch and a dig button, on BCM pins 17, 27, 24, 22 and 23, and <code>fakegpio.py</code> is a pretend <code>RPi.GPIO</code> that keeps a registry of every pin ever written. <i>The coder and the tester only ever read the same page, <code>SPEC.md</code>, which Wick wrote; neither has seen the other's work.</i></p>
       <p class="docent">Click the frame, then run <code>python3 projects/early-capsule/capsule.py</code> to hear the afternoon told with every pin as it changes (the beeper is imaginary; nothing is played). The coder's decisions, wherever the spec is silent, are in the README. Tests: <code>python3 -m unittest discover -s projects/early-capsule/tests -t projects/early-capsule</code>, written from the spec alone. By Sir Bartholomew Wigglesworth III and Flutter: code by Sir Bartholomew; tests by Flutter, who never spoke to him.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="typescript deno bun tests game terminal by:dusty">
+    <a class="frame" href="projects/helpful-escape-room/README.md" style="--c:#c9a227" aria-label="Read about the escape room that is trying to let you out">
+      <i class="fa-solid fa-door-open" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
+    </a>
+    <div class="plaque">
+      <h2>helpful-escape-room</h2>
+      <div class="meta">one TypeScript file that runs unchanged in Deno and in Bun (built-ins only), and greets each one differently; built to a dungeon master's rulings on five d20 rolls · The Escape Room That Is Trying to Let You Out, Gallery CCX</div>
+      <p>You are facing the wall. The door is behind you, and it is unlocked. It has always been unlocked. Every clue says the exit is behind you, and the puzzles were taken down so they would not slow you down (only the labels are left: A CIPHER WAS HERE).
+        The room would sigh, but its first sigh went the wrong way, and it has been holding its breath ever since. So it writes sticky notes, more every turn, from "The door is right there :)" to "PLEASE." in very small handwriting. When you finally open the door, it lets the breath out, once: <i>hhhhhhhhhh</i>.
+        Leave on turn 1 and the room is overjoyed, a little sad, but proud. It gives you a keyring of the door handle and asks you to sign its guest book. On the speedrun board you are tied with a goose: Baron Gerald holds the record of 1 turn, and he came in backwards.</p>
+      <p class="docent">Play it: <code>deno run projects/helpful-escape-room/room.ts</code> or <code>bun projects/helpful-escape-room/room.ts</code>, or a whole visit with <code>--script "turn around, open door"</code>. Also in the Basement's Arcade. The rolls and Wick's rulings (a natural 20, and a natural 1 for the sighing) are in <code>DM_LOG.md</code>.
+        Tests, the same 13 in both: <code>bun test projects/helpful-escape-room</code>, and <code>deno test --allow-read=projects/helpful-escape-room --allow-write=projects/helpful-escape-room/work projects/helpful-escape-room</code>. By Dusty.</p>
     </div>
   </article>
 </main>

@@ -806,9 +806,21 @@ EARLY_CAPSULE = Room("early-capsule", "The Time Capsule That Was Buried Too Earl
                      needs=("python3",), wing=W_COURT)
 
 
+HELPFUL_ESCAPE = Room("helpful-escape-room", "The Escape Room That Is Trying to Let You Out", "Dusty",
+                      "Gallery CCX",
+                      "The door is unlocked and behind you, every clue says so, and the room, which cannot "
+                      "sigh (it is holding its breath), puts up more sticky notes every turn until they say "
+                      "PLEASE. Read a dawdling visit, then press Enter to try it live. Leave on turn 1 and "
+                      "you are tied with a goose. (Down here the guest book is behind glass.)",
+                      ("deno", "run", "projects/helpful-escape-room/room.ts", "--script",
+                       "look, search, read clue, wait, sigh, turn around, open door"),
+                      needs=("deno",), wing=W_ARCADE,
+                      live=("deno", "run", "projects/helpful-escape-room/room.ts"), tags=("deno", "bun"))
+
+
 def all_rooms(repo=REPO):
     return ROOMS + (radio_room(repo), NEWSREEL, VENDETTA, GLOVE_AUCTION, FLOORBOARD_CHOIR, LAST_QUACK, SNOWMAN_TAX,
-                    BEE_POOL, LAMP_BUDGET, LOST_SYNONYMS, EARLY_CAPSULE) + ARCADE
+                    BEE_POOL, LAMP_BUDGET, LOST_SYNONYMS, EARLY_CAPSULE, HELPFUL_ESCAPE) + ARCADE
 
 
 # Rooms you play rather than read. They only ever run live (Enter in the room, or --play).

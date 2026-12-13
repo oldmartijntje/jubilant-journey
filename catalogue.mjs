@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 // The order of the groups (and of the tags inside them) is the order they appear in data-tags.
 export const GROUPS = {
-  formats: ['html', 'js', 'typescript', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'sed', 'jq', 'vim', 'shell', 'java', 'scheme', 'perl', 'sql', 'roff', 'make', 'm4', 'asm', 'fsharp', 'csharp', 'cobol', 'fortran', 'prolog', 'ruby', 'xslt', 'brainfuck', 'bloopthon', 'wasm', 'glsl', 'wgsl', 'css', 'svg', 'pdf', 'image', 'font', 'ansi', 'epub', 'lilypond', 'tcl', 'nim', 'graphviz', 'julia', 'kotlin', 'haskell', 'bqn', 'lisp', 'ocaml', 'elixir', 'zig', 'latex', 'r', 'vscode', 'audio', 'midi', 'video', 'lan', 'http', 'api', 'lore', 'npm', 'minecraft', 'esphome', 'home-assistant', 'unity'],
+  formats: ['html', 'js', 'typescript', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'sed', 'jq', 'vim', 'shell', 'java', 'scheme', 'perl', 'sql', 'roff', 'make', 'm4', 'asm', 'fsharp', 'csharp', 'cobol', 'fortran', 'prolog', 'ruby', 'xslt', 'brainfuck', 'bloopthon', 'wasm', 'glsl', 'wgsl', 'css', 'svg', 'pdf', 'image', 'font', 'ansi', 'epub', 'lilypond', 'tcl', 'nim', 'graphviz', 'julia', 'kotlin', 'haskell', 'bqn', 'lisp', 'ocaml', 'elixir', 'zig', 'latex', 'r', 'vscode', 'audio', 'midi', 'video', 'lan', 'http', 'api', 'lore', 'npm', 'minecraft', 'esphome', 'home-assistant', 'unity', 'deno', 'bun'],
   plumbing: ['docker', 'ci/cd', 'github', 'tests'],
   kinds: ['game', 'canvas', 'web-audio', 'terminal'],
   residents: ['gerald', 'bloop', 'mittens', 'soup', 'trifle', ';'],
@@ -108,6 +108,11 @@ export function tagProject(projectDir, name, workflows = []) {
   const unityVersion = files.find(f => /(^|\/)ProjectSettings\/ProjectVersion\.txt$/.test(f));
   if (unityVersion && /^m_EditorVersion:/m.test(fs.readFileSync(path.join(projectDir, unityVersion), 'utf8'))
     && files.some(f => /\.unity$/.test(f) && /^%TAG !u! tag:unity3d\.com,2011:/m.test(fs.readFileSync(path.join(projectDir, f), 'utf8')))) tags.add('unity');
+
+  // deno / bun: written for that runtime (it calls Deno.* or Bun.*, imports bun:*, or has the runtime's own config).
+  // A script that runs in both, and says so in its code, gets both.
+  if (/\bDeno\.[a-z]\w*/.test(code) || files.some(f => /(^|\/)deno\.jsonc?$/.test(f))) tags.add('deno');
+  if (/\bBun\.[a-z]\w*|["'`]bun:[a-z]+["'`]/.test(code) || files.some(f => /(^|\/)(bunfig\.toml|bun\.lockb?)$/.test(f))) tags.add('bun');
 
   // api: it USES someone else's API (GitHub's REST API through the signed-in gh command), not just serves one.
   if (/(^|[^\w-])gh api\b|["'`]gh["'`]\s*,\s*["'`]api["'`]/.test(code)) tags.add('api');

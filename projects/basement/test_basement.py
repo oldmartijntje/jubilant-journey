@@ -188,6 +188,21 @@ class Rooms(unittest.TestCase):
         self.assertIn("Beeps today: 6", text)
         self.assertIn("GOD SAVE THE CAPSULE", text)
 
+    def test_helpful_escape_room_lets_you_out_with_one_breath(self):
+        r = b.find_room("helpful-escape-room")
+        self.assertEqual((r.maker, r.wing), ("Dusty", b.W_ARCADE))
+        for tag in ("deno", "bun", "typescript", "by:dusty"):
+            self.assertIn(tag, b.fd.room_tags(r))
+        res = b.run_room(r)
+        if res.status in ("cloud", "missing"):
+            self.skipTest("no deno here")
+        self.assertEqual(res.status, "ok", "\n".join(res.lines[-8:]))
+        text = "\n".join(res.lines)
+        self.assertIn("Deno visitor", text)
+        self.assertIn("A CIPHER WAS HERE", text)
+        self.assertEqual(text.count("*hhhhhhhhhh*"), 1)
+        self.assertIn("It can only be tied", text)
+
     def test_cloud_and_rehearsal_messages(self):
         ghost = b.Room("ghost", "Ghost", "nobody", "-", "-", ("no-such-compiler-xyz",),
                        needs=("no-such-compiler-xyz",), build=(("no-such-compiler-xyz",),))

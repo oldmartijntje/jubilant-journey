@@ -188,3 +188,18 @@ test('a ProjectVersion.txt and a scene in Unity YAML make a unity project; the w
     assert.ok(tagProject(tmp, 'x').has('unity'));
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
+
+test('Deno.* makes deno and Bun.* (or bun:test) makes bun; a script for both gets both; the words alone do neither', () => {
+  const tmp = fs.mkdtempSync(path.join(fixture, '..', '.tmp-'));
+  try {
+    fs.writeFileSync(path.join(tmp, 'README.md'), 'Run it with Deno.run or Bun.serve, whichever.\n');
+    fs.writeFileSync(path.join(tmp, 'plain.ts'), 'export const deno = "a dinosaur"; // bun: a small cake\n');
+    assert.ok(!tagProject(tmp, 'x').has('deno'));
+    assert.ok(!tagProject(tmp, 'x').has('bun'));
+    fs.writeFileSync(path.join(tmp, 'a.ts'), 'console.log(Deno.args);\n');
+    assert.ok(tagProject(tmp, 'x').has('deno'));
+    assert.ok(!tagProject(tmp, 'x').has('bun'));
+    fs.writeFileSync(path.join(tmp, 'b.test.ts'), 'const spec = "bun:test";\n');
+    assert.ok(tagProject(tmp, 'x').has('bun'));
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
