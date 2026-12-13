@@ -33,7 +33,7 @@ jobs:
       - name: queue.wasm is what wat.mjs makes, and the tests pass
         run: |
           node wat.mjs --check
-          node --test .
+          node --test queue.test.mjs
       - name: Fetch the real toolchain (apt wabt)
         run: |
           sudo apt-get update -qq
@@ -61,4 +61,4 @@ jobs:
           fi
       - name: wabt's build runs the very same queues
         if: always()
-        run: WABT_WASM="$RUNNER_TEMP/wabt.wasm" node --test --test-name-pattern="wabt" .
+        run: WABT_WASM="$RUNNER_TEMP/wabt.wasm" node --test --test-name-pattern="wabt" queue.test.mjs
