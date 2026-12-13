@@ -29,6 +29,7 @@
   .shelf h2 .n { font: .75rem var(--mono); color: var(--dim); font-weight: 400; margin-left: 6px; }
   .shelf li .who { font: .66rem var(--mono); color: var(--dim); margin-left: 6px; white-space: nowrap; }
   .shelf li.mine .t::before { content: '✨ '; }
+  .shelf li.ai .t::before { content: '🤖 '; }
   .shelf li.used .t { opacity: .5; text-decoration: line-through; text-decoration-color: #ffffff55; }
   .filters { display: flex; gap: 14px; justify-content: center; margin: 0 0 12px; font-size: .85rem; color: var(--dim); }
   .filters label { cursor: pointer; }
@@ -59,7 +60,17 @@
   .die:focus-visible { outline: 2px solid var(--amber); border-radius: 6px; }
   .die.spin { transform: rotate(360deg); }
   @media (prefers-reduced-motion: reduce) { .die { transition: none; } }
-  .offline .cupboard, .offline form.add, .offline .rolls { opacity: .5; pointer-events: none; }
+  .ai-box { margin: 22px auto 0; max-width: 44rem; text-align: center; background: #0003; border: 1px dashed #ffffff2a; border-radius: 10px; padding: 12px 16px; }
+  .ai-box h2 { margin: 0 0 4px; font-size: 1.05rem; font-weight: 600; }
+  .ai-box p { margin: 0 0 10px; color: var(--dim); font-size: .88rem; }
+  .ai-box .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .ai-box button, .ai-box label.file { font: .85rem var(--mono); color: var(--ink); background: #ffffff12; border: 1px solid #ffffff38; border-radius: 6px; padding: 7px 12px; cursor: pointer; }
+  .ai-box button:hover, .ai-box label.file:hover, .ai-box button:focus-visible, .ai-box label.file:focus-within { border-color: var(--amber); color: var(--amber-soft); outline: none; }
+  .ai-box input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .ai-box details { margin-top: 10px; text-align: left; }
+  .ai-box summary { cursor: pointer; color: var(--dim); font-size: .85rem; text-align: center; }
+  .ai-box textarea { width: 100%; min-height: 8rem; margin: 8px 0; font: .8rem var(--mono); color: var(--ink); background: #0005; border: 1px solid #fff3; border-radius: 6px; padding: 8px; }
+  .offline .cupboard, .offline .ai-box, .offline form.add, .offline .rolls { opacity: .5; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -70,10 +81,10 @@
 </header>
 <main>
   <p class="about">Before every brief, Wick rolls dice for each moth: a <b>medium</b> (weighed against what the museum already has too much of),
-    a <b>subject</b>, and a <b>twist</b>. All of it lives on these shelves: Wick's own bag, and yours (✨). Add something and it's in the next roll.
+    a <b>subject</b>, and a <b>twist</b>. All of it lives on these shelves: Wick's own bag, yours (✨), and other AIs' ideas you import (🤖). Add something and it's in the next roll.
     Take something out, his or yours, and the dice stop rolling it. A subject is used up once a moth gets it (struck through). Wick hears about anything you add.</p>
 
-  <div class="filters"><label><input type="checkbox" id="onlyYours"> only yours (✨)</label><label><input type="checkbox" id="hideUsed"> hide used subjects</label></div>
+  <div class="filters"><label><input type="checkbox" id="onlyYours"> only yours (✨)</label><label><input type="checkbox" id="onlyAI"> only the AI's (🤖)</label><label><input type="checkbox" id="hideUsed"> hide used subjects</label></div>
   <div class="cupboard" aria-label="The shelves">
     <div class="shelves">
       <section class="shelf" aria-labelledby="h-medium"><h2 id="h-medium">Media</h2><p class="hint">what it's made of: a language, a format, a contraption</p><ul id="medium"></ul></section>
@@ -96,6 +107,23 @@
   <p class="examples" id="examples">e.g. a subject: "a lighthouse that is afraid of the dark" · a medium: "a Vulkan program that renders one triangle" · a twist: "it must apologise at least once"</p>
   <p class="msg" id="msg" role="status"></p>
 
+  <section class="ai-box" aria-labelledby="h-ai">
+    <h2 id="h-ai">🤖 Ask another AI for more</h2>
+    <p>Export the shelves and give the file to another AI: it has a note asking for <i>new</i> media, subjects and twists.
+      Bring its JSON reply back with import. Importing only ever adds: anything already here, or taken out before, is skipped.
+      Imported ideas are marked 🤖 as the AI's, not yours.</p>
+    <div class="row">
+      <button type="button" id="export">⬇ export for an AI</button>
+      <button type="button" id="copy">⧉ copy to clipboard</button>
+      <label class="file">⬆ import a .json file<input type="file" id="importFile" accept=".json,application/json,text/plain"></label>
+    </div>
+    <details id="pasteBox">
+      <summary>or paste the AI's reply</summary>
+      <textarea id="paste" aria-label="The AI's JSON reply" placeholder='{"from": "some AI", "medium": [{"text": "...", "tag": "..."}], "subject": ["..."], "twist": ["..."]}'></textarea>
+      <div class="row"><button type="button" id="importPaste">⬆ import what I pasted</button></div>
+    </details>
+  </section>
+
   <section class="rolls" aria-labelledby="h-rolls">
     <h2 id="h-rolls">Recent rolls</h2>
     <table><thead><tr><th>for</th><th>medium</th><th>subject</th><th>twist</th><th>when</th></tr></thead><tbody id="rolls"></tbody></table>
@@ -109,28 +137,31 @@ const say = (t, err) => { $('msg').textContent = t; $('msg').classList.toggle('e
 let yours = new Set();
 let last = null;
 const isWick = it => /^wick/i.test(it.by || '');
+const isAI = it => /^ai\b/i.test(it.by || '');
+const isYours = it => !isWick(it) && !isAI(it);
 
 function render(d) {
   last = d;
-  const onlyYours = $('onlyYours').checked, hideUsed = $('hideUsed').checked;
+  const onlyYours = $('onlyYours').checked, onlyAI = $('onlyAI').checked, hideUsed = $('hideUsed').checked;
   for (const k of ['medium', 'subject', 'twist']) {
     const ul = $(k); ul.innerHTML = '';
     const all = d.pool[k] || [];
-    const mine = all.filter(it => !isWick(it)).length;
+    const mine = all.filter(isYours).length, ai = all.filter(isAI).length;
     const h = $('h-' + k); h.querySelector('.n')?.remove();
     const n = document.createElement('span'); n.className = 'n';
-    n.textContent = `${all.length}` + (mine ? ` · ${mine} ✨` : '') + (k === 'subject' ? ` · ${all.filter(it => it.used).length} used` : '');
+    n.textContent = `${all.length}` + (mine ? ` · ${mine} ✨` : '') + (ai ? ` · ${ai} 🤖` : '') + (k === 'subject' ? ` · ${all.filter(it => it.used).length} used` : '');
     h.append(n);
-    const items = all.filter(it => (!onlyYours || !isWick(it)) && (!hideUsed || !it.used));
-    if (!items.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = onlyYours ? 'none of yours on this shelf yet' : 'nothing on this shelf yet'; ul.append(li); }
+    const items = all.filter(it => (!onlyYours || isYours(it)) && (!onlyAI || isAI(it)) && (!hideUsed || !it.used));
+    if (!items.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = onlyYours ? 'none of yours on this shelf yet' : onlyAI ? 'no AI ideas on this shelf yet' : 'nothing on this shelf yet'; ul.append(li); }
     for (const it of items) {
       const li = document.createElement('li');
-      if (!isWick(it)) li.classList.add('mine');
+      if (isYours(it)) li.classList.add('mine');
+      if (isAI(it)) li.classList.add('ai');
       if (it.used) li.classList.add('used');
       const t = document.createElement('span'); t.className = 't'; t.textContent = it.text;
       if (it.tag) { const g = document.createElement('span'); g.className = 'tag'; g.textContent = '[' + it.tag + ']'; t.append(g); }
       const w = document.createElement('span'); w.className = 'who';
-      w.textContent = isWick(it) ? "Wick's" : '';
+      w.textContent = isWick(it) ? "Wick's" : isAI(it) ? (it.by.replace(/^ai( · )?/i, '') || 'an AI') + "'s" : '';
       if (it.used) w.textContent += (w.textContent ? ' · ' : '') + 'used';
       if (it.how && k === 'medium') w.title = it.how;
       t.append(w);
@@ -139,7 +170,7 @@ function render(d) {
       b.onclick = () => (!isWick(it) || confirm(`Take "${it.text}" out of Wick's bag? The dice won't roll it any more.`)) &&
         act('/api/dice/retire', { id: it.id }, () => say(isWick(it) ? "Out of Wick's bag. He'll notice, and won't mind." : 'Taken back out. Nobody rolled it.'));
       li.append(t, b); ul.append(li);
-      if (!isWick(it)) yours.add(it.text.toLowerCase());
+      if (isYours(it)) yours.add(it.text.toLowerCase());
     }
   }
   const tb = $('rolls'); tb.innerHTML = '';
@@ -162,7 +193,55 @@ async function act(path, body, then) {
   } catch (e) { say(e.message, true); }
 }
 
-$('onlyYours').onchange = $('hideUsed').onchange = () => last && render(last);
+$('onlyYours').onchange = () => { if ($('onlyYours').checked) $('onlyAI').checked = false; last && render(last); };
+$('onlyAI').onchange = () => { if ($('onlyAI').checked) $('onlyYours').checked = false; last && render(last); };
+$('hideUsed').onchange = () => last && render(last);
+
+// ---- import and export, for another AI ----
+async function exported() {
+  const r = await fetch('/api/dice/export');
+  if (!r.ok) throw new Error('the cupboard door is stuck');
+  return JSON.stringify(await r.json(), null, 2) + '\n';
+}
+$('export').onclick = async () => {
+  try {
+    const text = await exported();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    a.download = `dice-cupboard-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    say('Exported. Hand it to another AI and ask for new ideas; the file explains the rest.');
+  } catch (e) { say(e.message, true); }
+};
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(await exported()); say('Copied. Paste it to another AI; the note inside asks for new ideas.'); }
+  catch (e) { say('The clipboard would not take it (' + e.message + '). Try the export button instead.', true); }
+};
+// AIs like to wrap JSON in ```fences``` or chat around it: take the outermost {...} or [...].
+function parseReply(text) {
+  const t = String(text).replace(/^\uFEFF/, '').trim();
+  try { return JSON.parse(t); } catch {}
+  const fence = t.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (fence) try { return JSON.parse(fence[1]); } catch {}
+  const a = t.search(/[{[]/), b = Math.max(t.lastIndexOf('}'), t.lastIndexOf(']'));
+  if (a >= 0 && b > a) try { return JSON.parse(t.slice(a, b + 1)); } catch {}
+  throw new Error("That doesn't read as JSON. Ask the AI to reply with only the JSON from the export's note.");
+}
+async function importText(text) {
+  let body;
+  try { body = parseReply(text); } catch (e) { return say(e.message, true); }
+  try {
+    const r = await fetch('/api/dice/import', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || 'the cupboard door is stuck');
+    yours = new Set(); render(j);
+    const skipped = j.skipped.length ? ` ${j.skipped.length} skipped (already here, taken out before, or not a medium, subject or twist).` : '';
+    say(j.added ? `🤖 ${j.added} new idea${j.added === 1 ? '' : 's'} on the shelves, marked as the AI's.${skipped}` : `Nothing new in that one.${skipped}`, !j.added);
+    if (j.added) { $('paste').value = ''; $('onlyAI').checked = true; $('onlyYours').checked = false; render(j); }
+  } catch (e) { say(e.message, true); }
+}
+$('importFile').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) importText(await f.text()); };
+$('importPaste').onclick = () => importText($('paste').value);
 $('kind').onchange = () => { const k = $('kind').value; $('text').placeholder = PH[k]; $('tag').hidden = k !== 'medium'; };
 $('add').onsubmit = e => {
   e.preventDefault();

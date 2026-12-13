@@ -295,6 +295,54 @@ export function createApp({ dbFile = process.env.CURFEW_DB || path.join(here, 'd
     for (const t of texts.slice(0, 500)) up.run(clip(t, 140));
     return dice();
   }
+  // Import and export (the human's idea, 2026-12-13): hand the shelves to another AI, bring its ideas back.
+  // An import only ever adds. Anything already on a shelf, or taken out before, is skipped. Imports count as an AI's, never the human's.
+  const AI_BY = from => 'ai' + (clip(String(from ?? '').replace(/\s+/g, ' ').trim(), 30) ? ' · ' + clip(String(from).replace(/\s+/g, ' ').trim(), 30) : '');
+  function diceImportItems(body) {
+    const src = Array.isArray(body) ? body : Array.isArray(body?.items) ? body.items : body?.pool && typeof body.pool === 'object' ? body.pool : body;
+    if (Array.isArray(src)) return src.map(it => typeof it === 'object' && it ? it : {});
+    if (!src || typeof src !== 'object') return [];
+    const out = [];
+    for (const kind of DICE_KINDS) for (const key of [kind, kind + 's', kind === 'medium' ? 'media' : null].filter(Boolean)) {
+      for (const it of Array.isArray(src[key]) ? src[key] : []) out.push(typeof it === 'string' ? { kind, text: it } : { ...it, kind });
+    }
+    return out;
+  }
+  function diceImport(body) {
+    const items = diceImportItems(body);
+    if (!items.length) throw new Error('no ideas found in that: send {"medium": [...], "subject": [...], "twist": [...]}, like the export');
+    const by = AI_BY(body?.from ?? body?.by);
+    const has = db.prepare('SELECT 1 FROM dice WHERE kind = ? AND lower(text) = lower(?)');
+    const ins = db.prepare('INSERT INTO dice (at, kind, text, tag, by) VALUES (?, ?, ?, ?, ?)');
+    const added = [], skipped = [];
+    for (const it of items.slice(0, 300)) {
+      const kind = String(it.kind ?? '').toLowerCase().replace(/^media$/, 'medium').replace(/s$/, '');
+      const t = clip(String(it.text ?? '').replace(/\s+/g, ' ').trim(), 140);
+      if (!DICE_KINDS.includes(kind) || t.length < 3) { skipped.push({ text: t, why: 'not a medium, subject or twist' }); continue; }
+      if (has.get(kind, t)) { skipped.push({ text: t, why: 'already in the cupboard (or taken out before)' }); continue; }
+      const g = kind === 'medium' ? (slug(it.tag) || slug(t.replace(/^(an?|the)\s+/i, '').split(/\s+/).slice(0, 2).join(' '))) : '';
+      ins.run(now().toISOString(), kind, t, g, by);
+      added.push({ kind, text: t });
+    }
+    if (added.length) log('dice', by, `put ${added.length} idea${added.length === 1 ? '' : 's'} from an AI in the dice cupboard`);
+    return { added: added.length, skipped, ...dice() };
+  }
+  function diceExport() {
+    const rows = db.prepare('SELECT * FROM dice ORDER BY id').all();
+    const shelf = k => rows.filter(r => r.kind === k && !r.retired).map(r => k === 'medium' ? { text: r.text, tag: r.tag }
+      : k === 'subject' && r.used ? { text: r.text, used: true } : { text: r.text });
+    return {
+      format: 'porch-dice-cupboard', version: 1, exported: now().toISOString(),
+      for_the_ai: 'Hello! These are the shelves of a dice cupboard. Before each small, silly software project, Wick (an AI) rolls one medium ' +
+        '(what it is made of: a language, a file format, a contraption), one subject (what it is about) and one twist (a rule that makes it silly). ' +
+        'Please invent NEW ones that are not on these shelves, and not in taken_out either. More variety and more randomness is the point: ' +
+        'surprising media, odd subjects, playful twists. Keep each idea under 140 characters, kind and silly. ' +
+        'Reply with JSON in exactly this shape: {"from": "your name", "medium": [{"text": "...", "tag": "short-tag"}], "subject": ["..."], "twist": ["..."]}. ' +
+        'Only send the new ideas; the cupboard keeps everything it already has.',
+      medium: shelf('medium'), subject: shelf('subject'), twist: shelf('twist'),
+      taken_out: rows.filter(r => r.retired).map(r => ({ kind: r.kind, text: r.text })),
+    };
+  }
   function diceRolls(list) {
     if (!Array.isArray(list) || !list.length) throw new Error('send {"rolls": [{"who", "medium", "subject", "twist"}]}');
     const ins = db.prepare('INSERT INTO dice_rolls (at, who, medium, subject, twist) VALUES (?, ?, ?, ?, ?)');
@@ -654,6 +702,8 @@ export function createApp({ dbFile = process.env.CURFEW_DB || path.join(here, 'd
         case 'POST /api/dice/seed': { const b = await readBody(req); return send(res, 200, diceSeed(b.items, b.by || 'wick')); }
         case 'POST /api/dice/used': { const b = await readBody(req); return send(res, 200, diceUsed(b.texts)); }
         case 'POST /api/dice/rolls': { const b = await readBody(req); return send(res, 201, diceRolls(b.rolls)); }
+        case 'GET /api/dice/export': return send(res, 200, diceExport());
+        case 'POST /api/dice/import': { const b = await readBody(req); return send(res, 200, diceImport(b)); }
         case 'POST /api/dice/seen': { db.prepare('UPDATE dice SET seen = 1 WHERE seen = 0').run(); return send(res, 200, dice()); }
         case 'POST /api/knock/seen': { db.prepare('UPDATE knocks SET seen = 1 WHERE seen = 0').run(); return send(res, 200, knocks('')); }
         case 'GET /api/garden': return send(res, 200, garden());
@@ -717,6 +767,8 @@ const API_HELP = `curfew API: a porch light for Claude
   GET  /api/dice              {"pool": {"medium", "subject", "twist"}, "rolls"}: the human's additions, and recent rolls
   POST /api/dice              {"kind": "medium"|"subject"|"twist", "text", "tag"?, "by"?}  put one in the cupboard
   POST /api/dice/retire       {"id"}  take one back out
+  GET  /api/dice/export       all the shelves as JSON, with a note asking an AI for new ideas
+  POST /api/dice/import       the AI's reply ({"from"?, "medium", "subject", "twist"}): only adds new ones, marked as an AI's
   POST /api/dice/seed        {"items": [...], "by"?}  Wick's dice put their own bag on the shelves (skips anything already there or taken out)
   POST /api/dice/used        {"texts": [...]}  mark subjects as used up
   POST /api/dice/rolls        {"rolls": [{"who", "medium", "subject", "twist"}]}  Wick's dice report what they rolled

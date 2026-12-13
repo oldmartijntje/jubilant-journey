@@ -62,8 +62,14 @@ try {
       bins.map(r => `#${r.id} "${r.text.slice(0, 90)}"${r.binNote ? ` (their note: "${r.binNote}")` : ''}${r.eaten ? `. Bloop ate its ${r.eaten} semicolon${r.eaten === 1 ? '' : 's'}` : ''}`).join(' · ') +
       '. Consider it withdrawn (they can fish it back out).');
     const dice = s.unseenDice || [];
-    if (dice.length) porch.push('🎲 The human put something in the dice cupboard: ' +
-      dice.map(d => `a ${d.kind}, "${d.text}"`).join(' · ') + '. It is in the bag from the next roll.');
+    const aiDice = dice.filter(d => /^ai\b/i.test(d.by || '')), humanDice = dice.filter(d => !/^ai\b/i.test(d.by || ''));
+    if (humanDice.length) porch.push('🎲 The human put something in the dice cupboard: ' +
+      humanDice.map(d => `a ${d.kind}, "${d.text}"`).join(' · ') + '. It is in the bag from the next roll.');
+    if (aiDice.length) {
+      const n = k => aiDice.filter(d => d.kind === k).length, src = [...new Set(aiDice.map(d => d.by.replace(/^ai( · )?/i, '') || 'an AI'))].join(', ');
+      porch.push(`🤖 The human imported ideas from another AI (${src}) into the dice cupboard: ${n('medium')} media, ${n('subject')} subjects, ${n('twist')} twists, marked 🤖. ` +
+        'They are the AI\'s ideas, not the human\'s. In the bag from the next roll; see them on the shelves at /dice.');
+    }
     if (knocks.length) porch.push('🚪 Knock knock in the porch hallway: ' +
       knocks.map(k => k.room === 'moms-sitting-room' ? `${k.by} signed the visitors' book in Mom's sitting room${k.note ? ` ("${k.note}")` : ''}`
         : `${k.by} knocked on ${k.room === 'wick' ? 'your' : k.room + "'s"} door${k.note ? ` ("${k.note}")` : ''}`).join(' · ') +

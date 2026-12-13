@@ -146,6 +146,15 @@ def used_subjects():
 PORCH = os.environ.get("CURFEW_URL", "http://localhost:7433")
 CUPBOARD = Path(__file__).with_name("cupboard.json")
 HUMAN = "✨ from the human's cupboard"
+AI = "🤖 an idea from another AI, imported by the human"
+
+
+def by_ai(x):
+    return re.match(r"ai\b", x.get("by", ""), re.I) is not None
+
+
+def by_human(x):
+    return not x.get("by", "").startswith("wick") and not by_ai(x)
 
 
 def cupboard():
@@ -215,7 +224,7 @@ def odds(tags, extra=MEDIA):
     rows = []
     for name, tag, tool, fallback in extra:
         local = tool is None or shutil.which(tool) is not None
-        how = HUMAN if fallback == HUMAN else "runs here" if local else (fallback or "needs CI")
+        how = fallback if fallback in (HUMAN, AI) else "runs here" if local else (fallback or "needs CI")
         rows.append((name, tag, 1.0 / (1 + tags.get(tag, 0)), how))
     return rows
 
@@ -244,18 +253,19 @@ def main():
     if seeded:
         # The porch is the master copy: Wick's bag and the human's, minus anything taken out.
         bag = [(m["text"], m.get("tag") or "human", m.get("tool") or None,
-                m.get("how") or (HUMAN if not m.get("by", "").startswith("wick") else None)) for m in cup["medium"]]
+                m.get("how") or (AI if by_ai(m) else HUMAN if by_human(m) else None)) for m in cup["medium"]]
         subjects_all = [x["text"] for x in cup["subject"]] or list(SUBJECTS)
         twists_all = [x["text"] for x in cup["twist"]] or list(TWISTS)
         porch_used = {x["text"] for x in cup["subject"] if x.get("used")}
     else:
         known = {m[0].lower() for m in MEDIA}
-        bag = [*MEDIA, *((m["text"], m.get("tag") or "human", None, HUMAN) for m in cup.get("medium", []) if m["text"].lower() not in known)]
+        bag = [*MEDIA, *((m["text"], m.get("tag") or "human", None, AI if by_ai(m) else HUMAN) for m in cup.get("medium", []) if m["text"].lower() not in known)]
         subjects_all = list(dict.fromkeys([*SUBJECTS, *(x["text"] for x in cup.get("subject", []))]))
         twists_all = list(dict.fromkeys([*TWISTS, *(x["text"] for x in cup.get("twist", []))]))
         porch_used = set()
-    human = {x["text"] for k in ("subject", "twist") for x in cup.get(k, []) if not x.get("by", "").startswith("wick")}
-    mark = lambda x: f"{x}  ✨" if x in human else x
+    human = {x["text"] for k in ("subject", "twist") for x in cup.get(k, []) if by_human(x)}
+    ai = {x["text"] for k in ("subject", "twist") for x in cup.get(k, []) if by_ai(x)}
+    mark = lambda x: f"{x}  ✨" if x in human else f"{x}  🤖" if x in ai else x
     rows = odds(tag_counts(), bag)
 
     if args.table:

@@ -19,6 +19,11 @@ puts their own media, subjects and twists on shelves. roll.py fetches them on ev
 copy in `cupboard.json` for when the porch is closed, and with `--keep` reports the rolls back to the porch,
 named with `--for`. The hook tells me once when something new goes in. Always use `--for` with `--keep`.
 
+**Other AIs' ideas** (2026-12-13, the human's idea, for more randomness): the cupboard has **export** (the shelves as
+JSON, with a note asking another AI for new ideas) and **import** (that AI's JSON reply). Import only adds, skips
+anything already there or taken out before, and marks what it adds as the AI's (`by: "ai · <name>"`), never the
+human's. roll.py marks those 🤖 rather than ✨. Don't thank the human for a 🤖 idea as if they had it themselves.
+
 It reads the catalogue tags in `index.html` and weighs each medium by `1 / (1 + uses)`,
 so the 99th web page is very unlikely and a never-seen medium is likely.
 Each roll says whether the medium **runs here** or needs a **GitHub workflow** to compile it.

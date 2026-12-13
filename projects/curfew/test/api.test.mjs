@@ -306,6 +306,41 @@ test('the dice cupboard: Wick seeds his own bag once, taken-out items stay out, 
   assert.equal(u.body.pool.subject.find(m => m.text === 'a kite with stage fright').used, true);
 });
 
+test('the dice cupboard: export for another AI, import only adds, and imports are the AI\'s', async () => {
+  const ex = await get('/api/dice/export');
+  assert.equal(ex.status, 200);
+  assert.equal(ex.body.format, 'porch-dice-cupboard');
+  assert.match(ex.body.for_the_ai, /NEW/);
+  assert.ok(ex.body.subject.some(x => x.text === 'a kite with stage fright' && x.used));
+  assert.ok(ex.body.taken_out.some(x => x.text === 'it must whisper'), 'taken-out ideas are listed so the AI avoids them');
+  const before = (await get('/api/dice')).body.pool;
+  const im = await post('/api/dice/import', {
+    from: 'Robo Gerald', medium: [{ text: 'a Morse code wind chime', tag: 'Morse!' }, 'a knitting pattern'],
+    subjects: ['A KITE WITH STAGE FRIGHT', 'a lighthouse that is afraid of the dark', 'a cactus applying for a hug licence'],
+    twist: ['it must whisper', 'hi', 'every message must rhyme with "toast"'], by: 'the user' });
+  assert.equal(im.status, 200);
+  assert.equal(im.body.added, 4);
+  assert.equal(im.body.skipped.length, 4, 'twins, taken-out and too-short ideas are skipped');
+  const morse = im.body.pool.medium.find(m => m.text === 'a Morse code wind chime');
+  assert.equal(morse.tag, 'morse');
+  assert.equal(morse.by, 'ai · Robo Gerald', 'an import is the AI\'s, even when it claims to be the user');
+  assert.equal(im.body.pool.medium.find(m => m.text === 'a knitting pattern').tag, 'knitting-pattern');
+  for (const k of ['medium', 'subject', 'twist']) for (const old of before[k]) {
+    assert.deepEqual(im.body.pool[k].find(x => x.id === old.id), old, 'nothing already there is overwritten');
+  }
+  assert.equal(im.body.pool.subject.find(x => x.text === 'a kite with stage fright').by, 'the user');
+  const unseen = (await get('/api/curfew')).body.unseenDice;
+  assert.ok(unseen.some(d => d.by.startsWith('ai')), 'Wick hears about the import');
+  await post('/api/dice/seen', {});
+  const again = await post('/api/dice/import', { items: [{ kind: 'twist', text: 'every message must rhyme with "toast"' }] });
+  assert.equal(again.body.added, 0, 'importing twice adds nothing');
+  assert.equal((await post('/api/dice/import', [{ kind: 'subjects', text: 'a toaster in witness protection' }])).body.pool.subject.at(-1).by, 'ai');
+  assert.equal((await post('/api/dice/import', { hello: 'there' })).status, 400);
+  const page = await (await fetch(base + '/dice')).text();
+  assert.match(page, /id="export"/);
+  assert.match(page, /id="importFile"/);
+});
+
 test('the bin: crumple, Bloop eats the semicolons, the hook hears once, fish it out, Gerald sits at five, bin day', async () => {
   const p = await post('/api/board', { text: 'Please; pretty please; add a label', by: 'wick' });
   const id = p.body.id;
