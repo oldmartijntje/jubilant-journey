@@ -704,7 +704,7 @@
    "by": "wick",
    "tool": "",
    "how": "",
-   "used": false
+   "used": true
   },
   {
    "text": "an escalator that wants to go sideways",
@@ -1057,6 +1057,22 @@
    "tool": "",
    "how": "",
    "used": true
+  },
+  {
+   "text": "a self concious door",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a bee that does like to swim",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
   }
  ],
  "twist": [
@@ -1286,6 +1302,14 @@
   },
   {
    "text": "all moths must chip into this exhibit",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it uses an public api (like github, discord, spotify, etc etc). put up an item on the message board that requests an API token",
    "tag": "",
    "by": "the user",
    "tool": "",
