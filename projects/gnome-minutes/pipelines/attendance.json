@@ -1,4 +1,0 @@
-[
-  {"$group": {"_id": "$status", "gnomes": {"$sum": 1}, "laps_of_the_pond": {"$sum": "$laps_of_the_pond"}}},
-  {"$sort": {"_id": 1}}
-]

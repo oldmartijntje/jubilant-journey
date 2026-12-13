@@ -285,16 +285,21 @@ test("Perl's t/ folder of .t files (what prove runs) is tests; a lone .t file, o
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
 
-test('a mongosh script (db.getSiblingDB) or a MongoDB driver is mongodb; saying "MongoDB" in a README or a comment is not', () => {
+test('a .dat that unpacks to NBT (a named root Compound) is a minecraft save; gzipped scones are not', async () => {
+  const zlib = await import('node:zlib');
   const tmp = fs.mkdtempSync(path.join(fixture, '..', '.tmp-'));
+  // TAG_Compound "" { TAG_Byte "a" = 1 }, then End
+  const nbt = Buffer.from([0x0a, 0x00, 0x00, 0x01, 0x00, 0x01, 0x61, 0x01, 0x00]);
   try {
-    fs.writeFileSync(path.join(tmp, 'README.md'), 'There is no MongoDB here. db.getSiblingDB(\'x\') only runs in CI.\n');
-    fs.writeFileSync(path.join(tmp, 'check.py'), '# the real MongoDB lives in CI\nimport json\n');
-    assert.ok(!tagProject(tmp, 'x').has('mongodb'));
-    fs.writeFileSync(path.join(tmp, 'load.js'), "const gdb = db.getSiblingDB('gnome_minutes');\ngdb.gnomes.insertMany([]);\n");
-    assert.ok(tagProject(tmp, 'x').has('mongodb'));
-    fs.rmSync(path.join(tmp, 'load.js'));
-    fs.writeFileSync(path.join(tmp, 'client.py'), 'from pymongo import MongoClient\n');
-    assert.ok(tagProject(tmp, 'x').has('mongodb'));
+    fs.writeFileSync(path.join(tmp, 'README.md'), 'Bring your level.dat; it is NBT.\n');
+    fs.writeFileSync(path.join(tmp, 'scones.dat'), zlib.gzipSync('Scones: flour; butter; milk.\n'));
+    fs.writeFileSync(path.join(tmp, 'half.dat'), zlib.gzipSync(nbt.subarray(0, 6)));
+    assert.ok(!tagProject(tmp, 'x').has('minecraft'));
+    fs.writeFileSync(path.join(tmp, 'level.dat'), zlib.gzipSync(nbt));
+    assert.ok(tagProject(tmp, 'x').has('minecraft'));
+    fs.writeFileSync(path.join(tmp, 'level.dat'), zlib.deflateSync(nbt));
+    assert.ok(tagProject(tmp, 'x').has('minecraft'), 'zlib, as in region files and some saves');
+    fs.writeFileSync(path.join(tmp, 'level.dat'), nbt);
+    assert.ok(tagProject(tmp, 'x').has('minecraft'), 'raw, uncompressed');
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });

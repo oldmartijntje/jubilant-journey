@@ -42,7 +42,6 @@ from a CDN, Google Fonts or another site.
 | `node:24-alpine` | projects/curfew (the porch) |
 | `golang:${GO_VERSION}-alpine` (build stage) and `scratch` | projects/tea-trolley |
 | `alpine` | test-fixtures/catalogue (a test fixture, never built for real) |
-| `mongo:7.0.14` (the official MongoDB image, pinned; run only in CI as a service container, never built on; its own `mongosh` files the records and runs the pipelines) | gnome-minutes (`.github/workflows/gnome-minutes.yml`) |
 
 ## GitHub Actions (third party code in CI)
 

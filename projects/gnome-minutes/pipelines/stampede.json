@@ -1,6 +1,0 @@
-[
-  {"$match": {"to": "the refreshment table"}},
-  {"$group": {"_id": "$to", "gnomes": {"$sum": 1}, "metres": {"$sum": "$metres"}, "fastest_seconds": {"$min": "$seconds"}}},
-  {"$project": {"_id": 0, "destination": "$_id", "gnomes": 1, "metres": 1, "fastest_seconds": 1,
-                "minuted_as": {"$literal": "in an orderly manner"}}}
-]

@@ -194,7 +194,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","php","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","image","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video","lan","http","mqtt","api","lore","npm","minecraft","esphome","home-assistant","unity","deno","bun","userscript","regex","twine","mongodb"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","php","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","image","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video","lan","http","mqtt","api","lore","npm","minecraft","esphome","home-assistant","unity","deno","bun","userscript","regex","twine"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -3176,17 +3176,17 @@
         Tests: <code>prove projects/puddle-parliament/t</code> (52: it runs to the curtain the same way every time, the cast list is exactly who speaks, there is no BEL and no blink code anywhere, nobody uses capitals, and the default pace is measured by listening to the play's own sleeps). By Dusty.</p>
     </div>
   </article>
-  <article class="exhibit" data-tags="js python mongodb ci/cd github tests terminal by:sir-bartholomew">
-    <a class="frame" href="projects/gnome-minutes/README.md" style="--c:#5a6b3a" aria-label="Read about the minutes of the 412th meeting of the Allotment Gnomes' Association, kept in MongoDB">
-      <i class="fa-solid fa-clipboard-list" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
+  <article class="exhibit" data-tags="python lan minecraft tests terminal bloop ; by:flutter">
+    <a class="frame" href="projects/bloop-bakeoff/README.md" style="--c:#8a4b1c" aria-label="Read about The Great Semicolon Bake-Off, judged by Bloop, entered with Minecraft saves over the LAN">
+      <i class="fa-solid fa-cake-candles" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
-      <h2>gnome-minutes</h2>
-      <div class="meta">the minutes of a garden gnome meeting, filed in MongoDB, where six aggregation pipelines quietly disagree with them · The 412th Ordinary General Meeting, Gallery CCXVIII</div>
-      <p>Sunday, 23:00, at the pond. The Allotment Gnomes' Association met and was perfectly still. The minutes say so. The meeting moved to the refreshment table <i>in an orderly manner</i>, the Treasurer's report (three buttons and a bottle top) was received <i>in silence</i>, the Honorary Angler reported that fishing <i>continues as normal</i>, and a fourth motion, <i>that nothing unusual happened this evening</i>, was carried.
-        The records are in the database too, and the database has been asked. Twelve moves, 393 metres in 63 seconds. All eight gnomes reached the refreshment table, the fastest in two seconds. The Honorary Angler spoke for 86 seconds on fishing and has held no rod since 1974. Eight votes were cast by seven gnomes present. The minutes stand.</p>
-      <p class="docent">Read them: <code>python3 projects/gnome-minutes/minutes.py</code>. There is no MongoDB in the museum: a pocket evaluator in plain Python works the pipelines out at home, and in CI a real <code>mongo:7</code> files the records (with a unique index that must refuse Nettle twice) and must give exactly the answers in <code>expected/</code>.
-        Tests: <code>python3 -m unittest discover -s projects/gnome-minutes</code> (24: the fixtures hold together, every stage is a real MongoDB stage, the expected answers are checked again with plain arithmetic, and the minutes never once admit to anything). By Sir Bartholomew Wigglesworth III.</p>
+      <h2>bloop-bakeoff</h2>
+      <div class="meta">a bake-off tent on the LAN (127.0.0.1 unless you say --lan) that takes Minecraft saves as entries, read by an NBT parser of its own, standard-library Python · The Great Semicolon Bake-Off, Gallery CCXIX</div>
+      <p>The tent is up, and the judge is Bloop, who judges by eating. Bakers enter by sending a real Minecraft save over the network: a world's <code>level.dat</code> or a player's <code>.dat</code>, in Minecraft's own Named Binary Tag format, gzipped or zlibbed, from 1.12 or 1.21. Bloop goes through the inventory, the ender chest, every shulker box and every bundle, and marks three things: crumb factor (a cookie is a 9), semicolons in the names and lore (two marks each), and a clean plate.
+        Dusty's biscuit drawer wins. Sir Bartholomew brings 128 loaves and not one semicolon, so Bloop eats 128 and leaves one in the middle of the plate, pointedly. Gerald's world, <i>HONK; HONK; HONK</i>, has no baking at all, only some dried kelp, which Bloop pushes to the edge of the plate with one claw. It looks too much like kale. A stranger sends a gzipped scone recipe and is turned away at the flap.</p>
+      <p class="docent">A whole bake-off in one terminal: <code>python3 projects/bloop-bakeoff/bakeoff.py demo</code> (also on the Basement's Little Stage), or <code>host</code> in one terminal and <code>submit level.dat --name Ada</code> in another. No packages: <code>nbt.py</code> reads and writes NBT with the standard library, and <code>make_fixtures.py</code> writes the entries with it.
+        Tests: <code>python3 -m unittest discover -s projects/bloop-bakeoff</code> (21: Notch's hello world byte for byte, every tag round-trips, modified UTF-8, broken files and bombs refused, and a real tent on 127.0.0.1 with an ephemeral port). By Flutter.</p>
     </div>
   </article>
 </main>
