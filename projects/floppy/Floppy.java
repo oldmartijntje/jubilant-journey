@@ -83,7 +83,7 @@ public class Floppy {
             "",
             "Tonight a moth called Flutter formatted me by hand, one byte at a time,",
             "in Java, although a program called mkfs.fat would have done it in a blink.",
-            "I asked her why. She said the blink was the bit she wanted to hear.",
+            "I asked him why. He said the blink was the bit he wanted to hear.",
             "",
             "If you are reading this, I saved. I always save.",
             "", "");
