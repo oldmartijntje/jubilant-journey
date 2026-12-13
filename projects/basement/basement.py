@@ -509,6 +509,14 @@ ROOMS = (
          sources=("projects/semicolon-census/census.c", "projects/semicolon-census/report.c",
                   "projects/semicolon-census/scan.c", "projects/semicolon-census/census.h"),
          wing=W_WORKSHOP),
+    Room("very-small-things", "The Museum of Very Small Things", "Sir Bartholomew Wigglesworth III",
+         "Gallery CCV",
+         "The title cards of a silent film in black and white: a whispered tour of exhibits you "
+         "need a magnifying glass to see (a crumb from the Royal Banquet, one of Bloop's "
+         "semicolons, a moth's eyelash, the dot on the i of Wick's name). Nothing is played; "
+         "the film is upstairs, for a browser.",
+         ("python3", "projects/very-small-things/render.py", "--cards"),
+         needs=("python3",), wing=W_STAGE, tags=("video",)),
     Room("the-queue", "The Queue", "Sir Bartholomew Wigglesworth III", "Gallery CCII",
          "The last ten minutes before closing at the Museum Post Office, from the queue's point "
          "of view: SILENCE IN THE POST OFFICE, so the queue writes itself a postcard after every "
