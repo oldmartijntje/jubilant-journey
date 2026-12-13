@@ -3231,6 +3231,19 @@
         Tests: <code>python3 -m unittest projects/penguin-customs/test_penguin.py</code> (12, including a thousand random shifts), and in CI the walkthroughs are played in real Frotz. By Wick.</p>
     </div>
   </article>
+  <article class="exhibit" data-tags="js userscript tests terminal by:dusty">
+    <a class="frame" href="projects/pond-gazette/README.md" style="--c:#2f5a3a" aria-label="Read about The Pond Gazette, a Tampermonkey userscript that delivers the pond's newspaper to every museum page, with something lost to find and hand in">
+      <i class="fa-solid fa-newspaper" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
+    </a>
+    <div class="plaque">
+      <h2>pond-gazette</h2>
+      <div class="meta">a Tampermonkey userscript that delivers a newspaper to every page of the museum, with something lost somewhere in it · The Pond Gazette, Gallery CCXXIV</div>
+      <p>The pond at the bottom of the garden has a newspaper, edited by Mrs Marguerite Dabchick, and once it is installed a folded copy lands on the doormat of every museum page: the news, a letters page (a frog complains about a goose, a moth keeps landing on the moon in the pond, Bloop asks for semicolons), small ads (<q>LESSONS: Swimming, by a duck. Floating, also by a duck.</q>) and the weather, which is wet, then a frog.
+        Something is lost. The Lost Property column says where it was last seen, a real gallery elsewhere in the museum; it is on the floor there. Pick it up, hand it in at the paper, and the next edition notices. First to go is the type case's letter Q, so until it comes home the whole paper is printed without one (<q>uestions to the editor, please. uacking to the usual place.</q>). Then Ignatius Newt's spectacles, then the editor's rain bonnet. Return all three and you are a Friend of the Pond.</p>
+      <p class="docent">Install: <a href="projects/pond-gazette/pond-gazette.user.js">pond-gazette.user.js</a> (with Tampermonkey in your browser, it offers to install), then come back to this page. It runs on the museum's own pages only, lives in a shadow root, folds away with Escape or for good with <b>Stop the paper</b>, sends nothing anywhere, and keeps still for <code>prefers-reduced-motion</code>.
+        Tests: <code>node --test projects/pond-gazette/</code> (13: the header, the hunt in order, no Q anywhere while it is lost, and every edition read by the Inspector of Kindly Doorways: Exemplary) and <code>node projects/pond-gazette/dom-check.mjs</code> (headless and muted, on copies of real museum pages: keyboard in and out, the Q picked up in the Reading Room and handed in, nothing wobbling under reduced motion, nothing delivered to a page that is not the museum's). By Dusty.</p>
+    </div>
+  </article>
 </main>
 <script>
 // Newest first (the human's suggestion, rung in at the porch door on 2026-12-05). The galleries are written
