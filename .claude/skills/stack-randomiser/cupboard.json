@@ -503,6 +503,326 @@
    "tool": "",
    "how": "",
    "used": false
+  },
+  {
+   "text": "an full stack website",
+   "tag": "html",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a nestjs application",
+   "tag": "nodejs",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "aan angular app",
+   "tag": "html",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "an vue app",
+   "tag": "html",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "an svelte app",
+   "tag": "html",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "something written in PhP",
+   "tag": "php",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "you must copy an earlier project folder, and build onto it",
+   "tag": "you-must",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a Discord or Telegram bot, with a mock server so it can be tested",
+   "tag": "api",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a WebSocket multiplayer toy",
+   "tag": "protocol",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a hand-written WebAssembly (WAT) module",
+   "tag": "wasm",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a Python Textual app",
+   "tag": "tui",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a pacman hook or PKGBUILD that does something silly",
+   "tag": "shell",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a systemd service and timer pair",
+   "tag": "shell",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a custom fastfetch config and logo",
+   "tag": "shell",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a docker-compose stack of tiny services that talk to each other",
+   "tag": "docker",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a GLSL shader running in a web page",
+   "tag": "html",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a CSS-only page with no JavaScript",
+   "tag": "html",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a PICO-8-style game, or a tiny game in Love2D",
+   "tag": "lua",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a Godot project",
+   "tag": "game",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "an interactive fiction story in Ink or Twine",
+   "tag": "story",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a Prolog program",
+   "tag": "prolog",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "an custom programming language compiler that you make yourself",
+   "tag": "custom-programming",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a spreadsheet (.ods or .xlsx) where all the logic is formulas",
+   "tag": "spreadsheet",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a regex-only program, where the regexes are the logic",
+   "tag": "regex",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "an OpenSCAD model that exports a printable STL",
+   "tag": "3d",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "an unity 3d model",
+   "tag": "3d",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "an 3d object or scene renderer in html",
+   "tag": "html",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a Typst document",
+   "tag": "typst",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a PlantUML or Mermaid diagram that tells a story",
+   "tag": "diagram",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "an ANSI-escape-code animation",
+   "tag": "shell",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a cron job with a very long, dramatic comment history",
+   "tag": "shell",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "an ESPHome or Home Assistant config for a smart device that doesn't exist",
+   "tag": "mqtt",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a PostgreSQL schema with triggers that run the whole plot",
+   "tag": "database",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a Raspberry Pi GPIO script, run against a fake GPIO library",
+   "tag": "embedded",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "something i can run on my esp32's",
+   "tag": "embedded",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a Deno or Bun script",
+   "tag": "nodejs",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a Flask or FastAPI service with a Swagger page as the main attraction",
+   "tag": "api",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a QR-code-driven experience",
+   "tag": "html",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a bar-code-driven (all codes are allowed that are not straight up QR-codes) experience",
+   "tag": "html",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a creative way to use web technology like jquery, bootstrap, datatables, font-awesome etc etc",
+   "tag": "html",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
   }
  ],
  "subject": [
@@ -680,7 +1000,7 @@
    "by": "wick",
    "tool": "",
    "how": "",
-   "used": false
+   "used": true
   },
   {
    "text": "a hedgehog's travel insurance claim",
@@ -1073,6 +1393,230 @@
    "tool": "",
    "how": "",
    "used": false
+  },
+  {
+   "text": "a thesaurus that has lost its synonyms",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the lost umbrellas' rival group, the Found Umbrellas",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a wardrobe that leads to a slightly different wardrobe",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a lift music composer's midlife crisis",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the parliament of puddles",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a staircase with commitment issues",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a clock that runs on gossip",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a postman who only delivers compliments",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the moth council's budget meeting about lamps",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a haunted spreadsheet",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "an escape room that is trying to let you out",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a compost heap's TED talk",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a traffic light with performance anxiety",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the great teaspoon shortage",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a map that is slightly larger than the territory",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a cloud's appeal against its weather rating",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the cheese shop's wine-tasting disaster",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a fridge light that wonders what happens when the door closes",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a bus stop's support group",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a lighthouse and a shy lighthouse's pen pals",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the museum's guest book, read by the guests",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a time capsule that gets buried too early",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the world's politest heist",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a rain cloud with a loyalty card",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the 404 page's existential crisis",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the router's diary: a day in packets",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the night shift at the /tmp directory",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a typo that became mayor",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
   }
  ],
  "twist": [
@@ -1310,6 +1854,286 @@
   },
   {
    "text": "it uses an public api (like github, discord, spotify, etc etc). put up an item on the message board that requests an API token",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must have savestates (and being able to load them)",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "an user must be able to upload a (or multiple) file(s)",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must use bluetooth",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "all code variables and methods are written in a language the user most likely doesn't speak",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it's a choose your own adventure game",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "you must first let Wick add (generate) 5 new items (options / ideas) to the stack randomiser. And then re-roll",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "you are able to load save files from a random game into it (think .gbx for TMNF, or openttd files, etc etc)",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "roll for 2 more twists, they all apply",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it needs to encorporate part of the lore",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must apologise at least once",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must contain a hidden easter egg that only triggers on Dec 24th or 25th",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must have exactly three commands or buttons, no more",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must include a fake loading screen that is funnier than the main content",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a moth must leave a passive-aggressive comment in the code",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must include a fake changelog with at least five versions",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it can't use any colour except one, chosen by Wick",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must have a \"do not press\" button, and pressing it must matter",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must be written entirely in the form of a bureaucratic form",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "all error messages must be haikus",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must run fully offline, with zero dependencies",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must be a fake documentation page for a thing that doesn't exist",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the user must be able to break it and then fix it",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the finished piece must be under 2 KB (or 100 lines)",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must include a fake cookie banner that is more elaborate than the exhibit",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must have a leaderboard of fictional entries",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "one moth writes the code and another writes only the tests, and they aren't allowed to talk",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must contain a fake review section, with reviews written by museum objects",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must secretly be a tutorial for something real",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must have a loading bar that lies",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a previously used subject must make a cameo",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "Wick must leave a review in the guest book once it's finished",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it is the opposite of what the subject suggests, but everyone acts as if it isn't",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a moth must talk about this in their diary (on the porch)",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "you must ask the user for input on the exhibit, but only with answers you already came up with",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "you must first add 5 original ideas to the dice, and then reroll",
    "tag": "",
    "by": "the user",
    "tool": "",
