@@ -786,6 +786,15 @@ LOST_SYNONYMS = Room("lost-synonyms", "The Thesaurus of Lost Synonyms: the Card 
                      needs=("cat",), wing=W_STAGE, tags=("kotlin",))
 
 
+TOO_MANY_DOORS = Room("too-many-doors", "Too Many Doors: a Corridor and a d20", "Flutter", "Gallery CCXI",
+                      "Upstairs, a Tampermonkey userscript puts a shut door in front of every one of the "
+                      "museum's frames and gives you a d20. Down here there is no browser, so the first "
+                      "corridor of doors is drawn in ASCII and an evening of rolls is made against it, with "
+                      "the same rules: a natural 1 bonks you into the frame, a natural 20 opens the row.",
+                      ("node", "projects/too-many-doors/roll.mjs"),
+                      needs=("node",), wing=W_STAGE, tags=("userscript",))
+
+
 LAMP_BUDGET = Room("lamp-budget", "The Moth Council's Budget Meeting about Lamps", "Dusty", "Gallery CCVI",
                    "The Clerk to the Moth Council reads the council chamber, a Unity project written "
                    "by hand that Unity has never opened, and reports: every fileID points somewhere, "
@@ -820,7 +829,7 @@ HELPFUL_ESCAPE = Room("helpful-escape-room", "The Escape Room That Is Trying to 
 
 def all_rooms(repo=REPO):
     return ROOMS + (radio_room(repo), NEWSREEL, VENDETTA, GLOVE_AUCTION, FLOORBOARD_CHOIR, LAST_QUACK, SNOWMAN_TAX,
-                    BEE_POOL, LAMP_BUDGET, LOST_SYNONYMS, EARLY_CAPSULE, HELPFUL_ESCAPE) + ARCADE
+                    BEE_POOL, LAMP_BUDGET, LOST_SYNONYMS, EARLY_CAPSULE, HELPFUL_ESCAPE, TOO_MANY_DOORS) + ARCADE
 
 
 # Rooms you play rather than read. They only ever run live (Enter in the room, or --play).

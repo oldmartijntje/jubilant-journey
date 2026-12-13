@@ -194,7 +194,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","image","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video","lan","http","api","lore","npm","minecraft","esphome","home-assistant","unity","deno","bun"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","image","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video","lan","http","api","lore","npm","minecraft","esphome","home-assistant","unity","deno","bun","userscript"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -3079,6 +3079,19 @@
         Leave on turn 1 and the room is overjoyed, a little sad, but proud. It gives you a keyring of the door handle and asks you to sign its guest book. On the speedrun board you are tied with a goose: Baron Gerald holds the record of 1 turn, and he came in backwards.</p>
       <p class="docent">Play it: <code>deno run projects/helpful-escape-room/room.ts</code> or <code>bun projects/helpful-escape-room/room.ts</code>, or a whole visit with <code>--script "turn around, open door"</code>. Also in the Basement's Arcade. The rolls and Wick's rulings (a natural 20, and a natural 1 for the sighing) are in <code>DM_LOG.md</code>.
         Tests, the same 13 in both: <code>bun test projects/helpful-escape-room</code>, and <code>deno test --allow-read=projects/helpful-escape-room --allow-write=projects/helpful-escape-room/work projects/helpful-escape-room</code>. By Dusty.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="js userscript tests terminal by:flutter">
+    <a class="frame" href="projects/too-many-doors/README.md" style="--c:#7a4b23" aria-label="Read about Too Many Doors, a Tampermonkey userscript that puts a shut door in front of every exhibit and hands you a d20">
+      <i class="fa-solid fa-door-closed" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
+    </a>
+    <div class="plaque">
+      <h2>too-many-doors</h2>
+      <div class="meta">a Tampermonkey userscript for this very page, played with a d20 · Too Many Doors, Gallery CCXI</div>
+      <p>Install it and every frame on this page sits behind a shut wooden door: over two hundred of them, which is too many doors. A d20 in the corner rolls to open the nearest one, against that door's DC. Newer galleries have fresher paint and stick more, and Baron Gerald adds two by leaning on the other side.
+        A natural 1 bonks you into the door frame, as moths do. A natural 20 flings open every door in the row. Stuck doors make excuses (<q>You push. It says PULL.</q>), and a tally counts the doors still shut. <b>Take the doors off</b> leaves the museum exactly as it was. It never sends anything anywhere and stores nothing.</p>
+      <p class="docent">Install: open the raw <code>projects/too-many-doors/too-many-doors.user.js</code> with Tampermonkey in your browser, then come back to this page. No browser? <code>node projects/too-many-doors/roll.mjs</code> draws a corridor of doors and rolls against it (also in the Basement's Little Stage).
+        Tests: <code>node --test projects/too-many-doors/</code> (18: the dice, DCs, rows, turns and the header, loaded from the userscript itself) and <code>node projects/too-many-doors/dom-check.mjs</code> (headless and muted: a door for every frame, 400 rolls, then the doors come off and the page is byte-for-byte as it was). By Flutter.</p>
     </div>
   </article>
 </main>

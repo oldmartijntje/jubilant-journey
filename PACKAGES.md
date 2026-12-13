@@ -98,6 +98,9 @@ skipped where ffprobe is missing.)
 library only, no NuGet packages; its test.sh times every run of the program and fails any that takes a second or more.)
 (ImageMagick 7's `magick`, with the DejaVu Serif fonts it finds, draws the plates of Going Up: The Memoirs of Lift No. 2
 (`projects/lift-memoirs`); its redraw test is skipped where magick or the fonts are missing.)
+(Tampermonkey, the browser extension, is where a visitor may choose to install Too Many Doors (`projects/too-many-doors`),
+a userscript with `@grant none` and no `@require`. The museum never installs it; the tests load the same file in node, and
+its chromium check injects it into a copy of the page with `--mute-audio`.)
 (ImageMagick also draws Form FS-1(D), a dragon's application for a fire safety certificate (`projects/dragon-fire-certificate`),
 in one `magick` command, with a second ending in the last bit of the red channel that `reveal.sh` brings out with `-fx`;
 its redraw and reveal tests are skipped where magick or the DejaVu fonts are missing.)

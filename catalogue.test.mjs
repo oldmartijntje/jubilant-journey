@@ -162,6 +162,18 @@ test('an esphome: block with a chip makes esphome; a homeassistant: block makes 
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
 
+test('a .user.js with a ==UserScript== header is a userscript; a header elsewhere, or a plain .user.js, is not', () => {
+  const tmp = fs.mkdtempSync(path.join(fixture, '..', '.tmp-'));
+  try {
+    fs.writeFileSync(path.join(tmp, 'README.md'), '// ==UserScript==\n');
+    fs.writeFileSync(path.join(tmp, 'notes.js'), '// ==UserScript==\n// @name not really\n// ==/UserScript==\n');
+    fs.writeFileSync(path.join(tmp, 'plain.user.js'), 'console.log("no header");\n');
+    assert.ok(!tagProject(tmp, 'x').has('userscript'));
+    fs.writeFileSync(path.join(tmp, 'doors.user.js'), '// ==UserScript==\n// @name Doors\n// @grant none\n// ==/UserScript==\n');
+    assert.ok(tagProject(tmp, 'x').has('userscript'));
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
+
 test('a pack.mcmeta makes a minecraft datapack; the word minecraft alone does not', () => {
   const tmp = fs.mkdtempSync(path.join(fixture, '..', '.tmp-'));
   try {
