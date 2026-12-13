@@ -219,13 +219,40 @@ def tag_counts():
     return tags
 
 
+# The human (2026-12-13): "things visible in the browser (html, md, video, audio, pdf, and a lot more)"
+# should come up a bit more often than anything else: about 60% of the medium rolls, all together.
+BROWSER_SHARE = 0.6
+BROWSER_TAGS = {"html", "svg", "pdf", "video", "image", "audio", "lore", "markdown", "wasm", "font", "graphviz",
+                "lilypond", "latex", "typst", "r", "diagram", "css", "javascript", "web", "plugin", "obsidian"}
+BROWSER_WORDS = re.compile(
+    r"web ?page|browser|website|\bhtml\b|\bcss\b|web component|tiddlywiki|angular|\bvue\b|svelte|bootstrap|jquery|"
+    r"glsl|websocket|swagger|bookmarklet|tampermonkey|userstyle|\bpdf\b|\bzine\b|\bsvg\b|\bgif\b|film|video|\.wav|"
+    r"radio drama|twine|mermaid|plantuml|markdown|obsidian|\blore\b|qr-code|bar-code|sitemap|robots\.txt|webassembly|\bwat\b",
+    re.I)
+
+
+def in_browser(name, tag):
+    """Can a visitor see (or hear) the finished thing in a web browser?"""
+    return tag in BROWSER_TAGS or BROWSER_WORDS.search(name) is not None
+
+
+def shares(pool):
+    """Weights that give the browser media BROWSER_SHARE of the total, keeping 1/(1+uses) within each side."""
+    web = sum(r[2] for r in pool if in_browser(r[0], r[1]))
+    rest = sum(r[2] for r in pool if not in_browser(r[0], r[1]))
+    if not web or not rest:
+        return [r[2] for r in pool]
+    return [r[2] * (BROWSER_SHARE / web if in_browser(r[0], r[1]) else (1 - BROWSER_SHARE) / rest) for r in pool]
+
+
 def odds(tags, extra=MEDIA):
-    """Weight = 1 / (1 + uses). A medium the museum has never seen weighs 1."""
+    """Weight = 1 / sqrt(1 + uses). A medium the museum has never seen weighs 1.
+    (It was 1 / (1 + uses) until 2026-12-13, which buried every web-page idea in the cupboard at 0.0%.)"""
     rows = []
     for name, tag, tool, fallback in extra:
         local = tool is None or shutil.which(tool) is not None
         how = fallback if fallback in (HUMAN, AI) else "runs here" if local else (fallback or "needs CI")
-        rows.append((name, tag, 1.0 / (1 + tags.get(tag, 0)), how))
+        rows.append((name, tag, (1 + tags.get(tag, 0)) ** -0.5, how))
     return rows
 
 
@@ -269,9 +296,13 @@ def main():
     rows = odds(tag_counts(), bag)
 
     if args.table:
-        total = sum(w for _, _, w, _ in rows)
-        for name, tag, w, how in sorted(rows, key=lambda r: -r[2]):
-            print(f"{100 * w / total:5.1f}%  {name:<52} [{tag}] {how}")
+        ws = shares(rows)
+        total = sum(ws)
+        for (name, tag, _, how), w in sorted(zip(rows, ws), key=lambda p: -p[1]):
+            print(f"{100 * w / total:5.1f}%  {'🌐' if in_browser(name, tag) else '  '} {name:<52} [{tag}] {how}")
+        web = sum(w for r, w in zip(rows, ws) if in_browser(r[0], r[1]))
+        print(f"\n🌐 visible in a browser: {sum(in_browser(r[0], r[1]) for r in rows)} of {len(rows)} media, "
+              f"{100 * web / total:.0f}% of the rolls")
         return
 
     pool = list(rows)
@@ -282,11 +313,12 @@ def main():
     names = [w.strip() for w in args.who.split(",") if w.strip()]
     rolls = []
     for i in range(args.n):
-        pick = rng.choices(pool, weights=[r[2] for r in pool])[0]
+        pick = rng.choices(pool, weights=shares(pool))[0]
         pool.remove(pick)
         name, tag, _, how = pick
         who = names[i] if i < len(names) else f"roll {i + 1}"
-        print(f"🎲 {i + 1}. {who + ': ' if i < len(names) else ''}MEDIUM: {name} [{tag}, {how}]")
+        web = ", 🌐 visible in a browser" if in_browser(name, tag) else ""
+        print(f"🎲 {i + 1}. {who + ': ' if i < len(names) else ''}MEDIUM: {name} [{tag}, {how}{web}]")
         print(f"     SUBJECT: {mark(subjects[i])}")
         print(f"     TWIST: {mark(twists[i])}")
         rolls.append({"who": who, "medium": name, "subject": subjects[i], "twist": twists[i]})

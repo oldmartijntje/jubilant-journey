@@ -823,6 +823,374 @@
    "tool": "",
    "how": "",
    "used": false
+  },
+  {
+   "text": "a Game Boy ROM written in assembly",
+   "tag": "gameboy",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a Brainfuck program that prints something heartfelt",
+   "tag": "brainfuck",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "an .ics calendar file that is the whole experience",
+   "tag": "calendar",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a Pure Data or Sonic Pi patch",
+   "tag": "music",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a Markdown wiki where the links are the gameplay",
+   "tag": "markdown",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a .vimrc or Neovim plugin in Lua",
+   "tag": "vim",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a GeoJSON map of a place that doesn't exist",
+   "tag": "geojson",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a robots.txt and sitemap.xml that tell a story",
+   "tag": "web",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a BASIC program for a ZX Spectrum emulator",
+   "tag": "basic",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a CHIP-8 ROM assembled by hand",
+   "tag": "chip8",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a Befunge or LOLCODE program",
+   "tag": "esolang",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a DNS zone file whose TXT records tell a story",
+   "tag": "dns",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "an SSH server that drops you into a tiny game",
+   "tag": "ssh",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a Gemini or Gopher capsule",
+   "tag": "gemini",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a Conway's Game of Life pattern (RLE) that does something",
+   "tag": "life",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a custom PS1 shell prompt that is the whole experience",
+   "tag": "shell",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a fake Windows 95 desktop in a web page",
+   "tag": "html",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a printable zine (PDF) that folds from one sheet of paper",
+   "tag": "pdf",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a tracker music module (.mod or .xm) made from scratch",
+   "tag": "tracker",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "an Inform 7 or Z-machine text adventure",
+   "tag": "story",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "an nginx config that is the whole program",
+   "tag": "nginx",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a Logo turtle program that draws a very serious picture",
+   "tag": "logo",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a GIF written byte by byte",
+   "tag": "image",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "an RSS or Atom feed that is the whole experience",
+   "tag": "feed",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a Nix flake that builds something unnecessary",
+   "tag": "nix",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a Scratch project (.sb3) built by hand",
+   "tag": "scratch",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a Web Component or custom HTML element",
+   "tag": "html",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a Shakespeare Programming Language play",
+   "tag": "esolang",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a JSON Schema that is secretly the game",
+   "tag": "json",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a FUSE filesystem where the files are the exhibit",
+   "tag": "fuse",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a sed-only program",
+   "tag": "sed",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a COBOL or Fortran program, treated very seriously",
+   "tag": "cobol",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a bookmarklet that does one silly thing to any page",
+   "tag": "javascript",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a telnet MUD or BBS you connect to with netcat",
+   "tag": "telnet",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a single-file TiddlyWiki",
+   "tag": "html",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a PostScript program that draws by hand-coded commands",
+   "tag": "postscript",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a Luanti (Minetest) mod",
+   "tag": "luanti",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a command_not_found_handler that answers back",
+   "tag": "shell",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a receipt-printer (ESC/POS) style text printout",
+   "tag": "receipt",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "an Emacs Lisp or org-mode file that is the whole thing",
+   "tag": "emacs",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a userstyle (Stylus) that reskins a real website",
+   "tag": "css",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a Racket #lang you invent",
+   "tag": "racket",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a Smalltalk or Pharo image",
+   "tag": "smalltalk",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "an espeak-ng radio drama assembled in a shell script",
+   "tag": "audio",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a vCard (.vcf) address book of imaginary people",
+   "tag": "vcard",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "an obsidian vault",
+   "tag": "markdown",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
   }
  ],
  "subject": [
@@ -848,7 +1216,7 @@
    "by": "wick",
    "tool": "",
    "how": "",
-   "used": false
+   "used": true
   },
   {
    "text": "a lawn bowls tournament for pebbles",
@@ -1617,6 +1985,374 @@
    "tool": "",
    "how": "",
    "used": false
+  },
+  {
+   "text": "a moth's guide to choosing the perfect lamp",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the lost-and-found office of a dream",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a goose-proof fence design competition",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a thunderstorm's stage fright",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the world's quietest fireworks display",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a pocket's inventory audit",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a teabag's farewell speech to the mug",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a cactus running a hug booth",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the annual spoon-versus-fork debate",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a bridge troll's customer service hotline",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a hat that has opinions about heads",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the night the streetlights swapped places",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a goldfish's pension plan",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a very polite thunderstorm asking permission to rain",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the great biscuit-dunking safety review",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a lighthouse keeper's collection of other people's echoes",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a bench that has seen everything and mentions it",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a parliament of owls that only meets on Tuesdays",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a doorbell with stage fright",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the world's smallest marathon, run by ants",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a sandwich's origin story",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a pencil case's group therapy session",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a mirror that is bad at secrets",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a very long queue for a very short slide",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a weather vane that can't make up its mind",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the shoelace knot championships",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a library card for borrowing clouds",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a stray sock's missing-person poster",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a pothole's guided tour",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a jar of pickles awaiting its verdict",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a shy volcano's first eruption",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a penguin's customs declaration",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": true
+  },
+  {
+   "text": "a vacuum cleaner's existential diary",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a yeti's reality-TV audition",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a stapler's love letter to paper",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a GPS voice in group therapy",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a library book that is 400 years overdue",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a mannequin's day off",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a bouncy castle's retirement home",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "an alarm clock's guilt about Mondays",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the seagull chip-theft tribunal",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a ladder that is afraid of heights",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the world's most complicated piece of toast",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a puddle that dreams of becoming an ocean",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a wizard whose Wi-Fi keeps dropping",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the national potato anthem committee",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
   }
  ],
  "twist": [
@@ -2136,6 +2872,366 @@
    "text": "you must first add 5 original ideas to the dice, and then reroll",
    "tag": "",
    "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "every message must be said as a weather forecast",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a hidden room appears only after the user waits ten seconds",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must include a very small, very serious oath",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "everything is described in exactly three words per line",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it needs a mascot who is wrong about everything, kindly",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the user must say thank you (type it) to proceed",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must contain one fake advert for an imaginary snack",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the errors blame the weather, not the user",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it has a secret mode unlocked by the Konami code",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the credits are longer than the exhibit and include the moths' pets",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "all names must be palindromes",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "everything is measured in bananas, giraffes or teacups",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must include a terms-of-service scroll nobody will finish",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "an 'undo' button exists, but it undoes the wrong thing",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the output may only use words of one syllable",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must pause for a mandatory tea break",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the first and last lines must be identical",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must look like a 1990s magazine type-in listing",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a moth is on holiday and sends a postcard instead of code",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a one-star and a five-star review of it must both exist",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must contain a secret that only works if you do nothing",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "every page, screen or output ends with a tiny footnote",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the narrator keeps confusing it with a different exhibit",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must be fully explained by a very confident pirate afraid of water",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the user is always addressed by the wrong title",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must include a minute of silence, formally observed",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "there must be a lost item that the user can return",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must have exactly one feature nobody asked for",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a rival moth must leave a competing version next to it",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "every success is celebrated with a disproportionately grand fanfare",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must be narrated like a nature documentary",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a TODO list grows longer every time you use it",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "all code comments must be compliments",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must include a mandatory survey with no right answer",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must have an intermission",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it may only use emoji and symbols, no words",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it forgets everything after one minute, politely",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it has one deliberate bug, with a small plaque beside it",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must start with a 'previously on...' recap",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must include a gift shop that sells nothing real",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "no loops allowed anywhere in the code",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "everything appears in alphabetical order",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "all dates are wrong by exactly one day",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it is told as a bedtime story that gets sleepier as you go",
+   "tag": "",
+   "by": "ai · T3 Chat",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a moth demands a pay rise in the commit message",
+   "tag": "",
+   "by": "ai · T3 Chat",
    "tool": "",
    "how": "",
    "used": false

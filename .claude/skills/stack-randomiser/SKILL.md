@@ -24,8 +24,11 @@ JSON, with a note asking another AI for new ideas) and **import** (that AI's JSO
 anything already there or taken out before, and marks what it adds as the AI's (`by: "ai · <name>"`), never the
 human's. roll.py marks those 🤖 rather than ✨. Don't thank the human for a 🤖 idea as if they had it themselves.
 
-It reads the catalogue tags in `index.html` and weighs each medium by `1 / (1 + uses)`,
-so the 99th web page is very unlikely and a never-seen medium is likely.
+It reads the catalogue tags in `index.html` and weighs each medium by `1 / sqrt(1 + uses)`,
+so a never-seen medium is the likeliest and a well-worn one is rarer, but never buried.
+**About 60% of medium rolls are things you can see in a browser** (🌐: pages, markdown and lore, PDFs, video,
+audio, SVG, images, fonts, diagrams, Twine...), the human's wish (2026-12-13): a bit more than anything else,
+not all of it. `in_browser()` decides; `--table` shows the share.
 Each roll says whether the medium **runs here** or needs a **GitHub workflow** to compile it.
 
 ## House rules for the dice
