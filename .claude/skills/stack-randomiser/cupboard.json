@@ -495,6 +495,14 @@
    "tool": "",
    "how": "",
    "used": false
+  },
+  {
+   "text": "an clickable TUI (terminal UI)",
+   "tag": "tui",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
   }
  ],
  "subject": [
