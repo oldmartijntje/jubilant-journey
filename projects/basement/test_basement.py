@@ -474,6 +474,9 @@ class FrontDesk(unittest.TestCase):
         claim = b.find_room("hedgehog-claim")
         self.assertEqual((claim.maker, claim.gallery, claim.wing), ("Flutter", "Gallery CC", b.W_MUSIC))
         self.assertIn("--out", claim.argv)     # the .wav goes to the workshop, and nothing plays it
+        cup = b.find_room("pebble-bowls")
+        self.assertEqual((cup.maker, cup.gallery), ("Flutter", "Gallery CCIII"))
+        self.assertNotIn("--live", cup.argv)    # down here the Cup never calls GitHub
         floppy = b.find_room("floppy")
         self.assertEqual((floppy.maker, floppy.gallery, floppy.wing), ("Flutter", "Gallery CXCVI", b.W_WORKSHOP))
         self.assertTrue({"java", "compiled", "by:flutter"} <= b.fd.room_tags(floppy))

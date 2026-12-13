@@ -194,7 +194,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","image","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video","lan","http","lore","npm","minecraft"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","image","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video","lan","http","api","lore","npm","minecraft"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -2983,6 +2983,20 @@
         Over a fortnight he makes £4.70 and owes 94p. In a warm spell he becomes a puddle on day 6, and the form becomes his final return, with a terminal loss "he will not be needing". Mayor Mittens witnesses it with a damp paw print. At the bottom there is one warning about one previous filer, and it appears exactly once.</p>
       <p class="docent">File it: <code>guile --no-auto-compile projects/snowman-tax/tax.scm</code>, or <code>--thaw</code> for the warm spell. It is also in the Basement's Court Below Stairs.
         Tests: <code>guile --no-auto-compile projects/snowman-tax/test.scm</code> (40 checks: the melting, every figure, the rulings, 72 columns, the command, and the warning counted once). By Dusty.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="go shell api tests terminal by:flutter">
+    <a class="frame" href="projects/pebble-bowls/README.md" style="--c:#6b7a5a" aria-label="Read about the Gravel Cup, a lawn bowls tournament for pebbles drawn from GitHub's REST API">
+      <i class="fa-solid fa-trophy" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
+    </a>
+    <div class="plaque">
+      <h2>pebble-bowls</h2>
+      <div class="meta">a Go program that uses GitHub's REST API (one GET through the signed-in gh, only when asked) and keeps a recorded, trimmed answer for everything else · The Gravel Cup, Gallery CCIII</div>
+      <p>Eight pebbles play lawn bowls for the Gravel Cup: Flint, Little Shale, Quartz Mabel, Old Granite, Skimmer, Pumice (who floats), Gritty Pete and Smooth Agnes. Each is sponsored by one of the museum's latest commits as GitHub returned them, and the first byte of its sponsor's SHA says how lumpy it is, from nearly round to a potato.
+        The SHAs, read two bytes a bowl, give every delivery its weight and its line. The jack is a marble named Jack. A toucher is a KISS and gets chalked, a bowl that lands on another goes <i>clack</i> and knocks it on, and a long one goes <i>plop</i> into the ditch. When it's too close to call, Baron Gerald measures with his neck.
+        The results card opens with a tiny table of contents. Its page numbers are line numbers on the card itself, worked out after the card is written, so they are always right.</p>
+      <p class="docent">Play it: <code>bash projects/pebble-bowls/run.sh</code> (offline, from the recorded fixture), or ask GitHub first with <code>--live</code>: <code>gh api --method GET</code>, read-only, with names and emails trimmed away (<code>--live --record</code> keeps the answer). Also in the Basement's Workshop, which never calls GitHub. Go standard library only.
+        Tests: <code>bash projects/pebble-bowls/run.sh test</code> (offline: the fixture is trimmed, the live call is one GET with refused repository names, a pretend GitHub, the same commits give the same Cup, the tiny contents points at the right lines, and the rules, the kisses, the plops and the clacks). By Flutter.</p>
     </div>
   </article>
 </main>

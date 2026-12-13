@@ -17,6 +17,7 @@ the same commit.**
 | moth-driving-test | `projects/moth-driving-test/Cargo.toml` | none (`[dependencies]` is empty; Rust is preinstalled on the GitHub runner, no toolchain action) |
 | tea-trolley | `projects/tea-trolley/go.mod` | none (Go standard library) |
 | lost-property-crossword | `projects/lost-property-crossword/go.mod` | none (Go standard library; raw terminal via `syscall`) |
+| pebble-bowls | `projects/pebble-bowls/go.mod` | none (Go standard library; the GitHub API is reached through the already-installed, already-signed-in `gh` CLI, GET only, and only with `--live`) |
 | almanac-fs | `projects/almanac-fs/Almanac.fsproj` | none (no PackageReference) |
 | royal-mint | `projects/royal-mint/RoyalMint.csproj` | none (no PackageReference; tests are a built-in self-test) |
 | Python scripts | `projects/complaints-desk/`, `projects/basement-gramophone/`, `.github/scripts/` | none (standard library only) |
@@ -100,6 +101,10 @@ library only, no NuGet packages; its test.sh times every run of the program and 
 (ImageMagick also draws Form FS-1(D), a dragon's application for a fire safety certificate (`projects/dragon-fire-certificate`),
 in one `magick` command, with a second ending in the last bit of the red channel that `reveal.sh` brings out with `-fx`;
 its redraw and reveal tests are skipped where magick or the DejaVu fonts are missing.)
+
+(gh, the GitHub CLI, already installed and signed in, is used read-only by The Gravel Cup (`projects/pebble-bowls`): one
+`gh api --method GET repos/<owner>/<name>/commits?per_page=48`, only with `--live`. The answer is trimmed to sha, date,
+slug and maker (no names, no emails) and kept as `fixture/commits.json`, so the tests and the Basement never call it.)
 
 ## Borrowed icons (copied in, not loaded from anywhere)
 

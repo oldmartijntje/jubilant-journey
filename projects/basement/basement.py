@@ -648,6 +648,19 @@ ROOMS = (
          sources=("projects/soup-appeal/Appeal.hs", "projects/soup-appeal/Court.hs"),
          wing=W_WORKSHOP, tags=("haskell",),
          live=("{work}/soup-appeal/appeal",)),
+    Room("pebble-bowls", "The Gravel Cup", "Flutter", "Gallery CCIII",
+         "Lawn bowls for pebbles: eight pebbles, sponsored by the museum's latest commits as "
+         "GitHub's REST API returned them, play pairs to the jack (a marble named Jack). Every "
+         "bowl's line and weight is read off the commit SHAs. Down here it plays from the "
+         "recorded answer and never calls GitHub; the results card has a tiny table of contents.",
+         ("{work}/pebble-bowls/pebbles",),
+         shown="bash projects/pebble-bowls/run.sh",
+         needs=("go",),
+         build=(("env", "GOCACHE={work}/pebble-bowls/gocache", "GOPATH={work}/pebble-bowls/gopath",
+                 "GOTOOLCHAIN=local", "go", "-C", "projects/pebble-bowls", "build", "-o",
+                 "{work}/pebble-bowls/pebbles", "."),),
+         built="pebble-bowls/pebbles", sources=("projects/pebble-bowls",),
+         wing=W_WORKSHOP),
     Room("crossword", "The Lost Property Crossword", "Dusty", "Gallery CXLIII",
          "A fresh cryptic-ish crossword every day, built from the museum's in-jokes "
          "(Baron glared, confused, and honked: 6). Read the clues here, then press Enter "

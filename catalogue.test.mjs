@@ -75,6 +75,19 @@ test('a program with a socket of its own is lan; the word socket alone is not', 
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
 
+test('a program that calls gh api is api; a page that only mentions an API is not', () => {
+  const tmp = fs.mkdtempSync(path.join(fixture, '..', '.tmp-'));
+  try {
+    fs.writeFileSync(path.join(tmp, 'notes.py'), 'print("the porch has an api of its own")\n');
+    assert.ok(!tagProject(tmp, 'x').has('api'));
+    fs.writeFileSync(path.join(tmp, 'cup.go'), 'package main\nvar argv = []string{"gh", "api", "--method", "GET", "repos/o/n/commits"}\n');
+    assert.ok(tagProject(tmp, 'x').has('api'));
+    fs.rmSync(path.join(tmp, 'cup.go'));
+    fs.writeFileSync(path.join(tmp, 'ask.sh'), 'gh api --method GET repos/o/n/commits\n');
+    assert.ok(tagProject(tmp, 'x').has('api'));
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
+
 test('a package.json that exports a module or a command is npm; a private app manifest is not', () => {
   const tmp = fs.mkdtempSync(path.join(fixture, '..', '.tmp-'));
   try {
