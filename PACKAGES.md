@@ -65,7 +65,7 @@ version tags, not commit SHAs, which is fine for a sandbox; pin to SHAs if this 
 | `nim` (`--no-install-recommends`) | parcel-post, mime-fire-drill |
 | `graphviz` (`--no-install-recommends`; `dot`, renders to SVG/PNG) | teapot-weather |
 | `ghc` (`--no-install-recommends`; the Glasgow Haskell Compiler, base library only, nothing from Hackage) | soup-appeal |
-| `sbcl` (`--no-install-recommends`; Steel Bank Common Lisp, standard CL only, no Quicklisp) | sock-library |
+| `sbcl` (`--no-install-recommends`; Steel Bank Common Lisp, standard CL only, no Quicklisp) | sock-library, double-booked |
 | `texlive-latex-base`, `texlive-latex-recommended`, `poppler-utils` (`--no-install-recommends`; pdflatex with LaTeX packages geometry, fancyhdr, array, tabularx, xcolor, amssymb; `pdftotext` reads the PDF back to count numerals, or to find the rhymes) | goose-tax-return, houseplant-embassy |
 | `ocaml-nox` (or `ocaml` if that name is missing; `--no-install-recommends`; the OCaml compilers `ocamlopt`/`ocamlc`, standard library only, no opam, no ocamlfind) | bloop-dentist, ghost-bug-reports |
 | `r-base-core` (`--no-install-recommends`; base R and its graphics devices, nothing from CRAN, no ggplot2) | poetry-society |

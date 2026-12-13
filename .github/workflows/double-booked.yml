@@ -1,0 +1,73 @@
+name: double-booked
+
+# There is no Lisp on Wick's machine, so the cloud holds the hearing at the
+# Office of Double Bookings (Gallery CXCIII, by Dusty): it installs SBCL from
+# Ubuntu's apt (standard Common Lisp, no Quicklisp), runs the tests, holds the
+# hearing and puts the transcript in the summary.
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/double-booked/**', '.github/workflows/double-booked.yml']
+  pull_request:
+    paths: ['projects/double-booked/**', '.github/workflows/double-booked.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: projects/double-booked
+
+jobs:
+  hearing:
+    name: test the computus and hold the hearing
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch a Lisp (apt sbcl)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends sbcl
+          sbcl --version
+      - name: The tests (one hand-rolled check macro)
+        run: sbcl --script test.lisp
+      - name: The hearing
+        run: |
+          sbcl --script office.lisp --help
+          sbcl --script office.lisp | tee hearing.txt
+          grep -q 'Gallery CXCIII' hearing.txt
+          grep -q '2035  Sunday 25 March  <- the 25th' hearing.txt
+          grep -q 'CHRISTMASTER, Sunday 25 March 2035' hearing.txt
+          grep -q 'Note to self: order more semicolons.' hearing.txt
+          grep -q 'Next double booking: Sunday 25 April 2038.' hearing.txt
+      - name: The ledger, one year at a time
+        run: |
+          sbcl --script office.lisp --year 2038 | tee y2038.txt
+          grep -q 'Both on the 25th' y2038.txt
+          sbcl --script office.lisp --year 2026 | tee y2026.txt
+          grep -q 'booked once' y2026.txt
+          if sbcl --script office.lisp --year soon; then echo "it took 'soon' for a year"; exit 1; fi
+      - name: Exactly one joke about soup, and tidy
+        run: |
+          if [ "$(grep -oi 'soup' hearing.txt | wc -l)" != 1 ]; then echo "the hearing needs exactly one soup"; exit 1; fi
+          if [ "$(grep -oi 'soup' office.lisp | wc -l)" != 1 ]; then echo "the program needs exactly one soup"; exit 1; fi
+          if grep -q $'\a' hearing.txt; then echo "it rang a bell"; exit 1; fi
+          if awk 'length > 78 { bad = 1 } END { exit !bad }' hearing.txt; then
+            echo "a line is wider than 78 columns"; exit 1
+          fi
+      - name: The hearing, in the summary
+        if: always()
+        run: |
+          {
+            echo "## The Office of Double Bookings (Gallery CXCIII)"
+            echo
+            if [ -s hearing.txt ]; then
+              echo '```'
+              cat hearing.txt
+              echo '```'
+            else
+              echo "The Clerk did not sit today: see the logs above."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

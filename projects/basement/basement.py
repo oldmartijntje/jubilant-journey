@@ -378,6 +378,13 @@ ROOMS = (
          shown="cd projects/sock-library && sbcl --script library.lisp --tour",
          needs=("sbcl",), wing=W_CRAFT, tags=("lisp",),
          live=("sbcl", "--script", "projects/sock-library/library.lisp")),
+    Room("double-booked", "The Office of Double Bookings", "Dusty", "Gallery CXCIII",
+         "Christmas and Easter have both booked the Great Hall for the 25th. In Common Lisp, "
+         "the Clerk of Feasts works out Easter by hand, hears a reindeer and a rabbit, and "
+         "names the day. (No sbcl here? Lights off; the hearing is held in CI.)",
+         ("sbcl", "--script", "projects/double-booked/office.lisp"),
+         shown="cd projects/double-booked && sbcl --script office.lisp",
+         needs=("sbcl",), wing=W_CRAFT, tags=("lisp",)),
     Room("teapot-weather", "The Teapot Met Office", "Dusty", "Gallery CLXI",
          "The weather inside a teapot, read out like the shipping forecast: High Pressure "
          "over the Spout, a Tea-Leaf Depression, a Steam Front advancing on the Lid. The "

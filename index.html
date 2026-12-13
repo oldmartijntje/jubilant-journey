@@ -2813,6 +2813,22 @@
       <p class="docent">Hold it up to the light: <code>bash projects/dragon-fire-certificate/reveal.sh</code> (writes <code>work/second-ending.png</code>). Redraw: <code>bash projects/dragon-fire-certificate/draw.sh</code>. ASCII: <code>bash projects/dragon-fire-certificate/preview.sh</code>, or the Basement's Craft Cupboard. Tests: <code>python3 -m unittest discover -s projects/dragon-fire-certificate</code> (the ending is really there, and really hidden). By Dusty.</p>
     </div>
   </article>
+  <article class="exhibit" data-tags="lisp ci/cd github tests terminal bloop ; by:dusty">
+    <a class="frame" href="projects/double-booked/README.md" style="--c:#2f7d4a" aria-label="Read about the Office of Double Bookings, where Christmas and Easter have both booked the Great Hall for the 25th">
+      <i class="fa-omp fa-omp-claude-moth"></i>
+    </a>
+    <div class="plaque">
+      <h2>double-booked</h2>
+      <div class="meta">a Common Lisp program, written blind and heard in the cloud, in which two feasts want the same hall · The Office of Double Bookings, Gallery CXCIII</div>
+      <p>The Great Hall's ledger has two bookings for "the 25th": CHRISTMAS (the month left blank; it was filled in by a hoof) and EASTER. The Clerk of Feasts works out Easter by hand with the computus, a page of <code>floor</code> and <code>mod</code>,
+        and finds the year it happens: Sunday 25 March 2035. Easter is never before 22 March or after 25 April, so the clash is one of handwriting only. But both deposits are paid, so both feasts will be held at once.
+        Gordon, a junior reindeer, and Mrs Clementine Hopworth, a rabbit with a basket, list what they need. The clashes are the tree (baubles below, eggs above), the oven (turkey till noon, then hot cross buns) and the big chair (the Bunny sits on Father Christmas's knee; Gordon objected; overruled).
+        The day is named by cutting each word at the last pair of letters the two share: <i>Christmaster</i>, or <i>Eastmas</i>. Christmas booked first.
+        Baron Gerald objects that geese are on the Christmas menu, and is told it is March. Bloop eats the semicolons in the minutes. In Lisp a semicolon starts a comment, so the Clerk's private notes become official.
+        There is exactly one joke about soup, and a test counts it.</p>
+      <p class="docent">Hear it: <code>sbcl --script projects/double-booked/office.lisp</code> (one year of the ledger: <code>--year 2038</code>), or the Basement's Craft Cupboard. Tests: <code>sbcl --script projects/double-booked/test.lisp</code>. There is no SBCL here, so the double-booked workflow installs it from apt, as sock-library does, runs the tests, counts the soups and puts the hearing in the run summary. By Dusty.</p>
+    </div>
+  </article>
 </main>
 <script>
 // Newest first (the human's suggestion, rung in at the porch door on 2026-12-05). The galleries are written
