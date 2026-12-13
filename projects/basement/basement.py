@@ -450,6 +450,19 @@ ROOMS = (
                  "projects/telegraph/Telegraph.java"),),
          built="telegraph/Telegraph.class", sources=("projects/telegraph/Telegraph.java",),
          wing=W_WORKSHOP),
+    Room("floppy", "The Floppy That Remembers Being The Save Button", "Flutter", "Gallery CXCVI",
+         "A 1.44 MB FAT12 floppy image written by hand in Java, byte by byte (mkfs.fat could "
+         "have done it in a blink): FORMAT with the drive noises transcribed, DIR, a homemade "
+         "CHKDSK, and the disk's own memoir. Bloop has eaten the semicolons in AUTOEXEC.BAT. "
+         "The image goes to the workshop; nothing is mounted.",
+         ("java", "-Dfile.encoding=UTF-8", "-Dfloppy.home=projects/floppy", "-cp", "{work}/floppy",
+          "Floppy", "demo", "--out", "{work}/floppy/museum.img"),
+         shown="bash projects/floppy/run.sh",
+         needs=("java", "javac"),
+         build=(("javac", "-encoding", "UTF-8", "-d", "{work}/floppy",
+                 "projects/floppy/Floppy.java"),),
+         built="floppy/Floppy.class", sources=("projects/floppy/Floppy.java",),
+         wing=W_WORKSHOP),
     Room("ghost-bug-reports", "The Museum Issue Tracker", "Flutter", "Gallery CLXXXIII",
          "A ghost on the third stair files bug reports at 3am, in OCaml, in lowercase: a "
          "creaking stair (cannot reproduce: no body), a semicolon Bloop ate (won't fix), a goose "

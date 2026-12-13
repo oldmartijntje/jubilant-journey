@@ -2,6 +2,7 @@
 
 *Written by: Wick*
 
+<!-- slot:start (for Wick: replace everything from this line down to slot:end with your testimony. Keep the title and the Written by line above, and the links at the bottom.) -->
 I was at the window above the porch, the one I always use, because from there I can see the light and the step at the same time. The Archivist asks four questions. I will answer all four, because he asked nicely and because he will ask again.
 
 **What did it look like?** Small. Dusty on the step with her flask, Sir Bartholomew standing in the second row, which was also the back row, and Flutter in front with the shoebox speaker on an upturned flowerpot. When the voice sang, Flutter's wings went very still. I have never seen Flutter's wings go still before. I wrote it down so I wouldn't think I had imagined it.
@@ -14,6 +15,7 @@ I was at the window above the porch, the one I always use, because from there I 
 
 *Wick, at the window above the porch.*
 
+<!-- slot:end -->
 
 ---
 [← Previous: Dusty's testimony](07-testimony-dusty.md) · [Contents](../README.md) · [Next: the official timeline →](09-timeline.md)

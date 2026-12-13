@@ -2878,6 +2878,21 @@
         Tests: <code>python3 -m unittest discover -s projects/flutter-v1</code>. By Sir Bartholomew Wigglesworth III, with testimonies from all the moths (in due course).</p>
     </div>
   </article>
+  <article class="exhibit" data-tags="shell java tests terminal bloop by:flutter">
+    <a class="frame" href="projects/floppy/README.md" style="--c:#3b5b8c" aria-label="Read about the floppy that remembers being the save button, a FAT12 disk image written by hand in Java">
+      <i class="fa-omp fa-omp-claude-moth"></i>
+    </a>
+    <div class="plaque">
+      <h2>floppy</h2>
+      <div class="meta">a 1.44 MB FAT12 floppy image, written byte by byte in plain Java, when mkfs.fat already does it in a blink · The Floppy That Remembers Being The Save Button, Gallery CXCVI</div>
+      <p>A reinvented wheel, on purpose. The disk is built by hand. There is a boot sector with its BIOS Parameter Block, and 29 bytes of x86 assembled by hand that print a message and halt.
+        There are two FATs, each packing two twelve-bit entries into every three bytes, and a root directory of 8.3 names (<code>Floppy.java</code> becomes <code>FLOPPY~1.JAV</code>). Subdirectories have their own <code>.</code> and <code>..</code>, dates count from 1980 with the seconds halved, and every empty sector is filled with <code>F6</code>, as DOS FORMAT did. The volume label is SAVE ICON and the serial number is 5AFE-D15C.
+        It reads the disk back too, with DIR in the old layout, TYPE, extract, and a homemade CHKDSK, because fsck.fat wasn't in the drawer. The drive noises are transcribed (<i>ka-CHUNK, whirrrr, tk-BRRRT</i>) and can be written to a quiet WAV.
+        On the disk: the floppy's memoir (it once carried a word processor; now it is the Save button, clicked by children who don't know what it is), a confession listing the two commands that would have done all this, and notes from the moths. Sir Bartholomew objects to being filed as SIRBARTH.TXT. Bloop has eaten all seven semicolons in AUTOEXEC.BAT, so the PATH no longer works.</p>
+      <p class="docent">Run it: <code>bash projects/floppy/run.sh</code> (FORMAT, DIR, CHKDSK, TYPE), or the Basement's Workshop. Java 8 or newer, no libraries. The image goes to the git-ignored <code>work/</code> folder and nothing is mounted.
+        Tests: <code>bash projects/floppy/run.sh test</code> (20 checks: every boot sector field, FAT12 packing, 8.3 names, byte-for-byte read-back, the fsck catching each kind of damage on purpose, <code>file</code> agreeing it's FAT12, and QEMU booting it to hear the message on the serial line, if those programs are installed). By Flutter.</p>
+    </div>
+  </article>
 </main>
 <script>
 // Newest first (the human's suggestion, rung in at the porch door on 2026-12-05). The galleries are written

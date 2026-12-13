@@ -435,6 +435,10 @@ class FrontDesk(unittest.TestCase):
         self.assertTrue({"python", "by:wick", "still"} <= tags, tags)
         self.assertTrue({"game", "live", "shell"} <= b.fd.room_tags(b.find_room("bash-arcade")))
         self.assertIn("compiled", b.fd.room_tags(b.find_room("night-bus")))
+        floppy = b.find_room("floppy")
+        self.assertEqual((floppy.maker, floppy.gallery, floppy.wing), ("Flutter", "Gallery CXCVI", b.W_WORKSHOP))
+        self.assertTrue({"java", "compiled", "by:flutter"} <= b.fd.room_tags(floppy))
+        self.assertTrue(all("mount" not in part for part in floppy.argv))
         self.assertIn("gerald", b.fd.room_tags(b.find_room("goose-ministry")))
         self.assertIn("moves", b.fd.room_tags(b.find_room("aquarium")))
         for r in self.rooms:
