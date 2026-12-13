@@ -903,10 +903,18 @@ BLOOP_BAKEOFF = Room("bloop-bakeoff", "The Great Semicolon Bake-Off, Judged by B
                      ("python3", "projects/bloop-bakeoff/bakeoff.py", "demo"),
                      needs=("python3",), wing=W_STAGE, tags=("lan", "minecraft"))
 
+SNAIL_ESTATES = Room("snail-estates", "Glissando & Pace, Estate Agents to the Garden", "Dusty", "Gallery CCXX",
+                     "An estate agent for snails, in Tcl, built on a copy of the snail tram next door. "
+                     "Five shells in the window (the occupant is always in), what Mrs Glissando says "
+                     "they mean, and a chain of buyers that is a run of tram journeys, drawn as a slime "
+                     "trail: a fortnight from exchange to completion. An all-new cast, too.",
+                     ("tclsh", "projects/snail-estates/estate.tcl"),
+                     needs=("tclsh",), wing=W_CRAFT, tags=("tcl",))
+
 
 def all_rooms(repo=REPO):
     return ROOMS + (radio_room(repo), NEWSREEL, VENDETTA, GLOVE_AUCTION, FLOORBOARD_CHOIR, LAST_QUACK, SNOWMAN_TAX,
-                    BEE_POOL, LAMP_BUDGET, LOST_SYNONYMS, EARLY_CAPSULE, HELPFUL_ESCAPE, TOO_MANY_DOORS, FRIDGE_LIGHT, HAUNTED_LEDGER, SOCK_INTERVIEW, PLUG_PULLED, BISCUIT_PARADE, PUDDLE_PARLIAMENT, GNOME_MINUTES, BLOOP_BAKEOFF) + ARCADE
+                    BEE_POOL, LAMP_BUDGET, LOST_SYNONYMS, EARLY_CAPSULE, HELPFUL_ESCAPE, TOO_MANY_DOORS, FRIDGE_LIGHT, HAUNTED_LEDGER, SOCK_INTERVIEW, PLUG_PULLED, BISCUIT_PARADE, PUDDLE_PARLIAMENT, GNOME_MINUTES, BLOOP_BAKEOFF, SNAIL_ESTATES) + ARCADE
 
 
 # Rooms you play rather than read. They only ever run live (Enter in the room, or --play).

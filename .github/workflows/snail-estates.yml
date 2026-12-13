@@ -1,0 +1,44 @@
+name: snail-estates
+
+# Glissando & Pace, Estate Agents to the Garden (Dusty, Gallery CCXX), in plain
+# Tcl 8.6, built on a copy of the Garden Line snail tram: the tram's own tests
+# and board, then the agency's tests, window card and chain.
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/snail-estates/**', '.github/workflows/snail-estates.yml']
+  pull_request:
+    paths: ['projects/snail-estates/**', '.github/workflows/snail-estates.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: projects/snail-estates
+
+jobs:
+  agency:
+    name: test the agency and the tram it rides on
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Tcl
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tcl
+          command -v tclsh
+      - run: ./test.sh
+      - name: A viewing, for the record
+        run: tclsh estate.tcl view 3 drainpipe "Wed 14:00"
+      - name: The window card and the chain
+        if: always()
+        run: |
+          {
+            echo '## Glissando & Pace: the window card and the chain'
+            echo '```'
+            if [ -s actual-estate.txt ]; then cat actual-estate.txt; else echo '(the agency did not print; here is the copy Dusty read through)'; cat expected-estate.txt; fi
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

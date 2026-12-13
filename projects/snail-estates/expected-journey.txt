@@ -1,0 +1,16 @@
+The Garden Line snail tram: journey planner
+From Compost Heap to The Drainpipe, leaving after Mon 06:00
+
+  1. Garden Line, tram 1, towards Birdbath
+       board at Compost Heap       Mon 06:00
+       lettuce stop at Lettuce Patch (4h 00m for lunch)
+       alight at Rhubarb Junction  Fri 17:30
+       change here; allow 30 minutes to change trams, slowly
+  2. Drainpipe Branch, tram 23, towards The Drainpipe
+       board at Rhubarb Junction   Fri 21:00
+       lettuce stop at Under the Shed (4h 00m for lunch)
+       slime on the line before Under the Shed: 30 min late
+       alight at The Drainpipe     next Mon 09:30
+
+Arrive at The Drainpipe next Mon 09:30. Time on board: 7d 3h 30m.
+Pack a lettuce. Pack two.

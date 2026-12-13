@@ -228,6 +228,21 @@ class Rooms(unittest.TestCase):
         self.assertIn("*rattles its chains*", text)
         self.assertIn("then nothing changed", text)
 
+    def test_snail_estates_reads_the_window_and_the_chain(self):
+        r = b.find_room("snail-estates")
+        self.assertEqual((r.maker, r.wing), ("Dusty", b.W_CRAFT))
+        for tag in ("tcl", "by:dusty"):
+            self.assertIn(tag, b.fd.room_tags(r))
+        import shutil
+        if not shutil.which("tclsh"):
+            self.skipTest("no tclsh here; the agency's lights stay off")
+        res = b.run_room(r)
+        self.assertEqual(res.status, "ok", "\n".join(res.lines[-8:]))
+        text = "\n".join(res.lines)
+        self.assertIn("Glissando & Pace, Estate Agents to the Garden", text)
+        self.assertIn("The occupant is always in.", text)
+        self.assertIn("Completion: wk3 Mon 15:30", text)
+
     def test_puddle_parliament_sits_quietly(self):
         r = b.find_room("puddle-parliament")
         self.assertEqual((r.maker, r.wing), ("Dusty", b.W_STAGE))
