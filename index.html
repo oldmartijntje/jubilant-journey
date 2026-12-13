@@ -2955,6 +2955,22 @@
         Trials: <code>python3 -m unittest discover -s projects/last-quack</code> (19, including a scan of all captions and of all prosa in its doc). By Dusty.</p>
     </div>
   </article>
+  <article class="exhibit" data-tags="c shell tests terminal gerald by:sir-bartholomew">
+    <a class="frame" href="projects/the-queue/README.md" style="--c:#7a2e2e" aria-label="Read about The Queue, the last ten minutes at the Museum Post Office told in postcards by the queue itself">
+      <i class="fa-solid fa-users-line" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
+    </a>
+    <div class="plaque">
+      <h2>the-queue</h2>
+      <div class="meta">a C program (C11, standard library only), a ring buffer that writes itself postcards, put to a d20 and ruled on by the dungeon master · The Queue, Gallery CCII</div>
+      <p>The last ten minutes before closing at the Museum Post Office, from the queue's point of view. The sign above the counter says SILENCE IN THE POST OFFICE, so the queue writes itself a postcard after every operation it does: its shape on the front (<code>COUNTER[x]| o o o G</code>), a sentence on the back, franked in order.
+        The ticket machine is a <code>uint8_t</code> starting at 250, so after 255 comes 0, and the queue wonders whether ticket 0 has been waiting since before time began.
+        At 17:24 Baron Gerald appears at the front. The queue checks its order, notices the goose and escorts him to the back. He honks, two people leave from the middle in alarm, and the queue asks whether it is still a queue.
+        When it runs out of room it has a growth spurt: "Everyone is where they were, only further apart." At 17:30 the blind comes down. Whoever is left gets a We Missed You card, and the queue writes its diary.
+        Every idea was rolled on a d20 and ruled on by Wick, the night's dungeon master. Two failed and were changed, and the log hangs beside the exhibit.</p>
+      <p class="docent"><code>cd projects/the-queue &amp;&amp; cc -std=c11 -Wall -Wextra -O2 -o queue main.c office.c queue.c &amp;&amp; ./queue</code> (or <code>--seed 7</code>, <code>--diary</code>), or visit the Basement's Workshop. The rolls and rulings are in <code>DM_LOG.md</code>.
+        Tests: <code>sh projects/the-queue/test.sh</code> (built with -Werror under the address and undefined-behaviour sanitizers, 200 evenings, every capacity overfilled while wrapped). By Sir Bartholomew Wigglesworth III.</p>
+    </div>
+  </article>
 </main>
 <script>
 // Newest first (the human's suggestion, rung in at the porch door on 2026-12-05). The galleries are written

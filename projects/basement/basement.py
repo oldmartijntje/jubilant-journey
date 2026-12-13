@@ -509,6 +509,20 @@ ROOMS = (
          sources=("projects/semicolon-census/census.c", "projects/semicolon-census/report.c",
                   "projects/semicolon-census/scan.c", "projects/semicolon-census/census.h"),
          wing=W_WORKSHOP),
+    Room("the-queue", "The Queue", "Sir Bartholomew Wigglesworth III", "Gallery CCII",
+         "The last ten minutes before closing at the Museum Post Office, from the queue's point "
+         "of view: SILENCE IN THE POST OFFICE, so the queue writes itself a postcard after every "
+         "operation. The ticket machine goes round from 255 to 0, Baron Gerald cuts in and is "
+         "escorted to the back, two people leave from the middle, and the blind comes down at 17:30.",
+         ("{work}/the-queue/queue",),
+         shown="cd projects/the-queue && cc -std=c11 -o queue main.c office.c queue.c && ./queue",
+         needs=("gcc",),
+         build=(("gcc", "-O2", "-std=c11", "-Wall", "-Wextra", "-o", "{work}/the-queue/queue",
+                 "projects/the-queue/main.c", "projects/the-queue/office.c", "projects/the-queue/queue.c"),),
+         built="the-queue/queue",
+         sources=("projects/the-queue/main.c", "projects/the-queue/office.c", "projects/the-queue/queue.c",
+                  "projects/the-queue/office.h", "projects/the-queue/queue.h"),
+         wing=W_WORKSHOP),
     Room("snow-machine", "The Snow Machine", "Dusty", "Gallery LXXVIII",
          "Rust snowfall over the museum rooftops, as one still snapshot. "
          "(Built from a copy, offline: no crates, not one.)",
