@@ -1,0 +1,6 @@
+[
+  {"$match": {"metres": {"$gt": 0}}},
+  {"$group": {"_id": null, "moves": {"$sum": 1}, "metres": {"$sum": "$metres"}, "seconds": {"$sum": "$seconds"}}},
+  {"$project": {"_id": 0, "moves": 1, "metres_moved": "$metres", "seconds_spent_moving": "$seconds",
+                "minuted_as": {"$literal": "perfectly still"}}}
+]

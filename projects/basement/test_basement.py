@@ -242,6 +242,18 @@ class Rooms(unittest.TestCase):
         self.assertIn("Curtain. (It does not make a sound.)", text)
         self.assertNotIn("\a", text)
 
+    def test_gnome_minutes_are_read_calmly(self):
+        r = b.find_room("gnome-minutes")
+        self.assertEqual((r.maker, r.wing), ("Sir Bartholomew Wigglesworth III", b.W_COURT))
+        for tag in ("python", "mongodb", "by:sir-bartholomew"):
+            self.assertIn(tag, b.fd.room_tags(r))
+        res = b.run_room(r)
+        self.assertEqual(res.status, "ok", "\n".join(res.lines[-8:]))
+        text = "\n".join(res.lines)
+        self.assertIn("perfectly still", text)
+        self.assertIn("M4. That nothing unusual happened this evening.", text)
+        self.assertIn("393 m in 63 s (minuted as: perfectly still)", text)
+
     def test_plug_pulled_reads_the_bulletins(self):
         r = b.find_room("plug-pulled")
         self.assertEqual(r.wing, b.W_WEATHER)

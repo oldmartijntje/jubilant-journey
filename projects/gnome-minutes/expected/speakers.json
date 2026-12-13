@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Pip Underleaf",
+    "office": "Honorary Angler, since 1974",
+    "seconds": 86,
+    "contributions": 2,
+    "metres_while_speaking": 49,
+    "loudest_decibels": 94
+  },
+  {
+    "name": "Clementine Thistlewick",
+    "office": "Treasurer",
+    "seconds": 44,
+    "contributions": 2,
+    "metres_while_speaking": 33,
+    "loudest_decibels": 98
+  },
+  {
+    "name": "Councillor Bramble Pottersby",
+    "office": "Chair",
+    "seconds": 39,
+    "contributions": 3,
+    "metres_while_speaking": 101,
+    "loudest_decibels": 99
+  }
+]

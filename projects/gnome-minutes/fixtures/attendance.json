@@ -1,0 +1,10 @@
+[
+  {"_id": 1, "gnome": "bramble", "status": "present", "laps_of_the_pond": 3},
+  {"_id": 2, "gnome": "fennick", "status": "present", "laps_of_the_pond": 2},
+  {"_id": 3, "gnome": "clementine", "status": "present", "laps_of_the_pond": 4},
+  {"_id": 4, "gnome": "pip", "status": "present", "laps_of_the_pond": 1},
+  {"_id": 5, "gnome": "barnaby", "status": "present", "laps_of_the_pond": 9},
+  {"_id": 6, "gnome": "hollis", "status": "present", "laps_of_the_pond": 2},
+  {"_id": 7, "gnome": "old-cobb", "status": "present", "laps_of_the_pond": 5},
+  {"_id": 8, "gnome": "nettle", "status": "apologies", "laps_of_the_pond": 14}
+]

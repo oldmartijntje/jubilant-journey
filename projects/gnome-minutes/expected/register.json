@@ -1,0 +1,74 @@
+[
+  {
+    "_id": "barnaby",
+    "name": "Barnaby Wheelbarrow",
+    "office": "Member",
+    "fishing_rods_held": 1,
+    "minuted_as": "present",
+    "laps_of_the_pond": 9,
+    "motions_proposed": 0
+  },
+  {
+    "_id": "bramble",
+    "name": "Councillor Bramble Pottersby",
+    "office": "Chair",
+    "fishing_rods_held": 1,
+    "minuted_as": "present",
+    "laps_of_the_pond": 3,
+    "motions_proposed": 1
+  },
+  {
+    "_id": "clementine",
+    "name": "Clementine Thistlewick",
+    "office": "Treasurer",
+    "fishing_rods_held": 1,
+    "minuted_as": "present",
+    "laps_of_the_pond": 4,
+    "motions_proposed": 1
+  },
+  {
+    "_id": "fennick",
+    "name": "Fennick Moss",
+    "office": "Secretary",
+    "fishing_rods_held": 1,
+    "minuted_as": "present",
+    "laps_of_the_pond": 2,
+    "motions_proposed": 1
+  },
+  {
+    "_id": "hollis",
+    "name": "Hollis Lantern",
+    "office": "Member",
+    "fishing_rods_held": 1,
+    "minuted_as": "present",
+    "laps_of_the_pond": 2,
+    "motions_proposed": 0
+  },
+  {
+    "_id": "nettle",
+    "name": "Nettle Briarfoot",
+    "office": "Member",
+    "fishing_rods_held": 1,
+    "minuted_as": "apologies",
+    "laps_of_the_pond": 14,
+    "motions_proposed": 0
+  },
+  {
+    "_id": "old-cobb",
+    "name": "Old Cobb",
+    "office": "Member Emeritus",
+    "fishing_rods_held": 3,
+    "minuted_as": "present",
+    "laps_of_the_pond": 5,
+    "motions_proposed": 0
+  },
+  {
+    "_id": "pip",
+    "name": "Pip Underleaf",
+    "office": "Honorary Angler, since 1974",
+    "fishing_rods_held": 0,
+    "minuted_as": "present",
+    "laps_of_the_pond": 1,
+    "motions_proposed": 1
+  }
+]

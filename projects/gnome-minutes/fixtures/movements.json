@@ -1,0 +1,14 @@
+[
+  {"_id": 1, "item": 2, "gnome": "nettle", "from": "her mushroom", "to": "the pond (fourteen laps)", "metres": 140, "seconds": 20},
+  {"_id": 2, "item": 4, "gnome": "pip", "from": "the edge of the pond", "to": "the edge of the pond", "metres": 30, "seconds": 6},
+  {"_id": 3, "item": 5, "gnome": "barnaby", "from": "the toadstool", "to": "the compost heap", "metres": 40, "seconds": 5},
+  {"_id": 4, "item": 6, "gnome": "bramble", "from": "the toadstool", "to": "the refreshment table", "metres": 18, "seconds": 3},
+  {"_id": 5, "item": 6, "gnome": "fennick", "from": "the toadstool", "to": "the refreshment table", "metres": 20, "seconds": 4},
+  {"_id": 6, "item": 6, "gnome": "clementine", "from": "the compost heap", "to": "the refreshment table", "metres": 22, "seconds": 3},
+  {"_id": 7, "item": 6, "gnome": "pip", "from": "the edge of the pond", "to": "the refreshment table", "metres": 19, "seconds": 5},
+  {"_id": 8, "item": 6, "gnome": "barnaby", "from": "the compost heap", "to": "the refreshment table", "metres": 25, "seconds": 2},
+  {"_id": 9, "item": 6, "gnome": "hollis", "from": "the birdbath", "to": "the refreshment table", "metres": 17, "seconds": 4},
+  {"_id": 10, "item": 6, "gnome": "old-cobb", "from": "the rockery", "to": "the refreshment table", "metres": 21, "seconds": 6},
+  {"_id": 11, "item": 6, "gnome": "nettle", "from": "the pond", "to": "the refreshment table", "metres": 23, "seconds": 3},
+  {"_id": 12, "item": 10, "gnome": "bramble", "from": "the refreshment table", "to": "the toadstool", "metres": 18, "seconds": 2}
+]

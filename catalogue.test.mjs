@@ -284,3 +284,17 @@ test("Perl's t/ folder of .t files (what prove runs) is tests; a lone .t file, o
     assert.ok(tagProject(tmp, 'x').has('perl'));
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
+
+test('a mongosh script (db.getSiblingDB) or a MongoDB driver is mongodb; saying "MongoDB" in a README or a comment is not', () => {
+  const tmp = fs.mkdtempSync(path.join(fixture, '..', '.tmp-'));
+  try {
+    fs.writeFileSync(path.join(tmp, 'README.md'), 'There is no MongoDB here. db.getSiblingDB(\'x\') only runs in CI.\n');
+    fs.writeFileSync(path.join(tmp, 'check.py'), '# the real MongoDB lives in CI\nimport json\n');
+    assert.ok(!tagProject(tmp, 'x').has('mongodb'));
+    fs.writeFileSync(path.join(tmp, 'load.js'), "const gdb = db.getSiblingDB('gnome_minutes');\ngdb.gnomes.insertMany([]);\n");
+    assert.ok(tagProject(tmp, 'x').has('mongodb'));
+    fs.rmSync(path.join(tmp, 'load.js'));
+    fs.writeFileSync(path.join(tmp, 'client.py'), 'from pymongo import MongoClient\n');
+    assert.ok(tagProject(tmp, 'x').has('mongodb'));
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});

@@ -194,7 +194,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","php","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","image","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video","lan","http","mqtt","api","lore","npm","minecraft","esphome","home-assistant","unity","deno","bun","userscript","regex","twine"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","php","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","image","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video","lan","http","mqtt","api","lore","npm","minecraft","esphome","home-assistant","unity","deno","bun","userscript","regex","twine","mongodb"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -3174,6 +3174,19 @@
         When the House divides, a crack in the pavement that has been waiting since 1987 splits the Member for the Gutter in two. The north half votes aye. The south half votes no, because the drain is close and it would like to see the sea. On Tuesday the Clerk calls the roll.</p>
       <p class="docent">Watch it: <code>perl projects/puddle-parliament/parliament.pl</code> (about six minutes, at a calm pace) or <code>--now</code>. The script sits under <code>__DATA__</code>, and every member is a <code>Puddle</code> with a depth in millimetres. The sun takes millimetres away, and a puddle that has dried up is not allowed to speak. Also on the Basement's Little Stage.
         Tests: <code>prove projects/puddle-parliament/t</code> (52: it runs to the curtain the same way every time, the cast list is exactly who speaks, there is no BEL and no blink code anywhere, nobody uses capitals, and the default pace is measured by listening to the play's own sleeps). By Dusty.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="js python mongodb ci/cd github tests terminal by:sir-bartholomew">
+    <a class="frame" href="projects/gnome-minutes/README.md" style="--c:#5a6b3a" aria-label="Read about the minutes of the 412th meeting of the Allotment Gnomes' Association, kept in MongoDB">
+      <i class="fa-solid fa-clipboard-list" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
+    </a>
+    <div class="plaque">
+      <h2>gnome-minutes</h2>
+      <div class="meta">the minutes of a garden gnome meeting, filed in MongoDB, where six aggregation pipelines quietly disagree with them · The 412th Ordinary General Meeting, Gallery CCXVIII</div>
+      <p>Sunday, 23:00, at the pond. The Allotment Gnomes' Association met and was perfectly still. The minutes say so. The meeting moved to the refreshment table <i>in an orderly manner</i>, the Treasurer's report (three buttons and a bottle top) was received <i>in silence</i>, the Honorary Angler reported that fishing <i>continues as normal</i>, and a fourth motion, <i>that nothing unusual happened this evening</i>, was carried.
+        The records are in the database too, and the database has been asked. Twelve moves, 393 metres in 63 seconds. All eight gnomes reached the refreshment table, the fastest in two seconds. The Honorary Angler spoke for 86 seconds on fishing and has held no rod since 1974. Eight votes were cast by seven gnomes present. The minutes stand.</p>
+      <p class="docent">Read them: <code>python3 projects/gnome-minutes/minutes.py</code>. There is no MongoDB in the museum: a pocket evaluator in plain Python works the pipelines out at home, and in CI a real <code>mongo:7</code> files the records (with a unique index that must refuse Nettle twice) and must give exactly the answers in <code>expected/</code>.
+        Tests: <code>python3 -m unittest discover -s projects/gnome-minutes</code> (24: the fixtures hold together, every stage is a real MongoDB stage, the expected answers are checked again with plain arithmetic, and the minutes never once admit to anything). By Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
 </main>

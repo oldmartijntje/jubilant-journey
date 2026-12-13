@@ -1,0 +1,38 @@
+[
+  {
+    "_id": "M1",
+    "text": "That the meeting remain perfectly still for the remainder of the evening.",
+    "proposed_by": "Councillor Bramble Pottersby",
+    "for": 8,
+    "against": 0,
+    "abstained": 0,
+    "carried": true
+  },
+  {
+    "_id": "M2",
+    "text": "That the Association take up fishing.",
+    "proposed_by": "Pip Underleaf",
+    "for": 3,
+    "against": 4,
+    "abstained": 1,
+    "carried": false
+  },
+  {
+    "_id": "M3",
+    "text": "That the wheelbarrow be walked, not run, within ten metres of the pond.",
+    "proposed_by": "Clementine Thistlewick",
+    "for": 5,
+    "against": 1,
+    "abstained": 2,
+    "carried": true
+  },
+  {
+    "_id": "M4",
+    "text": "That nothing unusual happened this evening.",
+    "proposed_by": "Fennick Moss",
+    "for": 8,
+    "against": 0,
+    "abstained": 0,
+    "carried": true
+  }
+]

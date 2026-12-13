@@ -885,10 +885,19 @@ PUDDLE_PARLIAMENT = Room("puddle-parliament", "The Parliament of Puddles", "Dust
                          needs=("perl",), wing=W_STAGE,
                          live=("perl", "projects/puddle-parliament/parliament.pl"))
 
+GNOME_MINUTES = Room("gnome-minutes", "Minutes of the 412th Ordinary General Meeting of the Allotment Gnomes",
+                     "Sir Bartholomew Wigglesworth III", "Gallery CCXVIII",
+                     "The Secretary reads the minutes aloud: the meeting was perfectly still, it moved to "
+                     "the refreshment table in an orderly manner, and nothing unusual happened. Then the "
+                     "appendix, worked out by the MongoDB pipelines in a pocket evaluator (the real "
+                     "database is upstairs, in the cloud): 393 metres in 63 seconds.",
+                     ("python3", "projects/gnome-minutes/minutes.py"),
+                     needs=("python3",), wing=W_COURT, tags=("mongodb",))
+
 
 def all_rooms(repo=REPO):
     return ROOMS + (radio_room(repo), NEWSREEL, VENDETTA, GLOVE_AUCTION, FLOORBOARD_CHOIR, LAST_QUACK, SNOWMAN_TAX,
-                    BEE_POOL, LAMP_BUDGET, LOST_SYNONYMS, EARLY_CAPSULE, HELPFUL_ESCAPE, TOO_MANY_DOORS, FRIDGE_LIGHT, HAUNTED_LEDGER, SOCK_INTERVIEW, PLUG_PULLED, BISCUIT_PARADE, PUDDLE_PARLIAMENT) + ARCADE
+                    BEE_POOL, LAMP_BUDGET, LOST_SYNONYMS, EARLY_CAPSULE, HELPFUL_ESCAPE, TOO_MANY_DOORS, FRIDGE_LIGHT, HAUNTED_LEDGER, SOCK_INTERVIEW, PLUG_PULLED, BISCUIT_PARADE, PUDDLE_PARLIAMENT, GNOME_MINUTES) + ARCADE
 
 
 # Rooms you play rather than read. They only ever run live (Enter in the room, or --play).
