@@ -18,6 +18,7 @@ the same commit.**
 | tea-trolley | `projects/tea-trolley/go.mod` | none (Go standard library) |
 | lost-property-crossword | `projects/lost-property-crossword/go.mod` | none (Go standard library; raw terminal via `syscall`) |
 | pebble-bowls | `projects/pebble-bowls/go.mod` | none (Go standard library; the GitHub API is reached through the already-installed, already-signed-in `gh` CLI, GET only, and only with `--live`) |
+| sock-interview | none (no `composer.json`) | none (PHP 8 standard library; PHP is preinstalled on the GitHub runner, so no setup action and no Composer; there is no PHP on the human's machine) |
 | almanac-fs | `projects/almanac-fs/Almanac.fsproj` | none (no PackageReference) |
 | royal-mint | `projects/royal-mint/RoyalMint.csproj` | none (no PackageReference; tests are a built-in self-test) |
 | Python scripts | `projects/complaints-desk/`, `projects/basement-gramophone/`, `.github/scripts/` | none (standard library only) |

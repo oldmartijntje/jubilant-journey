@@ -795,6 +795,15 @@ TOO_MANY_DOORS = Room("too-many-doors", "Too Many Doors: a Corridor and a d20", 
                       needs=("node",), wing=W_STAGE, tags=("userscript",))
 
 
+SOCK_INTERVIEW = Room("sock-interview", "A Sock Puppet's Job Interview: Now Loading", "Flutter", "Gallery CCXIV",
+                      "Upstairs, a PHP page where Desmond, a sock puppet with a button for an eye, is "
+                      "interviewed by Sir Bartholomew. Nobody mentions the forearm. There is no PHP down "
+                      "here, which is fine, because the best part is the loading screen: awk draws every "
+                      "step of it, including the bits where the progress bar stops to think.",
+                      ("awk", "-f", "projects/sock-interview/loading.awk", "projects/sock-interview/loading.txt"),
+                      needs=("awk",), wing=W_STAGE, tags=("php",))
+
+
 LAMP_BUDGET = Room("lamp-budget", "The Moth Council's Budget Meeting about Lamps", "Dusty", "Gallery CCVI",
                    "The Clerk to the Moth Council reads the council chamber, a Unity project written "
                    "by hand that Unity has never opened, and reports: every fileID points somewhere, "
@@ -848,7 +857,7 @@ HAUNTED_LEDGER = Room("haunted-spreadsheet", "The Haunted Ledger", "Dusty", "Gal
 
 def all_rooms(repo=REPO):
     return ROOMS + (radio_room(repo), NEWSREEL, VENDETTA, GLOVE_AUCTION, FLOORBOARD_CHOIR, LAST_QUACK, SNOWMAN_TAX,
-                    BEE_POOL, LAMP_BUDGET, LOST_SYNONYMS, EARLY_CAPSULE, HELPFUL_ESCAPE, TOO_MANY_DOORS, FRIDGE_LIGHT, HAUNTED_LEDGER) + ARCADE
+                    BEE_POOL, LAMP_BUDGET, LOST_SYNONYMS, EARLY_CAPSULE, HELPFUL_ESCAPE, TOO_MANY_DOORS, FRIDGE_LIGHT, HAUNTED_LEDGER, SOCK_INTERVIEW) + ARCADE
 
 
 # Rooms you play rather than read. They only ever run live (Enter in the room, or --play).

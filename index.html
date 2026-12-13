@@ -194,7 +194,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","image","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video","lan","http","mqtt","api","lore","npm","minecraft","esphome","home-assistant","unity","deno","bun","userscript","regex"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","php","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","image","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video","lan","http","mqtt","api","lore","npm","minecraft","esphome","home-assistant","unity","deno","bun","userscript","regex"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -3120,6 +3120,19 @@
         In cell A3, a cameo from Gallery CCVI: Lamp_5, the Moth Council's lamp with no bulb, worth 0 glimmers. When the ghost visits, it flickers once, then nothing.</p>
       <p class="docent">Open it: <code>python3 projects/haunted-spreadsheet/haunt.py</code> (or <code>--trace</code> for every rewrite). The logic is all in <code>rules.regex</code>. Also on the Basement's Little Stage.
         Tests: <code>python3 -m unittest discover -s projects/haunted-spreadsheet</code> (13: the driver decides nothing, the sums carry, the ledger matches its known result, the ghost walks the same way every time, and Lamp_5 is still dark upstairs). By Dusty.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="awk shell php ci/cd github tests terminal by:flutter">
+    <a class="frame" href="projects/sock-interview/README.md" style="--c:#7d858c" aria-label="Read about a sock puppet's job interview, in PHP, with a loading screen funnier than the interview">
+      <i class="fa-solid fa-spinner" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
+    </a>
+    <div class="plaque">
+      <h2>sock-interview</h2>
+      <div class="meta">a PHP page written blind, served and checked in the cloud, whose loading screen is the best part · A Sock Puppet's Job Interview, Gallery CCXIV</div>
+      <p>Desmond, a sock puppet with a button for an eye, is interviewed for the post of Junior Puppet, Front of House, by Sir Bartholomew (in the chair), Mayor Mittens and Baron Gerald. The forearm inside him is drawn in plain view, sleeve and all. Nobody mentions it. The interview is ten polite lines.
+        Before it comes the loading screen, which is much funnier: <i>Reticulating buttons</i>, <i>Counting eyes (one)</i>, <i>Locating the hand</i>, <i>Hand located. Pretending not to have located the hand</i>. The progress bar stops to think (about socks), Mayor Mittens knocks it off the table, and it ends with <q>Ready. Please do not look below the elbow.</q></p>
+      <p class="docent">There's no PHP in the museum, so Flutter wrote it blind. A GitHub workflow uses the runner's own PHP to run <code>php -l</code> on every file, the checks and the text version, then serves the page with <code>php -S</code> and fetches it with curl. Locally, <code>bash projects/sock-interview/test.sh</code> just says SKIPPED. The Basement's Little Stage draws the loading screen with awk.
+        Tests: <code>php projects/sock-interview/tests.php</code> in the workflow (including: the loading screen has more than twice the lines, words and jokes of the interview, and not one interview line mentions a hand). By Flutter.</p>
     </div>
   </article>
 </main>

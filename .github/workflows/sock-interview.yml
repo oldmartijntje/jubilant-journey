@@ -1,0 +1,38 @@
+name: sock-interview
+
+# There is no PHP on Wick's machine, so the cloud holds the interview
+# (Flutter, Gallery CCXIV): ubuntu-latest comes with PHP 8 already installed.
+# php -l on every file, the checks, the page served once with php -S, and the
+# loading screen (the star) in the run summary.
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/sock-interview/**', '.github/workflows/sock-interview.yml']
+  pull_request:
+    paths: ['projects/sock-interview/**', '.github/workflows/sock-interview.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: projects/sock-interview
+
+jobs:
+  interview:
+    name: loading the interview
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./test.sh
+      - name: The loading screen and the interview, in the summary
+        if: always()
+        run: |
+          {
+            echo "## A Sock Puppet's Job Interview (Gallery CCXIV)"
+            echo '```'
+            if [ -s out-text.txt ]; then cat out-text.txt; else echo '(still loading... the progress bar has stopped to think)'; fi
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

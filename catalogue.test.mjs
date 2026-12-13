@@ -190,6 +190,18 @@ test('MQTT packets written by hand, or an MQTT library, make mqtt; the word MQTT
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
 
+test('a .php file is php, and php is code (a PHP page with no other html file is still terminal-free only if it has html)', () => {
+  const tmp = fs.mkdtempSync(path.join(fixture, '..', '.tmp-'));
+  try {
+    fs.writeFileSync(path.join(tmp, 'README.md'), 'Written in PHP, of course. <?php echo 1; ?>\n');
+    assert.ok(!tagProject(tmp, 'x').has('php'));
+    fs.writeFileSync(path.join(tmp, 'lib.php'), '<?php\nfunction sock(): string { return "puppet"; }\n');
+    const tags = tagProject(tmp, 'x');
+    assert.ok(tags.has('php'));
+    assert.ok(tags.has('terminal'), 'php with no html file runs in a terminal, like the other languages');
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
+
 test('a pack.mcmeta makes a minecraft datapack; the word minecraft alone does not', () => {
   const tmp = fs.mkdtempSync(path.join(fixture, '..', '.tmp-'));
   try {
