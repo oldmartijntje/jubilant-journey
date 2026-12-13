@@ -61,3 +61,16 @@ test('a picture drawn with magick is an image; a picture alone is not', () => {
     assert.ok(tagProject(tmp, 'x').has('image'));
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
+
+test('a program with a socket of its own is lan; the word socket alone is not', () => {
+  const tmp = fs.mkdtempSync(path.join(fixture, '..', '.tmp-'));
+  try {
+    fs.writeFileSync(path.join(tmp, 'kettle.py'), 'print("on the end, by the plug socket")\n');
+    assert.ok(!tagProject(tmp, 'x').has('lan'));
+    fs.writeFileSync(path.join(tmp, 'school.py'), 'import socket\ns = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)\n');
+    assert.ok(tagProject(tmp, 'x').has('lan'));
+    fs.rmSync(path.join(tmp, 'school.py'));
+    fs.writeFileSync(path.join(tmp, 'party.mjs'), "import dgram from 'node:dgram';\n");
+    assert.ok(tagProject(tmp, 'x').has('lan'));
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});

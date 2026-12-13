@@ -744,6 +744,15 @@ ARCADE = (
                   "projects/sentient-trifle/SelfTest.cs"),
          wing=W_ARCADE, tags=("csharp",),
          live=("{work}/sentient-trifle/out/sentient-trifle", "--live")),
+    Room("spoon-school", "Spoon School", "Flutter", "Gallery CXCIV",
+         "A new spoon's first day at school, played over a (very small) LAN with a d20: Wick "
+         "is the dungeon master, Miss Tines the fork calls the register, Mayor Mittens inspects "
+         "the soup, Baron Gerald starts the egg-and-spoon race. Read a scripted day here (school "
+         "and spoon in one terminal, all on 127.0.0.1), then press Enter to play it yourself: "
+         "Enter lets Wick roll, or type what your own real d20 says.",
+         ("python3", "projects/spoon-school/spoon_school.py", "demo"),
+         needs=("python3",), wing=W_ARCADE, tags=("lan",),
+         live=("python3", "projects/spoon-school/spoon_school.py", "solo")),
 )
 
 

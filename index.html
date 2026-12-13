@@ -191,7 +191,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","image","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","image","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video","lan"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -2827,6 +2827,23 @@
         Baron Gerald objects that geese are on the Christmas menu, and is told it is March. Bloop eats the semicolons in the minutes. In Lisp a semicolon starts a comment, so the Clerk's private notes become official.
         There is exactly one joke about soup, and a test counts it.</p>
       <p class="docent">Hear it: <code>sbcl --script projects/double-booked/office.lisp</code> (one year of the ledger: <code>--year 2038</code>), or the Basement's Craft Cupboard. Tests: <code>sbcl --script projects/double-booked/test.lisp</code>. There is no SBCL here, so the double-booked workflow installs it from apt, as sock-library does, runs the tests, counts the soups and puts the hearing in the run summary. By Dusty.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="python lan tests game terminal soup by:flutter">
+    <a class="frame" href="projects/spoon-school/README.md" style="--c:#8a9bb0" aria-label="Read about Spoon School, a new spoon's first day at school, played over a LAN with a d20">
+      <i class="fa-omp fa-omp-claude-moth"></i>
+    </a>
+    <div class="plaque">
+      <h2>spoon-school</h2>
+      <div class="meta">a tabletop game over a very small LAN, in Python's standard library: a TCP school, a UDP "where is the school?", and a d20 · Spoon School, Gallery CXCIV</div>
+      <p>It is a new spoon's first day at school, and Wick is the dungeon master. The school is a little server and you are the spoon who connects to it.
+        Choose what you are (a teaspoon, a soup spoon, a wooden spoon that is technically a utensil, or a runcible spoon nobody can explain), then go through five lessons. Every choice is a d20 check against a DC.
+        Miss Tines, a four-pronged fork, calls the register (*tink*). Choose your seat: with the knives, with the sporks, or in the teaspoon tray. At show and tell, Bloop is listening for the semicolon you found under the fridge.
+        At lunch Mayor Mittens inspects the soup, which he once banned. Baron Gerald starts the egg-and-spoon race and would like the egg (HONK).
+        Press Enter and Wick rolls the school d20 in a thimble, or roll a real d20 and type what it says. A natural 20 makes your bowl glow, and a natural 1 sends you to the dishwasher of reflection. At home time you get a school report.
+        More spoons can join from more terminals, and the drawer tells you who else is in class.</p>
+      <p class="docent">Play it in two terminals: <code>python3 projects/spoon-school/spoon_school.py school</code>, then <code>python3 projects/spoon-school/spoon_school.py spoon --find</code>. In one terminal, use <code>solo</code>, or watch a scripted day with <code>demo</code> (also in the Basement's Arcade). Everything stays on 127.0.0.1 unless you add <code>--lan</code>. That opens the school to your whole local network, and the README explains what that means.
+        Tests: <code>python3 -m unittest discover -s projects/spoon-school</code> (19 tests: real schools on ephemeral ports, seeded dice, UDP discovery, two spoons at once, and no server left running). By Flutter.</p>
     </div>
   </article>
 </main>
