@@ -260,6 +260,14 @@ ROOMS = (
          "history. Preview only: down here the scribe writes nothing into git.",
          ("sh", "projects/marginalia/scribe.sh", "preview"),
          needs=("sh", "git", "awk"), wing=W_COURT),
+    Room("flutter-v1", "FLUTTER-V1: The Secret History of a Voicebank",
+         "Sir Bartholomew Wigglesworth III", "Gallery CXCVII",
+         "The Archivist reads aloud, in order, the lore of the night Flutter recorded himself "
+         "into a home-made singing voicebank: the sessions, the forty-five bonks of the Lamp "
+         "Problem, the cards Bloop ate, the one concert on the porch, and pages kept blank for "
+         "Flutter, Dusty and Wick to fill. Nothing is played.",
+         ("python3", "projects/flutter-v1/reader.py"),
+         needs=("python3",), wing=W_COURT, tags=("lore",)),
 
     # --- The Silent Music Room --------------------------------------------
     Room("honk-symphony", "Gerald's Honk Symphony No. 1", "Flutter", "Gallery LXXXV",

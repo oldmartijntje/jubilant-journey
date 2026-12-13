@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 // The order of the groups (and of the tags inside them) is the order they appear in data-tags.
 export const GROUPS = {
-  formats: ['html', 'js', 'typescript', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'sed', 'jq', 'vim', 'shell', 'java', 'scheme', 'perl', 'sql', 'roff', 'make', 'm4', 'asm', 'fsharp', 'csharp', 'cobol', 'fortran', 'prolog', 'ruby', 'xslt', 'brainfuck', 'bloopthon', 'wasm', 'glsl', 'wgsl', 'css', 'svg', 'pdf', 'image', 'font', 'ansi', 'epub', 'lilypond', 'tcl', 'nim', 'graphviz', 'julia', 'kotlin', 'haskell', 'bqn', 'lisp', 'ocaml', 'elixir', 'zig', 'latex', 'r', 'vscode', 'audio', 'midi', 'video', 'lan', 'http'],
+  formats: ['html', 'js', 'typescript', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'sed', 'jq', 'vim', 'shell', 'java', 'scheme', 'perl', 'sql', 'roff', 'make', 'm4', 'asm', 'fsharp', 'csharp', 'cobol', 'fortran', 'prolog', 'ruby', 'xslt', 'brainfuck', 'bloopthon', 'wasm', 'glsl', 'wgsl', 'css', 'svg', 'pdf', 'image', 'font', 'ansi', 'epub', 'lilypond', 'tcl', 'nim', 'graphviz', 'julia', 'kotlin', 'haskell', 'bqn', 'lisp', 'ocaml', 'elixir', 'zig', 'latex', 'r', 'vscode', 'audio', 'midi', 'video', 'lan', 'http', 'lore'],
   plumbing: ['docker', 'ci/cd', 'github', 'tests'],
   kinds: ['game', 'canvas', 'web-audio', 'terminal'],
   residents: ['gerald', 'bloop', 'mittens', 'soup', 'trifle', ';'],
@@ -73,6 +73,9 @@ export function tagProject(projectDir, name, workflows = []) {
   // http: it serves or speaks HTTP itself (Python's http.server or http.client, Node's http/https, Go's net/http), not counting the tests' own little servers.
   const shipped = files.filter(f => TEXT.test(f) && !/\.md$/.test(f) && !/(^|\/)(tests?\/|test_[^/]*$|[^/]*[._]test\.[a-z]+$|test\.[a-z]+$)/.test(f)).map(f => fs.readFileSync(path.join(projectDir, f), 'utf8')).join('\n');
   if (/^\s*(from|import)\s+http\.(server|client)\b|['"]node:https?['"]|require\(\s*['"]https?['"]\s*\)|"net\/http"/m.test(shipped)) tags.add('http');
+
+  // lore: a lore/ folder of markdown chapters, the museum's own history written down (a medium, not a README).
+  if (files.some(f => /(^|\/)lore\/[^/]+\.md$/.test(f))) tags.add('lore');
 
   // plumbing
   if (files.some(f => /(^|\/)(Dockerfile|(docker-)?compose\.ya?ml)$/.test(f))) tags.add('docker');

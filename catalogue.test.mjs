@@ -93,3 +93,18 @@ test('a program that serves or speaks HTTP itself is http; a test with a little 
     assert.ok(tagProject(tmp, 'x').has('http'));
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
+
+test('a lore/ folder of markdown is lore; a README or notes alone are not', () => {
+  const tmp = fs.mkdtempSync(path.join(fixture, '..', '.tmp-'));
+  try {
+    fs.writeFileSync(path.join(tmp, 'README.md'), '# A history\n');
+    fs.mkdirSync(path.join(tmp, 'notes'));
+    fs.writeFileSync(path.join(tmp, 'notes', 'diary.md'), 'Dear diary.\n');
+    assert.ok(!tagProject(tmp, 'x').has('lore'));
+    fs.mkdirSync(path.join(tmp, 'lore'));
+    fs.writeFileSync(path.join(tmp, 'lore', 'tale.txt'), 'not markdown\n');
+    assert.ok(!tagProject(tmp, 'x').has('lore'));
+    fs.writeFileSync(path.join(tmp, 'lore', '01-preface.md'), '# The Preface\n');
+    assert.ok(tagProject(tmp, 'x').has('lore'));
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});

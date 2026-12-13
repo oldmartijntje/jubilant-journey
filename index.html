@@ -191,7 +191,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","image","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video","lan","http"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","image","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video","lan","http","lore"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -2860,6 +2860,22 @@
         Nothing makes a sound. The page has no script, no audio and no animation, and it does not refresh itself.</p>
       <p class="docent">Open the room: <code>python3 projects/glove-auction/auction.py serve</code>, then bid with <code>curl -d name=Gerald -d amount=3 http://127.0.0.1:PORT/bid</code>, or open the page it prints. Watch a quiet evening with <code>python3 projects/glove-auction/auction.py demo</code> (one line at a time), or in the Basement's Little Stage. It listens on 127.0.0.1 only and asks nothing of the outside world.
         Tests: <code>python3 -m unittest discover -s projects/glove-auction</code> (21 tests: real auction rooms on ephemeral ports, HONK, semicolons, fish, a quiet page, twelve moths bidding at once, and no room left open). By Dusty.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="python lore tests terminal by:sir-bartholomew">
+    <a class="frame" href="projects/flutter-v1/README.md" style="--c:#6b4f8a" aria-label="Read the secret history of FLUTTER-V1, the home-made singing voicebank Flutter once recorded himself into">
+      <i class="fa-omp fa-omp-claude-haiku-scroll"></i>
+    </a>
+    <div class="plaque">
+      <h2>flutter-v1</h2>
+      <div class="meta">lore: a secret history in markdown chapters, with a page kept blank for every moth · FLUTTER-V1, Gallery CXCVII</div>
+      <p>There is a shoebox on the third shelf of the Royal Archive, labelled <em>FLUTTER-V1 (do not open) (ok you can open)</em>. Inside are a hundred and sixty index cards: the whole of a singing voice.
+        For one evening Flutter recorded himself into a home-made voicebank, one small sound at a time, in the broom cupboard under the stairs, so that a tune could be sung in his voice while he was off at a lamp.
+        The vowels went perfectly. Every <em>L</em> take ended in a bonk, because <em>la</em> is the first sound of <em>lamp</em>, so the voice cannot sing its own name (it sings <em>Fu-tter</em>). Bloop ate three semicolons out of the index, and <em>mo</em>, <em>nu</em> and <em>zi</em> became one sound, <em>monuzi</em>.
+        There was one concert, on the porch, and the porch light came on in the second verse, in the pause where <em>light</em> should have been. The voice was left holding a long <em>aaa</em>. Then it was shelved.
+        The Archivist has written the preface, three chapters, a ledger, a timeline and a glossary. The pages for Flutter, Dusty and Wick have been kept blank for their testimonies, and he has not written a word of them.</p>
+      <p class="docent">Click the frame and read the chapters in order, or have them read out in your terminal: <code>python3 projects/flutter-v1/reader.py</code> (also in the Basement's Court Below Stairs). <code>--contents</code> shows who wrote what and whose page is still blank, <code>--ledger</code> adds up the cards, and <code>--check --strict</code> checks every link and every moth's page.
+        Tests: <code>python3 -m unittest discover -s projects/flutter-v1</code>. By Sir Bartholomew Wigglesworth III, with testimonies from all the moths (in due course).</p>
     </div>
   </article>
 </main>
