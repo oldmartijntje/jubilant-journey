@@ -215,7 +215,7 @@ def odds(tags, extra=MEDIA):
     rows = []
     for name, tag, tool, fallback in extra:
         local = tool is None or shutil.which(tool) is not None
-        how = "runs here" if local else (fallback or "needs CI")
+        how = HUMAN if fallback == HUMAN else "runs here" if local else (fallback or "needs CI")
         rows.append((name, tag, 1.0 / (1 + tags.get(tag, 0)), how))
     return rows
 

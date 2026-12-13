@@ -335,6 +335,134 @@
    "tool": "",
    "how": "",
    "used": false
+  },
+  {
+   "text": "a plugin for an app that the user has (firefox, chrome, vscode etc)",
+   "tag": "plugin",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "Something using MQTT",
+   "tag": "protocol",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "something using LAN",
+   "tag": "protocol",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "Something using HTTP",
+   "tag": "protocol",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "SOmething using an API",
+   "tag": "protocol",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "an npm package",
+   "tag": "nodejs",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "something using mongodb",
+   "tag": "database",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "something using sql",
+   "tag": "database",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a script that runs in tampermonkey (the browser scripting plugin)",
+   "tag": "javascript",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a minecraft (java) mod or datapack",
+   "tag": "minecraft",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a docker container",
+   "tag": "docker",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "something in c# and also typescript",
+   "tag": "something-in",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "a typescrtipt program",
+   "tag": "typescrtipt-program",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "new lore related to the museum",
+   "tag": "lore",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "new lore related to one moth in particular",
+   "tag": "lore",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "new lore related to one of the earlier exhibits",
+   "tag": "lore",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
   }
  ],
  "subject": [
@@ -400,7 +528,7 @@
    "by": "wick",
    "tool": "",
    "how": "",
-   "used": false
+   "used": true
   },
   {
    "text": "a weather station run by a scarecrow",
@@ -809,6 +937,86 @@
    "tool": "",
    "how": "",
    "used": true
+  },
+  {
+   "text": "A catastrophic event",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "Gambling",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "Something related to mom",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": true
+  },
+  {
+   "text": "something related to a floppy disk",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "too many doors",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "capitalism",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "communism",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "christmas and easter",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": true
+  },
+  {
+   "text": "a pop concert",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "something related to vocoloid",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
   }
  ],
  "twist": [
@@ -936,6 +1144,110 @@
    "text": "it must work in black and white",
    "tag": "",
    "by": "wick",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it all needs to be new characters",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "this is only viewable / usable on a wednesday and sunday",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "you have to roll a d20 and let Wick (our tonights dungeon master ^^) decide whether your ideas succeed. or you need to change it up.",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it is only readable if you know binary",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it is opposite day",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "there is very obviously hinted at some real company or brand. Without actually saying / showing it",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must be re-inventing the wheel (making a solution to a problem that is already solved)",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it must be a sequal to an earlier exhibit.",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "the user interacts with it by rolling dice (kinda like DnD)",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "it is not a new exhibit to the museum. It must be something else. A new room, or something totally new.",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "Wick does not approve of the idea. The moths persisted.",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "2 agents (moths) need to work on it at the same time",
+   "tag": "",
+   "by": "the user",
+   "tool": "",
+   "how": "",
+   "used": false
+  },
+  {
+   "text": "all moths must chip into this exhibit",
+   "tag": "",
+   "by": "the user",
    "tool": "",
    "how": "",
    "used": false
