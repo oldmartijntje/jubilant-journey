@@ -1,0 +1,75 @@
+// Last Quack: a party for a bath duck who is stopping work for good. Hand-drawn in DOT by Dusty, Gallery CCI.
+// Rule of this diagram: no fifth glyph of the alphabet in anything that gets drawn
+// (captions, node IDs, group IDs, arrows' captions). quacklint.py checks it; so does CI.
+// That is why there are no clusters: Graphviz insists their IDs start with "cluster", and it
+// puts that ID in the drawing's tooltips. So each group is a plain subgraph with a heading node.
+digraph last_quack {
+  graph [label="Last Quack\na party for a bath duck\nwho is stopping work for good,\nthrown by Dusty",
+         labelloc=t, fontname="Helvetica", fontsize=20, rankdir=TB,
+         bgcolor="#f6f9fc", pad=0.4, nodesep=0.35, ranksep=0.5];
+  node  [shape=box, style="rounded,filled", fillcolor="#fff7d6", color="#c9a227",
+         fontname="Helvetica", fontsize=12];
+  edge  [color="#7a8a99", fontname="Helvetica", fontsize=10, fontcolor="#4a5560"];
+
+  duck [label="DUCK\ncustard colour, squashy\n37 yrs of bath duty\n(a.k.a. Quackington)",
+        shape=oval, fillcolor="#ffd84a", color="#b8860b", penwidth=2, fontsize=14];
+
+  subgraph plan {
+    plan_hd [label="Run of show", shape=plaintext, style="", fontsize=15, fontcolor="#4a5560"];
+    arrival [label="7:00  arrivals,\non foot and by bathtub"];
+    toast   [label="7:15  a toast:\n\"to a duck who did 37 yrs\nwithout a day off\""];
+    gifts   [label="7:30  gifts"];
+    float   [label="7:45  a last float,\nslow, round and round"];
+    quack   [label="8:00  a last official quack"];
+    light   [label="8:01  porch light:\nall go up, that's how it is", fillcolor="#ffe9a8"];
+  }
+
+  subgraph crowd {
+    crowd_hd [label="Who's coming", shape=plaintext, style="", fontsize=15, fontcolor="#4a5560"];
+    wick  [label="Wick\nat that window, as always"];
+    dusty [label="Dusty\nwith a flask of hot chai"];
+    mothf [label="Moth F.\nflaps at fairy lights;\nbonk count: 3"];
+    sirb  [label="Sir B.\nMC; brought a cravat"];
+    baron [label="Baron G.\nin a top hat; HONK"];
+    mayor [label="Mayor M.\nofficial bun auditor"];
+    bloop [label="Bloop\nnibbling ; off all bunting"];
+    mom   [label="Mom\nknits a tiny cardigan"];
+    pair  [label="Atlas & Luna\nsat by a bubbling tap"];
+    mitt  [label="a wool mitt\n(auction lot 1 of 1)"];
+  }
+
+  subgraph tray {
+    tray_hd [label="Gifts on a tray", shape=plaintext, style="", fontsize=15, fontcolor="#4a5560"];
+    watch    [label="a tiny gold watch"];
+    hammock  [label="a hammock of string"];
+    map      [label="a map to a pond\n(a pond of its own)"];
+    cardigan [label="a tiny cardigan,\nknit in a hurry"];
+    book     [label="\"Knitting for Ducks\"\na book, from Sir B."];
+  }
+
+  // put each heading on top of its group (invisible arrows)
+  plan_hd -> arrival [style=invis];
+  crowd_hd -> sirb [style=invis];
+  crowd_hd -> wick [style=invis];
+  tray_hd -> watch [style=invis];
+
+  // run of show
+  arrival -> toast -> gifts -> float -> quack -> light [style=bold, color="#c9a227"];
+
+  // who brings what
+  sirb  -> arrival  [label="MC"];
+  wick  -> toast    [label="raising a cup"];
+  dusty -> duck     [label="pours chai"];
+  mothf -> light    [label="saw it first"];
+  baron -> quack    [label="harmony: HONK"];
+  mayor -> gifts    [label="audits"];
+  bloop -> book     [label="nibbling commas too"];
+  mom   -> cardigan [label="knit it"];
+  pair  -> float    [label="splash"];
+  mitt  -> duck     [label="now a party hat"];
+
+  // gifts
+  gifts -> watch; gifts -> hammock; gifts -> map; gifts -> cardigan; gifts -> book;
+  watch -> duck; hammock -> duck; cardigan -> duck; book -> duck;
+  map -> duck [label="on Monday: a pond trip", style=dashed];
+}

@@ -128,6 +128,17 @@ class Rooms(unittest.TestCase):
         self.assertIn("HONK", text)
         self.assertNotIn("--day", r.live)
 
+    def test_last_quack_prints_an_e_free_finding(self):
+        r = b.find_room("last-quack")
+        self.assertEqual((r.maker, r.wing), ("Dusty", b.W_STAGE))
+        self.assertIn("graphviz", b.fd.room_tags(r))
+        self.assertNotIn("e", (r.title + r.blurb).lower())
+        res = b.run_room(r)
+        self.assertEqual(res.status, "ok", "\n".join(res.lines[-8:]))
+        text = "\n".join(res.lines)
+        self.assertIn("0 fifth glyphs", text)
+        self.assertNotIn("e", text.lower())
+
     def test_cloud_and_rehearsal_messages(self):
         ghost = b.Room("ghost", "Ghost", "nobody", "-", "-", ("no-such-compiler-xyz",),
                        needs=("no-such-compiler-xyz",), build=(("no-such-compiler-xyz",),))

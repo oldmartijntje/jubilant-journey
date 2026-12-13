@@ -712,8 +712,17 @@ FLOORBOARD_CHOIR = Room("floorboard-choir", "The Floorboard Choir", "Dusty", "Ga
                         live=("node", "projects/floorboard-choir/cli.mjs"))
 
 
+LAST_QUACK = Room("last-quack", "Last Quack: a Party for a Bath Duck", "Dusty", "Gallery CCI",
+                  "A bath duck stops work for good, and its party is a DOT diagram drawn by hand, "
+                  "with not a word on it using that fifth glyph (Baron G., Mayor M. and Sir B. go "
+                  "by initials). No Graphviz down this far, so quacklint looks at it and prints its "
+                  "finding; a GitHub workflow draws it to SVG.",
+                  ("python3", "projects/last-quack/quacklint.py"),
+                  needs=("python3",), wing=W_STAGE, tags=("graphviz",))
+
+
 def all_rooms(repo=REPO):
-    return ROOMS + (radio_room(repo), NEWSREEL, VENDETTA, GLOVE_AUCTION, FLOORBOARD_CHOIR) + ARCADE
+    return ROOMS + (radio_room(repo), NEWSREEL, VENDETTA, GLOVE_AUCTION, FLOORBOARD_CHOIR, LAST_QUACK) + ARCADE
 
 
 # Rooms you play rather than read. They only ever run live (Enter in the room, or --play).

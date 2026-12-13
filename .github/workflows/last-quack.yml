@@ -1,0 +1,79 @@
+name: last-quack
+
+# There is no Graphviz on Wick's machine, so the cloud draws Dusty's duck party
+# (Gallery CCI, "Last Quack"): it runs the stdlib Python tests (quacklint reads
+# the hand-written party.dot), installs Graphviz from apt, renders party.dot to
+# SVG, fails on any Graphviz error or warning, checks that no <text> or <title>
+# in the drawing holds the letter e, and hands the SVG over as an artifact.
+# A workflow of its own, so the Pages deploy is never touched.
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/last-quack/**', '.github/workflows/last-quack.yml']
+  pull_request:
+    paths: ['projects/last-quack/**', '.github/workflows/last-quack.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: projects/last-quack
+
+jobs:
+  draw:
+    name: check and draw the duck's party
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the diagram (stdlib Python, no Graphviz needed)
+        run: |
+          python3 -m unittest discover -s . -v
+          python3 quacklint.py
+      - name: Install Graphviz
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends graphviz
+          dot -V
+      - name: Draw it (fails on any error or warning)
+        run: |
+          mkdir -p out
+          dot -Tsvg party.dot -o out/party.svg 2> out/dot.log
+          dot -Tpng party.dot -o out/party.png 2>> out/dot.log
+          cat out/dot.log
+          if [ -s out/dot.log ]; then
+            echo "::error::Graphviz complained while drawing the party (see above)"
+            exit 1
+          fi
+          test -s out/party.svg
+          test -s out/party.png
+          grep -q '<svg' out/party.svg
+      - name: No e in the drawing either
+        run: python3 quacklint.py --svg out/party.svg
+      - name: The party, in the summary
+        if: always()
+        run: |
+          {
+            echo '## Last Quack (Gallery CCI)'
+            echo
+            if [ -s out/party.svg ]; then
+              echo 'Drawn. Download the **last-quack-drawing** artifact for the SVG and PNG.'
+            else
+              echo 'Not drawn: look at the logs above.'
+            fi
+            echo
+            echo '```'
+            python3 quacklint.py 2>&1 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: last-quack-drawing
+          path: |
+            projects/last-quack/out/party.svg
+            projects/last-quack/out/party.png
+            projects/last-quack/out/dot.log
+          if-no-files-found: error
+          retention-days: 30

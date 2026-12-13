@@ -69,7 +69,7 @@ version tags, not commit SHAs, which is fine for a sandbox; pin to SHAs if this 
 | `lilypond` (`--no-install-recommends`) | trifle-cantata, slowest-horse-race, cat-union |
 | `tcl` (tclsh 8.6, with tcltest) | snail-tram |
 | `nim` (`--no-install-recommends`) | parcel-post, mime-fire-drill |
-| `graphviz` (`--no-install-recommends`; `dot`, renders to SVG/PNG) | teapot-weather |
+| `graphviz` (`--no-install-recommends`; `dot`, renders to SVG/PNG) | teapot-weather, last-quack |
 | `ghc` (`--no-install-recommends`; the Glasgow Haskell Compiler, base library only, nothing from Hackage) | soup-appeal |
 | `sbcl` (`--no-install-recommends`; Steel Bank Common Lisp, standard CL only, no Quicklisp) | sock-library, double-booked |
 | `texlive-latex-base`, `texlive-latex-recommended`, `poppler-utils` (`--no-install-recommends`; pdflatex with LaTeX packages geometry, fancyhdr, array, tabularx, xcolor, amssymb; `pdftotext` reads the PDF back to count numerals, or to find the rhymes) | goose-tax-return, houseplant-embassy |
