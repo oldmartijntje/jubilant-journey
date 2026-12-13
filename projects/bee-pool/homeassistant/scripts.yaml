@@ -1,0 +1,55 @@
+# Scripts of the Royal Bee Pool: the ceremonies, written out in full.
+
+bee_pool_lane_closing_ceremony:
+  alias: "The Ceremony of the Closing of the Lane"
+  icon: mdi:bugle
+  mode: single
+  sequence:
+    - action: text.set_value
+      target:
+        entity_id: text.bee_pool_announcement
+      data:
+        value: "Hear ye! Hear ye!"
+    - delay: "00:00:05"
+    - action: esphome.bee_pool_play_rtttl
+      data:
+        song_str: "lastlap:d=4,o=5,b=63:c,8e,g,2c6,8p,g,2c6"
+    - delay: "00:00:10"
+    - action: text.set_value
+      target:
+        entity_id: text.bee_pool_announcement
+      data:
+        value: "Lane closing"
+    - delay: "00:01:00"
+    - if:
+        - condition: state
+          entity_id: binary_sensor.bee_pool_bee_in_water
+          state: "on"
+      then:
+        - action: text.set_value
+          target:
+            entity_id: text.bee_pool_announcement
+          data:
+            value: "Last lap, if you please."
+        - action: switch.turn_on
+          target:
+            entity_id: switch.bee_pool_towel_warmer
+        - delay: "00:00:30"
+    - action: switch.turn_on
+      target:
+        entity_id: switch.bee_pool_lane_rope
+    - action: script.bee_pool_royal_fanfare
+    - action: text.set_value
+      target:
+        entity_id: text.bee_pool_announcement
+      data:
+        value: "Lane closed. Goodnight, bee."
+
+bee_pool_royal_fanfare:
+  alias: "The Royal Fanfare"
+  icon: mdi:bullhorn
+  mode: queued
+  sequence:
+    - action: button.press
+      target:
+        entity_id: button.bee_pool_fanfare

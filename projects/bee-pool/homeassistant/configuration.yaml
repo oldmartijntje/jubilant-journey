@@ -1,0 +1,41 @@
+# The Royal Bee Pool: Home Assistant configuration.
+# Gallery CCVII. The home is by Sir Bartholomew Wigglesworth III, Postmaster General;
+# the device it talks to (../esphome/bee-pool.yaml) is by Flutter.
+# Home Assistant is not installed in the museum. check.py reads these files instead,
+# and simulate.py replays a day at the pool through the automations.
+
+homeassistant:
+  name: The Royal Bee Pool
+  latitude: !secret pool_latitude
+  longitude: !secret pool_longitude
+  elevation: 4          # metres; the pool itself is 4 cm deep at the deep end
+  unit_system: metric
+  temperature_unit: C
+  time_zone: Europe/Amsterdam
+  currency: EUR
+  country: NL
+
+# The ESPHome integration (the Bee Pool Lane Monitor) is added through the UI,
+# as ESPHome devices are. Its entities are listed in ../ENTITIES.md.
+
+frontend:
+
+lovelace:
+  mode: yaml            # the gala programme lives in ui-lovelace.yaml
+
+automation: !include automations.yaml
+script: !include scripts.yaml
+
+input_number:
+  bee_pool_record_laps:
+    name: Record laps in a day
+    icon: mdi:medal
+    min: 0
+    max: 1000
+    step: 1
+    initial: 20         # set by the bee on a famous Tuesday
+    mode: box
+
+logbook:
+
+history:

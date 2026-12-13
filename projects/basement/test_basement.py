@@ -152,6 +152,19 @@ class Rooms(unittest.TestCase):
         self.assertIn("Tax due at 20%", text)
         self.assertEqual(text.count("Ger" + "ald"), 1)
 
+    def test_bee_pool_closes_the_lane_at_dusk(self):
+        r = b.find_room("bee-pool")
+        self.assertEqual(r.wing, b.W_COURT)
+        tags = b.fd.room_tags(r)
+        for tag in ("home-assistant", "esphome", "python", "by:sir-bartholomew", "by:flutter", "gerald"):
+            self.assertIn(tag, tags)
+        res = b.run_room(r)
+        self.assertEqual(res.status, "ok", "\n".join(res.lines[-8:]))
+        text = "\n".join(res.lines)
+        self.assertIn("THE ROYAL SWIMMING GALA", text)
+        self.assertIn('"Lane closing"', text)
+        self.assertIn("none played", text)
+
     def test_cloud_and_rehearsal_messages(self):
         ghost = b.Room("ghost", "Ghost", "nobody", "-", "-", ("no-such-compiler-xyz",),
                        needs=("no-such-compiler-xyz",), build=(("no-such-compiler-xyz",),))

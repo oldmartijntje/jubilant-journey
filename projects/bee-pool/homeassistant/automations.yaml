@@ -1,0 +1,194 @@
+# The Standing Orders of the Royal Bee Pool.
+# By order of the Postmaster General, Sir Bartholomew Wigglesworth III.
+# Every entity named here is in ../ENTITIES.md and comes out of Flutter's
+# ../esphome/bee-pool.yaml; test_home.py tattles if that ever stops being true.
+
+- id: bee_pool_open_at_sunrise
+  alias: "Order I: the pool opens at sunrise"
+  description: "The lane rope is lowered and the board is wiped. The bee may swim."
+  mode: single
+  triggers:
+    - trigger: sun
+      event: sunrise
+  actions:
+    - action: switch.turn_off
+      target:
+        entity_id: switch.bee_pool_lane_rope
+    - action: text.set_value
+      target:
+        entity_id: text.bee_pool_announcement
+      data:
+        value: "Pool open. Mind the bee."
+
+- id: bee_pool_warm_the_towel
+  alias: "Order II: a cold bee shall have a warm towel"
+  description: >-
+    When the bee is in the water and the water is under 18 degrees, the
+    postage-stamp towel is warmed. The towel switches itself off after 20 min.
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.bee_pool_bee_in_water
+      to: "on"
+    - trigger: numeric_state
+      entity_id: sensor.bee_pool_water_temperature
+      below: 18
+  conditions:
+    - condition: state
+      entity_id: binary_sensor.bee_pool_bee_in_water
+      state: "on"
+    - condition: numeric_state
+      entity_id: sensor.bee_pool_water_temperature
+      below: 18
+    - condition: state
+      entity_id: switch.bee_pool_towel_warmer
+      state: "off"
+  actions:
+    - action: switch.turn_on
+      target:
+        entity_id: switch.bee_pool_towel_warmer
+    - action: text.set_value
+      target:
+        entity_id: text.bee_pool_announcement
+      data:
+        value: "Brr. Towel warming, Your Buzz."
+
+- id: bee_pool_personal_best
+  alias: "Order III: a personal best is met with a fanfare"
+  description: "A new fastest lap (sensor.bee_pool_personal_best goes down) presses the fanfare."
+  mode: queued
+  triggers:
+    - trigger: state
+      entity_id: sensor.bee_pool_personal_best
+      not_from:
+        - unknown
+        - unavailable
+      not_to:
+        - unknown
+        - unavailable
+  actions:
+    - action: button.press
+      target:
+        entity_id: button.bee_pool_fanfare
+    - action: text.set_value
+      target:
+        entity_id: text.bee_pool_announcement
+      data:
+        value: "PERSONAL BEST! {{ states('sensor.bee_pool_personal_best') }} s"
+
+- id: bee_pool_record_laps
+  alias: "Order IV: a record number of laps is entered in the Royal Registry"
+  description: >-
+    More laps today than on any day before: the record is written in the
+    registry (input_number.bee_pool_record_laps) and a short herald plays.
+  mode: queued
+  triggers:
+    - trigger: state
+      entity_id: sensor.bee_pool_laps
+  conditions:
+    - condition: numeric_state
+      entity_id: sensor.bee_pool_laps
+      above: input_number.bee_pool_record_laps
+  actions:
+    - action: input_number.set_value
+      target:
+        entity_id: input_number.bee_pool_record_laps
+      data:
+        value: "{{ states('sensor.bee_pool_laps') | int }}"
+    - action: esphome.bee_pool_play_rtttl
+      data:
+        song_str: "herald:d=16,o=6,b=200:g,c7"
+    - action: text.set_value
+      target:
+        entity_id: text.bee_pool_announcement
+      data:
+        value: "RECORD! Lap {{ states('sensor.bee_pool_laps') | int }}"
+
+- id: bee_pool_lap_goal_reached
+  alias: "Order V: the day's goal is written on the board"
+  description: "The device plays its own fanfare for the goal, so the home only writes."
+  mode: single
+  triggers:
+    - trigger: event
+      event_type: esphome.bee_pool_lap_goal_reached
+  actions:
+    - action: text.set_value
+      target:
+        entity_id: text.bee_pool_announcement
+      data:
+        value: "Goal! {{ trigger.event.data.laps }} laps. Huzzah."
+    - action: persistent_notification.create
+      data:
+        title: "The Royal Bee Pool"
+        message: "The bee has reached today's goal of {{ trigger.event.data.laps }} laps."
+
+- id: bee_pool_gerald_approaches
+  alias: "Order VI: Baron Gerald approaches, the lane rope is raised"
+  description: "A goose-sized presence under the parasol. HONK. Rope up, for the bee's sake."
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.bee_pool_goose_detected
+      to: "on"
+  actions:
+    - action: switch.turn_on
+      target:
+        entity_id: switch.bee_pool_lane_rope
+    - action: text.set_value
+      target:
+        entity_id: text.bee_pool_announcement
+      data:
+        value: "HONK. Rope up. Good afternoon."
+
+- id: bee_pool_gerald_departs
+  alias: "Order VII: the Baron has gone, the rope comes down"
+  description: "Two quiet minutes with no goose, and only while the sun is up (after dusk the lane stays closed)."
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.bee_pool_goose_detected
+      to: "off"
+      for: "00:02:00"
+  conditions:
+    - condition: state
+      entity_id: sun.sun
+      state: above_horizon
+  actions:
+    - action: switch.turn_off
+      target:
+        entity_id: switch.bee_pool_lane_rope
+    - action: text.set_value
+      target:
+        entity_id: text.bee_pool_announcement
+      data:
+        value: "The Baron has left. Swim on."
+
+- id: bee_pool_lane_closing_at_dusk
+  alias: "Order VIII: at dusk, the lane closes with great ceremony"
+  description: "A quarter of an hour before sunset the closing ceremony is performed in full."
+  mode: single
+  triggers:
+    - trigger: sun
+      event: sunset
+      offset: "-00:15:00"
+  actions:
+    - action: script.bee_pool_lane_closing_ceremony
+
+- id: bee_pool_too_cold_notice
+  alias: "Order IX: when the water is too cold, the board says so"
+  description: "Flutter's own too-cold sensor (18 degrees) speaks for itself; the home only reads it out."
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.bee_pool_too_cold_to_swim
+      to: "on"
+  conditions:
+    - condition: state
+      entity_id: binary_sensor.bee_pool_bee_in_water
+      state: "off"
+  actions:
+    - action: text.set_value
+      target:
+        entity_id: text.bee_pool_announcement
+      data:
+        value: "Too cold. Wings stiff. Tea?"

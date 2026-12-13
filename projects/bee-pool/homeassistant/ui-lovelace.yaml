@@ -1,0 +1,128 @@
+# The dashboard, laid out as the programme of a royal swimming gala.
+# One pool, one lane, one competitor. Programme: 0p (the bee swims for love).
+
+title: The Royal Swimming Gala
+views:
+  - title: Programme
+    path: programme
+    icon: mdi:bee
+    cards:
+      - type: markdown
+        content: |
+          # THE ROYAL SWIMMING GALA
+          ## at the Bee Pool, under the parasol
+
+          *By gracious permission of Mayor Mittens (no soup on the poolside).*
+          *Master of Ceremonies: Sir Bartholomew Wigglesworth III, Postmaster General.*
+          *Timekeeper: the lap beam. Starter: the sun.*
+
+          The competitor in Lane 1 (of 1) is a bee who likes to swim.
+          The deep end is 4 cm. Diving is not permitted.
+
+      - type: markdown
+        title: "Order of Events"
+        content: |
+          | Event | | |
+          |---|---|---|
+          | I | Sunrise | The pool opens |
+          | II | Morning | The Individual Buzzstroke |
+          | III | Noon | The Goose Interval (Baron Gerald) |
+          | IV | Afternoon | The Personal Best Attempt |
+          | V | Dusk | The Ceremony of the Closing of the Lane |
+
+      - type: entities
+        title: "Event II: the competitor"
+        show_header_toggle: false
+        entities:
+          - entity: binary_sensor.bee_pool_bee_in_water
+            name: In the water
+          - entity: sensor.bee_pool_swim_stroke
+            name: Stroke
+          - entity: sensor.bee_pool_wing_wetness
+            name: Wing wetness
+
+      - type: gauge
+        name: "The water (wings stiffen below 18)"
+        entity: sensor.bee_pool_water_temperature
+        min: 0
+        max: 35
+        severity:
+          red: 0
+          yellow: 18
+          green: 22
+
+      - type: glance
+        title: "Event IV: the scoreboard"
+        entities:
+          - entity: sensor.bee_pool_laps
+            name: Laps
+          - entity: number.bee_pool_lap_goal
+            name: Goal
+          - entity: sensor.bee_pool_last_lap_time
+            name: Last lap
+          - entity: sensor.bee_pool_personal_best
+            name: Personal best
+          - entity: input_number.bee_pool_record_laps
+            name: Record laps
+
+      - type: history-graph
+        title: "Laps today"
+        hours_to_show: 24
+        entities:
+          - entity: sensor.bee_pool_laps
+
+      - type: entities
+        title: "Event III: the Goose Interval"
+        show_header_toggle: false
+        entities:
+          - entity: binary_sensor.bee_pool_goose_detected
+            name: Baron Gerald
+          - entity: switch.bee_pool_lane_rope
+            name: Lane rope (up = on)
+
+      - type: entities
+        title: "The poolside board"
+        show_header_toggle: false
+        entities:
+          - entity: text.bee_pool_announcement
+            name: Announcement
+
+      - type: horizontal-stack
+        cards:
+          - type: button
+            name: Fanfare
+            icon: mdi:bullhorn
+            tap_action:
+              action: perform-action
+              perform_action: script.bee_pool_royal_fanfare
+          - type: button
+            name: Warm the towel
+            entity: switch.bee_pool_towel_warmer
+            tap_action:
+              action: toggle
+          - type: button
+            name: Close the lane
+            icon: mdi:bugle
+            tap_action:
+              action: perform-action
+              perform_action: script.bee_pool_lane_closing_ceremony
+
+  - title: Officials
+    path: officials
+    icon: mdi:clipboard-text
+    cards:
+      - type: markdown
+        content: |
+          ## Officials and conditions
+          The pool reports from under a parasol. If the signal is poor,
+          please speak up.
+      - type: entities
+        entities:
+          - entity: binary_sensor.bee_pool_too_cold_to_swim
+            name: Too cold to swim
+          - entity: binary_sensor.bee_pool_lap_beam
+            name: Lap beam
+          - entity: sensor.bee_pool_wifi_signal
+            name: Parasol Wi-Fi
+          - entity: button.bee_pool_reset_laps
+            name: Reset laps (the Clerk of the Course only)

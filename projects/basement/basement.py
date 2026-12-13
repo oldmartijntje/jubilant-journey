@@ -765,8 +765,20 @@ SNOWMAN_TAX = Room("snowman-tax", "Form SA-SNOW: a Snowman's Tax Affairs", "Dust
                    needs=("guile",), wing=W_COURT, tags=("scheme",))
 
 
+BEE_POOL = Room("bee-pool", "The Royal Bee Pool: a Day at the Gala",
+                "Sir Bartholomew and Flutter", "Gallery CCVII",
+                "A day at the pool of a bee who likes to swim, replayed through Sir Bartholomew's "
+                "Home Assistant standing orders, which talk to Flutter's ESPHome device (neither "
+                "exists). A cold bee gets a warm towel, a personal best gets a fanfare, Baron "
+                "Gerald raises the lane rope, and at dusk the lane closes with great ceremony. "
+                "Every tune is written down; none is played.",
+                ("python3", "projects/bee-pool/homeassistant/simulate.py"),
+                needs=("python3",), wing=W_COURT, tags=("home-assistant", "esphome"))
+
+
 def all_rooms(repo=REPO):
-    return ROOMS + (radio_room(repo), NEWSREEL, VENDETTA, GLOVE_AUCTION, FLOORBOARD_CHOIR, LAST_QUACK, SNOWMAN_TAX) + ARCADE
+    return ROOMS + (radio_room(repo), NEWSREEL, VENDETTA, GLOVE_AUCTION, FLOORBOARD_CHOIR, LAST_QUACK, SNOWMAN_TAX,
+                    BEE_POOL) + ARCADE
 
 
 # Rooms you play rather than read. They only ever run live (Enter in the room, or --play).
