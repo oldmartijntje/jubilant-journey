@@ -827,9 +827,19 @@ HELPFUL_ESCAPE = Room("helpful-escape-room", "The Escape Room That Is Trying to 
                       live=("deno", "run", "projects/helpful-escape-room/room.ts"), tags=("deno", "bun"))
 
 
+FRIDGE_LIGHT = Room("fridge-light", "The Fridge Light Who Wondered What Happens When the Door Closes",
+                    "Sir Bartholomew Wigglesworth III", "Gallery CCXII",
+                    "One door-close evening over MQTT, through a broker written by hand on 127.0.0.1: "
+                    "the light goes off, subscribes to everything and listens. A retained message from "
+                    "2019, the milk, the soup Mayor Mittens banned, the butter, the compressor, and a "
+                    "PINGREQ into the dark. (Upstairs it is in one colour; down here, none.)",
+                    ("python3", "projects/fridge-light/fridge.py"),
+                    needs=("python3",), wing=W_COURT, tags=("mqtt",))
+
+
 def all_rooms(repo=REPO):
     return ROOMS + (radio_room(repo), NEWSREEL, VENDETTA, GLOVE_AUCTION, FLOORBOARD_CHOIR, LAST_QUACK, SNOWMAN_TAX,
-                    BEE_POOL, LAMP_BUDGET, LOST_SYNONYMS, EARLY_CAPSULE, HELPFUL_ESCAPE, TOO_MANY_DOORS) + ARCADE
+                    BEE_POOL, LAMP_BUDGET, LOST_SYNONYMS, EARLY_CAPSULE, HELPFUL_ESCAPE, TOO_MANY_DOORS, FRIDGE_LIGHT) + ARCADE
 
 
 # Rooms you play rather than read. They only ever run live (Enter in the room, or --play).

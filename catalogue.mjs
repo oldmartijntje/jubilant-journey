@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 // The order of the groups (and of the tags inside them) is the order they appear in data-tags.
 export const GROUPS = {
-  formats: ['html', 'js', 'typescript', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'sed', 'jq', 'vim', 'shell', 'java', 'scheme', 'perl', 'sql', 'roff', 'make', 'm4', 'asm', 'fsharp', 'csharp', 'cobol', 'fortran', 'prolog', 'ruby', 'xslt', 'brainfuck', 'bloopthon', 'wasm', 'glsl', 'wgsl', 'css', 'svg', 'pdf', 'image', 'font', 'ansi', 'epub', 'lilypond', 'tcl', 'nim', 'graphviz', 'julia', 'kotlin', 'haskell', 'bqn', 'lisp', 'ocaml', 'elixir', 'zig', 'latex', 'r', 'vscode', 'audio', 'midi', 'video', 'lan', 'http', 'api', 'lore', 'npm', 'minecraft', 'esphome', 'home-assistant', 'unity', 'deno', 'bun', 'userscript'],
+  formats: ['html', 'js', 'typescript', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'sed', 'jq', 'vim', 'shell', 'java', 'scheme', 'perl', 'sql', 'roff', 'make', 'm4', 'asm', 'fsharp', 'csharp', 'cobol', 'fortran', 'prolog', 'ruby', 'xslt', 'brainfuck', 'bloopthon', 'wasm', 'glsl', 'wgsl', 'css', 'svg', 'pdf', 'image', 'font', 'ansi', 'epub', 'lilypond', 'tcl', 'nim', 'graphviz', 'julia', 'kotlin', 'haskell', 'bqn', 'lisp', 'ocaml', 'elixir', 'zig', 'latex', 'r', 'vscode', 'audio', 'midi', 'video', 'lan', 'http', 'mqtt', 'api', 'lore', 'npm', 'minecraft', 'esphome', 'home-assistant', 'unity', 'deno', 'bun', 'userscript'],
   plumbing: ['docker', 'ci/cd', 'github', 'tests'],
   kinds: ['game', 'canvas', 'web-audio', 'terminal'],
   residents: ['gerald', 'bloop', 'mittens', 'soup', 'trifle', ';'],
@@ -85,6 +85,8 @@ export function tagProject(projectDir, name, workflows = []) {
   // http: it serves or speaks HTTP itself (Python's http.server or http.client, Node's http/https, Go's net/http), not counting the tests' own little servers.
   const shipped = files.filter(f => TEXT.test(f) && !/\.md$/.test(f) && !/(^|\/)(tests?\/|test_[^/]*$|[^/]*[._]test\.[a-z]+$|test\.[a-z]+$)/.test(f)).map(f => fs.readFileSync(path.join(projectDir, f), 'utf8')).join('\n');
   if (/^\s*(from|import)\s+http\.(server|client)\b|['"]node:https?['"]|require\(\s*['"]https?['"]\s*\)|"net\/http"/m.test(shipped)) tags.add('http');
+  // mqtt: it speaks MQTT (a CONNECT's protocol name written out by hand, or an MQTT library), not just mentions it.
+  if (/\\x00\\x04MQTT|^\s*(?:import|from)\s+paho\.mqtt\b|require\(\s*['"]mqtt['"]\s*\)|^\s*import\s.*\sfrom\s+['"]mqtt['"]/m.test(code)) tags.add('mqtt');
   // npm: a package of its own: a package.json at the top of the folder that exports a module or a command (bin).
   if (files.includes('package.json')) {
     let pkg = null;

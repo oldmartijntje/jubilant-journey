@@ -174,6 +174,22 @@ test('a .user.js with a ==UserScript== header is a userscript; a header elsewher
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
 
+test('MQTT packets written by hand, or an MQTT library, make mqtt; the word MQTT alone does not', () => {
+  const tmp = fs.mkdtempSync(path.join(fixture, '..', '.tmp-'));
+  try {
+    fs.writeFileSync(path.join(tmp, 'notes.py'), 'print("one day this will speak MQTT")\n');
+    assert.ok(!tagProject(tmp, 'x').has('mqtt'));
+    fs.writeFileSync(path.join(tmp, 'broker.py'), 'PROTOCOL_NAME = b"\\x00\\x04MQTT"\n');
+    assert.ok(tagProject(tmp, 'x').has('mqtt'));
+    fs.rmSync(path.join(tmp, 'broker.py'));
+    fs.writeFileSync(path.join(tmp, 'sub.py'), 'import paho.mqtt.client as mqtt\n');
+    assert.ok(tagProject(tmp, 'x').has('mqtt'));
+    fs.rmSync(path.join(tmp, 'sub.py'));
+    fs.writeFileSync(path.join(tmp, 'pub.mjs'), "import mqtt from 'mqtt';\n");
+    assert.ok(tagProject(tmp, 'x').has('mqtt'));
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
+
 test('a pack.mcmeta makes a minecraft datapack; the word minecraft alone does not', () => {
   const tmp = fs.mkdtempSync(path.join(fixture, '..', '.tmp-'));
   try {

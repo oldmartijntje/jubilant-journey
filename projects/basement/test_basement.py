@@ -203,6 +203,19 @@ class Rooms(unittest.TestCase):
         self.assertEqual(text.count("*hhhhhhhhhh*"), 1)
         self.assertIn("It can only be tied", text)
 
+    def test_fridge_light_listens_in_the_dark(self):
+        r = b.find_room("fridge-light")
+        self.assertEqual(r.wing, b.W_COURT)
+        tags = b.fd.room_tags(r)
+        for tag in ("python", "mqtt", "by:sir-bartholomew"):
+            self.assertIn(tag, tags)
+        res = b.run_room(r)
+        self.assertEqual(res.status, "ok", "\n".join(res.lines[-8:]))
+        text = "\n".join(res.lines)
+        self.assertIn("fridge/back-of-the-shelf/2019 (retained)", text)
+        self.assertIn("Mayor Mittens banned the soup", text)
+        self.assertIn("It has a list.", text)
+
     def test_cloud_and_rehearsal_messages(self):
         ghost = b.Room("ghost", "Ghost", "nobody", "-", "-", ("no-such-compiler-xyz",),
                        needs=("no-such-compiler-xyz",), build=(("no-such-compiler-xyz",),))

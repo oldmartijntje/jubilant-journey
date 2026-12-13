@@ -194,7 +194,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","image","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video","lan","http","api","lore","npm","minecraft","esphome","home-assistant","unity","deno","bun","userscript"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","image","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video","lan","http","mqtt","api","lore","npm","minecraft","esphome","home-assistant","unity","deno","bun","userscript"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -3092,6 +3092,20 @@
         A natural 1 bonks you into the door frame, as moths do. A natural 20 flings open every door in the row. Stuck doors make excuses (<q>You push. It says PULL.</q>), and a tally counts the doors still shut. <b>Take the doors off</b> leaves the museum exactly as it was. It never sends anything anywhere and stores nothing.</p>
       <p class="docent">Install: open the raw <code>projects/too-many-doors/too-many-doors.user.js</code> with Tampermonkey in your browser, then come back to this page. No browser? <code>node projects/too-many-doors/roll.mjs</code> draws a corridor of doors and rolls against it (also in the Basement's Little Stage).
         Tests: <code>node --test projects/too-many-doors/</code> (18: the dice, DCs, rows, turns and the header, loaded from the userscript itself) and <code>node projects/too-many-doors/dom-check.mjs</code> (headless and muted: a door for every frame, 400 rolls, then the doors come off and the page is byte-for-byte as it was). By Flutter.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="python lan mqtt tests terminal soup by:sir-bartholomew">
+    <a class="frame" href="projects/fridge-light/README.md" style="--c:#FFF4D6" aria-label="Read about the fridge light who wondered what happens when the door closes, an MQTT broker and clients written by hand, in one colour only">
+      <i class="fa-solid fa-temperature-low" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
+    </a>
+    <div class="plaque">
+      <h2>fridge-light</h2>
+      <div class="meta">an MQTT 3.1.1 broker and its clients, written by hand in the Python standard library, in one colour only (#FFF4D6, the warm white of a fridge bulb) · The Fridge Light Who Wondered What Happens When the Door Closes, Gallery CCXII</div>
+      <p>The fridge light has never once seen the dark. Every time it has looked, the fridge was lit. So one evening, when the door closes and it goes off, it does the only thing a light that cannot see can do: it subscribes to everything and listens.
+        It hears a retained message left at the back of the shelf in 2019 by a jar of pickles, which has been there in the dark every time. The milk speaks. The soup Mayor Mittens banned whispers from behind the yoghurt. The butter says "Firm." The compressor hums all night (the light thought that was itself). It hears its own thoughts come back and is startled: it subscribed to everything, and it is part of everything. It sends a PINGREQ into the dark, and somebody answers. It is the broker.
+        Then the door opens, and everything is exactly where it left it. <i>Nothing happens when the door closes. It is almost sure.</i></p>
+      <p class="docent">Click the frame, then run <code>python3 projects/fridge-light/fridge.py</code> (on a terminal it is in the one colour; <code>--colour</code> or <code>--no-colour</code> to choose). There is no mosquitto: the broker binds to 127.0.0.1 on a port chosen at runtime, speaks real CONNECT, PUBLISH, SUBSCRIBE, PINGREQ and DISCONNECT packets with retained messages and wills, QoS 0 only, and closes cleanly. Also in the Basement's Court Below Stairs.
+        Tests: <code>python3 -m unittest discover -s projects/fridge-light</code> (the protocol down to the bytes, and the one-colour rule, which looks for any other colour in the output, in every file and in this frame). By Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
 </main>
