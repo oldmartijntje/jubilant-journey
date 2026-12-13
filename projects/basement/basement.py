@@ -894,10 +894,19 @@ GNOME_MINUTES = Room("gnome-minutes", "Minutes of the 412th Ordinary General Mee
                      ("python3", "projects/gnome-minutes/minutes.py"),
                      needs=("python3",), wing=W_COURT, tags=("mongodb",))
 
+BLOOP_BAKEOFF = Room("bloop-bakeoff", "The Great Semicolon Bake-Off, Judged by Bloop", "Flutter", "Gallery CCXIX",
+                     "Upstairs, a little tent on the LAN that takes Minecraft saves as entries. Down here, "
+                     "a whole bake-off on 127.0.0.1: four level.dat and player .dat files are read by a "
+                     "home-made NBT parser and sent across the loopback, Bloop eats the cookies, the "
+                     "pumpkin pie and the semicolons, leaves one loaf behind on purpose, pushes the kelp "
+                     "aside (it looks like kale), and turns away a gzipped scone recipe.",
+                     ("python3", "projects/bloop-bakeoff/bakeoff.py", "demo"),
+                     needs=("python3",), wing=W_STAGE, tags=("lan", "minecraft"))
+
 
 def all_rooms(repo=REPO):
     return ROOMS + (radio_room(repo), NEWSREEL, VENDETTA, GLOVE_AUCTION, FLOORBOARD_CHOIR, LAST_QUACK, SNOWMAN_TAX,
-                    BEE_POOL, LAMP_BUDGET, LOST_SYNONYMS, EARLY_CAPSULE, HELPFUL_ESCAPE, TOO_MANY_DOORS, FRIDGE_LIGHT, HAUNTED_LEDGER, SOCK_INTERVIEW, PLUG_PULLED, BISCUIT_PARADE, PUDDLE_PARLIAMENT, GNOME_MINUTES) + ARCADE
+                    BEE_POOL, LAMP_BUDGET, LOST_SYNONYMS, EARLY_CAPSULE, HELPFUL_ESCAPE, TOO_MANY_DOORS, FRIDGE_LIGHT, HAUNTED_LEDGER, SOCK_INTERVIEW, PLUG_PULLED, BISCUIT_PARADE, PUDDLE_PARLIAMENT, GNOME_MINUTES, BLOOP_BAKEOFF) + ARCADE
 
 
 # Rooms you play rather than read. They only ever run live (Enter in the room, or --play).

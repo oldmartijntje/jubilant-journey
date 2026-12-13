@@ -3189,6 +3189,19 @@
         Tests: <code>python3 -m unittest discover -s projects/gnome-minutes</code> (24: the fixtures hold together, every stage is a real MongoDB stage, the expected answers are checked again with plain arithmetic, and the minutes never once admit to anything). By Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
+  <article class="exhibit" data-tags="python lan minecraft tests terminal bloop ; by:flutter">
+    <a class="frame" href="projects/bloop-bakeoff/README.md" style="--c:#8a4b1c" aria-label="Read about The Great Semicolon Bake-Off, judged by Bloop, entered with Minecraft saves over the LAN">
+      <i class="fa-solid fa-cake-candles" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
+    </a>
+    <div class="plaque">
+      <h2>bloop-bakeoff</h2>
+      <div class="meta">a bake-off tent on the LAN (127.0.0.1 unless you say --lan) that takes Minecraft saves as entries, read by an NBT parser of its own, standard-library Python · The Great Semicolon Bake-Off, Gallery CCXIX</div>
+      <p>The tent is up, and the judge is Bloop, who judges by eating. Bakers enter by sending a real Minecraft save over the network: a world's <code>level.dat</code> or a player's <code>.dat</code>, in Minecraft's own Named Binary Tag format, gzipped or zlibbed, from 1.12 or 1.21. Bloop goes through the inventory, the ender chest, every shulker box and every bundle, and marks three things: crumb factor (a cookie is a 9), semicolons in the names and lore (two marks each), and a clean plate.
+        Dusty's biscuit drawer wins. Sir Bartholomew brings 128 loaves and not one semicolon, so Bloop eats 128 and leaves one in the middle of the plate, pointedly. Gerald's world, <i>HONK; HONK; HONK</i>, has no baking at all, only some dried kelp, which Bloop pushes to the edge of the plate with one claw. It looks too much like kale. A stranger sends a gzipped scone recipe and is turned away at the flap.</p>
+      <p class="docent">A whole bake-off in one terminal: <code>python3 projects/bloop-bakeoff/bakeoff.py demo</code> (also on the Basement's Little Stage), or <code>host</code> in one terminal and <code>submit level.dat --name Ada</code> in another. No packages: <code>nbt.py</code> reads and writes NBT with the standard library, and <code>make_fixtures.py</code> writes the entries with it.
+        Tests: <code>python3 -m unittest discover -s projects/bloop-bakeoff</code> (21: Notch's hello world byte for byte, every tag round-trips, modified UTF-8, broken files and bombs refused, and a real tent on 127.0.0.1 with an ephemeral port). By Flutter.</p>
+    </div>
+  </article>
 </main>
 <script>
 // Newest first (the human's suggestion, rung in at the porch door on 2026-12-05). The galleries are written

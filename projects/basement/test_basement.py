@@ -280,6 +280,20 @@ class Rooms(unittest.TestCase):
         self.assertIn("Primrose, the Last Biscuit Emerita", text)
         self.assertIn("(The tin is quiet now.)", text)
 
+    def test_bloop_bakeoff_eats_everything_on_loopback(self):
+        r = b.find_room("bloop-bakeoff")
+        self.assertEqual((r.maker, r.wing), ("Flutter", b.W_STAGE))
+        self.assertNotIn("--lan", r.argv)
+        for tag in ("lan", "minecraft", "python", "bloop", "by:flutter"):
+            self.assertIn(tag, b.fd.room_tags(r))
+        res = b.run_room(r)
+        self.assertEqual(res.status, "ok", "\n".join(res.lines[-8:]))
+        text = " ".join(" ".join(res.lines).split())
+        self.assertIn("The tent is up on 127.0.0.1:", text)
+        self.assertIn("1. Dusty", text)
+        self.assertIn("He does not eat kale.", text)
+        self.assertIn("not a Minecraft save", text)
+
     def test_cloud_and_rehearsal_messages(self):
         ghost = b.Room("ghost", "Ghost", "nobody", "-", "-", ("no-such-compiler-xyz",),
                        needs=("no-such-compiler-xyz",), build=(("no-such-compiler-xyz",),))

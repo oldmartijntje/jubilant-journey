@@ -6,6 +6,7 @@
 // Compiled by Sir Bartholomew Wigglesworth III, who has never once tagged anything by hand, and never shall.
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
 // The order of the groups (and of the tags inside them) is the order they appear in data-tags.
@@ -40,6 +41,15 @@ function walk(dir) {
 }
 
 const count = (s, re) => (s.match(re) || []).length;
+
+/** Is this buffer a Minecraft NBT file? (gzip 1F 8B, zlib 78 .., or raw; then 0A, a u16 name length, ..., 00) */
+export function isNbt(buf) {
+  try {
+    if (buf[0] === 0x1f && buf[1] === 0x8b) buf = zlib.gunzipSync(buf);
+    else if (buf[0] === 0x78) buf = zlib.inflateSync(buf);
+  } catch { return false; }
+  return buf.length >= 4 && buf[0] === 0x0a && 3 + buf.readUInt16BE(1) < buf.length && buf[buf.length - 1] === 0x00;
+}
 
 const docentOf = articleHtml => [...articleHtml.matchAll(/class="docent">([\s\S]*?)<\/p>/g)]
   .map(m => m[1].replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ')).join(' ');
@@ -97,8 +107,9 @@ export function tagProject(projectDir, name, workflows = []) {
   // lore: a lore/ folder of markdown chapters, the museum's own history written down (a medium, not a README).
   if (files.some(f => /(^|\/)lore\/[^/]+\.md$/.test(f))) tags.add('lore');
 
-  // minecraft: a datapack or resource pack (a pack.mcmeta anywhere in the folder).
-  if (files.some(f => /(^|\/)pack\.mcmeta$/.test(f))) tags.add('minecraft');
+  // minecraft: a datapack or resource pack (a pack.mcmeta anywhere in the folder), or a save in NBT:
+  // a .dat (level.dat, playerdata/<uuid>.dat) that unpacks (gzip, zlib or raw) to a named root Compound ending in End.
+  if (files.some(f => /(^|\/)pack\.mcmeta$/.test(f)) || files.some(f => /\.dat$/i.test(f) && isNbt(fs.readFileSync(path.join(projectDir, f))))) tags.add('minecraft');
 
   // esphome: a device config for ESPHome (a YAML file with a top-level esphome: and a chip key such as esp32:).
   // home-assistant: a Home Assistant config (a YAML file with a top-level homeassistant: block).
