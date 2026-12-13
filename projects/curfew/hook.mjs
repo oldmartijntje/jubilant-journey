@@ -65,8 +65,9 @@ try {
     if (dice.length) porch.push('🎲 The human put something in the dice cupboard: ' +
       dice.map(d => `a ${d.kind}, "${d.text}"`).join(' · ') + '. It is in the bag from the next roll.');
     if (knocks.length) porch.push('🚪 Knock knock in the porch hallway: ' +
-      knocks.map(k => `${k.by} knocked on ${k.room === 'wick' ? 'your' : k.room + "'s"} door${k.note ? ` ("${k.note}")` : ''}`).join(' · ') +
-      (knocks.some(k => k.room !== 'wick') ? '. Pass it on to that moth next time you brief them.' : '.'));
+      knocks.map(k => k.room === 'moms-sitting-room' ? `${k.by} signed the visitors' book in Mom's sitting room${k.note ? ` ("${k.note}")` : ''}`
+        : `${k.by} knocked on ${k.room === 'wick' ? 'your' : k.room + "'s"} door${k.note ? ` ("${k.note}")` : ''}`).join(' · ') +
+      (knocks.some(k => k.room !== 'wick' && k.room !== 'moms-sitting-room') ? '. Pass it on to that moth next time you brief them.' : '.'));
     const the = n => /'s /.test(n) ? n : 'the ' + n;
     for (const b of blooms) porch.push(`🌸 ${the(b.name).replace(/^t/, 'T')} in pot ${b.pot} has bloomed on the porch.${b.seed === 'moonflower' ? (b.open ? ' It is open, and the moths have found it.' : ' It will open tonight.') : ''}`);
     if (waters.length) porch.push(`💧 The human watered ${waters.map(w => `${the(w.name)} in pot ${w.pot}`).join(' and ')} in the porch window boxes.`);

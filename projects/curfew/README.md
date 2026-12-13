@@ -177,6 +177,8 @@ node projects/curfew/curfew.mjs knocks          # knock counts, recent knocks
 node projects/curfew/curfew.mjs knocks dusty    # just one door
 ```
 
+**Mom's sitting room** (`/rooms/moms-sitting-room`) is at the end of the hallway, behind a sage-green cottage door with a violet wreath. It belongs to the museum's patron. It is not an exhibit, just a room: the good armchair, a tea tray the moths carry over, a rack with the latest Wigglesworth Gazette (linked), a little television that shows the title card of the silent newsreel and links to the cinema, and the moths' four paintings after hers, each with a letter on the back. Its knock form is a **visitors' book**: `POST /api/knock {"room": "moms-sitting-room", "by", "note"}`, and the entries show on the page. The paintings come from `public/pictures/`, copies of the files in `paintings/after-mom/`, served at `/pictures/<name>.svg|png` (plain lowercase names only; a test checks the route can't leave the folder and that the copies match the museum's).
+
 The room pages are plain static files in `public/rooms/`. They also open from the repo or from GitHub Pages; there the knock forms simply hide, because there's no porch to knock on.
 
 **After pulling these changes, rebuild the container:** `docker compose up -d --build` in `projects/curfew`.

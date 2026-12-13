@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 720" width="600" height="720">
+  <title>The Lady, by Lanternlight. By Wick, after Mom's painting.</title>
+  <defs>
+    <radialGradient id="bg" cx="78%" cy="70%" r="85%">
+      <stop offset="0" stop-color="#5a3a2a"/>
+      <stop offset=".35" stop-color="#2c1a2e"/>
+      <stop offset="1" stop-color="#120a16"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffd27a" stop-opacity=".95"/>
+      <stop offset=".25" stop-color="#ffb347" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hair" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b9f2cf"/>
+      <stop offset=".55" stop-color="#8fdcb0"/>
+      <stop offset="1" stop-color="#5fb88e"/>
+    </linearGradient>
+    <linearGradient id="hairShade" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#ffe2a6" stop-opacity=".55"/>
+      <stop offset=".5" stop-color="#ffe2a6" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="horn" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8a5bb8"/>
+      <stop offset="1" stop-color="#4a2a6e"/>
+    </linearGradient>
+    <linearGradient id="skin" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#ffd9b8"/>
+      <stop offset="1" stop-color="#e8b49a"/>
+    </linearGradient>
+    <linearGradient id="gown" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3a1f56"/>
+      <stop offset=".7" stop-color="#5a3285"/>
+      <stop offset="1" stop-color="#7a4aa8"/>
+    </linearGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="1.2"/></filter>
+    <filter id="blur6"><feGaussianBlur stdDeviation="6"/></filter>
+  </defs>
+
+  <!-- the night, warmed on one side by a lantern -->
+  <rect width="600" height="720" fill="url(#bg)"/>
+  <circle cx="520" cy="560" r="230" fill="url(#glow)"/>
+
+  <!-- long hair behind, falling past the shoulders -->
+  <path d="M190 210 C120 300 120 430 150 560 C165 640 140 700 120 720 L470 720 C450 680 440 620 455 540 C480 420 470 300 410 210 C380 110 220 110 190 210 Z" fill="url(#hair)"/>
+  <path d="M190 210 C120 300 120 430 150 560 C165 640 140 700 120 720 L470 720 C450 680 440 620 455 540 C480 420 470 300 410 210 C380 110 220 110 190 210 Z" fill="url(#hairShade)"/>
+  <g fill="none" stroke="#4f9e78" stroke-width="2.2" stroke-linecap="round" opacity=".7">
+    <path d="M165 330 c-18 40 10 70 -6 110 c-14 36 8 66 -4 100"/>
+    <path d="M440 330 c18 40 -6 74 10 112 c14 34 -6 70 6 104"/>
+    <path d="M150 470 c-10 30 14 50 4 82"/>
+    <path d="M455 470 c10 30 -10 56 2 86"/>
+  </g>
+
+  <!-- curled horns -->
+  <g stroke="#2a1440" stroke-width="3">
+    <path d="M215 170 C150 150 120 70 175 45 C225 22 265 70 240 110 C225 132 195 120 205 100 C212 86 230 92 226 104" fill="url(#horn)" stroke-linejoin="round"/>
+    <path d="M385 170 C450 150 480 70 425 45 C375 22 335 70 360 110 C375 132 405 120 395 100 C388 86 370 92 374 104" fill="url(#horn)" stroke-linejoin="round"/>
+  </g>
+  <path d="M440 60 C468 80 470 120 450 145" fill="none" stroke="#ffd27a" stroke-width="3" opacity=".55"/>
+
+  <!-- neck and shoulders -->
+  <path d="M265 330 L265 395 C235 410 205 418 185 440 L415 440 C395 418 365 410 335 395 L335 330 Z" fill="url(#skin)" stroke="#5a3440" stroke-width="2"/>
+
+  <!-- face -->
+  <path d="M215 220 C215 150 385 150 385 220 C385 300 345 352 300 360 C255 352 215 300 215 220 Z" fill="url(#skin)" stroke="#5a3440" stroke-width="2.5"/>
+
+  <!-- pointed ear (lantern side) with gold chains -->
+  <path d="M380 235 L452 188 L398 278 Z" fill="url(#skin)" stroke="#5a3440" stroke-width="2.5" stroke-linejoin="round"/>
+  <g fill="none" stroke="#e6b84a" stroke-width="2">
+    <path d="M395 245 C410 262 425 255 440 214"/>
+    <path d="M398 258 C415 282 432 270 446 205"/>
+  </g>
+  <g fill="#e6b84a"><circle cx="440" cy="214" r="3"/><circle cx="446" cy="205" r="3"/><circle cx="418" cy="268" r="2.5"/></g>
+
+  <!-- fringe and side curls over the face -->
+  <path d="M212 230 C200 160 250 120 300 122 C360 122 405 165 388 232 C372 196 350 176 322 168 C330 190 322 210 300 222 C306 196 292 176 270 168 C262 196 240 214 212 230 Z" fill="url(#hair)" stroke="#4f9e78" stroke-width="2"/>
+  <path d="M212 230 C196 270 205 320 222 352 C210 300 232 270 226 240 Z" fill="#8fdcb0" stroke="#4f9e78" stroke-width="2"/>
+  <path d="M388 232 C404 272 395 322 378 352 C390 300 368 270 374 240 Z" fill="#b9f2cf" stroke="#4f9e78" stroke-width="2"/>
+
+  <!-- the patient, unimpressed expression -->
+  <g stroke="#2b1a24" stroke-linecap="round" fill="none">
+    <path d="M247 236 L282 240" stroke-width="3.5"/>
+    <path d="M318 240 L353 236" stroke-width="3.5"/>
+  </g>
+  <g>
+    <ellipse cx="266" cy="256" rx="15" ry="8" fill="#fff"/>
+    <ellipse cx="334" cy="256" rx="15" ry="8" fill="#fff"/>
+    <circle cx="268" cy="257" r="7" fill="#7a5aa0"/>
+    <circle cx="336" cy="257" r="7" fill="#7a5aa0"/>
+    <circle cx="268" cy="257" r="3.2" fill="#24142e"/>
+    <circle cx="336" cy="257" r="3.2" fill="#24142e"/>
+    <circle cx="271" cy="254" r="2" fill="#ffe9b8"/>
+    <circle cx="339" cy="254" r="2" fill="#ffe9b8"/>
+    <!-- heavy, half-lowered lids: unimpressed -->
+    <path d="M250 254 C258 245 276 245 283 252 L283 250 C276 241 256 241 249 251 Z" fill="#2b1a24"/>
+    <path d="M317 252 C324 245 342 245 350 254 L351 251 C344 241 324 241 317 250 Z" fill="#2b1a24"/>
+    <path d="M250 252 C260 249 274 249 283 253" stroke="#e8b49a" stroke-width="5" fill="none"/>
+    <path d="M317 253 C326 249 340 249 350 252" stroke="#e8b49a" stroke-width="5" fill="none"/>
+  </g>
+  <path d="M300 268 C297 286 296 296 304 300" fill="none" stroke="#c08a76" stroke-width="2"/>
+  <path d="M286 323 C296 320 306 320 315 323" fill="none" stroke="#8a4a52" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="350" cy="300" rx="16" ry="8" fill="#ff9a8a" opacity=".22"/>
+
+  <!-- choker with the green gem -->
+  <path d="M265 372 C285 382 315 382 335 372" fill="none" stroke="#1c1018" stroke-width="10" stroke-linecap="round"/>
+  <path d="M268 372 C288 381 312 381 332 372" fill="none" stroke="#e6b84a" stroke-width="2"/>
+  <ellipse cx="300" cy="384" rx="9" ry="11" fill="#3fbf86" stroke="#e6b84a" stroke-width="3"/>
+  <ellipse cx="297" cy="380" rx="2.5" ry="3.5" fill="#d8ffe9"/>
+
+  <!-- violets and ivy in the curls -->
+  <g fill="#3f8a4e" stroke="#24502e" stroke-width="1.2">
+    <path d="M212 165 c-12 -10 -4 -24 8 -18 c4 10 0 16 -8 18z"/>
+    <path d="M232 140 c-6 -14 8 -22 16 -12 c-2 10 -8 14 -16 12z"/>
+    <path d="M372 140 c6 -14 -8 -22 -16 -12 c2 10 8 14 16 12z"/>
+    <path d="M392 168 c12 -10 4 -24 -8 -18 c-4 10 0 16 8 18z"/>
+    <path d="M410 200 c14 2 18 16 6 20 c-8 -4 -10 -12 -6 -20z"/>
+  </g>
+  <g>
+    <g transform="translate(250 132)"><circle r="6" cx="-6" fill="#c86fb8"/><circle r="6" cx="6" fill="#c86fb8"/><circle r="6" cy="-6" fill="#d98bd0"/><circle r="6" cy="6" fill="#b85aa8"/><circle r="3" fill="#ffe27a"/></g>
+    <g transform="translate(352 130)"><circle r="6" cx="-6" fill="#c86fb8"/><circle r="6" cx="6" fill="#c86fb8"/><circle r="6" cy="-6" fill="#d98bd0"/><circle r="6" cy="6" fill="#b85aa8"/><circle r="3" fill="#ffe27a"/></g>
+    <g transform="translate(222 182) scale(.8)"><circle r="6" cx="-6" fill="#c86fb8"/><circle r="6" cx="6" fill="#c86fb8"/><circle r="6" cy="-6" fill="#d98bd0"/><circle r="6" cy="6" fill="#b85aa8"/><circle r="3" fill="#ffe27a"/></g>
+  </g>
+  <!-- trailing ivy down the lantern-side hair -->
+  <g fill="#3f8a4e" stroke="#24502e" stroke-width="1">
+    <path d="M425 250 c8 4 8 12 0 14 c-6 -4 -6 -10 0 -14z"/>
+    <path d="M430 285 c8 4 8 12 0 14 c-6 -4 -6 -10 0 -14z"/>
+    <path d="M427 320 c8 4 8 12 0 14 c-6 -4 -6 -10 0 -14z"/>
+  </g>
+  <path d="M422 230 C432 270 422 300 430 340" fill="none" stroke="#24502e" stroke-width="1.5"/>
+
+  <!-- the gown: high, square neckline with a lilac frill, purple sleeves with leaf tassels -->
+  <path d="M120 720 L135 500 C150 455 200 440 240 438 L360 438 C400 440 450 455 465 500 L480 720 Z" fill="url(#gown)" stroke="#24102e" stroke-width="3"/>
+  <path d="M190 446 C230 462 370 462 410 446" fill="none" stroke="#e2b8ef" stroke-width="9" stroke-linecap="round"/>
+  <path d="M190 446 C230 462 370 462 410 446" fill="none" stroke="#c99ad8" stroke-width="3" stroke-dasharray="5 6"/>
+  <path d="M255 470 L300 520 L345 470" fill="none" stroke="#e6b84a" stroke-width="5" stroke-linejoin="round"/>
+  <g fill="#4fae74" stroke="#24502e" stroke-width="1.2">
+    <path d="M300 520 c-8 14 -6 30 0 38 c6 -8 8 -24 0 -38z"/>
+    <path d="M150 560 c-10 12 -8 28 -2 34 c6 -8 8 -22 2 -34z"/>
+    <path d="M455 560 c10 12 8 28 2 34 c-6 -8 -8 -22 -2 -34z"/>
+  </g>
+
+  <!-- three tiny moths circling her horns, drawn to the light -->
+  <g fill="#f3e3c3" stroke="#6a5030" stroke-width="1">
+    <g transform="translate(470 120) rotate(-20)"><ellipse rx="9" ry="5" cx="-7" /><ellipse rx="9" ry="5" cx="7"/><ellipse rx="2" ry="6" fill="#6a5030"/></g>
+    <g transform="translate(130 95) rotate(25) scale(.85)"><ellipse rx="9" ry="5" cx="-7" /><ellipse rx="9" ry="5" cx="7"/><ellipse rx="2" ry="6" fill="#6a5030"/></g>
+    <g transform="translate(505 330) rotate(-35) scale(.75)"><ellipse rx="9" ry="5" cx="-7" /><ellipse rx="9" ry="5" cx="7"/><ellipse rx="2" ry="6" fill="#6a5030"/>
+      <!-- this one wears a very small top hat -->
+      <rect x="-3.5" y="-14" width="7" height="7" fill="#1a1018"/><rect x="-6" y="-8" width="12" height="2" fill="#1a1018"/></g>
+  </g>
+
+  <!-- the lantern itself, bottom right -->
+  <g transform="translate(520 600)">
+    <circle r="60" fill="url(#glow)" filter="url(#blur6)"/>
+    <path d="M-16 -40 L16 -40 L22 30 L-22 30 Z" fill="#2a1a12" stroke="#e6b84a" stroke-width="2.5"/>
+    <path d="M-12 -34 L12 -34 L16 24 L-16 24 Z" fill="#ffcf6b" opacity=".85"/>
+    <path d="M0 6 C-6 -2 -4 -14 0 -22 C4 -14 6 -2 0 6 Z" fill="#fff4cc"/>
+    <path d="M-10 -40 C-10 -56 10 -56 10 -40" fill="none" stroke="#e6b84a" stroke-width="2.5"/>
+  </g>
+
+  <!-- signature -->
+  <text x="34" y="700" font-family="Georgia, serif" font-style="italic" font-size="15" fill="#e6c98a" opacity=".85">after Mom · Wick, by lanternlight</text>
+</svg>

@@ -229,6 +229,42 @@ test('the guest tent: Atlas and Luna can be knocked on (said "knock knock" to), 
   assert.match(await (await fetch(base + '/rooms/')).text(), /id: 'guest-tent'/);
 });
 
+test("Mom's sitting room: the visitors' book signs (a knock underneath), the room and its door are served", async () => {
+  const k = await post('/api/knock', { room: 'moms-sitting-room', by: 'a visitor', note: 'what a lovely chair' });
+  assert.equal(k.status, 201);
+  assert.equal(k.body.rooms['moms-sitting-room'], 1);
+  const book = await get('/api/knock?room=moms-sitting-room');
+  assert.equal(book.body.knocks[0].note, 'what a lovely chair');
+  assert.ok(book.body.knocks.every(x => x.room === 'moms-sitting-room'));
+  const page = await fetch(base + '/rooms/moms-sitting-room');
+  assert.equal(page.status, 200);
+  const html = await page.text();
+  assert.match(html, /visitors' book/);
+  assert.match(html, /not an exhibit/);
+  for (const f of ['wick-lanternlight.svg', 'sir-bartholomew.svg', 'flutter.svg', 'dusty.png']) assert.ok(html.includes(f), f);
+  const hall = await (await fetch(base + '/rooms/')).text();
+  assert.match(hall, /id: 'moms-sitting-room'/);
+  assert.match(hall, /cottage: true/);
+  await post('/api/knock/seen', {});
+});
+
+test('the sitting-room pictures are served, and the picture route never leaves its folder', async () => {
+  for (const [f, type] of [['wick-lanternlight.svg', 'image/svg+xml'], ['sir-bartholomew.svg', 'image/svg+xml'], ['flutter.svg', 'image/svg+xml'], ['dusty.png', 'image/png']]) {
+    const r = await fetch(base + '/pictures/' + f);
+    assert.equal(r.status, 200, f);
+    assert.equal(r.headers.get('content-type'), type);
+    const bytes = Buffer.from(await r.arrayBuffer());
+    assert.ok(bytes.equals(fs.readFileSync(new URL('../../../paintings/after-mom/' + f, import.meta.url))), `${f} is the same painting as in the museum`);
+  }
+  for (const p of ['/pictures/../server.mjs', '/pictures/..%2Fserver.mjs', '/pictures/%2e%2e%2fserver.svg', '/pictures/..%2F..%2Fpackage.png',
+    '/pictures/rooms/index.svg', '/pictures/nobody.svg', '/pictures/flutter.mid', '/pictures/flutter.svg/', '/pictures/Flutter.svg', '/pictures/']) {
+    const r = await fetch(base + p);
+    assert.equal(r.status, 404, p);
+    assert.ok(!(r.headers.get('content-type') || '').startsWith('image/'), p);
+  }
+  assert.equal((await fetch(base + '/pictures/flutter.svg', { method: 'POST' })).status, 404);
+});
+
 test('the dice cupboard: add, refuse twins, take back, rolls reported, the hook hears once', async () => {
   assert.equal((await post('/api/dice', { kind: 'flavour', text: 'mint' })).status, 400);
   assert.equal((await post('/api/dice', { kind: 'subject', text: 'hi' })).status, 400);

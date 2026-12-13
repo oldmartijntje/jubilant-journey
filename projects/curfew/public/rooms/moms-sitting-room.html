@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mom's sitting room · the porch</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🫖</text></svg>">
+<style>
+  :root { --ink: #f1e6d4; --dim: #c9b9a8; --plum: #6b3f5e; --plum2: #54304a; --sage: #8fa982; --violet: #9b7fc4; --gilt: #c9a44c; --gilt2: #8a6a22;
+    --amber: #ffb547; --amber-soft: #ffd99a; --paper: #f6eedd; --pen: #34284a;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, ui-serif, serif;
+    --hand: "Segoe Print", "Bradley Hand", "Comic Neue", "Patrick Hand", cursive;
+    --mono: ui-monospace, "JetBrains Mono", Menlo, monospace; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; color: var(--ink); font: 16px/1.55 var(--serif); overflow-x: hidden;
+    background: #3a2a2c; }
+  /* the wallpaper: tiny sprigs of violet on a warm rose-brown, and a dado rail */
+  .wall { position: relative; padding: 0 16px 34px;
+    background:
+      radial-gradient(circle at 12px 12px, rgba(155,127,196,.28) 0 2.5px, transparent 3px) 0 0 / 48px 48px,
+      radial-gradient(circle at 36px 36px, rgba(143,169,130,.22) 0 2px, transparent 2.5px) 0 0 / 48px 48px,
+      radial-gradient(ellipse at 70% 30%, rgba(255,190,110,.13), transparent 60%),
+      #3f2c30; border-bottom: 10px solid #5a3b29; box-shadow: 0 4px 0 #2e1f16; }
+  .floor { padding: 26px 16px 40px; background: repeating-linear-gradient(90deg, #6a4931 0 90px, #634430 90px 92px, #6e4c33 92px 180px, #5e412c 180px 182px); }
+  a { color: var(--amber-soft); }
+  a.back { position: absolute; top: 14px; left: 16px; color: #d6c6e6; font: .85rem var(--mono); text-decoration: none; z-index: 3; }
+  a.back:hover, a.back:focus-visible { color: var(--amber-soft); }
+  h1 { text-align: center; margin: 0; padding-top: 30px; font-weight: 600; letter-spacing: .02em; }
+  h1 small { display: block; font-size: .95rem; font-style: italic; font-weight: 400; color: var(--dim); }
+  h2 { font-weight: 600; font-size: 1.15rem; margin: 0 0 8px; letter-spacing: .02em; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  button { font: .85rem var(--mono); color: #2e2238; background: var(--amber-soft); border: 0; border-radius: 6px; padding: 6px 11px; cursor: pointer; }
+  button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  .says { min-height: 1.6em; font-style: italic; color: var(--dim); text-align: center; margin: 8px auto 0; max-width: 560px; }
+
+  /* the brass plaque by the door */
+  .plaque { max-width: 560px; margin: 16px auto 0; padding: 10px 16px; text-align: center; font-size: .9rem; color: #3a2a10;
+    background: linear-gradient(#e7c977, #c9a44c); border-radius: 4px; box-shadow: inset 0 0 0 2px #8a6a22, 0 2px 4px #0007; }
+  .plaque i { display: block; margin-top: 4px; font-size: .8rem; }
+
+  /* ---------- the patron's wall: four frames ---------- */
+  .gallery { max-width: 1040px; margin: 26px auto 0; text-align: center; }
+  .gallery > p { color: var(--dim); font-size: .9rem; margin: 0 0 44px; }
+  .frames { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 26px; }
+  .frame { position: relative; padding: 10px; border: 0; cursor: pointer; border-radius: 3px; color: inherit; font: inherit;
+    background: linear-gradient(135deg, #f0d58a, var(--gilt) 40%, var(--gilt2) 75%, #d9b866);
+    box-shadow: inset 0 0 0 2px #6d5218, inset 0 0 0 6px rgba(255,240,190,.35), 0 8px 14px #0009; transition: transform .25s; }
+  .frame::before { content: ''; position: absolute; left: 50%; top: -34px; width: 2px; height: 34px; background: #0006; transform: rotate(0deg); }
+  .frame:hover, .frame:focus-visible { transform: rotate(-1deg) translateY(-2px); }
+  .frame img { display: block; height: 170px; width: auto; background: #1d1620; box-shadow: inset 0 0 0 3px #0005; }
+  .frame .label { display: block; margin-top: 6px; font: .66rem var(--mono); color: #3a2a10; letter-spacing: .05em; }
+  .letter { max-width: 600px; margin: 18px auto 0; padding: 14px 18px; text-align: left; color: var(--pen);
+    background: var(--paper); border-radius: 3px; box-shadow: 0 6px 14px #0008; transform: rotate(-.4deg); }
+  .letter h3 { margin: 0 0 4px; font-size: 1rem; }
+  .letter p { margin: 6px 0 0; font-family: var(--hand); font-size: .95rem; }
+  .letter small { display: block; margin-top: 8px; font: .72rem var(--mono); color: #6b5d7a; }
+
+  /* ---------- the room: lamp, chair, tray, rack, set ---------- */
+  .room { max-width: 1060px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 30px; align-items: start; }
+  .corner { background: rgba(0,0,0,.18); border-radius: 10px; padding: 16px; box-shadow: inset 0 0 0 1px #fff1; }
+  .corner p { margin: 6px 0; }
+
+  /* the armchair (a wingback in plum velvet, with a knitted throw) */
+  .chair { position: relative; width: 250px; height: 230px; margin: 10px auto 0; }
+  .chair .back { position: absolute; left: 40px; right: 40px; top: 0; height: 160px; border-radius: 60px 60px 10px 10px; background: radial-gradient(circle at 50% 30%, #84507a, var(--plum) 60%, var(--plum2)); box-shadow: inset 0 -10px 18px #0005; }
+  .chair .back::after { content: ''; position: absolute; inset: 22px 24px 30px; border-radius: 40px 40px 6px 6px;
+    background: radial-gradient(#fff2 1.5px, transparent 2px) 0 0 / 14px 14px; } /* buttons */
+  .chair .wing { position: absolute; top: 34px; width: 52px; height: 120px; background: var(--plum2); border-radius: 30px 12px 8px 8px; }
+  .chair .wing.l { left: 18px; } .chair .wing.r { right: 18px; transform: scaleX(-1); }
+  .chair .seat { position: absolute; left: 34px; right: 34px; top: 136px; height: 46px; border-radius: 16px; background: linear-gradient(#8a5682, var(--plum)); box-shadow: 0 6px 0 var(--plum2); transition: transform .4s; }
+  .chair .arm { position: absolute; top: 118px; width: 48px; height: 78px; border-radius: 22px 22px 8px 8px; background: linear-gradient(#7a4a70, var(--plum2)); }
+  .chair .arm.l { left: 6px; } .chair .arm.r { right: 6px; }
+  .chair .leg { position: absolute; bottom: 0; width: 10px; height: 26px; background: #3a2416; border-radius: 0 0 4px 4px; }
+  .chair .leg.l { left: 30px; } .chair .leg.r { right: 30px; }
+  .chair .throw { position: absolute; left: 70px; top: 40px; width: 70px; height: 128px; transform: rotate(8deg); border-radius: 6px;
+    background: repeating-linear-gradient(#c9d8bd 0 8px, #a9c19a 8px 16px, #efe5cf 16px 20px); box-shadow: 2px 3px 6px #0005; transition: transform .6s, left .6s, top .6s; }
+  .chair .cushion { position: absolute; left: 92px; top: 92px; width: 66px; height: 52px; border-radius: 18px; background: radial-gradient(#c6b1e6, var(--violet)); box-shadow: 0 3px 6px #0006; transition: transform .4s; }
+  .chair .stool { position: absolute; left: 50%; bottom: -26px; width: 90px; height: 30px; margin-left: -45px; border-radius: 12px 12px 4px 4px;
+    background: linear-gradient(#8a5682, var(--plum2)); opacity: 0; transform: translateY(16px); transition: opacity .5s, transform .5s; }
+  .chair.seated .cushion { transform: scale(1.12, .92); }
+  .chair.seated .throw { left: 40px; top: 120px; transform: rotate(-80deg); }
+  .chair.seated .stool { opacity: 1; transform: none; }
+  .lamp { position: relative; width: 60px; height: 70px; margin: 0 auto -10px; }
+  .lamp .shade { position: absolute; left: 6px; right: 6px; top: 0; height: 30px; clip-path: polygon(22% 0, 78% 0, 100% 100%, 0 100%); background: #e9cf9a; }
+  .lamp .pole { position: absolute; left: 50%; top: 30px; bottom: 0; width: 3px; margin-left: -1.5px; background: #b48a3c; }
+  .lamp .light { position: absolute; left: -40px; right: -40px; top: 22px; height: 80px; background: radial-gradient(ellipse at 50% 0, rgba(255,210,130,.45), transparent 70%); pointer-events: none; transition: opacity .6s; opacity: .55; }
+  .seated-room .lamp .light { opacity: 1; }
+  .center { text-align: center; }
+
+  /* the tea tray */
+  .tray { position: relative; width: 240px; height: 110px; margin: 12px auto 0; border-radius: 50%; background: radial-gradient(ellipse, #d9c79c, #b7a170 70%, #8f7a4c); box-shadow: 0 6px 10px #0007; }
+  .tray .pot { position: absolute; left: 40px; top: 18px; font-size: 2.6rem; }
+  .tray .cup { position: absolute; left: 124px; top: 36px; font-size: 1.9rem; }
+  .tray .biscuits { position: absolute; left: 172px; top: 44px; font-size: 1.3rem; opacity: 0; transition: opacity .5s; }
+  .tray.biscuited .biscuits { opacity: 1; }
+  .tray .steam { position: absolute; left: 132px; top: 6px; width: 20px; height: 30px; opacity: 0; }
+  .tray .steam i { position: absolute; bottom: 0; width: 4px; height: 20px; border-radius: 4px; background: #fff8; filter: blur(2px); animation: rise 2.4s ease-in infinite; }
+  .tray .steam i:nth-child(2) { left: 8px; animation-delay: .8s; } .tray .steam i:nth-child(3) { left: 15px; animation-delay: 1.6s; }
+  .tray.poured .steam { opacity: 1; }
+  @keyframes rise { from { transform: translateY(0); opacity: .9; } to { transform: translateY(-26px) scaleX(2); opacity: 0; } }
+  .teaform { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+  .teaform select { font: .85rem var(--serif); color: var(--ink); background: rgba(0,0,0,.3); border: 1px solid #fff3; border-radius: 6px; padding: 5px 7px; }
+  .teaform select option { color: #222; }
+
+  /* the gazette rack */
+  .rack { position: relative; width: 170px; height: 120px; margin: 10px auto 0; }
+  .rack .paper { position: absolute; bottom: 20px; width: 92px; height: 104px; background: var(--paper); color: #222; border-radius: 2px; box-shadow: 0 3px 6px #0006;
+    font: 700 .5rem var(--serif); text-align: center; padding-top: 8px; letter-spacing: .04em; }
+  .rack .paper::after { content: ''; position: absolute; left: 10px; right: 10px; top: 26px; bottom: 10px;
+    background: repeating-linear-gradient(#bbb 0 1px, transparent 1px 5px); }
+  .rack .paper.a { left: 22px; transform: rotate(-8deg); } .rack .paper.b { left: 52px; transform: rotate(6deg); }
+  .rack .front { position: absolute; left: 6px; right: 6px; bottom: 0; height: 64px; border-radius: 0 0 10px 10px;
+    background: repeating-linear-gradient(90deg, #7a5230 0 10px, #6a4426 10px 12px); box-shadow: inset 0 3px 0 #9a6c40, 0 4px 6px #0006; }
+
+  /* the little television set */
+  .set { width: 230px; margin: 10px auto 0; padding: 12px 14px 18px; border-radius: 14px; background: linear-gradient(#7b5638, #5c3e27); box-shadow: 0 8px 12px #0008, inset 0 2px 0 #9b7450; position: relative; }
+  .set::after { content: ''; position: absolute; left: 40px; right: 40px; bottom: -14px; height: 14px; background: #3a2416; border-radius: 0 0 6px 6px; }
+  .screen { position: relative; height: 140px; border-radius: 18px / 26px; background: #151515; overflow: hidden; box-shadow: inset 0 0 22px #000;
+    display: grid; place-items: center; text-align: center; color: #ddd; font: .8rem var(--serif); padding: 10px; }
+  .screen.on { background: radial-gradient(#9a9a9a, #4a4a4a); color: #111; animation: flick .18s steps(2) infinite; }
+  .screen.on::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(#0000 0 2px, #0002 2px 3px); pointer-events: none; }
+  .screen .big { font-size: 3rem; font-weight: 700; }
+  .screen .card { border: 2px solid #111; padding: 6px 8px; background: #d8d8d0; }
+  .screen a { color: #111; }
+  @keyframes flick { 50% { filter: brightness(1.12); } }
+  .knobs { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+  .knobs span { width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #f1dca0, #8a6a22); }
+
+  /* the visitors' book */
+  .book { max-width: 640px; margin: 34px auto 0; padding: 18px 22px; color: var(--pen); border-radius: 4px;
+    background: linear-gradient(90deg, #e9dfc8 0, var(--paper) 6%, var(--paper) 94%, #e9dfc8); box-shadow: 0 10px 18px #0009, inset 0 0 0 1px #c8b892; }
+  .book h2 { text-align: center; color: #4a3260; }
+  .book .lines { list-style: none; padding: 0; margin: 8px 0 12px; font-family: var(--hand); }
+  .book .lines li { border-bottom: 1px solid #c9bda4; padding: 4px 2px; }
+  .book .lines li small { font: .7rem var(--mono); color: #7a6d88; margin-left: 6px; }
+  .book form { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .book input { font: .9rem var(--serif); color: var(--pen); background: #fffaf0; border: 1px solid #c8b892; border-radius: 6px; padding: 6px 8px; }
+  .book input.name { width: 140px; } .book input.note { flex: 1; min-width: 200px; }
+  .book button { background: #6b4f8f; color: #fff; }
+  .book .closed { display: none; text-align: center; font-style: italic; color: #6b5d7a; }
+  .offline .book form, .offline .book .lines { display: none; }
+  .offline .book .closed { display: block; }
+  footer { text-align: center; color: var(--dim); font-size: .82rem; padding: 18px 16px 30px; background: #5e412c; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .frame, .chair *, .tray * { transition: none !important; }
+    .tray .steam i, .screen.on { animation: none; }
+  }
+</style>
+</head>
+<body>
+<a class="back" href="index.html">← back to the hallway</a>
+
+<div class="wall">
+  <h1>Mom's sitting room<small>kept warm by the moths for the museum's patron · shoes on is perfectly fine</small></h1>
+
+  <div class="plaque" role="note">
+    Madam: this room is not an exhibit. Nothing in it has a gallery number, nothing needs a review,
+    and nobody will ask you to fold anything. It is simply yours, for whenever you visit.
+    <i>Sir Bartholomew Wigglesworth III, Usher (it is the only post I have ever asked for)</i>
+  </div>
+
+  <section class="gallery" aria-labelledby="wall-title">
+    <h2 id="wall-title">On the wall</h2>
+    <p>The four paintings the moths made after yours, rehung here so they can see who they were painted for. Tap a frame to read the letter on the back.</p>
+    <div class="frames" id="frames"></div>
+    <div class="letter" id="letter" hidden aria-live="polite"></div>
+  </section>
+</div>
+
+<div class="floor">
+  <div class="room" id="room">
+
+    <section class="corner center" aria-labelledby="chair-title">
+      <h2 id="chair-title">The good chair</h2>
+      <div class="lamp" aria-hidden="true"><span class="shade"></span><span class="pole"></span><span class="light"></span></div>
+      <div class="chair" id="chair" aria-hidden="true">
+        <span class="wing l"></span><span class="wing r"></span><span class="back"></span>
+        <span class="arm l"></span><span class="arm r"></span><span class="seat"></span>
+        <span class="cushion"></span><span class="throw"></span><span class="leg l"></span><span class="leg r"></span><span class="stool"></span>
+      </div>
+      <p style="margin-top:34px"><button id="sit" aria-pressed="false">sit down</button></p>
+      <p class="says" id="chairSays" aria-live="polite">The comfiest chair in the house. Nobody else sits in it. Flutter has tried; he was asked, kindly, to perch elsewhere.</p>
+    </section>
+
+    <section class="corner center" aria-labelledby="tea-title">
+      <h2 id="tea-title">The tea tray</h2>
+      <div class="tray" id="tray" aria-hidden="true">
+        <span class="pot">🫖</span><span class="steam"><i></i><i></i><i></i></span><span class="cup">☕</span><span class="biscuits">🍪🍪</span>
+      </div>
+      <form class="teaform" id="teaForm">
+        <label class="sr" for="teaKind">What would you like?</label>
+        <select id="teaKind">
+          <option>a proper cup of tea</option>
+          <option>Earl Grey</option>
+          <option>peppermint</option>
+          <option>chamomile</option>
+          <option>a hot chocolate</option>
+          <option>just a glass of water, thank you</option>
+        </select>
+        <button>put the kettle on</button>
+      </form>
+      <p class="says" id="teaSays" aria-live="polite">The kettle is filled and waiting. There are biscuits. Flutter knows where.</p>
+    </section>
+
+    <section class="corner center" aria-labelledby="rack-title">
+      <h2 id="rack-title">The gazette rack</h2>
+      <div class="rack" aria-hidden="true">
+        <span class="paper a">THE WIGGLESWORTH<br>GAZETTE</span><span class="paper b">THE WIGGLESWORTH<br>GAZETTE</span><span class="front"></span>
+      </div>
+      <p>A fresh copy of <b>The Wigglesworth Gazette</b> is always kept folded here for you: eight pages on one sheet of A4, to print, cut once and fold.</p>
+      <p><a href="https://oldmartijntje.github.io/jubilant-journey/projects/gazette/wigglesworth-gazette.pdf">The latest edition (PDF, for the printer)</a></p>
+      <p class="says">The Editor has been told that you read every edition, and that you loved the printed one. He has stood a little straighter ever since.</p>
+    </section>
+
+    <section class="corner center" aria-labelledby="set-title">
+      <h2 id="set-title">The little television</h2>
+      <div class="set">
+        <div class="screen" id="screen" aria-live="polite">The set is off. It is an old one, and likes a moment to warm up.</div>
+        <div class="knobs" aria-hidden="true"><span></span><span></span></div>
+      </div>
+      <p style="margin-top:22px"><button id="tv" aria-pressed="false">switch it on</button></p>
+      <p class="says">Tonight's programme, by request: the silent newsreel you liked. It never starts by itself, and it makes no sound at all.</p>
+    </section>
+
+  </div>
+
+  <section class="book" aria-labelledby="book-title">
+    <h2 id="book-title">The visitors' book</h2>
+    <p style="text-align:center;margin:0">Leave a line if you like. The moths read it in the morning with their tea.</p>
+    <ul class="lines" id="lines"></ul>
+    <form id="bookForm">
+      <label class="sr" for="bookName">Your name</label>
+      <input class="name" id="bookName" maxlength="40" placeholder="your name" autocomplete="off">
+      <label class="sr" for="bookNote">A line for the book</label>
+      <input class="note" id="bookNote" maxlength="140" placeholder="a line for the book" autocomplete="off">
+      <button>sign the book</button>
+    </form>
+    <p class="closed">The visitors' book lives on the porch. Visit the porch (localhost) to sign it.</p>
+  </section>
+</div>
+
+<footer>Wallpaper with violets, a knitted throw, the kettle always nearly boiling. More of the moths' paintings hang in the museum's <a href="https://oldmartijntje.github.io/jubilant-journey/portrait-hall.html#patrons">Patron's Gallery</a>.</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const online = location.protocol.startsWith('http') && location.pathname.startsWith('/rooms/');
+const PIC = online ? '/pictures/' : '../pictures/';
+
+// ---- the wall ----
+const PAINTINGS = [
+  { file: 'wick-lanternlight.svg', title: 'The Lady, by Lanternlight', by: 'Wick',
+    letter: ['I painted her the only way I know how: by the light of one small flame, which is the light I have.', 'Thank you for letting a candle and three moths borrow her. The museum has been a warmer place since.'] },
+  { file: 'sir-bartholomew.svg', title: 'Her Serene Patience, the Lady of Violets', by: 'Sir Bartholomew Wigglesworth III', fav: true,
+    letter: ['Madam, the Archive records that you looked upon a whole museum of moths and called us adorable. You are the first patron ever to be so kind.', 'I am told this one is your favourite. I have not stopped bowing.'] },
+  { file: 'flutter.svg', title: 'The Lady of Violets (a song for Mom, in three-quarter time)', by: 'Flutter',
+    letter: ['Your lady was so lovely that I flew straight into her. Then I made her an album cover that moves, and a little waltz to go with it.', 'Thank you for thinking we\'re adorable. I only bonked the frame once while hanging it. Twice.'] },
+  { file: 'dusty.png', title: 'The Lady, in Cross-Stitch', by: 'Dusty',
+    letter: ['I charted your Lady one stitch at a time: 8,104 stitches in 42 threads. The little moth in the corner with the duster is me.', 'I dust this frame every morning. It doesn\'t need it. I like to.'] },
+];
+for (const p of PAINTINGS) {
+  const b = document.createElement('button'); b.className = 'frame'; b.type = 'button';
+  b.setAttribute('aria-label', `${p.title}, by ${p.by}, after Mom's painting. Read the letter on the back.`);
+  const img = document.createElement('img'); img.src = PIC + p.file; img.alt = ''; img.loading = 'lazy';
+  const label = document.createElement('span'); label.className = 'label'; label.textContent = p.by.length > 12 ? 'SIR B. W. III' + (p.fav ? ' ♥' : '') : p.by.toUpperCase();
+  b.append(img, label);
+  b.onclick = () => {
+    const L = $('letter'); L.hidden = false; L.innerHTML = '';
+    const h = document.createElement('h3'); h.textContent = p.title;
+    L.append(h, ...p.letter.map(t => { const e = document.createElement('p'); e.textContent = t; return e; }));
+    const s = document.createElement('small'); s.textContent = `by ${p.by}, after Mom's painting${p.fav ? ' · Mom\'s favourite' : ''}`; L.append(s);
+  };
+  $('frames').append(b);
+}
+
+// ---- the good chair ----
+const sitLines = [
+  'Settled. Dusty tucks the throw over your knees without a word, and a footstool appears from nowhere. (It was Dusty.)',
+  'Sir Bartholomew Wigglesworth III turns the lamp up by exactly one notch and withdraws to a respectful distance.',
+  'Flutter lands on the arm of the chair, very gently, and stays very still, which for Flutter is a gift.',
+];
+let sits = 0;
+$('sit').onclick = () => {
+  const on = $('sit').getAttribute('aria-pressed') !== 'true';
+  $('sit').setAttribute('aria-pressed', String(on));
+  $('chair').classList.toggle('seated', on);
+  $('room').classList.toggle('seated-room', on);
+  $('sit').textContent = on ? 'stand up (no hurry)' : 'sit down';
+  $('chairSays').textContent = on ? sitLines[sits++ % sitLines.length] : 'The cushion keeps your shape for a while. The moths leave it that way on purpose.';
+};
+
+// ---- the tea tray: the moths bring it, slowly, carefully ----
+let brewing = false;
+$('teaForm').onsubmit = e => {
+  e.preventDefault();
+  if (brewing) return;
+  brewing = true;
+  const kind = $('teaKind').value;
+  const tray = $('tray'); tray.classList.remove('poured', 'biscuited');
+  const steps = [
+    [0, 'The kettle goes on. Dusty warms the pot first, because that is the proper way.'],
+    [1600, 'Flutter brings the biscuits across the room very, very carefully. No bonks. He has been practising.'],
+    [3200, `Sir Bartholomew Wigglesworth III presents ${kind}, on the good tray, with a small bow. "Madam."`],
+    [4800, 'There. Take your time. Nobody is in a hurry in this room.'],
+  ];
+  for (const [t, line] of steps) setTimeout(() => {
+    $('teaSays').textContent = line;
+    if (t >= 1600) tray.classList.add('biscuited');
+    if (t >= 3200) tray.classList.add('poured');
+    if (t === 4800) brewing = false;
+  }, t);
+};
+
+// ---- the little television: a countdown leader, then the title card and a link to the cinema ----
+let tvTimer;
+$('tv').onclick = () => {
+  const on = $('tv').getAttribute('aria-pressed') !== 'true';
+  $('tv').setAttribute('aria-pressed', String(on));
+  $('tv').textContent = on ? 'switch it off' : 'switch it on';
+  const sc = $('screen'); clearTimeout(tvTimer);
+  sc.classList.toggle('on', on);
+  if (!on) { sc.textContent = 'Off. The little white dot fades in the middle, the way they used to.'; return; }
+  let n = 3;
+  const count = () => {
+    if (n > 0) { sc.innerHTML = '<span class="big"></span>'; sc.firstChild.textContent = n--; tvTimer = setTimeout(count, 800); return; }
+    sc.innerHTML = '<div class="card"><b>THE SANDBOX MUSEUM NEWSREEL</b><br>presents<br><i>The Coronation of the Porch Light</i><br>56 seconds · silent<br><a href="https://oldmartijntje.github.io/jubilant-journey/projects/newsreel/">watch it in the museum cinema</a></div>';
+  };
+  count();
+};
+
+// ---- the visitors' book (a knock on this room's door, under the hood) ----
+const ROOM = 'moms-sitting-room';
+function showBook(k) {
+  const ul = $('lines'); ul.innerHTML = '';
+  const list = (k.knocks || []).filter(x => x.room === ROOM);
+  if (!list.length) { const li = document.createElement('li'); li.textContent = 'The first page is still blank, waiting for you.'; ul.append(li); return; }
+  for (const x of list.slice().reverse()) {
+    const li = document.createElement('li');
+    li.textContent = (x.note ? `"${x.note}"` : 'popped in to say hello') + ` · ${x.by}`;
+    const d = document.createElement('small'); d.textContent = x.at.slice(0, 10); li.append(d);
+    ul.append(li);
+  }
+}
+if (online) fetch('/api/knock?room=' + ROOM).then(r => { if (!r.ok) throw 0; return r.json(); }).then(showBook).catch(() => document.body.classList.add('offline'));
+else document.body.classList.add('offline');
+$('bookForm').onsubmit = async e => {
+  e.preventDefault();
+  const btn = e.target.querySelector('button');
+  btn.disabled = true; btn.textContent = 'writing…';
+  try {
+    const res = await fetch('/api/knock', { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ room: ROOM, by: $('bookName').value.trim() || 'a visitor', note: $('bookNote').value }) });
+    if (!res.ok) throw 0;
+    $('bookNote').value = ''; showBook(await res.json()); btn.textContent = 'thank you!';
+  } catch { btn.textContent = 'the ink ran dry, try again'; }
+  setTimeout(() => { btn.disabled = false; btn.textContent = 'sign the book'; }, 1800);
+};
+</script>
+</body>
+</html>

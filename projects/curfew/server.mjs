@@ -229,7 +229,7 @@ export function createApp({ dbFile = process.env.CURFEW_DB || path.join(here, 'd
   }
 
   // ---- the bedrooms ----
-  const ROOMS = ['wick', 'dusty', 'flutter', 'sir-bartholomew', 'guest-tent'];
+  const ROOMS = ['wick', 'dusty', 'flutter', 'sir-bartholomew', 'guest-tent', 'moms-sitting-room'];
   const knockOut = r => ({ at: r.at, room: r.room, by: r.by, note: r.note });
   function knock(room, by = 'visitor', note = '') {
     if (!ROOMS.includes(room)) throw new Error(`no such room. Doors: ${ROOMS.join(', ')}`);
@@ -553,6 +553,13 @@ export function createApp({ dbFile = process.env.CURFEW_DB || path.join(here, 'd
       if (fs.existsSync(file)) return send(res, 200, fs.readFileSync(file), 'text/html; charset=utf-8');
       return send(res, 404, '<p>This room is still being decorated. <a href="/rooms/">Back to the hallway</a></p>', 'text/html; charset=utf-8');
     }
+    // The pictures on the sitting-room wall: /pictures/<name>.svg|png, plain names only, from public/pictures and nowhere else.
+    const pic = req.method === 'GET' && url.pathname.match(/^\/pictures\/([a-z0-9-]+)\.(svg|png)$/);
+    if (pic) {
+      const file = path.join(here, 'public', 'pictures', `${pic[1]}.${pic[2]}`);
+      if (fs.existsSync(file)) return send(res, 200, fs.readFileSync(file), pic[2] === 'svg' ? 'image/svg+xml' : 'image/png');
+      return send(res, 404, 'no such picture\n', 'text/plain');
+    }
     try {
       switch (route) {
         case 'GET /': return send(res, 200, page(), 'text/html; charset=utf-8');
@@ -702,9 +709,10 @@ const API_HELP = `curfew API: a porch light for Claude
   POST /api/board/bin         {"id", "note"?, "by"?}  crumple a post into the bin (Bloop eats its semicolons)
   GET  /api/bin               what's in the bin (collected after 7 days; Gerald sits in it at 5)
   POST /api/bin/rescue        {"id"}  fish a post back out, crumpled
-  GET  /rooms/                the bedroom hallway (wick, dusty, flutter, sir-bartholomew, and the guest-tent)
+  GET  /rooms/                the bedroom hallway (wick, dusty, flutter, sir-bartholomew, the guest-tent, and moms-sitting-room)
+  GET  /pictures/<name>.svg   the paintings on the sitting-room wall (svg or png)
   GET  /api/knock?room=dusty  recent knocks on a door
-  POST /api/knock             {"room", "by"?, "note"?}  knock on a bedroom door
+  POST /api/knock             {"room", "by"?, "note"?}  knock on a bedroom door (in moms-sitting-room, sign the visitors' book)
   GET  /dice                  the dice cupboard: add media, subjects and twists to Wick's dice
   GET  /api/dice              {"pool": {"medium", "subject", "twist"}, "rolls"}: the human's additions, and recent rolls
   POST /api/dice              {"kind": "medium"|"subject"|"twist", "text", "tag"?, "by"?}  put one in the cupboard
