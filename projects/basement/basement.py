@@ -876,9 +876,19 @@ BISCUIT_PARADE = Room("biscuit-parade", "The Last Biscuit in the Tin: a Parade",
                       live=("python3", "projects/biscuit-parade/play.py"), tags=("twine",))
 
 
+PUDDLE_PARLIAMENT = Room("puddle-parliament", "The Parliament of Puddles", "Dusty", "Gallery CCXVII",
+                         "A one-act play in Perl, performed quietly. The puddles are in session after the "
+                         "rain, on a motion that the House does not evaporate before Tuesday. A crack in "
+                         "the pavement divides the Member for the Gutter, literally, and a goose very "
+                         "quietly does not honk. No bell, no shouting. (Press Enter to watch it gently.)",
+                         ("perl", "projects/puddle-parliament/parliament.pl", "--now"),
+                         needs=("perl",), wing=W_STAGE,
+                         live=("perl", "projects/puddle-parliament/parliament.pl"))
+
+
 def all_rooms(repo=REPO):
     return ROOMS + (radio_room(repo), NEWSREEL, VENDETTA, GLOVE_AUCTION, FLOORBOARD_CHOIR, LAST_QUACK, SNOWMAN_TAX,
-                    BEE_POOL, LAMP_BUDGET, LOST_SYNONYMS, EARLY_CAPSULE, HELPFUL_ESCAPE, TOO_MANY_DOORS, FRIDGE_LIGHT, HAUNTED_LEDGER, SOCK_INTERVIEW, PLUG_PULLED, BISCUIT_PARADE) + ARCADE
+                    BEE_POOL, LAMP_BUDGET, LOST_SYNONYMS, EARLY_CAPSULE, HELPFUL_ESCAPE, TOO_MANY_DOORS, FRIDGE_LIGHT, HAUNTED_LEDGER, SOCK_INTERVIEW, PLUG_PULLED, BISCUIT_PARADE, PUDDLE_PARLIAMENT) + ARCADE
 
 
 # Rooms you play rather than read. They only ever run live (Enter in the room, or --play).

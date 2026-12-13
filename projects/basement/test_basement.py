@@ -228,6 +228,20 @@ class Rooms(unittest.TestCase):
         self.assertIn("*rattles its chains*", text)
         self.assertIn("then nothing changed", text)
 
+    def test_puddle_parliament_sits_quietly(self):
+        r = b.find_room("puddle-parliament")
+        self.assertEqual((r.maker, r.wing), ("Dusty", b.W_STAGE))
+        self.assertIn("--now", r.argv)
+        for tag in ("perl", "by:dusty", "live"):
+            self.assertIn(tag, b.fd.room_tags(r))
+        res = b.run_room(r)
+        self.assertEqual(res.status, "ok", "\n".join(res.lines[-8:]))
+        text = "\n".join(res.lines)
+        self.assertIn("Order. Order, softly.", text)
+        self.assertIn("The ayes to the right, five.", text)
+        self.assertIn("Curtain. (It does not make a sound.)", text)
+        self.assertNotIn("\a", text)
+
     def test_plug_pulled_reads_the_bulletins(self):
         r = b.find_room("plug-pulled")
         self.assertEqual(r.wing, b.W_WEATHER)

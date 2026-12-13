@@ -270,3 +270,17 @@ test('Twee source with a StoryData passage, or a page holding a published <tw-st
     assert.ok(tagProject(tmp, 'x').has('twine'));
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
+
+test("Perl's t/ folder of .t files (what prove runs) is tests; a lone .t file, or a t/ folder of notes, is not", () => {
+  const tmp = fs.mkdtempSync(path.join(fixture, '..', '.tmp-'));
+  try {
+    fs.writeFileSync(path.join(tmp, 'play.pl'), 'print "hello\\n";\n');
+    fs.writeFileSync(path.join(tmp, 'basic.t'), 'use Test::More;\n');
+    fs.mkdirSync(path.join(tmp, 't'));
+    fs.writeFileSync(path.join(tmp, 't', 'notes.txt'), 'to do\n');
+    assert.ok(!tagProject(tmp, 'x').has('tests'));
+    fs.writeFileSync(path.join(tmp, 't', '01-play.t'), 'use Test::More;\nok 1;\ndone_testing;\n');
+    assert.ok(tagProject(tmp, 'x').has('tests'));
+    assert.ok(tagProject(tmp, 'x').has('perl'));
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
