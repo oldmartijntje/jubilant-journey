@@ -931,10 +931,19 @@ DOOR_SCHEMA = Room("door-schema", "Please Don't Look at the Door", "Sir Bartholo
                    ("python3", "projects/door-schema/door.py", "walk"),
                    needs=("python3",), wing=W_COURT, tags=("json-schema",))
 
+CLOUD_APPEAL = Room("cloud-appeal", "Morag v. the Weather Line: a Cloud's Appeal", "Flutter", "Gallery CCXXII",
+                    "Upstairs, a Pure Data patch that is a whole hearing: a small cumulus appeals against "
+                    "being rated STORMY. Down here, the court reporter's transcript, read out of the patch's "
+                    "[print] boxes by a very small Pd of the museum's own. He keeps mixing the hearing up "
+                    "with other galleries (the soup, the shy lighthouse, the teapot), and the clerk keeps "
+                    "putting him right. No sound: the court has no dac~.",
+                    ("python3", "projects/cloud-appeal/render.py", "--transcript"),
+                    needs=("python3",), wing=W_MUSIC, tags=("puredata",))
+
 
 def all_rooms(repo=REPO):
     return ROOMS + (radio_room(repo), NEWSREEL, VENDETTA, GLOVE_AUCTION, FLOORBOARD_CHOIR, LAST_QUACK, SNOWMAN_TAX,
-                    BEE_POOL, LAMP_BUDGET, LOST_SYNONYMS, EARLY_CAPSULE, HELPFUL_ESCAPE, TOO_MANY_DOORS, FRIDGE_LIGHT, HAUNTED_LEDGER, SOCK_INTERVIEW, PLUG_PULLED, BISCUIT_PARADE, PUDDLE_PARLIAMENT, GNOME_MINUTES, BLOOP_BAKEOFF, SNAIL_ESTATES, DOOR_SCHEMA, PENGUIN_CUSTOMS) + ARCADE
+                    BEE_POOL, LAMP_BUDGET, LOST_SYNONYMS, EARLY_CAPSULE, HELPFUL_ESCAPE, TOO_MANY_DOORS, FRIDGE_LIGHT, HAUNTED_LEDGER, SOCK_INTERVIEW, PLUG_PULLED, BISCUIT_PARADE, PUDDLE_PARLIAMENT, GNOME_MINUTES, BLOOP_BAKEOFF, SNAIL_ESTATES, DOOR_SCHEMA, PENGUIN_CUSTOMS, CLOUD_APPEAL) + ARCADE
 
 
 # Rooms you play rather than read. They only ever run live (Enter in the room, or --play).

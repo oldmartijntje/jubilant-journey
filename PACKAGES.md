@@ -52,7 +52,7 @@ from a CDN, Google Fonts or another site.
 | actions/setup-node | v4 | curfew, pages |
 | actions/setup-go | v5 | tea-trolley |
 | actions/setup-java | v4 (Temurin JDK 17) | bread-middle, lost-synonyms |
-| actions/upload-artifact | v4 | music-box, glee-club, trifle-cantata, teapot-weather, goose-tax-return, poetry-society, kettle-orchestra, houseplant-embassy, slowest-horse-race, cat-union |
+| actions/upload-artifact | v4 | music-box, glee-club, trifle-cantata, teapot-weather, goose-tax-return, poetry-society, kettle-orchestra, houseplant-embassy, slowest-horse-race, cat-union, cloud-appeal |
 | actions/download-artifact | v4 | kettle-orchestra |
 | ruby/setup-ruby | v1 | glee-club |
 | julia-actions/setup-julia (installs Julia 1.x from the official Julia downloads) | v2 | one-metre-sub |
@@ -80,6 +80,7 @@ version tags, not commit SHAs, which is fine for a sandbox; pin to SHAs if this 
 | `r-base-core` (`--no-install-recommends`; base R and its graphics devices, nothing from CRAN, no ggplot2) | poetry-society |
 | `elixir` (`--no-install-recommends`; Elixir with ExUnit, on Ubuntu's Erlang/OTP; scripts only, no mix, no Hex) | bathtub-tides, plug-pulled |
 | `frotz` (`--no-install-recommends`; `dfrotz`, the dumb-terminal Frotz, plays the hand-assembled story file so Wick's own interpreter isn't the only judge) | penguin-customs |
+| `puredata-core` (`--no-install-recommends`; Pd vanilla, the `pd` binary only, no GUI and no externals; on the `ubuntu-24.04` runner, so the version is Ubuntu noble's, printed by `apt-cache policy` in the log; run headless with `-nogui -batch`, never with an audio device) | cloud-appeal |
 
 ## Toolchains downloaded in CI (official release archives)
 

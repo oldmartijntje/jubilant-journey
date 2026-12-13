@@ -346,3 +346,15 @@ test('a .json whose top-level "$schema" is a json-schema.org draft is json-schem
     assert.ok(tagProject(tmp, 'x').has('json-schema'), 'an older draft is still a JSON Schema');
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
+
+test('a .pd file that is a Pure Data patch (#N canvas, then boxes) is puredata; a README about Pd is not', () => {
+  const tmp = fs.mkdtempSync(path.join(fixture, '..', '.tmp-'));
+  try {
+    fs.writeFileSync(path.join(tmp, 'README.md'), 'Open hearing.pd in Pd. It starts with #N canvas 0 0 450 300 12; and has an #X obj 10 10 osc~ 440; in it.\n');
+    fs.writeFileSync(path.join(tmp, 'notes.pd'), 'Pd stands for Pure Data. These are my notes about it.\n');
+    fs.writeFileSync(path.join(tmp, 'empty.pd'), '#N canvas 0 50 450 300 12;\n');
+    assert.ok(!tagProject(tmp, 'x').has('puredata'), 'prose, and a canvas with nothing on it');
+    fs.writeFileSync(path.join(tmp, 'hearing.pd'), '#N canvas 40 40 1260 920 10;\n#X obj 20 20 osc~ 220;\n#X obj 20 50 writesf~ 1;\n#X connect 0 0 1 0;\n');
+    assert.ok(tagProject(tmp, 'x').has('puredata'));
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});

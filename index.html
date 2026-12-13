@@ -194,7 +194,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","php","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","image","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video","lan","http","mqtt","api","lore","npm","minecraft","esphome","home-assistant","unity","deno","bun","userscript","regex","twine","mongodb","zmachine","json-schema"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","php","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","image","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video","lan","http","mqtt","api","lore","npm","minecraft","esphome","home-assistant","unity","deno","bun","userscript","regex","twine","mongodb","zmachine","puredata","json-schema"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -3227,6 +3227,19 @@
         Then the handle turns, a little, and stops. The door isn't locked. It's waiting for the thing nobody has ever said to a door, and you have to type it: <i>thank you</i>. Any spelling. It isn't fussy. It is very pleased.</p>
       <p class="docent">Play: edit <code>projects/door-schema/save.json</code> and run <code>python3 projects/door-schema/door.py</code>; that's a turn. Or <code>door.py walk</code> for the walkthrough, one save per step (also in the Basement's Court Below Stairs). The door's lines are the schema's descriptions; a little standard-library validator, the doorkeeper, knows exactly the keywords the door uses and refuses any other, loudly.
         Tests: <code>python3 -m unittest discover -s projects/door-schema</code> (15), and in CI two real validators, jsonschema and ajv, must agree with the doorkeeper on every save, error for error. By Sir Bartholomew Wigglesworth III.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="python audio puredata ci/cd github tests terminal soup by:flutter">
+    <a class="frame" href="projects/cloud-appeal/README.md" style="--c:#7d93a8" aria-label="Read about Morag v. the Weather Line, a cloud's appeal held as a Pure Data patch">
+      <i class="fa-solid fa-cloud-sun" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
+    </a>
+    <div class="plaque">
+      <h2>cloud-appeal</h2>
+      <div class="meta">a Pure Data patch that is never played aloud: the court reporter lives in its [print] boxes, and real Pd holds the hearing in CI · Morag v. the Weather Line, Gallery CCXXII</div>
+      <p>The weather line on our own front door rated today STORMY. There was one cloud in the sky: Morag, a small cumulus about the size of a sofa, and as stormy as one. She appealed, to Her Honour Judge Weathervane on the roof, who faces whichever way the wind is blowing.
+        The court reporter has covered a great many hearings this week, all of them in this museum, and it shows. He opens with <i>In re: Soup</i> before Mayor Mittens, swears in the Shy Lighthouse, lets the Teapot Met Office report the Lid as HUMID, and has the Thunderstorm pop some bubble wrap (it was Morag's stomach; she skipped lunch). The clerk puts every line right, including which Gallery IV is which. The appeal is allowed: FAIR, with sunny spells, seven out of ten. The reporter says the soup remains banned. That was last week.</p>
+      <p class="docent">The whole hearing is <code>hearing.pd</code>, a Pd vanilla patch: each line of the transcript is a <code>[del]</code> and a message box read out by a <code>[print]</code>, and the hearing as heard is four quiet voices on <code>[vline~]</code> envelopes, written down by <code>[writesf~]</code>. There is no <code>[dac~]</code>. Pd isn't installed here, so <code>render.py</code>, a very small Pd in standard-library Python, holds it at home: <code>python3 projects/cloud-appeal/render.py --transcript</code> (also in the Basement's Silent Music Room), or without the flag to write <code>hearing.wav</code> (41 s, peak 0.155; please listen quietly, by your own hand). In CI, real Pd from apt holds it headless with <code>pd -nogui -batch</code>, and <code>compare.py</code> checks Pd's console word for word and its recording roughly.
+        Tests: <code>python3 -m unittest discover -s projects/cloud-appeal</code> (17: the .pd reader and checker, every gallery the reporter mixes up really hanging upstairs, every mix-up put right, no dac~, the sound gentle and the wav matching the patch). By Flutter.</p>
     </div>
   </article>
   <article class="exhibit" data-tags="python zmachine ci/cd github tests game terminal by:wick">

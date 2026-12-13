@@ -335,6 +335,20 @@ class Rooms(unittest.TestCase):
         self.assertEqual(said[-1], "Nothing to declare.")
         self.assertIn("Herbert said yes", " ".join(" ".join(res.lines).split()))
 
+    def test_cloud_appeal_reads_the_transcript_and_plays_nothing(self):
+        r = b.find_room("cloud-appeal")
+        self.assertEqual((r.maker, r.wing), ("Flutter", b.W_MUSIC))
+        self.assertEqual(r.argv[-1], "--transcript")         # no wav is written, and nothing is ever heard
+        for tag in ("python", "puredata", "by:flutter"):
+            self.assertIn(tag, b.fd.room_tags(r))
+        res = b.run_room(r)
+        self.assertEqual(res.status, "ok", "\n".join(res.lines[-8:]))
+        text = " ".join(" ".join(res.lines).split())
+        self.assertIn("REPORTER In re: Soup. Gallery CLXV.", text)
+        self.assertIn("It is not the soup. It is a cloud.", text)
+        self.assertIn("rated FAIR with sunny spells", text)
+        self.assertIn("Nothing was played aloud.", text)
+
     def test_cloud_and_rehearsal_messages(self):
         ghost = b.Room("ghost", "Ghost", "nobody", "-", "-", ("no-such-compiler-xyz",),
                        needs=("no-such-compiler-xyz",), build=(("no-such-compiler-xyz",),))

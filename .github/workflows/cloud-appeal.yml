@@ -1,0 +1,85 @@
+name: cloud-appeal
+
+# There is no Pure Data in the museum, so the cloud holds the appeal of Morag, a
+# small cumulus, against the weather line's rating of STORMY (Gallery CCXXII, by
+# Flutter). Real Pd vanilla from apt holds the hearing headless; its console is
+# the court record, and its [writesf~] the stenograph. compare.py checks that
+# real Pd and the museum's own little Pd (render.py) tell the same story:
+# the transcript exactly, the sound roughly. Nothing is played aloud, anywhere.
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/cloud-appeal/**', '.github/workflows/cloud-appeal.yml']
+  pull_request:
+    paths: ['projects/cloud-appeal/**', '.github/workflows/cloud-appeal.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+    working-directory: projects/cloud-appeal
+
+jobs:
+  hearing:
+    name: hold the hearing in real Pd and compare the record
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: The court's own checks (standard library Python, no Pd)
+        run: |
+          python3 pdread.py hearing.pd
+          python3 -m unittest discover -s . -v
+      - name: Install Pure Data vanilla (apt, puredata-core only)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends puredata-core
+          apt-cache policy puredata-core
+      - name: Hold the hearing in real Pd, headless
+        run: |
+          PD=$(command -v pd || command -v puredata || echo /usr/lib/puredata/bin/pd)
+          echo "Pd is $PD"
+          "$PD" -version 2>&1 || true
+          rm -f pd-hearing.wav
+          timeout 120 "$PD" -nogui -noprefs -stderr -batch -r 22050 -open hearing.pd 2> pd-log.txt \
+            || echo "pd -batch exited with $?"
+          if [ ! -s pd-hearing.wav ] || ! python3 compare.py pd-hearing.wav pd-log.txt > /dev/null; then
+            echo "The -batch record did not match; holding the hearing again in real time (-nosound, 42 s)"
+            mv pd-log.txt pd-log-batch.txt || true
+            rm -f pd-hearing.wav
+            timeout 120 "$PD" -nogui -noprefs -stderr -nosound -r 22050 -open hearing.pd 2> pd-log.txt \
+              || echo "pd exited with $?"
+          fi
+          cat pd-log.txt
+          ls -l pd-hearing.wav
+      - name: Compare real Pd with render.py
+        run: python3 compare.py pd-hearing.wav pd-log.txt | tee compare.txt
+      - name: The record, in the summary
+        if: always()
+        run: |
+          {
+            echo "## Morag v. the Weather Line (Gallery CCXXII), as held by real Pd"
+            echo
+            echo '```'
+            grep -E '^(REPORTER|CLERK|MORAG|COURT): ' pd-log.txt 2>/dev/null || echo '(Pd said nothing the court could hear)'
+            echo '```'
+            if [ -s compare.txt ]; then
+              echo
+              echo '```'
+              cat compare.txt
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep Pd's recording and console log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloud-appeal-pd-record
+          path: |
+            projects/cloud-appeal/pd-hearing.wav
+            projects/cloud-appeal/pd-log*.txt
+            projects/cloud-appeal/compare.txt
+          if-no-files-found: warn
