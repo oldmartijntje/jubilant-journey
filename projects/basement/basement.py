@@ -653,8 +653,19 @@ VENDETTA = Room("opinionated-vending", "VENDETTA-9: the screenplay", "Flutter", 
                 needs=("python3",), wing=W_STAGE)
 
 
+GLOVE_AUCTION = Room("glove-auction", "The Lost-Property Auction of One Left Glove", "Dusty", "Gallery CXCV",
+                     "A silent auction over HTTP, on 127.0.0.1: lot 1 of 1 is a left glove, the bids "
+                     "are in buttons, and the auctioneer only whispers. Baron Gerald bids HONK (400, "
+                     "shh), Bloop eats the semicolon off his bid card, Mayor Mittens offers a fish. "
+                     "The right glove is 404 Not Found, until perhaps it isn't. Nothing makes a "
+                     "sound; press Enter to watch the same evening slowly.",
+                     ("python3", "projects/glove-auction/auction.py", "demo", "--pace", "0"),
+                     needs=("python3",), wing=W_STAGE, tags=("http",),
+                     live=("python3", "projects/glove-auction/auction.py", "demo", "--pace", "0.8"))
+
+
 def all_rooms(repo=REPO):
-    return ROOMS + (radio_room(repo), NEWSREEL, VENDETTA) + ARCADE
+    return ROOMS + (radio_room(repo), NEWSREEL, VENDETTA, GLOVE_AUCTION) + ARCADE
 
 
 # Rooms you play rather than read. They only ever run live (Enter in the room, or --play).

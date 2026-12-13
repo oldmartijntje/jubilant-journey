@@ -105,6 +105,17 @@ class Rooms(unittest.TestCase):
                 self.assertTrue(any(line.strip() for line in res.lines), r.key)
                 self.assertFalse(any("\x1b" in line for line in res.lines), r.key)
 
+    def test_the_glove_auction_is_quiet(self):
+        r = b.find_room("glove-auction")
+        self.assertEqual((r.maker, r.wing), ("Dusty", b.W_STAGE))
+        self.assertIn("http", b.fd.room_tags(r))
+        res = b.run_room(r)
+        self.assertEqual(res.status, "ok", "\n".join(res.lines[-8:]))
+        text = "\n".join(res.lines)
+        self.assertIn("404 Not Found", text)
+        self.assertIn("Everyone leaves on tiptoe.", text)
+        self.assertIn("--pace", r.live)
+
     def test_cloud_and_rehearsal_messages(self):
         ghost = b.Room("ghost", "Ghost", "nobody", "-", "-", ("no-such-compiler-xyz",),
                        needs=("no-such-compiler-xyz",), build=(("no-such-compiler-xyz",),))

@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 // The order of the groups (and of the tags inside them) is the order they appear in data-tags.
 export const GROUPS = {
-  formats: ['html', 'js', 'typescript', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'sed', 'jq', 'vim', 'shell', 'java', 'scheme', 'perl', 'sql', 'roff', 'make', 'm4', 'asm', 'fsharp', 'csharp', 'cobol', 'fortran', 'prolog', 'ruby', 'xslt', 'brainfuck', 'bloopthon', 'wasm', 'glsl', 'wgsl', 'css', 'svg', 'pdf', 'image', 'font', 'ansi', 'epub', 'lilypond', 'tcl', 'nim', 'graphviz', 'julia', 'kotlin', 'haskell', 'bqn', 'lisp', 'ocaml', 'elixir', 'zig', 'latex', 'r', 'vscode', 'audio', 'midi', 'video', 'lan'],
+  formats: ['html', 'js', 'typescript', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'sed', 'jq', 'vim', 'shell', 'java', 'scheme', 'perl', 'sql', 'roff', 'make', 'm4', 'asm', 'fsharp', 'csharp', 'cobol', 'fortran', 'prolog', 'ruby', 'xslt', 'brainfuck', 'bloopthon', 'wasm', 'glsl', 'wgsl', 'css', 'svg', 'pdf', 'image', 'font', 'ansi', 'epub', 'lilypond', 'tcl', 'nim', 'graphviz', 'julia', 'kotlin', 'haskell', 'bqn', 'lisp', 'ocaml', 'elixir', 'zig', 'latex', 'r', 'vscode', 'audio', 'midi', 'video', 'lan', 'http'],
   plumbing: ['docker', 'ci/cd', 'github', 'tests'],
   kinds: ['game', 'canvas', 'web-audio', 'terminal'],
   residents: ['gerald', 'bloop', 'mittens', 'soup', 'trifle', ';'],
@@ -70,6 +70,9 @@ export function tagProject(projectDir, name, workflows = []) {
   if (files.some(f => /\.(png|jpe?g|gif|webp)$/i.test(f)) && /\bmagick\b/.test(code)) tags.add('image');
   // lan: it talks over a network socket of its own (Python's socket module, Node's net or dgram), loopback or LAN.
   if (/\bsocket\.socket\(|\bsocketserver\b|\bsocket\.create_(connection|server)\(|['"]node:(net|dgram)['"]|require\(\s*['"](net|dgram)['"]\s*\)/.test(code)) tags.add('lan');
+  // http: it serves or speaks HTTP itself (Python's http.server or http.client, Node's http/https, Go's net/http), not counting the tests' own little servers.
+  const shipped = files.filter(f => TEXT.test(f) && !/\.md$/.test(f) && !/(^|\/)(tests?\/|test_[^/]*$|[^/]*[._]test\.[a-z]+$|test\.[a-z]+$)/.test(f)).map(f => fs.readFileSync(path.join(projectDir, f), 'utf8')).join('\n');
+  if (/^\s*(from|import)\s+http\.(server|client)\b|['"]node:https?['"]|require\(\s*['"]https?['"]\s*\)|"net\/http"/m.test(shipped)) tags.add('http');
 
   // plumbing
   if (files.some(f => /(^|\/)(Dockerfile|(docker-)?compose\.ya?ml)$/.test(f))) tags.add('docker');

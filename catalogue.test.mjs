@@ -74,3 +74,22 @@ test('a program with a socket of its own is lan; the word socket alone is not', 
     assert.ok(tagProject(tmp, 'x').has('lan'));
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
+
+test('a program that serves or speaks HTTP itself is http; a test with a little server, or the word, is not', () => {
+  const tmp = fs.mkdtempSync(path.join(fixture, '..', '.tmp-'));
+  try {
+    fs.writeFileSync(path.join(tmp, 'notes.py'), 'print("see http://localhost, and the http.server docs")  # not code that serves\n');
+    fs.mkdirSync(path.join(tmp, 'test'));
+    fs.writeFileSync(path.join(tmp, 'test', 'page.test.mjs'), "import http from 'node:http';\n");
+    fs.writeFileSync(path.join(tmp, 'test_glove.py'), 'from http.server import ThreadingHTTPServer\n');
+    assert.ok(!tagProject(tmp, 'x').has('http'));
+    fs.writeFileSync(path.join(tmp, 'auction.py'), 'from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer\n');
+    assert.ok(tagProject(tmp, 'x').has('http'));
+    fs.rmSync(path.join(tmp, 'auction.py'));
+    fs.writeFileSync(path.join(tmp, 'serve.mjs'), "import http from 'node:http';\n");
+    assert.ok(tagProject(tmp, 'x').has('http'));
+    fs.rmSync(path.join(tmp, 'serve.mjs'));
+    fs.writeFileSync(path.join(tmp, 'main.go'), 'import (\n\t"net/http"\n)\n');
+    assert.ok(tagProject(tmp, 'x').has('http'));
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
