@@ -1,0 +1,3 @@
+execute if score #sky station matches 0 run tellraw @a ["",{"text":"Sky: ","color":"white","bold":true},{"text":"clear. The straw is dry. The scarecrow is at his most dashing.","color":"white"}]
+execute if score #sky station matches 1 run tellraw @a ["",{"text":"Sky: ","color":"white","bold":true},{"text":"rain. The straw is damp, but stays stuffed (see sponsor). Hat brim: dripping.","color":"white"}]
+execute if score #sky station matches 2 run tellraw @a ["",{"text":"Sky: ","color":"white","bold":true},{"text":"THUNDER. The scarecrow wishes it known that he is not a lightning rod and never applied to be one.","color":"white"}]

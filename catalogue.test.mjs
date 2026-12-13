@@ -125,3 +125,15 @@ test('a lore/ folder of markdown is lore; a README or notes alone are not', () =
     assert.ok(tagProject(tmp, 'x').has('lore'));
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
+
+test('a pack.mcmeta makes a minecraft datapack; the word minecraft alone does not', () => {
+  const tmp = fs.mkdtempSync(path.join(fixture, '..', '.tmp-'));
+  try {
+    fs.writeFileSync(path.join(tmp, 'README.md'), 'Not a minecraft mod. A minecraft essay.\n');
+    fs.writeFileSync(path.join(tmp, 'pack.json'), '{"pack": {"pack_format": 48}}\n');
+    assert.ok(!tagProject(tmp, 'x').has('minecraft'));
+    fs.mkdirSync(path.join(tmp, 'pack'));
+    fs.writeFileSync(path.join(tmp, 'pack', 'pack.mcmeta'), '{"pack": {"pack_format": 48, "description": "x"}}\n');
+    assert.ok(tagProject(tmp, 'x').has('minecraft'));
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});

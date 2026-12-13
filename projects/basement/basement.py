@@ -260,6 +260,14 @@ ROOMS = (
          "history. Preview only: down here the scribe writes nothing into git.",
          ("sh", "projects/marginalia/scribe.sh", "preview"),
          needs=("sh", "git", "awk"), wing=W_COURT),
+    Room("scarecrow-station", "The Scarecrow Weather Station", "Sir Bartholomew Wigglesworth III",
+         "Gallery CXCIX",
+         "A Minecraft datapack, inspected and rehearsed without Minecraft: every function, tag "
+         "and predicate found, every command known, then a rainy evening's bulletin as the chat "
+         "would show it. The wind is measured in crows blown off a scarecrow's arms, and every "
+         "bulletin is brought to you by Thistlecombe's Weatherproof Straw (invented).",
+         ("python3", "projects/scarecrow-station/station.py"),
+         needs=("python3",), wing=W_COURT, tags=("minecraft",)),
     Room("flutter-v1", "FLUTTER-V1: The Secret History of a Voicebank",
          "Sir Bartholomew Wigglesworth III", "Gallery CXCVII",
          "The Archivist reads aloud, in order, the lore of the night Flutter recorded himself "

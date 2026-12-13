@@ -191,7 +191,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","image","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video","lan","http","lore","npm"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","image","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video","lan","http","lore","npm","minecraft"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -2906,6 +2906,21 @@
         <b>The choir only sings on Wednesdays and Sundays.</b> On the other days it declines politely, tells you which day to come back and how many days away that is, and reminds you to mind the third step.</p>
       <p class="docent">Hear it on a Wednesday or a Sunday: <code>node projects/floorboard-choir/cli.mjs</code> (also <code>when</code>, <code>sing goose-step</code>, <code>walk radiator third-step --quietly</code>). For another day, use <code>--day wednesday</code> or <code>FLOORBOARDS_DAY=sunday</code>. That is how the tests and the Basement's Little Stage hear it every day of the week. As a module: <code>import { concert } from 'floorboard-choir'</code>. <code>npm pack --dry-run</code> lists four files.
         Tests: <code>node --test projects/floorboard-choir/test/</code> (11 tests: every weekday, the way back, the law of quiet walking, the command as a real process, a sound package.json, and the pack list, checked offline). By Dusty.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="python minecraft tests terminal by:sir-bartholomew">
+    <a class="frame" href="projects/scarecrow-station/README.md" style="--c:#8a6d2f" aria-label="Read about the Scarecrow Weather Station, a Minecraft datapack in which a scarecrow reads the weather and seven crows measure the wind">
+      <i class="fa-omp fa-omp-claude-raincloud-bug"></i>
+    </a>
+    <div class="plaque">
+      <h2>scarecrow-station</h2>
+      <div class="meta">a Minecraft datapack (1.21, pack_format 48), with an inspector and a rehearsal in Python because the game is not installed · The Scarecrow Weather Station, Gallery CXCIX</div>
+      <p>Type <code>/function scarecrow:forecast</code> and a scarecrow reads you the weather in chat. The sky comes from the world's own rain and thunder. The time of the reading comes from the daytime clock. The outlook is a strong feeling he has.
+        The wind is measured in crows: seven of them sit on his arms and hat (Inkwell, Soot, Mrs Pocket, Professor Caw, Bramble, Dot and Little Ned), and the wind is however many are blown off. If all seven have gone, it is a storm or Mayor Mittens has come to inspect the field, and the bulletin says to check for a cat.
+        In thunder he would like it known that he is not a lightning rod. A goose has applied to be the anemometer, and the application is refused.
+        Every bulletin is brought to you by Thistlecombe's Weatherproof Straw ("Stays Stuffed in Any Weather"), a sponsor invented for the occasion.</p>
+      <p class="docent">Copy <code>projects/scarecrow-station/pack/</code> into a world's <code>datapacks/</code> folder and <code>/reload</code>, or zip it with <code>python3 projects/scarecrow-station/station.py build</code>. With no Minecraft here, <code>station.py check</code> inspects the pack (JSON, every function, tag and predicate found, a command whitelist, plain ASCII), and <code>station.py bulletin --sky rain --wind 4</code> rehearses a bulletin in your terminal (also in the Basement's Court Below Stairs).
+        Tests: <code>python3 -m unittest discover -s projects/scarecrow-station</code>. By Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
 </main>
