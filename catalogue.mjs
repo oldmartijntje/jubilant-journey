@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 // The order of the groups (and of the tags inside them) is the order they appear in data-tags.
 export const GROUPS = {
-  formats: ['html', 'js', 'typescript', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'sed', 'jq', 'vim', 'shell', 'java', 'scheme', 'perl', 'php', 'sql', 'roff', 'make', 'm4', 'asm', 'fsharp', 'csharp', 'cobol', 'fortran', 'prolog', 'ruby', 'xslt', 'brainfuck', 'bloopthon', 'wasm', 'glsl', 'wgsl', 'css', 'svg', 'pdf', 'image', 'font', 'ansi', 'epub', 'lilypond', 'tcl', 'nim', 'graphviz', 'julia', 'kotlin', 'haskell', 'bqn', 'lisp', 'ocaml', 'elixir', 'zig', 'latex', 'r', 'vscode', 'audio', 'midi', 'video', 'lan', 'http', 'mqtt', 'api', 'lore', 'npm', 'minecraft', 'esphome', 'home-assistant', 'unity', 'deno', 'bun', 'userscript', 'regex', 'twine', 'mongodb', 'zmachine'],
+  formats: ['html', 'js', 'typescript', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'sed', 'jq', 'vim', 'shell', 'java', 'scheme', 'perl', 'php', 'sql', 'roff', 'make', 'm4', 'asm', 'fsharp', 'csharp', 'cobol', 'fortran', 'prolog', 'ruby', 'xslt', 'brainfuck', 'bloopthon', 'wasm', 'glsl', 'wgsl', 'css', 'svg', 'pdf', 'image', 'font', 'ansi', 'epub', 'lilypond', 'tcl', 'nim', 'graphviz', 'julia', 'kotlin', 'haskell', 'bqn', 'lisp', 'ocaml', 'elixir', 'zig', 'latex', 'r', 'vscode', 'audio', 'midi', 'video', 'lan', 'http', 'mqtt', 'api', 'lore', 'npm', 'minecraft', 'esphome', 'home-assistant', 'unity', 'deno', 'bun', 'userscript', 'regex', 'twine', 'mongodb', 'zmachine', 'json-schema'],
   plumbing: ['docker', 'ci/cd', 'github', 'tests'],
   kinds: ['game', 'canvas', 'web-audio', 'terminal'],
   residents: ['gerald', 'bloop', 'mittens', 'soup', 'trifle', ';'],
@@ -150,6 +150,10 @@ export function tagProject(projectDir, name, workflows = []) {
   // mongodb: it talks to MongoDB itself: a mongosh script (db.getSiblingDB(…), db.getCollection(…)) or a driver
   // (pymongo, the mongodb npm package). Saying the word in a README is not enough.
   if (/\bdb\.(getSiblingDB|getCollection)\(|^\s*(?:from\s+pymongo\b|import\s+pymongo\b)|require\(\s*['"]mongodb['"]\s*\)|from\s+['"]mongodb['"]/m.test(code)) tags.add('mongodb');
+
+  // json-schema: a JSON Schema of its own: a .json file whose top-level "$schema" names a json-schema.org draft.
+  // A link to json-schema.org in a README, or another kind of "$schema" (an editor's settings file), is not enough.
+  if (files.some(f => /\.json$/.test(f) && /^\{\s*"\$schema"\s*:\s*"https?:\/\/json-schema\.org\/(draft|schema)/.test(fs.readFileSync(path.join(projectDir, f), 'utf8')))) tags.add('json-schema');
 
   // api: it USES someone else's API (GitHub's REST API through the signed-in gh command), not just serves one.
   if (/(^|[^\w-])gh api\b|["'`]gh["'`]\s*,\s*["'`]api["'`]/.test(code)) tags.add('api');

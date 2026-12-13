@@ -1,0 +1,138 @@
+PLEASE DON'T LOOK AT THE DOOR
+
+A door in a corridor of the Sandbox Museum, painted a colour it is not sure
+about. You play by editing save.json and validating it against this schema:
+every validation is a turn, and every error is the door saying something. It
+would rather you didn't read this part. Everybody reads this part.
+
+--- 00-a-corridor.json -----------------------------------------------------
+  | {}
+
+  [I. A corridor, and a door in it]
+  “Oh. Oh no. Is somebody there? Nobody comes down this corridor. I haven't
+  had my hinges done. If you want something, you could knock. In "knock".
+  People usually just walk past.”
+     (/: required: 'knock' is a required property)
+
+--- 01-knock-too-loud.json -------------------------------------------------
+  | {
+  |   "knock": "KNOCK KNOCK!"
+  | }
+
+  [Too loud]
+  “Not so loud! Everybody in the corridor will turn round and look at me.
+  Inside voice, please: no capitals, no exclamation marks.”
+     (/knock: not: matches the 'not' schema, and should not)
+
+--- 02-knock-knock.json ----------------------------------------------------
+  | {
+  |   "knock": "knock knock"
+  | }
+
+  [II. A knock, answered]
+  “Somebody knocked. On me. Right, yes, I know how this goes, I've heard it
+  through the wall: who's there? (Put it in "who".)”
+     (/: required: 'who' is a required property)
+
+--- 03-lettuce.json --------------------------------------------------------
+  | {
+  |   "knock": "knock knock",
+  |   "who": "Lettuce"
+  | }
+
+  [III. The wrong half of the joke]
+  “...who? (I can't say your name back. I'm a schema, I can only say what I
+  was written with. It's the thing I'm most self-conscious about, after the
+  paint.) Go on, the other half. In "punchline".”
+     (/: required: 'punchline' is a required property)
+
+--- 04-lettuce-in.json -----------------------------------------------------
+  | {
+  |   "knock": "knock knock",
+  |   "who": "Lettuce",
+  |   "punchline": "Lettuce in, it's cold out here."
+  | }
+
+  [IV. The door laughs, then worries it laughed too loudly]
+  “Ha! Ha. Sorry. Was that too loud? Doors aren't meant to laugh, it makes
+  the frame rattle. Now you've seen me up close, you'll have noticed things.
+  Say something about me, in "remark". Be honest. No, don't.”
+     (/: required: 'remark' is a required property)
+
+--- 05-you-creak.json ------------------------------------------------------
+  | {
+  |   "knock": "knock knock",
+  |   "who": "Lettuce",
+  |   "punchline": "Lettuce in, it's cold out here.",
+  |   "remark": "You creak a bit, don't you?"
+  | }
+
+  [The creak]
+  “You heard the creak. Everybody hears the creak. It's the hinges, they're
+  from 1974. Could you say something else, and we'll both pretend you
+  didn't.”
+     (/remark: not: matches the 'not' schema, and should not)
+
+--- 06-handsome.json -------------------------------------------------------
+  | {
+  |   "knock": "knock knock",
+  |   "who": "Lettuce",
+  |   "punchline": "Lettuce in, it's cold out here.",
+  |   "remark": "You are a very handsome door."
+  | }
+
+  [V. The door goes slightly pink]
+  “Nobody has ever said that to me. I'm going to think about it for about
+  forty years. You could try the handle now, if you like. In "handle". It's
+  the round thing. Don't look at it too hard.”
+     (/: required: 'handle' is a required property)
+
+--- 07-turn.json -----------------------------------------------------------
+  | {
+  |   "knock": "knock knock",
+  |   "who": "Lettuce",
+  |   "punchline": "Lettuce in, it's cold out here.",
+  |   "remark": "You are a very handsome door.",
+  |   "handle": "turn"
+  | }
+
+  [VI. The handle turns, a little, and stops]
+  “It isn't locked. I'm not stuck. I'm waiting. People walk through doors
+  all day, and not one of them has ever said it. Just once. Put it in
+  "said".”
+     (/: required: 'said' is a required property)
+
+--- 08-open-up.json --------------------------------------------------------
+  | {
+  |   "knock": "knock knock",
+  |   "who": "Lettuce",
+  |   "punchline": "Lettuce in, it's cold out here.",
+  |   "remark": "You are a very handsome door.",
+  |   "handle": "turn",
+  |   "said": "Open up, please."
+  | }
+
+  [The thing nobody says]
+  “That's very kind. It isn't the thing, though. The thing is two words, and
+  the first one is "thank". (Any spelling, any capitals. I'm not fussy. But
+  you do have to type it.)”
+     (/said: pattern: "Open up, please." does not match the pattern)
+
+--- 09-thank-you.json ------------------------------------------------------
+  | {
+  |   "knock": "knock knock",
+  |   "who": "Lettuce",
+  |   "punchline": "Lettuce in, it's cold out here.",
+  |   "remark": "You are a very handsome door.",
+  |   "handle": "turn",
+  |   "said": "Thank you, door."
+  | }
+
+  [VII. The door opens]
+  “Oh. You're welcome. Nobody's ever... you're welcome. The door swings
+  open, all the way, without a single creak (it has been saving that up),
+  and on the other side is another corridor, with another door in it,
+  painted a colour it is not sure about. It is very quietly practising
+  "who's there?". Go on. It'll be ever so pleased.”
+
+(The door is open.)

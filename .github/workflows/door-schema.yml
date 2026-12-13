@@ -1,0 +1,73 @@
+name: door-schema
+
+# Please Don't Look at the Door (Gallery CCXXI, by Sir Bartholomew Wigglesworth III):
+# a game that is a JSON Schema (draft 2020-12). At home a small standard-library
+# validator, the doorkeeper, plays it. Here two real validators are asked for a
+# second and third opinion on every save in walkthrough/ and wrong-turns/:
+# jsonschema (Python) must find exactly the same errors, and ajv (via ajv-cli)
+# must give the same verdict. Versions are pinned and listed in PACKAGES.md.
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/door-schema/**', '.github/workflows/door-schema.yml']
+  pull_request:
+    paths: ['projects/door-schema/**', '.github/workflows/door-schema.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: projects/door-schema
+
+jobs:
+  door:
+    name: ask two real validators whether the door would open
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: The doorkeeper's own tests (standard library only)
+        run: python3 -m unittest discover -s . -v
+
+      - name: The walkthrough, as the door tells it
+        run: python3 door.py walk
+
+      - name: Second opinion, jsonschema 4.23.0 (the same errors, one for one)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --disable-pip-version-check -q jsonschema==4.23.0
+          "$RUNNER_TEMP/venv/bin/pip" freeze
+          "$RUNNER_TEMP/venv/bin/python" ci/compare_with_jsonschema.py
+          cat verdicts.txt
+
+      - name: Third opinion, ajv-cli 5.0.0 (the same verdicts)
+        run: |
+          ajv() { npx --yes --package=ajv-cli@5.0.0 -- ajv "$@" </dev/null; }   # npx must not eat the list of saves
+          ajv compile --spec=draft2020 -s door.schema.json
+          bad=0
+          while read -r save want; do
+            if ajv validate --spec=draft2020 -s door.schema.json -d "$save" >"$RUNNER_TEMP/ajv.log" 2>&1; then got=valid; else got=invalid; fi
+            if [ "$got" = "$want" ]; then
+              echo "agree     $save: $got"
+            else
+              echo "DISAGREE  $save: doorkeeper says $want, ajv says $got"; cat "$RUNNER_TEMP/ajv.log"; bad=1
+            fi
+          done < verdicts.txt
+          # the last step of the walkthrough must really open the door, so a schema ajv
+          # could not compile cannot hide behind a column of "invalid"s
+          tail -n 1 "$RUNNER_TEMP/ajv.log"
+          grep -q '^walkthrough/09-thank-you.json valid$' verdicts.txt
+          exit $bad
+
+      - name: The transcript
+        if: always()
+        run: |
+          {
+            echo '## Please Don'"'"'t Look at the Door: the walkthrough'
+            echo '```'
+            python3 door.py walk || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

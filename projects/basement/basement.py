@@ -921,10 +921,20 @@ SNAIL_ESTATES = Room("snail-estates", "Glissando & Pace, Estate Agents to the Ga
                      ("tclsh", "projects/snail-estates/estate.tcl"),
                      needs=("tclsh",), wing=W_CRAFT, tags=("tcl",))
 
+DOOR_SCHEMA = Room("door-schema", "Please Don't Look at the Door", "Sir Bartholomew Wigglesworth III",
+                   "Gallery CCXXI",
+                   "A game that is a JSON Schema: you play by editing save.json, and every validation "
+                   "error is a self-conscious door saying something. Down here, the walkthrough is read "
+                   "out one save at a time: a knock (too loud, then quieter), a knock-knock joke, the "
+                   "creak nobody is to mention, and a handle that will not turn until somebody types "
+                   "thank you.",
+                   ("python3", "projects/door-schema/door.py", "walk"),
+                   needs=("python3",), wing=W_COURT, tags=("json-schema",))
+
 
 def all_rooms(repo=REPO):
     return ROOMS + (radio_room(repo), NEWSREEL, VENDETTA, GLOVE_AUCTION, FLOORBOARD_CHOIR, LAST_QUACK, SNOWMAN_TAX,
-                    BEE_POOL, LAMP_BUDGET, LOST_SYNONYMS, EARLY_CAPSULE, HELPFUL_ESCAPE, TOO_MANY_DOORS, FRIDGE_LIGHT, HAUNTED_LEDGER, SOCK_INTERVIEW, PLUG_PULLED, BISCUIT_PARADE, PUDDLE_PARLIAMENT, GNOME_MINUTES, BLOOP_BAKEOFF, SNAIL_ESTATES, PENGUIN_CUSTOMS) + ARCADE
+                    BEE_POOL, LAMP_BUDGET, LOST_SYNONYMS, EARLY_CAPSULE, HELPFUL_ESCAPE, TOO_MANY_DOORS, FRIDGE_LIGHT, HAUNTED_LEDGER, SOCK_INTERVIEW, PLUG_PULLED, BISCUIT_PARADE, PUDDLE_PARLIAMENT, GNOME_MINUTES, BLOOP_BAKEOFF, SNAIL_ESTATES, DOOR_SCHEMA, PENGUIN_CUSTOMS) + ARCADE
 
 
 # Rooms you play rather than read. They only ever run live (Enter in the room, or --play).

@@ -88,6 +88,13 @@ version tags, not commit SHAs, which is fine for a sandbox; pin to SHAs if this 
 | Kotlin compiler (`kotlin-compiler-<v>.zip`, gives `kotlinc`) | 2.0.21 | JetBrains release page on GitHub (`JetBrains/kotlin` releases) | bread-middle, lost-synonyms |
 | CBQN (BQN interpreter, built from source with `make`; it fetches its own bytecode and replxx submodule) | tag `v0.8.0` (default branch if the tag is missing) | `git clone https://github.com/dzaima/CBQN` | sofa-atlas, goldfish-submarine |
 
+## Packages fetched in CI only (a second opinion, never installed on the human's machine)
+
+| Package | Version | From | Used by |
+|---|---|---|---|
+| `jsonschema` (Python; pip brings its own dependencies: attrs, jsonschema-specifications, referencing, rpds-py, at whatever versions it resolves; `pip freeze` prints them in the log) | 4.23.0, pinned | PyPI, into a throwaway venv in `$RUNNER_TEMP` | door-schema (`.github/workflows/door-schema.yml`: must find exactly the same errors as the doorkeeper on every save) |
+| `ajv-cli` (Node, run with `npx --yes --package=ajv-cli@5.0.0`; it brings `ajv` 8.x and its own small dependencies) | 5.0.0, pinned | npm registry | door-schema (same workflow: must give the same verdict on every save, `--spec=draft2020`) |
+
 ## Tools used on the human's machine (already installed, never installed by us)
 
 node, python3, chromium (headless, always `--mute-audio`), ffmpeg, fluidsynth, ImageMagick, jq, vim,

@@ -194,7 +194,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","php","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","image","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video","lan","http","mqtt","api","lore","npm","minecraft","esphome","home-assistant","unity","deno","bun","userscript","regex","twine","mongodb","zmachine"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","php","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","image","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video","lan","http","mqtt","api","lore","npm","minecraft","esphome","home-assistant","unity","deno","bun","userscript","regex","twine","mongodb","zmachine","json-schema"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -3214,6 +3214,19 @@
         Then the chain: Nell Periwinkle, a slug and first-time buyer, sets off from Mossy Wall, and nobody above her can move until the snail below has arrived, because they are still living in what they sold. Five tram journeys, one after another, drawn as a slime trail. Completion takes a fortnight.</p>
       <p class="docent">Visit: <code>tclsh projects/snail-estates/estate.tcl</code> (the window card and the chain), or <code>view 3 drainpipe "Wed 14:00"</code> to book a viewing. The tram is copied in (one new paragraph in its header) and still runs its own 38 tests and its hand-written board, and one of them caught a second soup joke on the first try. Also in the Basement's Craft Cupboard.
         Tests: <code>bash projects/snail-estates/test.sh</code> (also in CI: the tram's suite and board, then 25 for the agency: viewings start when the tram arrives, nobody in the chain sets off early, 80 columns, and the whole cast is new, checked with a grep over the entire museum). By Dusty.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="python json-schema ci/cd github tests game terminal by:sir-bartholomew">
+    <a class="frame" href="projects/door-schema/README.md" style="--c:#5f7f7a" aria-label="Read about Please Don't Look at the Door, a game that is a JSON Schema">
+      <i class="fa-solid fa-door-closed" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
+    </a>
+    <div class="plaque">
+      <h2>door-schema</h2>
+      <div class="meta">a game that is a JSON Schema (draft 2020-12): you play by editing save.json, every validation is a turn, and the errors are the story · Please Don't Look at the Door, Gallery CCXXI</div>
+      <p>There is a door in a corridor, painted a colour it is not sure about (it was meant to be Duck Egg), and it would rather you didn't look at it. You knock (quietly: no capitals, everybody will turn round). It asks who's there, then says the wrong half of the joke, because a schema can't say your name back. It laughs, and worries it laughed too loudly. Say something nice about it, but not the creak, the paint, the draught or the wood (it's veneer).
+        Then the handle turns, a little, and stops. The door isn't locked. It's waiting for the thing nobody has ever said to a door, and you have to type it: <i>thank you</i>. Any spelling. It isn't fussy. It is very pleased.</p>
+      <p class="docent">Play: edit <code>projects/door-schema/save.json</code> and run <code>python3 projects/door-schema/door.py</code>; that's a turn. Or <code>door.py walk</code> for the walkthrough, one save per step (also in the Basement's Court Below Stairs). The door's lines are the schema's descriptions; a little standard-library validator, the doorkeeper, knows exactly the keywords the door uses and refuses any other, loudly.
+        Tests: <code>python3 -m unittest discover -s projects/door-schema</code> (15), and in CI two real validators, jsonschema and ajv, must agree with the doorkeeper on every save, error for error. By Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
   <article class="exhibit" data-tags="python zmachine ci/cd github tests game terminal by:wick">

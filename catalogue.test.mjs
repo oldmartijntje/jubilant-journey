@@ -332,3 +332,17 @@ test('a .dat that unpacks to NBT (a named root Compound) is a minecraft save; gz
     assert.ok(tagProject(tmp, 'x').has('minecraft'), 'raw, uncompressed');
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
+
+test('a .json whose top-level "$schema" is a json-schema.org draft is json-schema; a link in a README or an editor\'s "$schema" is not', () => {
+  const tmp = fs.mkdtempSync(path.join(fixture, '..', '.tmp-'));
+  try {
+    fs.writeFileSync(path.join(tmp, 'README.md'), 'Validated with https://json-schema.org/draft/2020-12/schema, honest.\n');
+    fs.writeFileSync(path.join(tmp, 'settings.json'), '{ "$schema": "https://example.invalid/editor-settings.json", "tabs": 2 }\n');
+    fs.writeFileSync(path.join(tmp, 'save.json'), '{ "knock": "knock knock", "said": "thank you" }\n');
+    assert.ok(!tagProject(tmp, 'x').has('json-schema'));
+    fs.writeFileSync(path.join(tmp, 'door.schema.json'), '{\n  "$schema": "https://json-schema.org/draft/2020-12/schema",\n  "type": "object"\n}\n');
+    assert.ok(tagProject(tmp, 'x').has('json-schema'));
+    fs.writeFileSync(path.join(tmp, 'door.schema.json'), '{"$schema":"http://json-schema.org/draft-07/schema#"}');
+    assert.ok(tagProject(tmp, 'x').has('json-schema'), 'an older draft is still a JSON Schema');
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});

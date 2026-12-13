@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Please Don't Look at the Door",
+  "description": "A door in a corridor of the Sandbox Museum, painted a colour it is not sure about. You play by editing save.json and validating it against this schema: every validation is a turn, and every error is the door saying something. It would rather you didn't read this part. Everybody reads this part.",
+  "$comment": "Gallery CCXXI, by Sir Bartholomew Wigglesworth III. JSON Schema draft 2020-12. Each beat below waits (if/then) until the beat before it is done properly; the descriptions are the door's lines, and the titles are the stage directions.",
+  "type": "object",
+  "properties": {
+    "knock": { "$ref": "#/$defs/knock" },
+    "who": { "$ref": "#/$defs/who" },
+    "punchline": { "$ref": "#/$defs/punchline" },
+    "remark": { "$ref": "#/$defs/remark" },
+    "handle": { "$ref": "#/$defs/handle" },
+    "said": { "$ref": "#/$defs/said" }
+  },
+  "allOf": [
+    {
+      "title": "I. A corridor, and a door in it",
+      "description": "Oh. Oh no. Is somebody there? Nobody comes down this corridor. I haven't had my hinges done. If you want something, you could knock. In \"knock\". People usually just walk past.",
+      "type": "object",
+      "required": ["knock"]
+    },
+    {
+      "if": { "$ref": "#/$defs/knocked" },
+      "then": {
+        "title": "II. A knock, answered",
+        "description": "Somebody knocked. On me. Right, yes, I know how this goes, I've heard it through the wall: who's there? (Put it in \"who\".)",
+        "type": "object",
+        "required": ["who"]
+      }
+    },
+    {
+      "if": { "$ref": "#/$defs/introduced" },
+      "then": {
+        "title": "III. The wrong half of the joke",
+        "description": "...who? (I can't say your name back. I'm a schema, I can only say what I was written with. It's the thing I'm most self-conscious about, after the paint.) Go on, the other half. In \"punchline\".",
+        "type": "object",
+        "required": ["punchline"]
+      }
+    },
+    {
+      "if": { "$ref": "#/$defs/joked" },
+      "then": {
+        "title": "IV. The door laughs, then worries it laughed too loudly",
+        "description": "Ha! Ha. Sorry. Was that too loud? Doors aren't meant to laugh, it makes the frame rattle. Now you've seen me up close, you'll have noticed things. Say something about me, in \"remark\". Be honest. No, don't.",
+        "type": "object",
+        "required": ["remark"]
+      }
+    },
+    {
+      "if": { "$ref": "#/$defs/remarked" },
+      "then": {
+        "title": "V. The door goes slightly pink",
+        "description": "Nobody has ever said that to me. I'm going to think about it for about forty years. You could try the handle now, if you like. In \"handle\". It's the round thing. Don't look at it too hard.",
+        "type": "object",
+        "required": ["handle"]
+      }
+    },
+    {
+      "if": { "$ref": "#/$defs/handled" },
+      "then": {
+        "title": "VI. The handle turns, a little, and stops",
+        "description": "It isn't locked. I'm not stuck. I'm waiting. People walk through doors all day, and not one of them has ever said it. Just once. Put it in \"said\".",
+        "type": "object",
+        "required": ["said"]
+      }
+    },
+    {
+      "title": "Ow",
+      "description": "Ow! That was a kick. I felt that in my letterbox. Please take \"kick\" out of the document; I can't think about anything else while it's in there.",
+      "not": { "type": "object", "required": ["kick"] }
+    },
+    {
+      "title": "That's not how it goes",
+      "description": "You can't do the punchline before I've asked who's there. That isn't how it goes. I've listened to a great many of these through a great many walls. Put \"who\" in first.",
+      "type": "object",
+      "dependentRequired": { "punchline": ["who"] }
+    }
+  ],
+  "$defs": {
+    "knock": {
+      "title": "The knock",
+      "description": "That doesn't sound like a knock. A knock is words, like \"knock knock\", or \"tap tap\" if you're shy. I'd know. People have done it to me, twice.",
+      "type": "string",
+      "allOf": [
+        {
+          "title": "Not a knock",
+          "description": "That isn't a knock. Somebody's just talking at me now. Try \"knock knock\". Or \"tap tap\", which is what I'd do.",
+          "pattern": "[Kk][Nn][Oo][Cc][Kk]|[Tt][Aa][Pp]"
+        },
+        {
+          "title": "Too loud",
+          "description": "Not so loud! Everybody in the corridor will turn round and look at me. Inside voice, please: no capitals, no exclamation marks.",
+          "not": { "type": "string", "pattern": "[A-Z][A-Z]|!" }
+        }
+      ]
+    },
+    "who": {
+      "title": "Who's there",
+      "description": "You have to be somebody. Everybody's somebody. Even I'm somebody, I think, on a good day. Write a name, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "punchline": {
+      "title": "The punchline",
+      "description": "That isn't a punchline, that's a pause. I'm very good at pauses. Write the other half of the joke, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "remark": {
+      "title": "Something about the door",
+      "description": "Say it in words, please. I can't read numbers. I'm a door; I have a number, that's different.",
+      "type": "string",
+      "minLength": 1,
+      "allOf": [
+        {
+          "title": "The creak",
+          "description": "You heard the creak. Everybody hears the creak. It's the hinges, they're from 1974. Could you say something else, and we'll both pretend you didn't.",
+          "not": { "type": "string", "pattern": "[Cc][Rr][Ee][Aa][Kk]" }
+        },
+        {
+          "title": "The paint",
+          "description": "Please don't mention the paint. It was meant to be Duck Egg. It is not Duck Egg. Something else, please.",
+          "not": { "type": "string", "pattern": "[Pp][Aa][Ii][Nn][Tt]" }
+        },
+        {
+          "title": "The draught",
+          "description": "I know about the draught. There's a gap at the bottom; I was hung a bit high. I think about it all the time. Something else, please.",
+          "not": { "type": "string", "pattern": "[Dd][Rr][Aa][Uu]?[Gg]?[Hh]?[Tt]|[Dd][Rr][Aa][Ff][Tt]" }
+        },
+        {
+          "title": "The wood",
+          "description": "It's veneer. There, I've said it. I'm chipboard underneath. Could you say something nice about the rest of me?",
+          "not": { "type": "string", "pattern": "[Ww][Oo][Oo][Dd]|[Oo][Aa][Kk]" }
+        }
+      ]
+    },
+    "handle": {
+      "title": "The handle",
+      "description": "I'm a turn-the-handle door. I think. There's a sign on me saying PULL, but it was here when I arrived, and nobody has ever checked. Try \"turn\".",
+      "type": "string",
+      "enum": ["turn", "twist", "turn the handle"]
+    },
+    "said": {
+      "title": "The thing nobody says",
+      "description": "That's very kind. It isn't the thing, though. The thing is two words, and the first one is \"thank\". (Any spelling, any capitals. I'm not fussy. But you do have to type it.)",
+      "type": "string",
+      "pattern": "[Tt][Hh][Aa][Nn][Kk]|[Tt][Hh][Aa]?[Nn]?[Xx]|[Cc][Hh][Ee][Ee][Rr][Ss]|[Dd][Aa][Nn][Kk]|[Mm][Ee][Rr][Cc][Ii]|[Gg][Rr][Aa][Cc][Ii][Aa][Ss]|[Gg][Rr][Aa][Zz][Ii][Ee]|[Aa][Rr][Ii][Gg][Aa][Tt][Oo]"
+    },
+    "knocked": {
+      "type": "object",
+      "required": ["knock"],
+      "properties": { "knock": { "$ref": "#/$defs/knock" } }
+    },
+    "introduced": {
+      "type": "object",
+      "allOf": [{ "$ref": "#/$defs/knocked" }],
+      "required": ["who"],
+      "properties": { "who": { "$ref": "#/$defs/who" } }
+    },
+    "joked": {
+      "type": "object",
+      "allOf": [{ "$ref": "#/$defs/introduced" }],
+      "required": ["punchline"],
+      "properties": { "punchline": { "$ref": "#/$defs/punchline" } }
+    },
+    "remarked": {
+      "type": "object",
+      "allOf": [{ "$ref": "#/$defs/joked" }],
+      "required": ["remark"],
+      "properties": { "remark": { "$ref": "#/$defs/remark" } }
+    },
+    "handled": {
+      "type": "object",
+      "allOf": [{ "$ref": "#/$defs/remarked" }],
+      "required": ["handle"],
+      "properties": { "handle": { "$ref": "#/$defs/handle" } }
+    },
+    "opened": {
+      "title": "VII. The door opens",
+      "description": "Oh. You're welcome. Nobody's ever... you're welcome. The door swings open, all the way, without a single creak (it has been saving that up), and on the other side is another corridor, with another door in it, painted a colour it is not sure about. It is very quietly practising \"who's there?\". Go on. It'll be ever so pleased."
+    }
+  }
+}

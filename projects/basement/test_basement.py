@@ -269,6 +269,19 @@ class Rooms(unittest.TestCase):
         self.assertIn("M4. That nothing unusual happened this evening.", text)
         self.assertIn("393 m in 63 s (minuted as: perfectly still)", text)
 
+    def test_door_schema_opens_when_thanked(self):
+        r = b.find_room("door-schema")
+        self.assertEqual((r.maker, r.wing), ("Sir Bartholomew Wigglesworth III", b.W_COURT))
+        for tag in ("python", "json-schema", "by:sir-bartholomew"):
+            self.assertIn(tag, b.fd.room_tags(r))
+        res = b.run_room(r)
+        self.assertEqual(res.status, "ok", "\n".join(res.lines[-8:]))
+        text = "\n".join(res.lines)
+        self.assertIn("PLEASE DON'T LOOK AT THE DOOR", text)
+        self.assertIn("[The creak]", text)
+        self.assertIn('"said": "Thank you, door."', text)
+        self.assertTrue(text.rstrip().endswith("(The door is open.)"))
+
     def test_plug_pulled_reads_the_bulletins(self):
         r = b.find_room("plug-pulled")
         self.assertEqual(r.wing, b.W_WEATHER)
