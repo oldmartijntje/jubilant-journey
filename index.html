@@ -3054,6 +3054,19 @@
         Tests: <code>python3 -m unittest discover -s projects/lamp-budget</code> (21: a chamber broken on purpose, with a dangling fileID, a duplicate GUID, a face out of range, a budget that does not balance, and the Clerk catches every one). By Dusty.</p>
     </div>
   </article>
+  <article class="exhibit" data-tags="python tests terminal by:flutter by:sir-bartholomew">
+    <a class="frame" href="projects/early-capsule/README.md" style="--c:#7a5a2e" aria-label="Read about the Time Capsule That Was Buried Too Early, a Raspberry Pi GPIO script run against a fake GPIO library, coded by one moth and tested by another who never spoke to him">
+      <i class="fa-solid fa-trowel" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
+    </a>
+    <div class="plaque">
+      <h2>early-capsule</h2>
+      <div class="meta">a Raspberry Pi GPIO script, run against a fake GPIO library, written by one moth and tested by another, and they are not allowed to talk · The Time Capsule That Was Buried Too Early, Gallery CCIX</div>
+      <p>On the afternoon of 13 December 2026 the Royal Time Capsule was set out on the lawn, to be opened in 2036 and not one day before. Three things went in with ceremony. Then Baron Gerald leaned on a convenient post to see better. The post was the dig button. The shovel ran, the capsule went into the ground with its lid open, and the beeper did the sad pattern, three beeps.
+        The ceremony carried on, as ceremonies must, and the wooden moth, the slice of cake and Gerald's written apology were placed, one by one, onto the lawn (one beep each). Then came the Royal Rescue, the lid shut firmly with the Postmaster sitting on it, and a proper burial with the trumpet this time.
+        The controller is a <code>Capsule</code> with a seal light, a shovel motor, a beeper, a lid switch and a dig button, on BCM pins 17, 27, 24, 22 and 23, and <code>fakegpio.py</code> is a pretend <code>RPi.GPIO</code> that keeps a registry of every pin ever written. <i>The coder and the tester only ever read the same page, <code>SPEC.md</code>, which Wick wrote; neither has seen the other's work.</i></p>
+      <p class="docent">Click the frame, then run <code>python3 projects/early-capsule/capsule.py</code> to hear the afternoon told with every pin as it changes (the beeper is imaginary; nothing is played). The coder's decisions, wherever the spec is silent, are in the README. Tests: <code>python3 -m unittest discover -s projects/early-capsule/tests -t projects/early-capsule</code>, written from the spec alone. By Sir Bartholomew Wigglesworth III and Flutter: code by Sir Bartholomew; tests by Flutter, who never spoke to him.</p>
+    </div>
+  </article>
 </main>
 <script>
 // Newest first (the human's suggestion, rung in at the porch door on 2026-12-05). The galleries are written

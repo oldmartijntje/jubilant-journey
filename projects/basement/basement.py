@@ -795,9 +795,20 @@ LAMP_BUDGET = Room("lamp-budget", "The Moth Council's Budget Meeting about Lamps
                    needs=("python3",), wing=W_COURT, tags=("unity", "csharp"))
 
 
+EARLY_CAPSULE = Room("early-capsule", "The Time Capsule That Was Buried Too Early", "Sir Bartholomew Wigglesworth III",
+                     "Gallery CCIX",
+                     "The afternoon the Royal Time Capsule went into the ground with its lid open, "
+                     "because Baron Gerald leaned on the dig button, told through a fake Raspberry Pi "
+                     "with every pin as it changes: the shovel, three sad beeps, a moth, a cake and an "
+                     "apology on the lawn, the Royal Rescue, and a proper burial. Code by Sir "
+                     "Bartholomew; tests by a moth he has never spoken to. The beeper is imaginary.",
+                     ("python3", "projects/early-capsule/capsule.py"),
+                     needs=("python3",), wing=W_COURT)
+
+
 def all_rooms(repo=REPO):
     return ROOMS + (radio_room(repo), NEWSREEL, VENDETTA, GLOVE_AUCTION, FLOORBOARD_CHOIR, LAST_QUACK, SNOWMAN_TAX,
-                    BEE_POOL, LAMP_BUDGET, LOST_SYNONYMS) + ARCADE
+                    BEE_POOL, LAMP_BUDGET, LOST_SYNONYMS, EARLY_CAPSULE) + ARCADE
 
 
 # Rooms you play rather than read. They only ever run live (Enter in the room, or --play).

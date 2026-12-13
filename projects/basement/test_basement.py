@@ -176,6 +176,18 @@ class Rooms(unittest.TestCase):
         self.assertIn("THE MOTH COUNCIL", text)
         self.assertIn("The chamber is in order. BONK.", text)
 
+    def test_early_capsule_goes_in_too_early_and_is_rescued(self):
+        r = b.find_room("early-capsule")
+        self.assertEqual(r.wing, b.W_COURT)
+        self.assertIn("by:sir-bartholomew", b.fd.room_tags(r))
+        res = b.run_room(r)
+        self.assertEqual(res.status, "ok", "\n".join(res.lines[-8:]))
+        text = "\n".join(res.lines)
+        self.assertIn("'buried too early'", text)
+        self.assertIn("pin 27 SHOVEL", text)
+        self.assertIn("Beeps today: 6", text)
+        self.assertIn("GOD SAVE THE CAPSULE", text)
+
     def test_cloud_and_rehearsal_messages(self):
         ghost = b.Room("ghost", "Ghost", "nobody", "-", "-", ("no-such-compiler-xyz",),
                        needs=("no-such-compiler-xyz",), build=(("no-such-compiler-xyz",),))
