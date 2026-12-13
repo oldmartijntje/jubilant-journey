@@ -1392,7 +1392,7 @@
    "by": "the user",
    "tool": "",
    "how": "",
-   "used": false
+   "used": true
   },
   {
    "text": "a thesaurus that has lost its synonyms",
@@ -1400,7 +1400,7 @@
    "by": "the user",
    "tool": "",
    "how": "",
-   "used": false
+   "used": true
   },
   {
    "text": "the lost umbrellas' rival group, the Found Umbrellas",
@@ -1464,7 +1464,7 @@
    "by": "the user",
    "tool": "",
    "how": "",
-   "used": false
+   "used": true
   },
   {
    "text": "a haunted spreadsheet",
