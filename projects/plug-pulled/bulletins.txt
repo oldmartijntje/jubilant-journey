@@ -1,0 +1,29 @@
+PORT TUB HARBOUR AUTHORITY: EMERGENCY BULLETINS
+The bathtub, upstairs bathroom, the Sandbox Museum. Times in Tub Mean Time (UTC).
+A sequel to the Port Tub Tide Table (Gallery CLXXXIV, by Dusty), whose model gives the column 'table says'.
+
+Sunday 13 December 2026
+21:47:00  ** SOMEBODY HAS PULLED THE PLUG. This is not a tide. Repeat: THIS IS NOT A TIDE.
+21:47:00  tub 24.0 cm   table says 24.0 cm   out by  0.0 cm
+21:47:18  ** BELOW MEAN WATER LEVEL. An ordinary tide takes about three hours to fall this far. This one took 18 seconds.
+21:47:20  tub 19.4 cm   table says 24.0 cm   out by  4.7 cm
+21:47:40  tub 15.2 cm   table says 24.1 cm   out by  8.8 cm
+21:47:42  ** A WHIRLPOOL has formed over the drain. Small craft (soap) are advised to keep well clear.
+21:48:00  tub 11.6 cm   table says 24.1 cm   out by 12.5 cm
+21:48:04  ** LOWER THAN ANY LOW WATER IN THE TABLE. The tide table and the tub no longer agree about anything.
+21:48:20  tub  8.4 cm   table says 24.1 cm   out by 15.6 cm
+21:48:23  ** THE RUBBER DUCK FLEET IS EVACUATING towards the taps. The duck is the moon. The moon is being evacuated.
+21:48:40  tub  5.8 cm   table says 24.1 cm   out by 18.3 cm
+21:48:57  ** The soap has run aground off the drain. It is safe, and slippery.
+21:49:00  tub  3.6 cm   table says 24.1 cm   out by 20.5 cm
+21:49:20  tub  2.0 cm   table says 24.1 cm   out by 22.1 cm
+21:49:20  ** A goose has been seen near the taps, holding a small chain. He says it was not him. HONK.
+21:49:40  tub  0.8 cm   table says 24.1 cm   out by 23.3 cm
+21:49:48  ** PORT TUB IS A DRY DOCK. The harbour is closed until further notice.
+21:50:00  tub  0.2 cm   table says 24.1 cm   out by 24.0 cm
+21:50:17  tub  0.0 cm   table says 24.1 cm   out by 24.1 cm
+
+The tub drained in 197 seconds, from 24.0 cm. The table was expecting high water at 22:59, 25.0 cm.
+BOARD OF INQUIRY: the plug chain was found wrapped around a goose. The goose has been asked to wait in the hall.
+The tide table for Monday 14 December 2026 is published as usual. It predicts high water at 11:24, 24.4 cm above the plug.
+There is no water above the plug. The Harbour Authority wishes the table luck.

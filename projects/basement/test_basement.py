@@ -228,6 +228,20 @@ class Rooms(unittest.TestCase):
         self.assertIn("*rattles its chains*", text)
         self.assertIn("then nothing changed", text)
 
+    def test_plug_pulled_reads_the_bulletins(self):
+        r = b.find_room("plug-pulled")
+        self.assertEqual(r.wing, b.W_WEATHER)
+        self.assertTrue(os.path.exists(os.path.join(b.REPO, "projects", "bathtub-tides", "tides.ex")))
+        tags = b.fd.room_tags(r)
+        for tag in ("elixir", "by:sir-bartholomew"):
+            self.assertIn(tag, tags)
+        res = b.run_room(r)
+        self.assertEqual(res.status, "ok", "\n".join(res.lines[-8:]))
+        text = "\n".join(res.lines)
+        self.assertIn("SOMEBODY HAS PULLED THE PLUG", text)
+        self.assertIn("PORT TUB IS A DRY DOCK", text)
+        self.assertIn("Gallery CLXXXIV", text)
+
     def test_cloud_and_rehearsal_messages(self):
         ghost = b.Room("ghost", "Ghost", "nobody", "-", "-", ("no-such-compiler-xyz",),
                        needs=("no-such-compiler-xyz",), build=(("no-such-compiler-xyz",),))

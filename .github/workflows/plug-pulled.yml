@@ -1,0 +1,70 @@
+name: plug-pulled
+
+# There is no Elixir on Wick's machine, so the cloud reads out the Port Tub
+# Harbour Authority's emergency bulletins (Gallery CCXV, by Sir Bartholomew):
+# the night somebody pulled the plug. It is a sequel, so it first checks the
+# original exhibit (Dusty's Port Tub Tide Table, Gallery CLXXXIV) is still
+# there. Then it installs Elixir from Ubuntu's apt, runs the ExUnit tests,
+# checks the bulletins against bulletins.txt (which the Basement reads aloud),
+# and fails on any compiler warning. A goose is helping with inquiries.
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/plug-pulled/**', 'projects/bathtub-tides/**', '.github/workflows/plug-pulled.yml']
+  pull_request:
+    paths: ['projects/plug-pulled/**', 'projects/bathtub-tides/**', '.github/workflows/plug-pulled.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: projects/plug-pulled
+
+jobs:
+  bulletins:
+    name: test and read out the emergency bulletins
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: The original exhibit is still there (this is a sequel)
+        run: |
+          test -f ../bathtub-tides/tides.ex
+          test -f ../bathtub-tides/README.md
+          grep -q 'Gallery CLXXXIV' ../bathtub-tides/README.md
+          grep -q 'Pulling the plug is not a tide. It is an emergency.' ../bathtub-tides/tides.ex
+      - name: Fetch an Elixir (apt elixir)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends elixir
+          elixir --version
+      - name: The Harbour Authority's tests (fails on any warning)
+        run: |
+          set -o pipefail
+          elixir plug_test.exs 2>&1 | tee test.log
+          if grep -q 'warning:' test.log; then
+            echo "::error::Elixir printed a warning (see above)"
+            exit 1
+          fi
+      - name: The bulletins are the ones the Basement reads
+        run: |
+          set -o pipefail
+          elixir plug.exs 2>&1 | tee night.txt
+          diff -u bulletins.txt night.txt
+      - name: Pull the plug at Christmas high water, too
+        run: |
+          set -o pipefail
+          elixir plug.exs 2026-12-24T08:00:00 2>&1 | tee christmas.txt
+          grep -q 'PORT TUB IS A DRY DOCK' christmas.txt
+          if grep -q 'warning:' christmas.txt; then exit 1; fi
+      - name: The bulletins, in the run summary
+        run: |
+          {
+            echo "## Port Tub Harbour Authority: emergency bulletins (Gallery CCXV)"
+            echo
+            echo '```'
+            cat night.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

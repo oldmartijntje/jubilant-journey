@@ -855,9 +855,20 @@ HAUNTED_LEDGER = Room("haunted-spreadsheet", "The Haunted Ledger", "Dusty", "Gal
                       needs=("python3",), wing=W_STAGE, tags=("regex",))
 
 
+PLUG_PULLED = Room("plug-pulled", "Somebody Pulled the Plug: Port Tub Emergency Bulletins",
+                   "Sir Bartholomew Wigglesworth III", "Gallery CCXV",
+                   "A sequel to the Port Tub Tide Table next door: the night somebody pulled the "
+                   "plug, in the Harbour Authority's bulletins, beside what the tide table believed. "
+                   "A whirlpool, the duck fleet evacuating towards the taps, a goose holding a small "
+                   "chain, and a dry dock. The bulletins are Elixir's, run in CI; down here they are "
+                   "read out exactly as published.",
+                   ("cat", "projects/plug-pulled/bulletins.txt"),
+                   needs=("cat",), wing=W_WEATHER, tags=("elixir",))
+
+
 def all_rooms(repo=REPO):
     return ROOMS + (radio_room(repo), NEWSREEL, VENDETTA, GLOVE_AUCTION, FLOORBOARD_CHOIR, LAST_QUACK, SNOWMAN_TAX,
-                    BEE_POOL, LAMP_BUDGET, LOST_SYNONYMS, EARLY_CAPSULE, HELPFUL_ESCAPE, TOO_MANY_DOORS, FRIDGE_LIGHT, HAUNTED_LEDGER, SOCK_INTERVIEW) + ARCADE
+                    BEE_POOL, LAMP_BUDGET, LOST_SYNONYMS, EARLY_CAPSULE, HELPFUL_ESCAPE, TOO_MANY_DOORS, FRIDGE_LIGHT, HAUNTED_LEDGER, SOCK_INTERVIEW, PLUG_PULLED) + ARCADE
 
 
 # Rooms you play rather than read. They only ever run live (Enter in the room, or --play).
