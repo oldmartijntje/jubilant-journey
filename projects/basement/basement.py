@@ -735,8 +735,17 @@ LAST_QUACK = Room("last-quack", "Last Quack: a Party for a Bath Duck", "Dusty", 
                   needs=("python3",), wing=W_STAGE, tags=("graphviz",))
 
 
+SNOWMAN_TAX = Room("snowman-tax", "Form SA-SNOW: a Snowman's Tax Affairs", "Dusty", "Gallery CCIV",
+                   "Mr Augustus Drift, snowman, files his self assessment in Guile Scheme. His "
+                   "assets melt, so depreciation is by temperature (1.5 kg a degree-day at 40p a "
+                   "kg). Is a carrot a capital asset? Yes, until the rabbit. Is a scarf a business "
+                   "expense? No, sadly. One warning at the bottom, about one previous filer.",
+                   ("guile", "--no-auto-compile", "projects/snowman-tax/tax.scm"),
+                   needs=("guile",), wing=W_COURT, tags=("scheme",))
+
+
 def all_rooms(repo=REPO):
-    return ROOMS + (radio_room(repo), NEWSREEL, VENDETTA, GLOVE_AUCTION, FLOORBOARD_CHOIR, LAST_QUACK) + ARCADE
+    return ROOMS + (radio_room(repo), NEWSREEL, VENDETTA, GLOVE_AUCTION, FLOORBOARD_CHOIR, LAST_QUACK, SNOWMAN_TAX) + ARCADE
 
 
 # Rooms you play rather than read. They only ever run live (Enter in the room, or --play).

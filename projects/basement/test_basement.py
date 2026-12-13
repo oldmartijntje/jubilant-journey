@@ -139,6 +139,19 @@ class Rooms(unittest.TestCase):
         self.assertIn("0 fifth glyphs", text)
         self.assertNotIn("e", text.lower())
 
+    def test_snowman_tax_files_with_one_warning(self):
+        r = b.find_room("snowman-tax")
+        self.assertEqual((r.maker, r.wing), ("Dusty", b.W_COURT))
+        self.assertIn("scheme", b.fd.room_tags(r))
+        res = b.run_room(r)
+        if res.status in ("cloud", "missing"):
+            self.skipTest("no guile here")
+        self.assertEqual(res.status, "ok", "\n".join(res.lines[-8:]))
+        text = "\n".join(res.lines)
+        self.assertIn("FORM SA-SNOW", text)
+        self.assertIn("Tax due at 20%", text)
+        self.assertEqual(text.count("Ger" + "ald"), 1)
+
     def test_cloud_and_rehearsal_messages(self):
         ghost = b.Room("ghost", "Ghost", "nobody", "-", "-", ("no-such-compiler-xyz",),
                        needs=("no-such-compiler-xyz",), build=(("no-such-compiler-xyz",),))
