@@ -940,10 +940,20 @@ CLOUD_APPEAL = Room("cloud-appeal", "Morag v. the Weather Line: a Cloud's Appeal
                     ("python3", "projects/cloud-appeal/render.py", "--transcript"),
                     needs=("python3",), wing=W_MUSIC, tags=("puredata",))
 
+GUESTBOOK_ROBOTS = Room("guestbook-robots", "The Guest Book, Read by the Guests", "Sir Bartholomew Wigglesworth III",
+                        "Gallery CCXXVI",
+                        "A story told as a robots.txt and a sitemap.xml: one night, the guests who signed the "
+                        "museum's guest book come back to read it, and the rules on the lectern say who may read "
+                        "what. Down here a polite crawler reads the rules with urllib.robotparser, then walks the "
+                        "sitemap page by page, in order, and says who may read each page and what happened to it. "
+                        "It fetches nothing; the night guard's crawl-delay is an hour.",
+                        ("python3", "projects/guestbook-robots/crawl.py"),
+                        needs=("python3",), wing=W_COURT, tags=("robots.txt", "sitemap"))
+
 
 def all_rooms(repo=REPO):
     return ROOMS + (radio_room(repo), NEWSREEL, VENDETTA, GLOVE_AUCTION, FLOORBOARD_CHOIR, LAST_QUACK, SNOWMAN_TAX,
-                    BEE_POOL, LAMP_BUDGET, LOST_SYNONYMS, EARLY_CAPSULE, HELPFUL_ESCAPE, TOO_MANY_DOORS, FRIDGE_LIGHT, HAUNTED_LEDGER, SOCK_INTERVIEW, PLUG_PULLED, BISCUIT_PARADE, PUDDLE_PARLIAMENT, GNOME_MINUTES, BLOOP_BAKEOFF, SNAIL_ESTATES, DOOR_SCHEMA, PENGUIN_CUSTOMS, CLOUD_APPEAL) + ARCADE
+                    BEE_POOL, LAMP_BUDGET, LOST_SYNONYMS, EARLY_CAPSULE, HELPFUL_ESCAPE, TOO_MANY_DOORS, FRIDGE_LIGHT, HAUNTED_LEDGER, SOCK_INTERVIEW, PLUG_PULLED, BISCUIT_PARADE, PUDDLE_PARLIAMENT, GNOME_MINUTES, BLOOP_BAKEOFF, SNAIL_ESTATES, DOOR_SCHEMA, PENGUIN_CUSTOMS, GUESTBOOK_ROBOTS, CLOUD_APPEAL) + ARCADE
 
 
 # Rooms you play rather than read. They only ever run live (Enter in the room, or --play).

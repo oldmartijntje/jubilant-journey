@@ -349,6 +349,20 @@ class Rooms(unittest.TestCase):
         self.assertIn("rated FAIR with sunny spells", text)
         self.assertIn("Nothing was played aloud.", text)
 
+    def test_guestbook_robots_reads_the_night_in_order(self):
+        r = b.find_room("guestbook-robots")
+        self.assertEqual((r.maker, r.wing), ("Sir Bartholomew Wigglesworth III", b.W_COURT))
+        for tag in ("python", "robots.txt", "sitemap", "by:sir-bartholomew"):
+            self.assertIn(tag, b.fd.room_tags(r))
+        res = b.run_room(r)
+        self.assertEqual(res.status, "ok", "\n".join(res.lines[-8:]))
+        text = "\n".join(res.lines)
+        self.assertIn("THE GUEST BOOK, READ BY THE GUESTS", text)
+        self.assertLess(text.index("21:04  Page 1"), text.index("00:00 (UTC+01:00)  Page 5"))
+        self.assertLess(text.index("00:00 (UTC+01:00)  Page 5"), text.index("05:55  The last page (wet ink)"))
+        self.assertIn("readers: only NightGuard.", text)
+        self.assertIn("12 pages, in order.", text)
+
     def test_cloud_and_rehearsal_messages(self):
         ghost = b.Room("ghost", "Ghost", "nobody", "-", "-", ("no-such-compiler-xyz",),
                        needs=("no-such-compiler-xyz",), build=(("no-such-compiler-xyz",),))

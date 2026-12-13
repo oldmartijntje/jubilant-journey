@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 // The order of the groups (and of the tags inside them) is the order they appear in data-tags.
 export const GROUPS = {
-  formats: ['html', 'js', 'typescript', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'sed', 'jq', 'vim', 'shell', 'java', 'scheme', 'perl', 'php', 'sql', 'roff', 'make', 'm4', 'asm', 'fsharp', 'csharp', 'cobol', 'fortran', 'prolog', 'ruby', 'xslt', 'brainfuck', 'bloopthon', 'wasm', 'glsl', 'wgsl', 'css', 'svg', 'pdf', 'image', 'font', 'ansi', 'epub', 'lilypond', 'tcl', 'nim', 'graphviz', 'julia', 'kotlin', 'haskell', 'bqn', 'lisp', 'ocaml', 'elixir', 'zig', 'latex', 'r', 'vscode', 'audio', 'midi', 'video', 'lan', 'http', 'mqtt', 'api', 'lore', 'npm', 'minecraft', 'esphome', 'home-assistant', 'unity', 'deno', 'bun', 'userscript', 'regex', 'twine', 'mongodb', 'zmachine', 'puredata', 'json-schema'],
+  formats: ['html', 'js', 'typescript', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'sed', 'jq', 'vim', 'shell', 'java', 'scheme', 'perl', 'php', 'sql', 'roff', 'make', 'm4', 'asm', 'fsharp', 'csharp', 'cobol', 'fortran', 'prolog', 'ruby', 'xslt', 'brainfuck', 'bloopthon', 'wasm', 'glsl', 'wgsl', 'css', 'svg', 'pdf', 'image', 'font', 'ansi', 'epub', 'lilypond', 'tcl', 'nim', 'graphviz', 'julia', 'kotlin', 'haskell', 'bqn', 'lisp', 'ocaml', 'elixir', 'zig', 'latex', 'r', 'vscode', 'audio', 'midi', 'video', 'lan', 'http', 'mqtt', 'api', 'lore', 'npm', 'minecraft', 'esphome', 'home-assistant', 'unity', 'deno', 'bun', 'userscript', 'regex', 'twine', 'mongodb', 'zmachine', 'puredata', 'json-schema', 'robots.txt', 'sitemap'],
   plumbing: ['docker', 'ci/cd', 'github', 'tests'],
   kinds: ['game', 'canvas', 'web-audio', 'terminal'],
   residents: ['gerald', 'bloop', 'mittens', 'soup', 'trifle', ';'],
@@ -159,6 +159,14 @@ export function tagProject(projectDir, name, workflows = []) {
   // Mentioning Pd in a README, or some other .pd file (a notes.pd of prose), is not enough.
   if (files.some(f => /\.pd$/.test(f) && /^#N canvas -?\d+ -?\d+ \d+ \d+( \d+)?;/.test(fs.readFileSync(path.join(projectDir, f), 'utf8'))
       && /^#X (obj|msg) -?\d+ -?\d+ /m.test(fs.readFileSync(path.join(projectDir, f), 'utf8')))) tags.add('puredata');
+
+  // robots.txt: a robots.txt of its own (the Robots Exclusion Protocol, RFC 9309): a file called robots.txt
+  // with a User-agent line and, under it, an Allow or Disallow rule. A README that explains robots.txt is not one.
+  if (files.some(f => /(^|\/)robots\.txt$/i.test(f) && /^user-agent:[^\n]*\n(?:[ \t]*(?:#[^\n]*|user-agent:[^\n]*)\n)*[ \t]*(?:allow|disallow):/im.test(fs.readFileSync(path.join(projectDir, f), 'utf8')))) tags.add('robots.txt');
+
+  // sitemap: a sitemap of its own: an .xml whose root is a sitemaps.org 0.9 <urlset> or <sitemapindex>, with a <loc>.
+  // A link to sitemaps.org, or some other XML, is not one.
+  if (files.some(f => /\.xml$/i.test(f) && /<(urlset|sitemapindex)\b[^>]*\bxmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9"[^>]*>[\s\S]*?<loc>/.test(fs.readFileSync(path.join(projectDir, f), 'utf8')))) tags.add('sitemap');
 
   // api: it USES someone else's API (GitHub's REST API through the signed-in gh command), not just serves one.
   if (/(^|[^\w-])gh api\b|["'`]gh["'`]\s*,\s*["'`]api["'`]/.test(code)) tags.add('api');

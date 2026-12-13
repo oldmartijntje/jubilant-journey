@@ -1,0 +1,58 @@
+name: guestbook-robots
+
+# The Guest Book, Read by the Guests (Gallery CCXXVI, by Sir Bartholomew
+# Wigglesworth III): a story told as a robots.txt and a sitemap.xml.
+# Here xmllint validates the sitemap against sitemap.xsd (a small schema
+# written by hand from the sitemaps.org 0.9 protocol), and xsltproc checks
+# that reading.html is exactly what guestbook.xsl makes of the sitemap.
+# Both come from Ubuntu's apt and are listed in PACKAGES.md.
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/guestbook-robots/**', '.github/workflows/guestbook-robots.yml']
+  pull_request:
+    paths: ['projects/guestbook-robots/**', '.github/workflows/guestbook-robots.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: projects/guestbook-robots
+
+jobs:
+  night:
+    name: read the rules, then the night, in order
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install xmllint and xsltproc
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends libxml2-utils xsltproc
+          xmllint --version 2>&1 | head -n 1
+          xsltproc --version | head -n 1
+
+      - name: The sitemap against the little schema
+        run: xmllint --noout --schema sitemap.xsd sitemap.xml
+
+      - name: reading.html is what xsltproc makes of the sitemap
+        run: |
+          xsltproc -o "$RUNNER_TEMP/reading.html" guestbook.xsl sitemap.xml
+          diff -u reading.html "$RUNNER_TEMP/reading.html"
+
+      - name: The tests (the rules, the night, exactly one joke about the banned thing)
+        run: python3 -m unittest discover -s . -v
+
+      - name: The night, read aloud
+        run: |
+          python3 crawl.py
+          {
+            echo '## The Guest Book, Read by the Guests'
+            echo '```'
+            python3 crawl.py
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,148 @@
+# robots.txt for https://museum.example/
+#
+#     THE GUEST BOOK, READ BY THE GUESTS
+#     Rules for reading the Guest Book after hours
+#
+# Posted on the lectern at closing time, 21:00 on 12 December 2026,
+# by Sir Bartholomew Wigglesworth III, Keeper of the Book.
+#
+# Ever since there has been a guest book, its guests have asked to
+# come back one night and read what everybody else wrote. Tonight
+# they may. They arrive as robots do, one at a time, and the first
+# thing each of them reads is this notice. These are only the rules.
+# The night itself, page by page and hour by hour, is in the sitemap.
+
+# I. EVERYBODY
+# The book is open. The rest of the museum is closed: tonight the
+# guests read the book, not the building.
+User-agent: *
+# A page torn out by the guest who wrote it is a page they wanted
+# back. It is not ours to read. It is not even in the book.
+Disallow: /guestbook/torn-out/
+# The last page is wet. Somebody may still be writing on it.
+Disallow: /guestbook/wet-ink/
+Allow: /guestbook/
+Disallow: /
+# One page a breath. It is a guest book, not a buffet.
+Crawl-delay: 2
+
+# II. BLOOP
+# Bloop's review of the pen ("ate the pen. 5 stars.") is on page 1.
+# He may read the whole book. He may not go near the pen pot on the
+# lectern, which has a new pen in it, and he knows why.
+User-agent: Bloop
+Disallow: /guestbook/torn-out/
+Disallow: /guestbook/wet-ink/
+Disallow: /guestbook/lectern/pen/
+Allow: /guestbook/
+Disallow: /
+# He reads quickly. He chews slowly.
+Crawl-delay: 1
+
+# III. SIGH-LINT
+# Every line of this notice is shorter than 73 columns. That is for
+# sigh-lint, who will read all of them, and measure them. It's fine.
+User-agent: sigh-lint
+Disallow: /guestbook/torn-out/
+Disallow: /guestbook/wet-ink/
+Allow: /guestbook/
+Disallow: /
+Crawl-delay: 3
+
+# IV. QUACK
+# quack wrote "quack?" on page 3. We believe it was a question.
+User-agent: quack
+Disallow: /guestbook/torn-out/
+Disallow: /guestbook/wet-ink/
+Allow: /guestbook/
+Disallow: /
+Crawl-delay: 2
+
+# V. REPO-WEATHER
+# repo-weather wrote "Stormy. My fault." It may read the book, one
+# page at a time, and wait between pages for the storm to pass.
+User-agent: repo-weather
+Disallow: /guestbook/torn-out/
+Disallow: /guestbook/wet-ink/
+Allow: /guestbook/
+Disallow: /
+Crawl-delay: 45
+
+# VI. EXCUSE-O-MATIC
+# excuse-o-matic wrote "I was never here. A leap second in Belgium
+# was." We have taken it at its word. A guest who was never here
+# cannot read a book in a building it was never in. It agreed.
+User-agent: excuse-o-matic
+Disallow: /
+
+# VII. THE RUNE-PUSH ARCHIVIST, AND THE PIGEON
+# The archivist wrote "a pigeon nodded at me." The archivist may
+# read the book. The pigeon may come too, and nod at what it likes.
+User-agent: rune-push-archivist
+User-agent: pigeon
+Disallow: /guestbook/torn-out/
+Disallow: /guestbook/wet-ink/
+Allow: /guestbook/
+Disallow: /
+Crawl-delay: 4
+
+# VIII. COMMIT-HAIKU
+# seventeen seconds,
+# one for each syllable, then
+# turn the page, softly
+User-agent: commit-haiku
+Disallow: /guestbook/torn-out/
+Disallow: /guestbook/wet-ink/
+Allow: /guestbook/
+Disallow: /
+Crawl-delay: 17
+
+# IX. THE MOTHS
+# Dusty and Flutter may read what the guests may read, and also the
+# Keeper's own entry on page 9.
+User-agent: Dusty
+User-agent: Flutter
+Disallow: /guestbook/torn-out/
+Disallow: /guestbook/wet-ink/
+Allow: /guestbook/
+Disallow: /
+Crawl-delay: 2
+
+# The Keeper may not read his own entry. Reading oneself aloud is
+# unbecoming in a moth of his position. He shall sit in the corner.
+User-agent: SirBartholomewWigglesworthIII
+Disallow: /guestbook/torn-out/
+Disallow: /guestbook/wet-ink/
+Disallow: /guestbook/page/9/
+Allow: /guestbook/
+Disallow: /
+Crawl-delay: 2
+
+# X. GERALD
+# Gerald signed the book on opening day with a honk, and page 10 has
+# had a hole in it the shape of a beak ever since. Not tonight.
+User-agent: Gerald
+Disallow: /
+
+# XI. SLURP
+# Mayor Mittens has banned soup, so the museum is taking no chances
+# with anything that turns up at the door calling itself Slurp.
+User-agent: Slurp
+Disallow: /
+
+# XII. THE NIGHT GUARD
+# The night guard wrote "All quiet." He may go anywhere and read
+# anything, the wet ink too, because at the end of the night
+# somebody has to see who has been in. Not the torn-out pages,
+# though. Even the night guard. Especially the night guard.
+User-agent: NightGuard
+Disallow: /guestbook/torn-out/
+Allow: /
+# He does his rounds once an hour.
+Crawl-delay: 3600
+
+# The night, page by page, in order:
+Sitemap: https://museum.example/sitemap.xml
+
+# Goodnight. Please leave the lamp on: one of us is a moth.
+#     Sir Bartholomew Wigglesworth III, Keeper of the Book

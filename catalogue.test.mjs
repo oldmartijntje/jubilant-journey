@@ -358,3 +358,19 @@ test('a .pd file that is a Pure Data patch (#N canvas, then boxes) is puredata; 
     assert.ok(tagProject(tmp, 'x').has('puredata'));
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
+
+test('a robots.txt with groups is robots.txt, and a sitemaps.org urlset is sitemap; a README about them is not', () => {
+  const tmp = fs.mkdtempSync(path.join(fixture, '..', '.tmp-'));
+  try {
+    fs.writeFileSync(path.join(tmp, 'README.md'), 'Our robots.txt says User-agent: *\nDisallow: /gift-shop/\nand the sitemap is a <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>x</loc></url></urlset>.\n');
+    fs.writeFileSync(path.join(tmp, 'robots.txt'), '# a robots.txt with nothing in it but a comment\n');
+    fs.writeFileSync(path.join(tmp, 'feed.xml'), '<?xml version="1.0"?>\n<rss version="2.0"><channel><link>https://museum.example/</link></channel></rss>\n');
+    let tags = tagProject(tmp, 'x');
+    assert.ok(!tags.has('robots.txt') && !tags.has('sitemap'), 'prose, a bare comment and an RSS feed');
+    fs.writeFileSync(path.join(tmp, 'robots.txt'), '# the rules\nUser-agent: Bloop\nUser-agent: Gerald\n# not the pen\nDisallow: /pen/\n');
+    fs.writeFileSync(path.join(tmp, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://museum.example/</loc></url>\n</urlset>\n');
+    tags = tagProject(tmp, 'x');
+    assert.ok(tags.has('robots.txt'));
+    assert.ok(tags.has('sitemap'));
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});

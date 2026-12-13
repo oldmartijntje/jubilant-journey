@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  A small schema for sitemap.xml, written by hand from the sitemaps.org 0.9
+  protocol (the official XSD can't be fetched from in here), and one notch
+  stricter: every loc must be on https://museum.example/, the reserved
+  fictional domain where the Guest Book lives.
+  CI runs: xmllint noout schema sitemap.xsd sitemap.xml
+-->
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+            targetNamespace="http://www.sitemaps.org/schemas/sitemap/0.9"
+            xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+            elementFormDefault="qualified">
+
+  <xsd:element name="urlset">
+    <xsd:complexType>
+      <xsd:sequence>
+        <xsd:element ref="url" minOccurs="1" maxOccurs="50000"/>
+      </xsd:sequence>
+    </xsd:complexType>
+    <xsd:unique name="one-loc-each">
+      <xsd:selector xpath="url"/>
+      <xsd:field xpath="loc"/>
+    </xsd:unique>
+  </xsd:element>
+
+  <xsd:element name="url">
+    <xsd:complexType>
+      <xsd:sequence>
+        <xsd:element name="loc" type="tLoc"/>
+        <xsd:element name="lastmod" type="tLastmod" minOccurs="0"/>
+        <xsd:element name="changefreq" type="tChangeFreq" minOccurs="0"/>
+        <xsd:element name="priority" type="tPriority" minOccurs="0"/>
+      </xsd:sequence>
+    </xsd:complexType>
+  </xsd:element>
+
+  <xsd:simpleType name="tLoc">
+    <xsd:restriction base="xsd:anyURI">
+      <xsd:minLength value="12"/>
+      <xsd:maxLength value="2048"/>
+      <xsd:pattern value="https://museum\.example/[A-Za-z0-9/._~-]*"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+
+  <!-- W3C Datetime: a date, or a date and time to the minute or second, with a time zone -->
+  <xsd:simpleType name="tLastmod">
+    <xsd:union>
+      <xsd:simpleType>
+        <xsd:restriction base="xsd:date">
+          <xsd:pattern value="\d{4}-\d{2}-\d{2}"/>
+        </xsd:restriction>
+      </xsd:simpleType>
+      <xsd:simpleType>
+        <xsd:restriction base="xsd:dateTime">
+          <xsd:pattern value="\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+\-]\d{2}:\d{2})"/>
+        </xsd:restriction>
+      </xsd:simpleType>
+    </xsd:union>
+  </xsd:simpleType>
+
+  <xsd:simpleType name="tChangeFreq">
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="always"/>
+      <xsd:enumeration value="hourly"/>
+      <xsd:enumeration value="daily"/>
+      <xsd:enumeration value="weekly"/>
+      <xsd:enumeration value="monthly"/>
+      <xsd:enumeration value="yearly"/>
+      <xsd:enumeration value="never"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+
+  <xsd:simpleType name="tPriority">
+    <xsd:restriction base="xsd:decimal">
+      <xsd:minInclusive value="0.0"/>
+      <xsd:maxInclusive value="1.0"/>
+    </xsd:restriction>
+  </xsd:simpleType>
+</xsd:schema>

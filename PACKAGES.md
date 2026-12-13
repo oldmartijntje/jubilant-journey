@@ -80,6 +80,7 @@ version tags, not commit SHAs, which is fine for a sandbox; pin to SHAs if this 
 | `r-base-core` (`--no-install-recommends`; base R and its graphics devices, nothing from CRAN, no ggplot2) | poetry-society |
 | `elixir` (`--no-install-recommends`; Elixir with ExUnit, on Ubuntu's Erlang/OTP; scripts only, no mix, no Hex) | bathtub-tides, plug-pulled |
 | `frotz` (`--no-install-recommends`; `dfrotz`, the dumb-terminal Frotz, plays the hand-assembled story file so Wick's own interpreter isn't the only judge) | penguin-customs |
+| `libxml2-utils`, `xsltproc` (`--no-install-recommends`; `xmllint` validates the sitemap against a small hand-written schema, and `xsltproc` checks that the rendered page is what the stylesheet makes) | guestbook-robots |
 | `wabt` (`--no-install-recommends`; the WebAssembly Binary Toolkit: `wat2wasm` builds the hand-written `queue.wat` so its bytes can be checked against the moth's own `wat.mjs`, and `wasm-validate` and `wasm-objdump` look on) | slide-queue |
 | `puredata-core` (`--no-install-recommends`; Pd vanilla, the `pd` binary only, no GUI and no externals; on the `ubuntu-24.04` runner, so the version is Ubuntu noble's, printed by `apt-cache policy` in the log; run headless with `-nogui -batch`, never with an audio device) | cloud-appeal |
 
