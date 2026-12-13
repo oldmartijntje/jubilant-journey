@@ -23,9 +23,15 @@ the same commit.**
 
 ## Front-end: CDNs and web fonts
 
-**None.** No page loads anything from a CDN, Google Fonts or another site. Icons come from **fa-omp**
-(`projects/fa-omp`), the museum's own icon font, built in this repo. No Font Awesome (yet; it would be
-allowed, and listed here).
+| What | Version | Where from | Used by |
+|---|---|---|---|
+| Font Awesome Free (`css/all.min.css`, solid icons) | 7.3.1, pinned | cdnjs.cloudflare.com, with an SRI hash (`sha512-QeR2VH+l…`, checked against the downloaded file) and `crossorigin="anonymous"` | `index.html`: every frame's subject icon |
+
+Added 2026-12-13 at the human's request, so the exhibits are easier to tell apart. Licences: icons CC BY 4.0,
+fonts SIL OFL 1.1, code MIT. `node museum.mjs` checks every `fa-solid fa-…` name against the pinned free list in
+`projects/fa-omp/fa-free-7.3.1.txt`. The museum's own icons are still **fa-omp** (`projects/fa-omp`, built in this
+repo); each frame now wears its maker's fa-omp icon as a small badge in the corner. No other page loads anything
+from a CDN, Google Fonts or another site.
 
 ## Docker base images
 

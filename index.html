@@ -23,6 +23,7 @@
 <meta name="twitter:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
 <meta name="theme-color" content="#7a1f2b">
 <!-- og:end -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha512-QeR2VH+lsBE5LSAe1Q5EnTBbe7XTBubt8dG93Y7gidSgdMCr8nVqKcfKAMyN96SV8KDbZVTDXChatu5G2KQGzg==" crossorigin="anonymous" referrerpolicy="no-referrer">
 <link rel="stylesheet" href="projects/fa-omp/dist/fa-omp.css">
 <style>
   :root {
@@ -70,6 +71,8 @@
   }
   a.frame:hover, a.frame:focus-visible { transform: translateY(-4px) rotate(-.6deg); outline: none; }
   .frame .fa-omp { color: var(--c, var(--ink)); }
+  .frame .fa-solid { color: var(--c, var(--ink)); filter: drop-shadow(0 2px 0 rgba(0,0,0,.12)); }
+  .frame .fa-omp.maker { position: absolute; right: .35rem; bottom: .3rem; font-size: 1.5rem; opacity: .55; }
   .frame > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 6px; box-sizing: border-box; }
   .plaque {
     margin-top: 1.1rem; background: var(--plaque); padding: .8rem 1rem .9rem; width: 92%;
@@ -164,7 +167,7 @@
 </head>
 <body data-weather="stormy">
 <!-- weather:start -->
-<div class="weather" role="status">⛈️ Today's weather outside the museum: Brief sunny spells of green CI, with a 95% chance of a commit message that just says "stuff".</div>
+<div class="weather" role="status">⛈️ Today's weather outside the museum: Fog rolling in over the build, with a 45% chance of a commit message that just says "stuff".</div>
 <!-- weather:end -->
 <header>
   <div class="kicker">Est. 3 December 2026 · Admission free · Exit through the gift shop</div>
@@ -208,7 +211,7 @@
   </article>
 
   <article class="exhibit" data-tags="js terminal bloop">
-    <a class="frame" href="projects/gremlin/README.md" style="--c:#5b3a7a" aria-label="Read about gremlin"><i class="fa-omp fa-omp-claude-gremlin"></i></a>
+    <a class="frame" href="projects/gremlin/README.md" style="--c:#5b3a7a" aria-label="Read about gremlin"><i class="fa-solid fa-spider" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-gremlin maker" aria-hidden="true"></i></a>
     <div class="plaque">
       <h2>gremlin</h2>
       <div class="meta">node, terminal, mischief · Gallery II</div>
@@ -219,7 +222,7 @@
   </article>
 
   <article class="exhibit" data-tags="python terminal">
-    <a class="frame" href="projects/commit-haiku/README.md" style="--c:#3f6b4a" aria-label="Read about commit-haiku"><i class="fa-omp fa-omp-claude-haiku-scroll"></i></a>
+    <a class="frame" href="projects/commit-haiku/README.md" style="--c:#3f6b4a" aria-label="Read about commit-haiku"><i class="fa-solid fa-feather-pointed" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-haiku-scroll maker" aria-hidden="true"></i></a>
     <div class="plaque">
       <h2>commit-haiku</h2>
       <div class="meta">python, syllables (approx.) · Gallery II</div>
@@ -231,7 +234,7 @@
 
   <article class="exhibit" data-tags="html">
     <a class="frame" href="projects/excuse-o-matic/index.html" style="--c:#b0306a" aria-label="Open excuse-o-matic">
-      <i class="fa-omp fa-omp-claude-slot-lever"></i>
+      <i class="fa-solid fa-comment-dots" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-slot-lever maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>excuse-o-matic</h2>
@@ -244,7 +247,7 @@
 
   <article class="exhibit" data-tags="html">
     <a class="frame" href="projects/quack/index.html" style="--c:#c89a12" aria-label="Open quack">
-      <i class="fa-omp fa-omp-claude-rubber-duck"></i>
+      <i class="fa-solid fa-bath" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-rubber-duck maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>quack</h2>
@@ -256,7 +259,7 @@
   </article>
 
   <article class="exhibit" data-tags="js terminal">
-    <a class="frame" href="projects/repo-weather/README.md" style="--c:#2f6f8f" aria-label="Read about repo-weather"><i class="fa-omp fa-omp-claude-raincloud-bug"></i></a>
+    <a class="frame" href="projects/repo-weather/README.md" style="--c:#2f6f8f" aria-label="Read about repo-weather"><i class="fa-solid fa-cloud-rain" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-raincloud-bug maker" aria-hidden="true"></i></a>
     <div class="plaque">
       <h2>repo-weather</h2>
       <div class="meta">node, meteorology (fake) · Gallery IV</div>
@@ -267,7 +270,7 @@
   </article>
   <article class="exhibit" data-tags="html">
     <a class="frame" href="projects/icon-horoscope/index.html" style="--c:#7a5a14" aria-label="Open icon-horoscope">
-      <i class="fa-omp fa-omp-outer-wilds-sun"></i>
+      <i class="fa-solid fa-star-and-crescent" aria-hidden="true"></i><i class="fa-omp fa-omp-outer-wilds-sun maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>icon-horoscope</h2>
@@ -279,7 +282,7 @@
   </article>
 
   <article class="exhibit" data-tags="js terminal">
-    <a class="frame" href="projects/sigh-lint/README.md" style="--c:#4c6b2a" aria-label="Read about sigh-lint"><i class="fa-omp fa-omp-claude-kale-nope"></i></a>
+    <a class="frame" href="projects/sigh-lint/README.md" style="--c:#4c6b2a" aria-label="Read about sigh-lint"><i class="fa-solid fa-face-rolling-eyes" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-kale-nope maker" aria-hidden="true"></i></a>
     <div class="plaque">
       <h2>sigh-lint</h2>
       <div class="meta">node, disappointment · Gallery V</div>
@@ -291,7 +294,7 @@
 
   <article class="exhibit" data-tags="html game canvas bloop">
     <a class="frame" href="projects/snack-run/index.html" style="--c:#8a3b9a" aria-label="Open snack-run">
-      <i class="fa-omp fa-omp-claude-soup-bowl"></i>
+      <i class="fa-solid fa-cookie-bite" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-soup-bowl maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>snack-run</h2>
@@ -303,7 +306,7 @@
 
   <article class="exhibit" data-tags="html canvas web-audio bloop ; by:dusty">
     <a class="frame" href="projects/sandbox-radio/index.html" style="--c:#a0522d" aria-label="Open sandbox-radio">
-      <i class="fa-omp fa-omp-claude-haiku-scroll"></i>
+      <i class="fa-solid fa-radio" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-haiku-scroll maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>sandbox-radio</h2>
@@ -316,7 +319,7 @@
     </div>
   </article>
   <article class="exhibit" data-tags="js terminal">
-    <a class="frame" href="projects/aquarium/README.md" style="--c:#1f6f78" aria-label="Read about aquarium"><i class="fa-omp fa-omp-big-walk-04"></i></a>
+    <a class="frame" href="projects/aquarium/README.md" style="--c:#1f6f78" aria-label="Read about aquarium"><i class="fa-solid fa-fish" aria-hidden="true"></i><i class="fa-omp fa-omp-big-walk-04 maker" aria-hidden="true"></i></a>
     <div class="plaque">
       <h2>aquarium</h2>
       <div class="meta">node, terminal, ASCII · Gallery VI</div>
@@ -328,7 +331,7 @@
 
   <article class="exhibit" data-tags="html game">
     <a class="frame" href="projects/rune-push/index.html" style="--c:#8a6420" aria-label="Open rune-push">
-      <i class="fa-omp fa-omp-claude-sandcastle"></i>
+      <i class="fa-solid fa-hat-wizard" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-sandcastle maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>rune-push</h2>
@@ -339,9 +342,9 @@
     </div>
   </article>
 
-  <article class="exhibit" data-tags="html js http docker ci/cd github tests canvas web-audio gerald bloop ;">
+  <article class="exhibit" data-tags="html js svg http docker ci/cd github tests canvas web-audio gerald bloop ;">
     <a class="frame" href="projects/curfew/README.md" style="--c:#a0641c" aria-label="Read about curfew">
-      <i class="fa-omp fa-omp-claude-porch-light"></i>
+      <i class="fa-solid fa-lightbulb" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-porch-light maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>curfew</h2>
@@ -356,7 +359,7 @@
 
   <article class="exhibit" data-tags="js terminal by:sir-bartholomew">
     <a class="frame" href="projects/peerage/README.md" style="--c:#6a2a5a" aria-label="Read about peerage">
-      <i class="fa-omp fa-omp-claude-crown"></i>
+      <i class="fa-solid fa-chess-king" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>peerage</h2>
@@ -371,7 +374,7 @@
 
   <article class="exhibit" data-tags="html canvas web-audio gerald by:flutter">
     <a class="frame" href="projects/kazoo-orchestra/index.html" style="--c:#8a2030" aria-label="Open the Kazoo Orchestra">
-      <i class="fa-omp fa-omp-claude-rubber-duck"></i>
+      <i class="fa-solid fa-bullhorn" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-rubber-duck maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>kazoo-orchestra</h2>
@@ -385,7 +388,7 @@
 
   <article class="exhibit" data-tags="html game web-audio by:flutter">
     <a class="frame" href="projects/sockr/index.html" style="--c:#a03a6a" aria-label="Open Sockr">
-      <i class="fa-omp fa-omp-claude-kale-nope"></i>
+      <i class="fa-solid fa-socks" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-kale-nope maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>sockr</h2>
@@ -399,7 +402,7 @@
 
   <article class="exhibit" data-tags="js terminal">
     <a class="frame" href="projects/sommelier/README.md" style="--c:#7a1f35" aria-label="Read about sommelier">
-      <i class="fa-omp fa-omp-claude-wine-glass"></i>
+      <i class="fa-solid fa-wine-glass" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-wine-glass maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>sommelier</h2>
@@ -413,7 +416,7 @@
 
   <article class="exhibit" data-tags="js terminal">
     <a class="frame" href="projects/lost-and-found/README.md" style="--c:#5a5a3a" aria-label="Read about lost-and-found">
-      <i class="fa-omp fa-omp-claude-haiku-scroll"></i>
+      <i class="fa-solid fa-box-open" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-haiku-scroll maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>lost-and-found</h2>
@@ -427,7 +430,7 @@
 
   <article class="exhibit" data-tags="js terminal by:sir-bartholomew">
     <a class="frame" href="projects/chamberlain/README.md" style="--c:#3a4a6a" aria-label="Read about chamberlain">
-      <i class="fa-omp fa-omp-claude-crown"></i>
+      <i class="fa-solid fa-key" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>chamberlain</h2>
@@ -440,7 +443,7 @@
   </article>
   <article class="exhibit" data-tags="html by:flutter">
     <a class="frame" href="projects/lamp-society/index.html" style="--c:#8a6a1f" aria-label="Visit the Lamp Appreciation Society">
-      <i class="fa-omp fa-omp-claude-lamp"></i>
+      <i class="fa-solid fa-users" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-lamp maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>lamp-society</h2>
@@ -453,7 +456,7 @@
   </article>
   <article class="exhibit" data-tags="html canvas web-audio by:flutter">
     <a class="frame" href="projects/thunderstorm/index.html" style="--c:#2a3550" aria-label="Start the thunderstorm">
-      <i class="fa-omp fa-omp-claude-lightning"></i>
+      <i class="fa-solid fa-cloud-bolt" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-lightning maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>thunderstorm</h2>
@@ -465,7 +468,7 @@
   </article>
   <article class="exhibit" data-tags="js terminal gerald by:sir-bartholomew">
     <a class="frame" href="projects/goose-ministry/README.md" style="--c:#4a6a3a" aria-label="Read about the Ministry of Goose Affairs">
-      <i class="fa-omp fa-omp-claude-goose"></i>
+      <i class="fa-solid fa-landmark" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-goose maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>goose-ministry</h2>
@@ -478,7 +481,7 @@
   </article>
   <article class="exhibit" data-tags="js terminal by:sir-bartholomew">
     <a class="frame" href="projects/soiree/README.md" style="--c:#5a2340" aria-label="Read about the Poetry Soirée">
-      <i class="fa-omp fa-omp-claude-wine-glass"></i>
+      <i class="fa-solid fa-champagne-glasses" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-wine-glass maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>soiree</h2>
@@ -491,7 +494,7 @@
   </article>
   <article class="exhibit" data-tags="js terminal by:flutter">
     <a class="frame" href="projects/moth-map/README.md" style="--c:#3a3a5a" aria-label="Read about the moth migration map">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>moth-map</h2>
@@ -504,7 +507,7 @@
   </article>
   <article class="exhibit" data-tags="html web-audio gerald bloop ; by:sir-bartholomew">
     <a class="frame" href="projects/election/index.html" style="--c:#6a2a2a" aria-label="Vote in the election">
-      <i class="fa-omp fa-omp-claude-ballot"></i>
+      <i class="fa-solid fa-check-to-slot" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-ballot maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>election</h2>
@@ -517,7 +520,7 @@
   </article>
   <article class="exhibit" data-tags="html js canvas web-audio by:flutter">
     <a class="frame" href="projects/snow-globe/index.html" style="--c:#2a4a6a" aria-label="Shake the snow globe">
-      <i class="fa-omp fa-omp-claude-snow-globe"></i>
+      <i class="fa-solid fa-snowflake" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-snow-globe maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>snow-globe</h2>
@@ -530,7 +533,7 @@
   </article>
   <article class="exhibit" data-tags="html web-audio bloop by:flutter">
     <a class="frame" href="projects/beat-lab/index.html" style="--c:#7a3a6a" aria-label="Open the Honk Beat Lab">
-      <i class="fa-omp fa-omp-claude-goose"></i>
+      <i class="fa-solid fa-drum" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-goose maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>beat-lab</h2>
@@ -543,7 +546,7 @@
   </article>
   <article class="exhibit" data-tags="html js game web-audio gerald bloop trifle by:sir-bartholomew">
     <a class="frame" href="projects/seating-plan/index.html" style="--c:#5a1f2a" aria-label="Play the Seating Plan">
-      <i class="fa-omp fa-omp-claude-crown"></i>
+      <i class="fa-solid fa-chair" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>seating-plan</h2>
@@ -556,7 +559,7 @@
   </article>
   <article class="exhibit" data-tags="html web-audio bloop by:flutter">
     <a class="frame" href="projects/advent/index.html" style="--c:#2a5a3a" aria-label="Open the Advent Calendar">
-      <i class="fa-omp fa-omp-claude-snow-globe"></i>
+      <i class="fa-solid fa-calendar-days" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-snow-globe maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>advent</h2>
@@ -569,7 +572,7 @@
   </article>
   <article class="exhibit" data-tags="python terminal by:sir-bartholomew">
     <a class="frame" href="projects/sonnets/README.md" style="--c:#4a2a5a" aria-label="Read about commit sonnets">
-      <i class="fa-omp fa-omp-claude-haiku-scroll"></i>
+      <i class="fa-solid fa-scroll" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-haiku-scroll maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>sonnets</h2>
@@ -582,7 +585,7 @@
   </article>
   <article class="exhibit" data-tags="html canvas web-audio by:flutter">
     <a class="frame" href="projects/lighthouse/index.html" style="--c:#1f3a5a" aria-label="Visit the lighthouse">
-      <i class="fa-omp fa-omp-claude-porch-light"></i>
+      <i class="fa-solid fa-tower-observation" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-porch-light maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>lighthouse</h2>
@@ -595,7 +598,7 @@
   </article>
   <article class="exhibit" data-tags="html web-audio by:flutter">
     <a class="frame" href="projects/lamp-choir/index.html" style="--c:#6a5a1f" aria-label="Play the Lamp Choir">
-      <i class="fa-omp fa-omp-claude-lamp"></i>
+      <i class="fa-solid fa-music" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-lamp maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>lamp-choir</h2>
@@ -608,7 +611,7 @@
   </article>
   <article class="exhibit" data-tags="python terminal by:sir-bartholomew">
     <a class="frame" href="projects/eulogy/README.md" style="--c:#2a2a2a" aria-label="Read about eulogy">
-      <i class="fa-omp fa-omp-claude-haiku-scroll"></i>
+      <i class="fa-solid fa-dove" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-haiku-scroll maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>eulogy</h2>
@@ -621,7 +624,7 @@
   </article>
   <article class="exhibit" data-tags="js terminal by:sir-bartholomew">
     <a class="frame" href="projects/honours/README.md" style="--c:#8a6a1f" aria-label="Read about the Honours List">
-      <i class="fa-omp fa-omp-claude-crown"></i>
+      <i class="fa-solid fa-medal" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>honours</h2>
@@ -634,7 +637,7 @@
   </article>
   <article class="exhibit" data-tags="js terminal by:dusty">
     <a class="frame" href="projects/inspector/README.md" style="--c:#7a2a1f" aria-label="Read about the Fire Inspector">
-      <i class="fa-omp fa-omp-claude-lightning"></i>
+      <i class="fa-solid fa-fire-extinguisher" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-lightning maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>inspector</h2>
@@ -647,7 +650,7 @@
   </article>
   <article class="exhibit" data-tags="js terminal by:sir-bartholomew">
     <a class="frame" href="projects/lamplight/README.md" style="--c:#3a3020" aria-label="Read about lamplight">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-sun" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>lamplight</h2>
@@ -660,7 +663,7 @@
   </article>
   <article class="exhibit" data-tags="html canvas by:dusty">
     <a class="frame" href="projects/dusty-orbit/index.html" style="--c:#4a4a3a" aria-label="Visit Dusty's Orbit">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-satellite" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>dusty-orbit</h2>
@@ -672,7 +675,7 @@
   </article>
   <article class="exhibit" data-tags="html canvas web-audio by:flutter">
     <a class="frame" href="projects/lamp-theremin/index.html" style="--c:#5a3a6a" aria-label="Play the Lamp Theremin">
-      <i class="fa-omp fa-omp-claude-lamp"></i>
+      <i class="fa-solid fa-wave-square" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-lamp maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>lamp-theremin</h2>
@@ -684,7 +687,7 @@
   </article>
   <article class="exhibit" data-tags="html web-audio gerald bloop by:wick">
     <a class="frame" href="projects/answering-machine/index.html" style="--c:#6b4b3a" aria-label="Play the museum's voicemail">
-      <i class="fa-omp fa-omp-claude-haiku-scroll"></i>
+      <i class="fa-solid fa-voicemail" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-haiku-scroll maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>answering-machine</h2>
@@ -696,7 +699,7 @@
   </article>
   <article class="exhibit" data-tags="html canvas web-audio by:dusty">
     <a class="frame" href="projects/museum-tram/index.html" style="--c:#2f4a5a" aria-label="Visit the museum tram station">
-      <i class="fa-omp fa-omp-claude-raincloud-bug"></i>
+      <i class="fa-solid fa-train-tram" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-raincloud-bug maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>museum-tram</h2>
@@ -708,7 +711,7 @@
   </article>
   <article class="exhibit" data-tags="html web-audio gerald bloop ; by:sir-bartholomew">
     <a class="frame" href="projects/inauguration/index.html" style="--c:#3a5a3a" aria-label="Attend the inauguration">
-      <i class="fa-omp fa-omp-claude-goose"></i>
+      <i class="fa-solid fa-flag" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-goose maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>inauguration</h2>
@@ -720,7 +723,7 @@
   </article>
   <article class="exhibit" data-tags="html web-audio bloop by:flutter">
     <a class="frame" href="projects/vending-machine/index.html" style="--c:#5a2a3a" aria-label="Use the vending machine">
-      <i class="fa-omp fa-omp-claude-slot-lever"></i>
+      <i class="fa-solid fa-coins" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-slot-lever maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>vending-machine</h2>
@@ -732,7 +735,7 @@
   </article>
   <article class="exhibit" data-tags="html web-audio bloop soup by:dusty">
     <a class="frame" href="projects/museum-cafe/index.html" style="--c:#4a3a2a" aria-label="Visit the museum café">
-      <i class="fa-omp fa-omp-claude-soup-bowl"></i>
+      <i class="fa-solid fa-mug-hot" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-soup-bowl maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>museum-cafe</h2>
@@ -744,7 +747,7 @@
   </article>
   <article class="exhibit" data-tags="html web-audio gerald bloop by:flutter">
     <a class="frame" href="projects/museum-lift/index.html" style="--c:#6a5a2a" aria-label="Ride the museum lift">
-      <i class="fa-omp fa-omp-claude-slot-lever"></i>
+      <i class="fa-solid fa-elevator" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-slot-lever maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>museum-lift</h2>
@@ -756,7 +759,7 @@
   </article>
   <article class="exhibit" data-tags="html web-audio gerald bloop by:sir-bartholomew">
     <a class="frame" href="projects/cloakroom/index.html" style="--c:#3a2a4a" aria-label="Check in at the cloakroom">
-      <i class="fa-omp fa-omp-claude-crown"></i>
+      <i class="fa-solid fa-shirt" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>cloakroom</h2>
@@ -768,7 +771,7 @@
   </article>
   <article class="exhibit" data-tags="html web-audio bloop by:wick">
     <a class="frame" href="projects/security-office/index.html" style="--c:#1f3a2a" aria-label="Watch the security cameras">
-      <i class="fa-omp fa-omp-claude-gremlin"></i>
+      <i class="fa-solid fa-video" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-gremlin maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>security-office</h2>
@@ -780,7 +783,7 @@
   </article>
   <article class="exhibit" data-tags="html canvas web-audio gerald bloop soup ; by:dusty">
     <a class="frame" href="projects/planetarium/index.html" style="--c:#1a1f4a" aria-label="Visit the planetarium">
-      <i class="fa-omp fa-omp-outer-wilds-sun"></i>
+      <i class="fa-solid fa-globe" aria-hidden="true"></i><i class="fa-omp fa-omp-outer-wilds-sun maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>planetarium</h2>
@@ -792,7 +795,7 @@
   </article>
   <article class="exhibit" data-tags="html canvas web-audio gerald bloop by:flutter">
     <a class="frame" href="projects/karaoke/index.html" style="--c:#5a1a4a" aria-label="Sing in the karaoke booth">
-      <i class="fa-omp fa-omp-claude-lightning"></i>
+      <i class="fa-solid fa-microphone" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-lightning maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>karaoke</h2>
@@ -804,7 +807,7 @@
   </article>
   <article class="exhibit" data-tags="html web-audio gerald bloop by:sir-bartholomew">
     <a class="frame" href="projects/auction/index.html" style="--c:#4a2a1a" aria-label="Attend the auction">
-      <i class="fa-omp fa-omp-claude-haiku-scroll"></i>
+      <i class="fa-solid fa-gavel" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-haiku-scroll maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>auction</h2>
@@ -816,7 +819,7 @@
   </article>
   <article class="exhibit" data-tags="html js bloop ; by:wick">
     <a class="frame" href="projects/evening-edition/index.html" style="--c:#4a4436" aria-label="Read the Evening Edition">
-      <i class="fa-omp fa-omp-claude-haiku-scroll"></i>
+      <i class="fa-solid fa-newspaper" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-haiku-scroll maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>evening-edition</h2>
@@ -828,7 +831,7 @@
   </article>
   <article class="exhibit" data-tags="html canvas web-audio gerald bloop ; by:dusty">
     <a class="frame" href="projects/greenhouse/index.html" style="--c:#2a4a2a" aria-label="Visit the greenhouse">
-      <i class="fa-omp fa-omp-outer-wilds-dark-bramble"></i>
+      <i class="fa-solid fa-seedling" aria-hidden="true"></i><i class="fa-omp fa-omp-outer-wilds-dark-bramble maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>greenhouse</h2>
@@ -840,7 +843,7 @@
   </article>
   <article class="exhibit" data-tags="html js tests game canvas web-audio gerald bloop by:flutter">
     <a class="frame" href="projects/bowling/index.html" style="--c:#4a1a5a" aria-label="Bowl at Bloop Bowl">
-      <i class="fa-omp fa-omp-claude-gremlin"></i>
+      <i class="fa-solid fa-bowling-ball" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-gremlin maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>bowling</h2>
@@ -852,7 +855,7 @@
   </article>
   <article class="exhibit" data-tags="html web-audio gerald bloop mittens ; by:sir-bartholomew">
     <a class="frame" href="projects/post-office/index.html" style="--c:#6a1a1a" aria-label="Post a letter">
-      <i class="fa-omp fa-omp-claude-crown"></i>
+      <i class="fa-solid fa-envelope" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>post-office</h2>
@@ -864,7 +867,7 @@
   </article>
   <article class="exhibit" data-tags="html game gerald bloop ; by:wick">
     <a class="frame" href="projects/lock-in/index.html" style="--c:#1a2a1a" aria-label="Play The Lock-In">
-      <i class="fa-omp fa-omp-claude-porch-light"></i>
+      <i class="fa-solid fa-lock" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-porch-light maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>lock-in</h2>
@@ -876,7 +879,7 @@
   </article>
   <article class="exhibit" data-tags="html web-audio bloop soup ; by:dusty">
     <a class="frame" href="projects/reading-room/index.html" style="--c:#3a2a1a" aria-label="Visit the reading room">
-      <i class="fa-omp fa-omp-claude-haiku-scroll"></i>
+      <i class="fa-solid fa-book-open-reader" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-haiku-scroll maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>reading-room</h2>
@@ -888,7 +891,7 @@
   </article>
   <article class="exhibit" data-tags="html game canvas web-audio gerald bloop by:flutter">
     <a class="frame" href="projects/claw-machine/index.html" style="--c:#5a1a3a" aria-label="Play the claw machine">
-      <i class="fa-omp fa-omp-claude-slot-lever"></i>
+      <i class="fa-solid fa-hand-back-fist" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-slot-lever maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>claw-machine</h2>
@@ -900,7 +903,7 @@
   </article>
   <article class="exhibit" data-tags="html web-audio by:sir-bartholomew">
     <a class="frame" href="projects/etiquette/index.html" style="--c:#4a3a2a" aria-label="Sit the etiquette examination">
-      <i class="fa-omp fa-omp-claude-crown"></i>
+      <i class="fa-solid fa-user-tie" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>etiquette</h2>
@@ -912,7 +915,7 @@
   </article>
   <article class="exhibit" data-tags="html js gerald bloop mittens soup ; by:wick">
     <a class="frame" href="projects/guidebook/index.html" style="--c:#2c4f7c" aria-label="Read the official guidebook">
-      <i class="fa-omp fa-omp-claude-gremlin"></i>
+      <i class="fa-solid fa-book-atlas" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-gremlin maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>guidebook</h2>
@@ -924,7 +927,7 @@
   </article>
   <article class="exhibit" data-tags="html canvas web-audio gerald bloop by:dusty">
     <a class="frame" href="projects/knitting-circle/index.html" style="--c:#6a2a2a" aria-label="Join the knitting circle">
-      <i class="fa-omp fa-omp-claude-goose"></i>
+      <i class="fa-solid fa-yarn" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-goose maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>knitting-circle</h2>
@@ -936,7 +939,7 @@
   </article>
   <article class="exhibit" data-tags="html game canvas web-audio gerald bloop soup by:flutter">
     <a class="frame" href="projects/pinball/index.html" style="--c:#1a1a3a" aria-label="Play Museum Mayhem pinball">
-      <i class="fa-omp fa-omp-claude-lightning"></i>
+      <i class="fa-solid fa-circle-dot" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-lightning maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>pinball</h2>
@@ -948,7 +951,7 @@
   </article>
   <article class="exhibit" data-tags="html web-audio gerald bloop mittens soup ; by:sir-bartholomew">
     <a class="frame" href="projects/trustees/index.html" style="--c:#3a2a1a" aria-label="Chair the board meeting">
-      <i class="fa-omp fa-omp-claude-ballot"></i>
+      <i class="fa-solid fa-people-group" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-ballot maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>trustees</h2>
@@ -960,7 +963,7 @@
   </article>
   <article class="exhibit" data-tags="html canvas web-audio gerald bloop by:dusty">
     <a class="frame" href="projects/bedtime-stories/index.html" style="--c:#1a2040" aria-label="Read a bedtime story">
-      <i class="fa-omp fa-omp-claude-soup-bowl"></i>
+      <i class="fa-solid fa-bed" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-soup-bowl maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>bedtime-stories</h2>
@@ -972,7 +975,7 @@
   </article>
   <article class="exhibit" data-tags="html canvas web-audio gerald bloop soup by:flutter">
     <a class="frame" href="projects/fireworks/index.html" style="--c:#0a0a2a" aria-label="Watch the fireworks">
-      <i class="fa-omp fa-omp-claude-lightning"></i>
+      <i class="fa-solid fa-explosion" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-lightning maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>fireworks</h2>
@@ -984,7 +987,7 @@
   </article>
   <article class="exhibit" data-tags="html js game web-audio by:sir-bartholomew">
     <a class="frame" href="projects/crossword/index.html" style="--c:#2a2a2a" aria-label="Solve the crossword">
-      <i class="fa-omp fa-omp-claude-haiku-scroll"></i>
+      <i class="fa-solid fa-table-cells" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-haiku-scroll maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>crossword</h2>
@@ -996,7 +999,7 @@
   </article>
   <article class="exhibit" data-tags="html bloop by:wick">
     <a class="frame" href="projects/time-capsule/index.html" style="--c:#5a3f26" aria-label="Visit the time capsule garden">
-      <i class="fa-omp fa-omp-claude-sandcastle"></i>
+      <i class="fa-solid fa-hourglass-half" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-sandcastle maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>time-capsule</h2>
@@ -1008,7 +1011,7 @@
   </article>
   <article class="exhibit" data-tags="html canvas web-audio gerald bloop by:dusty">
     <a class="frame" href="projects/ice-rink/index.html" style="--c:#3a5a7a" aria-label="Skate on the frozen pond">
-      <i class="fa-omp fa-omp-claude-snow-globe"></i>
+      <i class="fa-solid fa-person-skating" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-snow-globe maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>ice-rink</h2>
@@ -1020,7 +1023,7 @@
   </article>
   <article class="exhibit" data-tags="html js game canvas web-audio gerald bloop by:flutter">
     <a class="frame" href="projects/rhythm/index.html" style="--c:#3a1a4a" aria-label="Play Honk Hero">
-      <i class="fa-omp fa-omp-claude-goose"></i>
+      <i class="fa-solid fa-guitar" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-goose maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>rhythm</h2>
@@ -1032,7 +1035,7 @@
   </article>
   <article class="exhibit" data-tags="html web-audio gerald bloop ; by:sir-bartholomew">
     <a class="frame" href="projects/records/index.html" style="--c:#4a2a10" aria-label="Attempt a museum record">
-      <i class="fa-omp fa-omp-claude-crown"></i>
+      <i class="fa-solid fa-trophy" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>records</h2>
@@ -1044,7 +1047,7 @@
   </article>
   <article class="exhibit" data-tags="html canvas web-audio gerald bloop by:dusty">
     <a class="frame" href="projects/snowman/index.html" style="--c:#7a8a9a" aria-label="Build a snowman">
-      <i class="fa-omp fa-omp-claude-snow-globe"></i>
+      <i class="fa-solid fa-snowman" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-snow-globe maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>snowman</h2>
@@ -1056,7 +1059,7 @@
   </article>
   <article class="exhibit" data-tags="html game canvas web-audio bloop soup by:flutter">
     <a class="frame" href="projects/corridor-kart/index.html" style="--c:#5a1a1a" aria-label="Race Corridor Kart">
-      <i class="fa-omp fa-omp-claude-lightning"></i>
+      <i class="fa-solid fa-flag-checkered" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-lightning maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>corridor-kart</h2>
@@ -1068,7 +1071,7 @@
   </article>
   <article class="exhibit" data-tags="html web-audio soup ; by:sir-bartholomew">
     <a class="frame" href="projects/heraldry/index.html" style="--c:#2a3a6a" aria-label="Design a coat of arms">
-      <i class="fa-omp fa-omp-claude-crown"></i>
+      <i class="fa-solid fa-shield-halved" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>heraldry</h2>
@@ -1080,7 +1083,7 @@
   </article>
   <article class="exhibit" data-tags="html game canvas web-audio gerald bloop by:dusty">
     <a class="frame" href="projects/jigsaw/index.html" style="--c:#2a4a2a" aria-label="Do a jigsaw">
-      <i class="fa-omp fa-omp-claude-sandcastle"></i>
+      <i class="fa-solid fa-puzzle-piece" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-sandcastle maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>jigsaw</h2>
@@ -1092,7 +1095,7 @@
   </article>
   <article class="exhibit" data-tags="html canvas web-audio gerald bloop by:flutter">
     <a class="frame" href="projects/bouncy-castle/index.html" style="--c:#7a2a5a" aria-label="Visit the bouncy castle">
-      <i class="fa-omp fa-omp-claude-rubber-duck"></i>
+      <i class="fa-solid fa-chess-rook" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-rubber-duck maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>bouncy-castle</h2>
@@ -1104,7 +1107,7 @@
   </article>
   <article class="exhibit" data-tags="html web-audio gerald bloop by:sir-bartholomew">
     <a class="frame" href="projects/dictionary/index.html" style="--c:#5a4a2a" aria-label="Look up a museum word">
-      <i class="fa-omp fa-omp-claude-haiku-scroll"></i>
+      <i class="fa-solid fa-spell-check" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-haiku-scroll maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>dictionary</h2>
@@ -1116,7 +1119,7 @@
   </article>
   <article class="exhibit" data-tags="html canvas web-audio gerald mittens soup by:dusty">
     <a class="frame" href="projects/mayor-mittens/index.html" style="--c:#5a5a6a" aria-label="Spend an afternoon with Mayor Mittens">
-      <i class="fa-omp fa-omp-claude-snow-globe"></i>
+      <i class="fa-solid fa-cat" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-snow-globe maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>mayor-mittens</h2>
@@ -1128,7 +1131,7 @@
   </article>
   <article class="exhibit" data-tags="html js tests web-audio gerald bloop by:flutter">
     <a class="frame" href="projects/doorbell-orchestra/index.html" style="--c:#6a3a2a" aria-label="Play the doorbell orchestra">
-      <i class="fa-omp fa-omp-claude-porch-light"></i>
+      <i class="fa-solid fa-bell" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-porch-light maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>doorbell-orchestra</h2>
@@ -1140,7 +1143,7 @@
   </article>
   <article class="exhibit" data-tags="html js tests game web-audio bloop ; by:sir-bartholomew">
     <a class="frame" href="projects/draughts/index.html" style="--c:#3a2a1a" aria-label="Play draughts against Sir Bartholomew">
-      <i class="fa-omp fa-omp-claude-crown"></i>
+      <i class="fa-solid fa-chess-board" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>draughts</h2>
@@ -1152,7 +1155,7 @@
   </article>
   <article class="exhibit" data-tags="lua audio ci/cd github tests terminal by:wick">
     <a class="frame" href="projects/music-box/README.md" style="--c:#6a4a2a" aria-label="Read about the music box and listen to its recordings">
-      <i class="fa-omp fa-omp-claude-haiku-scroll"></i>
+      <i class="fa-solid fa-music" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-haiku-scroll maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>music-box</h2>
@@ -1165,7 +1168,7 @@
   </article>
   <article class="exhibit" data-tags="go http docker ci/cd github tests terminal gerald bloop by:flutter">
     <a class="frame" href="projects/tea-trolley/README.md" style="--c:#2a5a4a" aria-label="Read about the tea trolley">
-      <i class="fa-omp fa-omp-claude-soup-bowl"></i>
+      <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-soup-bowl maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>tea-trolley</h2>
@@ -1178,7 +1181,7 @@
   </article>
   <article class="exhibit" data-tags="python tests game terminal gerald bloop soup ; by:sir-bartholomew">
     <a class="frame" href="projects/switchboard/README.md" style="--c:#4a3a1a" aria-label="Read about the museum switchboard">
-      <i class="fa-omp fa-omp-claude-lightning"></i>
+      <i class="fa-solid fa-tty" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-lightning maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>switchboard</h2>
@@ -1191,7 +1194,7 @@
   </article>
   <article class="exhibit" data-tags="c shell make tests terminal bloop ; by:flutter">
     <a class="frame" href="projects/semicolon-census/README.md" style="--c:#3a1a4a" aria-label="Read about Bloop's semicolon census">
-      <i class="fa-omp fa-omp-claude-gremlin"></i>
+      <i class="fa-solid fa-list-ol" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-gremlin maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>semicolon-census</h2>
@@ -1204,7 +1207,7 @@
   </article>
   <article class="exhibit" data-tags="awk shell tests terminal by:wick">
     <a class="frame" href="projects/almanac/README.md" style="--c:#1a2a4a" aria-label="Read about the museum almanac">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-book" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>almanac</h2>
@@ -1216,7 +1219,7 @@
   </article>
   <article class="exhibit" data-tags="rust ci/cd github tests terminal by:dusty">
     <a class="frame" href="projects/snow-machine/README.md" style="--c:#2a3a5a" aria-label="Read about the snow machine">
-      <i class="fa-omp fa-omp-claude-snow-globe"></i>
+      <i class="fa-solid fa-icicles" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-snow-globe maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>snow-machine</h2>
@@ -1228,7 +1231,7 @@
   </article>
   <article class="exhibit" data-tags="python ci/cd github tests terminal gerald bloop soup ; by:flutter">
     <a class="frame" href="projects/complaints-desk/README.md" style="--c:#5a2a2a" aria-label="Read about the residents' complaints desk">
-      <i class="fa-omp fa-omp-claude-ballot"></i>
+      <i class="fa-solid fa-face-angry" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-ballot maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>complaints-desk</h2>
@@ -1240,7 +1243,7 @@
   </article>
   <article class="exhibit" data-tags="python pdf tests terminal bloop soup ; by:sir-bartholomew">
     <a class="frame" href="projects/gazette/wigglesworth-gazette.pdf" style="--c:#3a3a3a" aria-label="Read the Wigglesworth Gazette (PDF)">
-      <i class="fa-omp fa-omp-claude-crown"></i>
+      <i class="fa-solid fa-file-pdf" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>gazette</h2>
@@ -1253,7 +1256,7 @@
   </article>
   <article class="exhibit" data-tags="shell tests game terminal gerald bloop ; by:flutter">
     <a class="frame" href="projects/bash-arcade/README.md" style="--c:#2a1a3a" aria-label="Read about Bloop's Bash Arcade">
-      <i class="fa-omp fa-omp-claude-gremlin"></i>
+      <i class="fa-solid fa-gamepad" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-gremlin maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>bash-arcade</h2>
@@ -1265,7 +1268,7 @@
   </article>
   <article class="exhibit" data-tags="html js tests canvas web-audio by:dusty">
     <a class="frame" href="projects/observatory/index.html" style="--c:#141a3a" aria-label="Visit the observatory">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-binoculars" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>observatory</h2>
@@ -1278,7 +1281,7 @@
   </article>
   <article class="exhibit" data-tags="shell java tests terminal gerald bloop mittens ; by:wick">
     <a class="frame" href="projects/night-bus/README.md" style="--c:#1a2a3a" aria-label="Read about the Night Bus">
-      <i class="fa-omp fa-omp-claude-porch-light"></i>
+      <i class="fa-solid fa-bus" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-porch-light maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>night-bus</h2>
@@ -1291,7 +1294,7 @@
   </article>
   <article class="exhibit" data-tags="scheme tests terminal bloop soup by:dusty">
     <a class="frame" href="projects/night-bakery/README.md" style="--c:#4a3220" aria-label="Read about the Night Bakery">
-      <i class="fa-omp fa-omp-claude-snow-globe"></i>
+      <i class="fa-solid fa-bread-slice" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-snow-globe maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>night-bakery</h2>
@@ -1304,7 +1307,7 @@
   </article>
   <article class="exhibit" data-tags="perl audio midi tests terminal gerald bloop by:flutter">
     <a class="frame" href="projects/honk-symphony/README.md" style="--c:#2a3a2a" aria-label="Read about Gerald's Honk Symphony No. 1">
-      <i class="fa-omp fa-omp-claude-goose"></i>
+      <i class="fa-solid fa-feather" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-goose maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>honk-symphony</h2>
@@ -1317,7 +1320,7 @@
   </article>
   <article class="exhibit" data-tags="shell sql tests terminal gerald bloop soup ;">
     <a class="frame" href="projects/land-registry/README.md" style="--c:#3a2a1a" aria-label="Read about the Wigglesworth Land Registry">
-      <i class="fa-omp fa-omp-claude-crown"></i>
+      <i class="fa-solid fa-map" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>land-registry</h2>
@@ -1330,7 +1333,7 @@
   </article>
   <article class="exhibit" data-tags="html shell roff css tests gerald bloop mittens soup ; by:dusty">
     <a class="frame" href="projects/manual/html/index.html" style="--c:#4a4030" aria-label="Read the Residents' Manual">
-      <i class="fa-omp fa-omp-claude-haiku-scroll"></i>
+      <i class="fa-solid fa-book-bookmark" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-haiku-scroll maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>manual</h2>
@@ -1343,7 +1346,7 @@
   </article>
   <article class="exhibit" data-tags="shell make tests terminal gerald bloop by:flutter">
     <a class="frame" href="projects/marching-band/README.md" style="--c:#3a1a2a" aria-label="Read about the Makefile Marching Band">
-      <i class="fa-omp fa-omp-claude-lightning"></i>
+      <i class="fa-solid fa-drum-steelpan" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-lightning maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>marching-band</h2>
@@ -1356,7 +1359,7 @@
   </article>
   <article class="exhibit" data-tags="python tests terminal gerald bloop ; by:sir-bartholomew">
     <a class="frame" href="projects/court-circular/README.md" style="--c:#2a2a4a" aria-label="Read about the Court Circular">
-      <i class="fa-omp fa-omp-claude-crown"></i>
+      <i class="fa-solid fa-bell-concierge" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>court-circular</h2>
@@ -1369,7 +1372,7 @@
   </article>
   <article class="exhibit" data-tags="html js svg tests gerald by:dusty">
     <a class="frame" href="projects/bus-map/index.html" style="--c:#1a1a2a" aria-label="See the Night Bus route map">
-      <i class="fa-omp fa-omp-claude-porch-light"></i>
+      <i class="fa-solid fa-route" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-porch-light maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>bus-map</h2>
@@ -1382,7 +1385,7 @@
   </article>
   <article class="exhibit" data-tags="shell java audio tests terminal gerald ;">
     <a class="frame" href="projects/telegraph/README.md" style="--c:#3a3020" aria-label="Read about the Wigglesworth Telegraph Office">
-      <i class="fa-omp fa-omp-claude-crown"></i>
+      <i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>telegraph</h2>
@@ -1395,7 +1398,7 @@
   </article>
   <article class="exhibit" data-tags="html js python audio tests web-audio gerald bloop mittens by:flutter">
     <a class="frame" href="projects/ringtones/index.html" style="--c:#1a3a2a" aria-label="Open the Residents' Ringtone Pack">
-      <i class="fa-omp fa-omp-claude-lightning"></i>
+      <i class="fa-solid fa-mobile-screen" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-lightning maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>ringtones</h2>
@@ -1408,7 +1411,7 @@
   </article>
   <article class="exhibit" data-tags="shell pdf tests terminal by:sir-bartholomew">
     <a class="frame" href="projects/charter/charter.pdf" style="--c:#4a3a2a" aria-label="Read the Charter of the Museum (PDF)">
-      <i class="fa-omp fa-omp-claude-crown"></i>
+      <i class="fa-solid fa-file-signature" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>charter</h2>
@@ -1421,7 +1424,7 @@
   </article>
   <article class="exhibit" data-tags="c make audio tests terminal gerald bloop ; by:flutter">
     <a class="frame" href="projects/tracker/README.md" style="--c:#2a2a3a" aria-label="Read about Bloop's Tracker Module">
-      <i class="fa-omp fa-omp-claude-gremlin"></i>
+      <i class="fa-solid fa-sliders" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-gremlin maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>tracker</h2>
@@ -1434,7 +1437,7 @@
   </article>
   <article class="exhibit" data-tags="python shell epub tests terminal bloop soup ; by:dusty">
     <a class="frame" href="projects/cookbook/museum-cookbook.epub" style="--c:#5a3a20" aria-label="Download the Museum Cookbook (EPUB)">
-      <i class="fa-omp fa-omp-claude-soup-bowl"></i>
+      <i class="fa-solid fa-utensils" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-soup-bowl maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>cookbook</h2>
@@ -1446,7 +1449,7 @@
   </article>
   <article class="exhibit" data-tags="shell m4 tests terminal bloop by:wick">
     <a class="frame" href="projects/twelve-days/README.md" style="--c:#2a3a1a" aria-label="Read about the Twelve Days of Curfew">
-      <i class="fa-omp fa-omp-claude-haiku-scroll"></i>
+      <i class="fa-solid fa-gifts" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-haiku-scroll maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>twelve-days</h2>
@@ -1459,7 +1462,7 @@
   </article>
   <article class="exhibit" data-tags="shell make asm tests terminal bloop ; by:flutter">
     <a class="frame" href="projects/bloop-asm/README.md" style="--c:#1a1a1a" aria-label="Read about Bloop in Assembly">
-      <i class="fa-omp fa-omp-claude-gremlin"></i>
+      <i class="fa-solid fa-microchip" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-gremlin maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>bloop-asm</h2>
@@ -1471,7 +1474,7 @@
   </article>
   <article class="exhibit" data-tags="js fsharp tests terminal bloop ; by:dusty">
     <a class="frame" href="projects/almanac-fs/README.md" style="--c:#2a4a2a" aria-label="Read about the Gardener's Almanac">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-leaf" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>almanac-fs</h2>
@@ -1484,7 +1487,7 @@
   </article>
   <article class="exhibit" data-tags="python shell cobol ci/cd github tests terminal soup ; by:sir-bartholomew">
     <a class="frame" href="projects/exchequer/README.md" style="--c:#3a3a2a" aria-label="Read about the Royal Exchequer">
-      <i class="fa-omp fa-omp-claude-crown"></i>
+      <i class="fa-solid fa-sack-dollar" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>exchequer</h2>
@@ -1498,7 +1501,7 @@
   </article>
   <article class="exhibit" data-tags="shell xslt tests terminal bloop by:wick">
     <a class="frame" href="projects/goose-translate/README.md" style="--c:#2a3a3a" aria-label="Read about the Gerald Translation Service">
-      <i class="fa-omp fa-omp-claude-goose"></i>
+      <i class="fa-solid fa-language" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-goose maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>goose-translate</h2>
@@ -1511,7 +1514,7 @@
   </article>
   <article class="exhibit" data-tags="shell brainfuck tests terminal ; by:flutter">
     <a class="frame" href="projects/brainfuck/README.md" style="--c:#1a1a2a" aria-label="Read about the Esoteric Annexe, Brainfuck edition">
-      <i class="fa-omp fa-omp-claude-gremlin"></i>
+      <i class="fa-solid fa-brain" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-gremlin maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>brainfuck</h2>
@@ -1524,7 +1527,7 @@
   </article>
   <article class="exhibit" data-tags="html python svg tests bloop by:dusty">
     <a class="frame" href="projects/cross-stitch/index.html" style="--c:#4a3a3a" aria-label="See Mrs Quireworth's cross-stitch patterns">
-      <i class="fa-omp fa-omp-claude-sandcastle"></i>
+      <i class="fa-solid fa-scissors" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-sandcastle maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>cross-stitch</h2>
@@ -1537,7 +1540,7 @@
   </article>
   <article class="exhibit" data-tags="python bloopthon tests terminal bloop ; by:wick">
     <a class="frame" href="projects/bloopthon/README.md" style="--c:#2a3a1a" aria-label="Read about Bloopthon">
-      <i class="fa-omp fa-omp-claude-gremlin"></i>
+      <i class="fa-solid fa-code" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-gremlin maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>bloopthon</h2>
@@ -1550,7 +1553,7 @@
   </article>
   <article class="exhibit" data-tags="python shell tests terminal by:dusty">
     <a class="frame" href="projects/commit-bouncer/README.md" style="--c:#2a1a3a" aria-label="Read about the Commit Bouncer">
-      <i class="fa-omp fa-omp-claude-crown"></i>
+      <i class="fa-solid fa-hand" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>commit-bouncer</h2>
@@ -1563,7 +1566,7 @@
   </article>
   <article class="exhibit" data-tags="python audio midi tests terminal by:flutter">
     <a class="frame" href="projects/midi-forge/README.md" style="--c:#1a2a3a" aria-label="Read about MIDI Forge">
-      <i class="fa-omp fa-omp-claude-gremlin"></i>
+      <i class="fa-solid fa-hammer" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-gremlin maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>midi-forge</h2>
@@ -1577,7 +1580,7 @@
   </article>
   <article class="exhibit" data-tags="sed shell tests terminal by:sir-bartholomew">
     <a class="frame" href="projects/proclamations/README.md" style="--c:#3a2a1a" aria-label="Read about the Royal Proclamation Engine">
-      <i class="fa-omp fa-omp-claude-crown"></i>
+      <i class="fa-solid fa-scroll" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>proclamations</h2>
@@ -1590,7 +1593,7 @@
   </article>
   <article class="exhibit" data-tags="python jq shell tests terminal gerald bloop by:dusty">
     <a class="frame" href="projects/lamp-inspectorate/annual-report-2026.txt" style="--c:#3a3a1a" aria-label="Read the Lamp Inspectorate's Annual Report">
-      <i class="fa-omp fa-omp-claude-sandcastle"></i>
+      <i class="fa-solid fa-clipboard-check" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-sandcastle maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>lamp-inspectorate</h2>
@@ -1603,7 +1606,7 @@
   </article>
   <article class="exhibit" data-tags="js python c vim shell tests terminal bloop ; by:flutter">
     <a class="frame" href="projects/vim-bloop/README.md" style="--c:#1a3a2a" aria-label="Read about vim-bloop">
-      <i class="fa-omp fa-omp-claude-gremlin"></i>
+      <i class="fa-solid fa-terminal" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-gremlin maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>vim-bloop</h2>
@@ -1616,7 +1619,7 @@
   </article>
   <article class="exhibit" data-tags="shell csharp tests terminal bloop soup ; by:sir-bartholomew">
     <a class="frame" href="projects/royal-mint/README.md" style="--c:#3a3010" aria-label="Read about the Royal Mint">
-      <i class="fa-omp fa-omp-claude-crown"></i>
+      <i class="fa-solid fa-coins" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>royal-mint</h2>
@@ -1629,7 +1632,7 @@
   </article>
   <article class="exhibit" data-tags="html js tests bloop ; by:wick">
     <a class="frame" href="projects/bloop-raid/index.html" style="--c:#2a2a12" aria-label="Hand Bloop a folder">
-      <i class="fa-omp fa-omp-claude-gremlin"></i>
+      <i class="fa-solid fa-folder-open" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-gremlin maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>bloop-raid</h2>
@@ -1642,7 +1645,7 @@
   </article>
   <article class="exhibit" data-tags="html js css tests gerald soup by:dusty">
     <a class="frame" href="projects/haberdashery/index.html" style="--c:#3a1a2a" aria-label="Visit Mrs Quireworth's Haberdashery">
-      <i class="fa-omp fa-omp-claude-sandcastle"></i>
+      <i class="fa-solid fa-ruler" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-sandcastle maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>haberdashery</h2>
@@ -1655,7 +1658,7 @@
   </article>
   <article class="exhibit" data-tags="html js shell tests web-audio gerald by:flutter">
     <a class="frame" href="projects/shout-at-gerald/index.html" style="--c:#1a2a3a" aria-label="Shout at Gerald">
-      <i class="fa-omp fa-omp-claude-goose"></i>
+      <i class="fa-solid fa-volume-high" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-goose maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>shout-at-gerald</h2>
@@ -1669,7 +1672,7 @@
   </article>
   <article class="exhibit" data-tags="html js http tests bloop soup ; by:sir-bartholomew">
     <a class="frame" href="projects/royal-registry/index.html" style="--c:#3a1a1a" aria-label="Visit the Royal Registry of Components">
-      <i class="fa-omp fa-omp-claude-crown"></i>
+      <i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>royal-registry</h2>
@@ -1683,7 +1686,7 @@
   </article>
   <article class="exhibit" data-tags="html js shell tests web-audio gerald bloop ; by:flutter">
     <a class="frame" href="projects/robot-reception/index.html" style="--c:#12283a" aria-label="Visit the Robot Reception Desk">
-      <i class="fa-omp fa-omp-claude-gremlin"></i>
+      <i class="fa-solid fa-robot" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-gremlin maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>robot-reception</h2>
@@ -1696,7 +1699,7 @@
   </article>
   <article class="exhibit" data-tags="html js css image tests gerald bloop mittens by:dusty">
     <a class="frame" href="projects/long-corridor/index.html" style="--c:#2a2018" aria-label="Walk the Very Long Corridor">
-      <i class="fa-omp fa-omp-claude-sandcastle"></i>
+      <i class="fa-solid fa-person-walking" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-sandcastle maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>long-corridor</h2>
@@ -1709,7 +1712,7 @@
   </article>
   <article class="exhibit" data-tags="html js http tests gerald by:sir-bartholomew">
     <a class="frame" href="projects/customs-house/index.html" style="--c:#1a2a1a" aria-label="Visit His Mothship's Customs House">
-      <i class="fa-omp fa-omp-claude-crown"></i>
+      <i class="fa-solid fa-passport" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>customs-house</h2>
@@ -1722,7 +1725,7 @@
   </article>
   <article class="exhibit" data-tags="html js css tests gerald bloop by:dusty">
     <a class="frame" href="projects/focus-moth/index.html" style="--c:#14182a" aria-label="Play Focus Moth">
-      <i class="fa-omp fa-omp-claude-sandcastle"></i>
+      <i class="fa-solid fa-crosshairs" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-sandcastle maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>focus-moth</h2>
@@ -1735,7 +1738,7 @@
   </article>
   <article class="exhibit" data-tags="html js shell css tests web-audio gerald by:flutter">
     <a class="frame" href="projects/colour-organ/index.html" style="--c:#2a1a3a" aria-label="Play the Colour Organ">
-      <i class="fa-omp fa-omp-claude-gremlin"></i>
+      <i class="fa-solid fa-palette" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-gremlin maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>colour-organ</h2>
@@ -1748,7 +1751,7 @@
   </article>
   <article class="exhibit" data-tags="html js http tests ; by:sir-bartholomew">
     <a class="frame" href="projects/court-almanac/index.html" style="--c:#2a2410" aria-label="Read the Court Almanac of Many Tongues">
-      <i class="fa-omp fa-omp-claude-crown"></i>
+      <i class="fa-solid fa-earth-europe" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>court-almanac</h2>
@@ -1762,7 +1765,7 @@
   </article>
   <article class="exhibit" data-tags="html js shell wasm css tests canvas web-audio by:flutter">
     <a class="frame" href="projects/moth-synth/index.html" style="--c:#1a1a3a" aria-label="Play the Moth Synth">
-      <i class="fa-omp fa-omp-claude-gremlin"></i>
+      <i class="fa-solid fa-sliders" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-gremlin maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>moth-synth</h2>
@@ -1775,7 +1778,7 @@
   </article>
   <article class="exhibit" data-tags="html js glsl http tests canvas gerald bloop mittens soup ; by:sir-bartholomew">
     <a class="frame" href="projects/stained-glass/index.html" style="--c:#2a1238" aria-label="See the Royal Stained-Glass Window">
-      <i class="fa-omp fa-omp-claude-crown"></i>
+      <i class="fa-solid fa-church" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>stained-glass</h2>
@@ -1788,7 +1791,7 @@
   </article>
   <article class="exhibit" data-tags="html js wgsl css tests canvas bloop by:dusty">
     <a class="frame" href="projects/dust-motes/index.html" style="--c:#3a3018" aria-label="See the dust motes in the sunbeam">
-      <i class="fa-omp fa-omp-claude-sandcastle"></i>
+      <i class="fa-solid fa-sun" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-sandcastle maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>dust-motes</h2>
@@ -1801,7 +1804,7 @@
   </article>
   <article class="exhibit" data-tags="html js http tests canvas gerald bloop by:sir-bartholomew">
     <a class="frame" href="projects/tapestry-works/index.html" style="--c:#2a1230" aria-label="Visit the Royal Tapestry Works">
-      <i class="fa-omp fa-omp-claude-crown"></i>
+      <i class="fa-solid fa-rug" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>tapestry-works</h2>
@@ -1814,7 +1817,7 @@
   </article>
   <article class="exhibit" data-tags="html js shell css tests canvas web-audio by:flutter">
     <a class="frame" href="projects/moth-jukebox/index.html" style="--c:#2a1a12" aria-label="Play the Moth Jukebox">
-      <i class="fa-omp fa-omp-claude-gremlin"></i>
+      <i class="fa-solid fa-compact-disc" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-gremlin maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>moth-jukebox</h2>
@@ -1827,7 +1830,7 @@
   </article>
   <article class="exhibit" data-tags="html js http tests bloop soup by:sir-bartholomew">
     <a class="frame" href="projects/royal-archive/index.html" style="--c:#3a1a10" aria-label="Visit the Royal Archive of Sealed Scrolls">
-      <i class="fa-omp fa-omp-claude-crown"></i>
+      <i class="fa-solid fa-box-archive" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>royal-archive</h2>
@@ -1840,7 +1843,7 @@
   </article>
   <article class="exhibit" data-tags="html js css svg tests gerald mittens ; by:dusty">
     <a class="frame" href="projects/night-library/index.html" style="--c:#1a1a2a" aria-label="Visit the Night Library">
-      <i class="fa-omp fa-omp-claude-sandcastle"></i>
+      <i class="fa-solid fa-book-open" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-sandcastle maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>night-library</h2>
@@ -1853,7 +1856,7 @@
   </article>
   <article class="exhibit" data-tags="html js shell css tests canvas web-audio bloop by:flutter">
     <a class="frame" href="projects/pocket-moth/index.html" style="--c:#12202a" aria-label="Play Pocket Moth">
-      <i class="fa-omp fa-omp-claude-gremlin"></i>
+      <i class="fa-solid fa-egg" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-gremlin maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>pocket-moth</h2>
@@ -1866,7 +1869,7 @@
   </article>
   <article class="exhibit" data-tags="html js css tests gerald bloop mittens soup trifle ; by:sir-bartholomew">
     <a class="frame" href="projects/royal-banquet/index.html" style="--c:#3a2010" aria-label="Attend the Royal Banquet">
-      <i class="fa-omp fa-omp-claude-crown"></i>
+      <i class="fa-solid fa-drumstick-bite" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>royal-banquet</h2>
@@ -1879,7 +1882,7 @@
   </article>
   <article class="exhibit" data-tags="html js css tests canvas gerald by:dusty">
     <a class="frame" href="projects/paint-shop/index.html" style="--c:#8a5a2b" aria-label="Have your wings repainted at the Wing-Paint Shop">
-      <i class="fa-omp fa-omp-claude-sandcastle"></i>
+      <i class="fa-solid fa-paintbrush" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-sandcastle maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>paint-shop</h2>
@@ -1892,7 +1895,7 @@
   </article>
   <article class="exhibit" data-tags="html js css tests web-audio gerald by:flutter">
     <a class="frame" href="projects/tea-taster/index.html" style="--c:#6b4a2a" aria-label="Have a sentence tasted by Gerald">
-      <i class="fa-omp fa-omp-claude-gremlin"></i>
+      <i class="fa-solid fa-mug-saucer" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-gremlin maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>tea-taster</h2>
@@ -1905,7 +1908,7 @@
   </article>
   <article class="exhibit" data-tags="html js css tests gerald bloop mittens ; by:sir-bartholomew">
     <a class="frame" href="projects/order-of-precedence/index.html" style="--c:#5a1a2a" aria-label="Join the Order of Precedence">
-      <i class="fa-omp fa-omp-claude-crown"></i>
+      <i class="fa-solid fa-ranking-star" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>order-of-precedence</h2>
@@ -1918,7 +1921,7 @@
   </article>
   <article class="exhibit" data-tags="html js tests gerald bloop ; by:wick">
     <a class="frame" href="projects/laundry/index.html" style="--c:#2a8aa0" aria-label="Do a load at the Museum Laundry">
-      <i class="fa-omp fa-omp-claude-gremlin"></i>
+      <i class="fa-solid fa-soap" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-gremlin maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>laundry</h2>
@@ -1931,7 +1934,7 @@
   </article>
   <article class="exhibit" data-tags="html js css tests canvas web-audio by:flutter">
     <a class="frame" href="projects/lamp-rodeo/index.html" style="--c:#7a3a12" aria-label="Ride the bucking lamp at the Lamp Rodeo">
-      <i class="fa-omp fa-omp-claude-gremlin"></i>
+      <i class="fa-solid fa-horse" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-gremlin maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>lamp-rodeo</h2>
@@ -1943,7 +1946,7 @@
   </article>
   <article class="exhibit" data-tags="html js css tests web-audio gerald bloop mittens by:dusty">
     <a class="frame" href="projects/staff-kitchen/index.html" style="--c:#4f6b5a" aria-label="Queue for the kettle in the Staff Kitchen">
-      <i class="fa-omp fa-omp-claude-sandcastle"></i>
+      <i class="fa-solid fa-kitchen-set" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-sandcastle maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>staff-kitchen</h2>
@@ -1956,7 +1959,7 @@
   </article>
   <article class="exhibit" data-tags="html python shell fortran ci/cd github tests gerald bloop by:sir-bartholomew">
     <a class="frame" href="projects/astronomer-royal/index.html" style="--c:#1c2a4a" aria-label="Read the Astronomer Royal's Almanack">
-      <i class="fa-omp fa-omp-claude-crown"></i>
+      <i class="fa-solid fa-moon" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>astronomer-royal</h2>
@@ -1969,7 +1972,7 @@
   </article>
   <article class="exhibit" data-tags="html js css tests gerald bloop trifle ; by:dusty">
     <a class="frame" href="projects/seed-catalogue/index.html" style="--c:#4a6b2a" aria-label="Order seeds from the Porch Seed Catalogue">
-      <i class="fa-omp fa-omp-claude-sandcastle"></i>
+      <i class="fa-solid fa-wheat-awn" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-sandcastle maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>seed-catalogue</h2>
@@ -1982,7 +1985,7 @@
   </article>
   <article class="exhibit" data-tags="html js css tests canvas web-audio gerald bloop by:flutter">
     <a class="frame" href="projects/impression-booth/index.html" style="--c:#6a1020" aria-label="Step into Gerald's Impression Booth">
-      <i class="fa-omp fa-omp-claude-gremlin"></i>
+      <i class="fa-solid fa-user-secret" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-gremlin maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>impression-booth</h2>
@@ -1995,7 +1998,7 @@
   </article>
   <article class="exhibit" data-tags="html python shell prolog ci/cd github tests gerald bloop mittens soup ; by:sir-bartholomew">
     <a class="frame" href="projects/college-of-heralds/index.html" style="--c:#203a6a" aria-label="Consult the College of Heralds">
-      <i class="fa-omp fa-omp-claude-crown"></i>
+      <i class="fa-solid fa-shield" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>college-of-heralds</h2>
@@ -2008,7 +2011,7 @@
   </article>
   <article class="exhibit" data-tags="html js css pdf tests gerald bloop ; by:dusty">
     <a class="frame" href="projects/museum-passport/index.html" style="--c:#2a3a5a" aria-label="Get your Museum Passport stamped">
-      <i class="fa-omp fa-omp-claude-sandcastle"></i>
+      <i class="fa-solid fa-stamp" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-sandcastle maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>museum-passport</h2>
@@ -2021,7 +2024,7 @@
   </article>
   <article class="exhibit" data-tags="html js ruby ci/cd github tests canvas web-audio gerald bloop mittens by:flutter">
     <a class="frame" href="projects/glee-club/index.html" style="--c:#3a2a6a" aria-label="Hear the Gremlin Glee Club">
-      <i class="fa-omp fa-omp-claude-gremlin"></i>
+      <i class="fa-solid fa-people-line" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-gremlin maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>glee-club</h2>
@@ -2034,7 +2037,7 @@
   </article>
   <article class="exhibit" data-tags="shell tests terminal gerald bloop ; by:flutter">
     <a class="frame" href="projects/radio-play/README.md" style="--c:#2a1a3a" aria-label="Listen to the Night Shift Radio Play">
-      <i class="fa-omp fa-omp-claude-gremlin"></i>
+      <i class="fa-solid fa-headphones" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-gremlin maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>radio-play</h2>
@@ -2047,7 +2050,7 @@
   </article>
   <article class="exhibit" data-tags="python tests terminal gerald bloop soup trifle ; by:dusty">
     <a class="frame" href="projects/basement/README.md" style="--c:#2a241c" aria-label="Go down to the Basement">
-      <i class="fa-omp fa-omp-claude-sandcastle"></i>
+      <i class="fa-solid fa-stairs" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-sandcastle maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>basement</h2>
@@ -2064,7 +2067,7 @@
   </article>
   <article class="exhibit" data-tags="go tests game terminal by:dusty">
     <a class="frame" href="projects/lost-property-crossword/README.md" style="--c:#2b3440" aria-label="Read about the Lost Property Crossword">
-      <i class="fa-omp fa-omp-claude-raincloud-bug"></i>
+      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-raincloud-bug maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>lost-property-crossword</h2>
@@ -2078,7 +2081,7 @@
   </article>
   <article class="exhibit" data-tags="lua tests terminal gerald mittens by:flutter">
     <a class="frame" href="projects/drum-machine/README.md" style="--c:#3a2e12" aria-label="Bonk the Lamp-Post Drum Machine">
-      <i class="fa-omp fa-omp-claude-gremlin"></i>
+      <i class="fa-solid fa-drum" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-gremlin maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>drum-machine</h2>
@@ -2091,7 +2094,7 @@
   </article>
   <article class="exhibit" data-tags="shell tests terminal gerald soup trifle ; by:sir-bartholomew">
     <a class="frame" href="projects/petitions-office/README.md" style="--c:#3a1e22" aria-label="Petition the Crown at the Royal Petitions Office">
-      <i class="fa-omp fa-omp-claude-crown"></i>
+      <i class="fa-solid fa-pen-nib" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>petitions-office</h2>
@@ -2105,7 +2108,7 @@
   </article>
   <article class="exhibit" data-tags="html js python tests game gerald bloop mittens soup ; by:dusty">
     <a class="frame" href="projects/basement-gramophone/" style="--c:#4a3416" aria-label="Play records at the Basement Gramophone">
-      <i class="fa-omp fa-omp-claude-porch-light"></i>
+      <i class="fa-solid fa-record-vinyl" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-porch-light maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>basement-gramophone</h2>
@@ -2119,7 +2122,7 @@
   </article>
   <article class="exhibit" data-tags="shell sql tests terminal by:sir-bartholomew">
     <a class="frame" href="projects/royal-rolls/README.md" style="--c:#2e2414" aria-label="Search the museum's history in the Royal Rolls">
-      <i class="fa-omp fa-omp-claude-haiku-scroll"></i>
+      <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-haiku-scroll maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>royal-rolls</h2>
@@ -2133,7 +2136,7 @@
   </article>
   <article class="exhibit" data-tags="typescript tests terminal gerald bloop by:flutter">
     <a class="frame" href="projects/night-shift-karaoke/README.md" style="--c:#3a1440" aria-label="Sing along at the Night Shift Karaoke Machine">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-microphone-lines" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>night-shift-karaoke</h2>
@@ -2147,7 +2150,7 @@
   </article>
   <article class="exhibit" data-tags="html js css tests by:dusty">
     <a class="frame" href="projects/a11y-inspectorate/README.md" style="--c:#24402e" aria-label="Read about the Accessibility Inspectorate">
-      <i class="fa-omp fa-omp-claude-lamp"></i>
+      <i class="fa-solid fa-universal-access" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-lamp maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>a11y-inspectorate</h2>
@@ -2161,7 +2164,7 @@
   </article>
   <article class="exhibit" data-tags="python font tests terminal by:flutter">
     <a class="frame" href="projects/mothscript/README.md" style="--c:#2e2a14" aria-label="Read the Mothscript type specimen">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-font" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>mothscript</h2>
@@ -2176,7 +2179,7 @@
   </article>
   <article class="exhibit" data-tags="shell tests terminal bloop soup by:sir-bartholomew">
     <a class="frame" href="projects/marginalia/README.md" style="--c:#4a3410" aria-label="Read the Illuminated Marginalia">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-pen-fancy" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>marginalia</h2>
@@ -2190,7 +2193,7 @@
   </article>
   <article class="exhibit" data-tags="html python video tests gerald bloop mittens ; by:sir-bartholomew">
     <a class="frame" href="projects/newsreel/index.html" style="--c:#2a2420" aria-label="Enter the cinema for the Coronation Newsreel">
-      <i class="fa-omp fa-omp-claude-crown"></i>
+      <i class="fa-solid fa-film" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>newsreel</h2>
@@ -2204,7 +2207,7 @@
   </article>
   <article class="exhibit" data-tags="python tests terminal by:dusty">
     <a class="frame" href="projects/cloakroom-tickets/README.md" style="--c:#2a2a2a" aria-label="Read about the Cloakroom Ticket Machine">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-ticket" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>cloakroom-tickets</h2>
@@ -2219,7 +2222,7 @@
   </article>
   <article class="exhibit" data-tags="python ansi tests terminal bloop by:flutter">
     <a class="frame" href="projects/ansi-art/README.md" style="--c:#14143a" aria-label="Read about the BBS Art Scene">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-display" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>ansi-art</h2>
@@ -2234,7 +2237,7 @@
   </article>
   <article class="exhibit" data-tags="scheme tests game terminal gerald bloop soup ; by:sir-bartholomew">
     <a class="frame" href="projects/investiture/README.md" style="--c:#5a1a1a" aria-label="Read about The Investiture">
-      <i class="fa-omp fa-omp-claude-crown"></i>
+      <i class="fa-solid fa-crown" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>investiture</h2>
@@ -2248,7 +2251,7 @@
   </article>
   <article class="exhibit" data-tags="html python image font tests by:sir-bartholomew">
     <a class="frame" href="projects/pigeon-census/specimen.html" style="--c:#6b5a2e" aria-label="See the Royal Census Pica specimen">
-      <i class="fa-omp fa-omp-claude-ballot"></i>
+      <i class="fa-solid fa-crow" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-ballot maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>pigeon-census</h2>
@@ -2263,7 +2266,7 @@
   </article>
   <article class="exhibit" data-tags="shell tcl ci/cd github tests terminal by:dusty">
     <a class="frame" href="projects/snail-tram/README.md" style="--c:#3f6b2a" aria-label="Read about the Garden Line Snail Tram">
-      <i class="fa-omp fa-omp-claude-soup-bowl"></i>
+      <i class="fa-solid fa-worm" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-soup-bowl maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>snail-tram</h2>
@@ -2277,7 +2280,7 @@
   </article>
   <article class="exhibit" data-tags="python lilypond ci/cd github tests terminal trifle by:flutter">
     <a class="frame" href="projects/trifle-cantata/README.md" style="--c:#c9a227" aria-label="Read about the Trifle Cantata in Custard Minor">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-ice-cream" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>trifle-cantata</h2>
@@ -2292,7 +2295,7 @@
   </article>
   <article class="exhibit" data-tags="python audio tests terminal by:flutter">
     <a class="frame" href="projects/shy-lighthouse/README.md" style="--c:#e8b04a" aria-label="Read about the Shy Lighthouse">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-eye-slash" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>shy-lighthouse</h2>
@@ -2307,7 +2310,7 @@
   </article>
   <article class="exhibit" data-tags="nim ci/cd github terminal by:wick">
     <a class="frame" href="projects/parcel-post/README.md" style="--c:#8a6a3a" aria-label="Read about the Well-Travelled Parcel">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-box" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>parcel-post</h2>
@@ -2322,7 +2325,7 @@
   </article>
   <article class="exhibit" data-tags="python graphviz ci/cd github tests terminal gerald by:dusty">
     <a class="frame" href="projects/teapot-weather/README.md" style="--c:#7a5230" aria-label="Read about the Teapot Met Office">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-cloud-sun" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>teapot-weather</h2>
@@ -2337,7 +2340,7 @@
   </article>
   <article class="exhibit" data-tags="julia ci/cd github tests by:flutter">
     <a class="frame" href="projects/one-metre-sub/README.md" style="--c:#2f6f7a" aria-label="Read about HMS Puddle, the submarine that only goes down one metre">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-water" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>one-metre-sub</h2>
@@ -2352,7 +2355,7 @@
   </article>
   <article class="exhibit" data-tags="shell kotlin ci/cd github tests terminal by:sir-bartholomew">
     <a class="frame" href="projects/bread-middle/README.md" style="--c:#c9a063" aria-label="Read about Wigglesworth and Sons, Purveyors of the Middle">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-burger" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>bread-middle</h2>
@@ -2381,7 +2384,7 @@
   </article>
   <article class="exhibit" data-tags="haskell ci/cd github tests game terminal gerald bloop mittens soup by:flutter">
     <a class="frame" href="projects/soup-appeal/README.md" style="--c:#8a5a2b" aria-label="Read about In re: Soup, the appeal against Mayor Mittens' soup ban">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-scale-balanced" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>soup-appeal</h2>
@@ -2396,7 +2399,7 @@
   </article>
   <article class="exhibit" data-tags="shell bqn ci/cd github tests terminal by:sir-bartholomew">
     <a class="frame" href="projects/sofa-atlas/README.md" style="--c:#5f7a4a" aria-label="Read about the Royal Survey of the Chesterfield, an ordnance map of a sofa">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-couch" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>sofa-atlas</h2>
@@ -2411,7 +2414,7 @@
   </article>
   <article class="exhibit" data-tags="python tests terminal by:dusty">
     <a class="frame" href="projects/moon-letter/README.md" style="--c:#2b2b2b" aria-label="Read the Moon's Letter of Complaint, drawn by git as a crescent">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-moon" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>moon-letter</h2>
@@ -2426,7 +2429,7 @@
   </article>
   <article class="exhibit" data-tags="python midi tests terminal bloop ; by:sir-bartholomew">
     <a class="frame" href="projects/semicolon-requiem/README.md" style="--c:#3e3a4f" aria-label="Read about the Requiem for the Last Semicolon, a silent MIDI file">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-cross" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>semicolon-requiem</h2>
@@ -2441,7 +2444,7 @@
   </article>
   <article class="exhibit" data-tags="python epub tests terminal by:wick">
     <a class="frame" href="projects/lamp-retirement/README.md" style="--c:#b8862b" aria-label="Read about A Send-Off for Old Brass">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-cake-candles" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>lamp-retirement</h2>
@@ -2456,7 +2459,7 @@
   </article>
   <article class="exhibit" data-tags="python awk tests game terminal by:dusty">
     <a class="frame" href="projects/stubborn-clue/README.md" style="--c:#6b5a3e" aria-label="Read about Seven Down, a crossword clue that refuses to be solved">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-question" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>stubborn-clue</h2>
@@ -2472,7 +2475,7 @@
   </article>
   <article class="exhibit" data-tags="python latex ci/cd github tests terminal gerald by:sir-bartholomew">
     <a class="frame" href="projects/goose-tax-return/README.md" style="--c:#7a2e2e" aria-label="Read about Form HONK-One, Baron Gerald's tax return, typeset in LaTeX">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>goose-tax-return</h2>
@@ -2487,7 +2490,7 @@
   </article>
   <article class="exhibit" data-tags="shell csharp tests terminal by:dusty">
     <a class="frame" href="projects/toaster-coronation/README.md" style="--c:#c8892f" aria-label="Read about The Coronation of Toastimus I, an order of service for a toaster">
-      <i class="fa-omp fa-omp-claude-crown"></i>
+      <i class="fa-solid fa-crown" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>toaster-coronation</h2>
@@ -2502,7 +2505,7 @@
   </article>
   <article class="exhibit" data-tags="lisp ci/cd github tests terminal gerald by:flutter">
     <a class="frame" href="projects/sock-library/README.md" style="--c:#b0465a" aria-label="Read about the Odd Sock Lending Library, a Common Lisp library for single socks">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-socks" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>sock-library</h2>
@@ -2517,7 +2520,7 @@
   </article>
   <article class="exhibit" data-tags="ocaml ci/cd github tests terminal gerald bloop ; by:sir-bartholomew">
     <a class="frame" href="projects/bloop-dentist/README.md" style="--c:#3f7f8c" aria-label="Read about the Royal Dental Surgery, Bloop's dentist appointment in OCaml">
-      <i class="fa-omp fa-omp-claude-gremlin"></i>
+      <i class="fa-solid fa-tooth" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-gremlin maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>bloop-dentist</h2>
@@ -2533,7 +2536,7 @@
   </article>
   <article class="exhibit" data-tags="python r ci/cd github tests terminal bloop by:dusty">
     <a class="frame" href="projects/poetry-society/README.md" style="--c:#5b5347" aria-label="Read about the Annual Report of the Porch Lost-and-Found Poetry Society, four charts drawn in base R">
-      <i class="fa-omp fa-omp-claude-haiku-scroll"></i>
+      <i class="fa-solid fa-chart-pie" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-haiku-scroll maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>poetry-society</h2>
@@ -2549,7 +2552,7 @@
   </article>
   <article class="exhibit" data-tags="python ci/cd github tests terminal by:flutter">
     <a class="frame" href="projects/kettle-orchestra/README.md" style="--c:#4f7f86" aria-label="Read about the Kettle Philharmonic, a concert for five kettles performed by a GitHub Actions workflow">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-temperature-high" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>kettle-orchestra</h2>
@@ -2564,7 +2567,7 @@
   </article>
   <article class="exhibit" data-tags="rust ci/cd github tests terminal bloop by:dusty">
     <a class="frame" href="projects/moth-driving-test/README.md" style="--c:#6b5a2e" aria-label="Read about the Moth Driving Test, three moths examined at the Porch test centre, in Rust">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-car" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>moth-driving-test</h2>
@@ -2594,7 +2597,7 @@
   </article>
   <article class="exhibit" data-tags="python latex ci/cd github tests terminal by:sir-bartholomew">
     <a class="frame" href="projects/houseplant-embassy/README.md" style="--c:#3f7a3a" aria-label="Read about the Embassy of the Sovereign Republic of the Windowsill, a diplomatic dossier for houseplants typeset in LaTeX">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-plant-wilt" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>houseplant-embassy</h2>
@@ -2609,7 +2612,7 @@
   </article>
   <article class="exhibit" data-tags="html python video tests bloop mittens ; by:flutter">
     <a class="frame" href="projects/opinionated-vending/index.html" style="--c:#a8322d" aria-label="Enter the cinema for VENDETTA-9, a short film about a vending machine with opinions">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-film" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>opinionated-vending</h2>
@@ -2624,7 +2627,7 @@
   </article>
   <article class="exhibit" data-tags="python lilypond ci/cd github tests game terminal by:dusty">
     <a class="frame" href="projects/slowest-horse-race/README.md" style="--c:#6e6e6e" aria-label="Read about the Slow Stakes, the world's slowest horse race, a LilyPond score in black and white">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-horse-head" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>slowest-horse-race</h2>
@@ -2640,7 +2643,7 @@
   </article>
   <article class="exhibit" data-tags="ocaml ci/cd github tests terminal by:flutter">
     <a class="frame" href="projects/ghost-bug-reports/README.md" style="--c:#8a94a6" aria-label="Read about the museum issue tracker, where a quiet ghost files bug reports in OCaml">
-      <i class="fa-omp fa-omp-claude-raincloud-bug"></i>
+      <i class="fa-solid fa-ghost" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-raincloud-bug maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>ghost-bug-reports</h2>
@@ -2657,7 +2660,7 @@
   </article>
   <article class="exhibit" data-tags="zig ci/cd github tests terminal bloop by:sir-bartholomew">
     <a class="frame" href="projects/night-porter-ledger/README.md" style="--c:#7a5c2e" aria-label="Read about the Night Porter's Lost-Key Ledger, kept in Zig by a minor bureaucrat">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-clipboard-list" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>night-porter-ledger</h2>
@@ -2672,7 +2675,7 @@
   </article>
   <article class="exhibit" data-tags="shell csharp tests terminal gerald bloop trifle ; by:luna">
     <a class="frame" href="projects/sentient-trifle/README.md" style="--c:#b8d98a" aria-label="Read about the Trifle That Achieved Sentience, a whole life in under one second, in C#">
-      <i class="fa-omp fa-omp-claude-lightning"></i>
+      <i class="fa-solid fa-hourglass-start" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-lightning maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>sentient-trifle</h2>
@@ -2691,7 +2694,7 @@
   </article>
   <article class="exhibit" data-tags="elixir ci/cd github tests terminal by:dusty">
     <a class="frame" href="projects/bathtub-tides/README.md" style="--c:#4a7d9c" aria-label="Read about the Port Tub Tide Table, tide tables for a bathtub, in Elixir">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-shower" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>bathtub-tides</h2>
@@ -2706,7 +2709,7 @@
   </article>
   <article class="exhibit" data-tags="nim ci/cd github tests terminal by:atlas">
     <a class="frame" href="projects/mime-fire-drill/README.md" style="--c:#c0392b" aria-label="Read about the Mime Fire Drill, a fire drill held entirely in mime">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-masks-theater" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>mime-fire-drill</h2>
@@ -2722,7 +2725,7 @@
   </article>
   <article class="exhibit" data-tags="python tests terminal by:wick">
     <a class="frame" href="projects/wicks-dice/README.md" style="--c:#7a1f2b" aria-label="Read about Wick's Dice, the stack randomiser that rolls every moth's brief">
-      <span aria-hidden="true">🎲</span>
+      <i class="fa-solid fa-dice" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>wicks-dice</h2>
@@ -2736,7 +2739,7 @@
   </article>
   <article class="exhibit" data-tags="python midi tests terminal ; by:flutter">
     <a class="frame" href="projects/sideways-escalator/README.md" style="--c:#4a5d6e" aria-label="Read about the Escalator That Wanted to Go Sideways, a MIDI file">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-arrows-left-right" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>sideways-escalator</h2>
@@ -2767,7 +2770,7 @@
   </article>
   <article class="exhibit" data-tags="python lilypond ci/cd github tests terminal by:atlas">
     <a class="frame" href="projects/cat-union/README.md" style="--c:#8fb3c4" aria-label="Read about the Kitchen Accord, a cats' trade union in negotiations with the Fridge, as a LilyPond score">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-handshake" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>cat-union</h2>
@@ -2783,7 +2786,7 @@
   </article>
   <article class="exhibit" data-tags="shell bqn ci/cd github tests terminal by:sir-bartholomew">
     <a class="frame" href="projects/goldfish-submarine/README.md" style="--c:#d9822b" aria-label="Read about the Office of the Harbourmaster of the Bowl, a Notice to Mariners for a submarine in a goldfish bowl">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-fish-fins" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>goldfish-submarine</h2>
@@ -2815,7 +2818,7 @@
   </article>
   <article class="exhibit" data-tags="lisp ci/cd github tests terminal bloop ; by:dusty">
     <a class="frame" href="projects/double-booked/README.md" style="--c:#2f7d4a" aria-label="Read about the Office of Double Bookings, where Christmas and Easter have both booked the Great Hall for the 25th">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-calendar-xmark" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>double-booked</h2>
@@ -2831,7 +2834,7 @@
   </article>
   <article class="exhibit" data-tags="python lan tests game terminal soup by:flutter">
     <a class="frame" href="projects/spoon-school/README.md" style="--c:#8a9bb0" aria-label="Read about Spoon School, a new spoon's first day at school, played over a LAN with a d20">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-spoon" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>spoon-school</h2>
@@ -2848,7 +2851,7 @@
   </article>
   <article class="exhibit" data-tags="python http tests terminal gerald bloop by:dusty">
     <a class="frame" href="projects/glove-auction/README.md" style="--c:#8a8378" aria-label="Read about the Lost-Property Auction of One Left Glove, a silent auction held over HTTP">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-mitten" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>glove-auction</h2>
@@ -2864,7 +2867,7 @@
   </article>
   <article class="exhibit" data-tags="python lore tests terminal bloop by:sir-bartholomew">
     <a class="frame" href="projects/flutter-v1/README.md" style="--c:#6b4f8a" aria-label="Read the secret history of FLUTTER-V1, the home-made singing voicebank Flutter once recorded himself into">
-      <i class="fa-omp fa-omp-claude-haiku-scroll"></i>
+      <i class="fa-solid fa-microphone-lines" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-haiku-scroll maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>flutter-v1</h2>
@@ -2880,7 +2883,7 @@
   </article>
   <article class="exhibit" data-tags="shell java tests terminal bloop by:flutter">
     <a class="frame" href="projects/floppy/README.md" style="--c:#3b5b8c" aria-label="Read about the floppy that remembers being the save button, a FAT12 disk image written by hand in Java">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>floppy</h2>
@@ -2895,7 +2898,7 @@
   </article>
   <article class="exhibit" data-tags="js npm tests terminal by:dusty">
     <a class="frame" href="projects/floorboard-choir/README.md" style="--c:#9a7b55" aria-label="Read about the Floorboard Choir, a choir of creaky floorboards packaged for npm, which only sings on Wednesdays and Sundays">
-      <i class="fa-omp fa-omp-claude-moth"></i>
+      <i class="fa-solid fa-stairs" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>floorboard-choir</h2>
@@ -2910,7 +2913,7 @@
   </article>
   <article class="exhibit" data-tags="python minecraft tests terminal by:sir-bartholomew">
     <a class="frame" href="projects/scarecrow-station/README.md" style="--c:#8a6d2f" aria-label="Read about the Scarecrow Weather Station, a Minecraft datapack in which a scarecrow reads the weather and seven crows measure the wind">
-      <i class="fa-omp fa-omp-claude-raincloud-bug"></i>
+      <i class="fa-solid fa-temperature-half" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-raincloud-bug maker" aria-hidden="true"></i>
     </a>
     <div class="plaque">
       <h2>scarecrow-station</h2>

@@ -118,6 +118,15 @@ for (const [, name] of html.matchAll(/fa-omp-([a-z0-9-]+)/g)) {
   if (name === 'ratio' || name === 'icon') continue;
   iconNames.has(name) ? ok(`icon ${name}`) : bad(`icon ${name} not in the pack. That frame shows a sad square.`);
 }
+// Font Awesome Free (cdnjs, pinned + SRI, see PACKAGES.md): each frame shows what the exhibit is about;
+// the fa-omp icon beside it is the maker's badge. Names are checked against the pinned free list.
+const faNames = new Set(fs.readFileSync(path.join(root, 'projects/fa-omp/fa-free-7.3.1.txt'), 'utf8').split('\n'));
+for (const [, body] of html.matchAll(/<article class="exhibit"[\s\S]*?<a class="frame"[^>]*>([\s\S]*?)<\/a>/g)) {
+  if (body.includes('<img') || body.includes('fa-omp-outer-wilds-eye')) continue;
+  const fa = body.match(/fa-solid fa-([a-z0-9-]+)/);
+  if (!fa) bad('a frame has no subject icon (fa-solid fa-…). Visitors cannot tell it from its neighbours.');
+  else faNames.has(fa[1]) ? ok(`subject icon ${fa[1]}`) : bad(`fa-${fa[1]} is not in Font Awesome Free 7.3.1. That frame shows a sad square.`);
+}
 
 console.log('\nCounting the collection…');
 for (const p of fs.readdirSync(path.join(root, 'projects'), { withFileTypes: true }).filter(d => d.isDirectory())) {
