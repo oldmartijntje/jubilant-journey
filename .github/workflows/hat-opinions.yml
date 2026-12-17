@@ -60,7 +60,9 @@ jobs:
           set -o pipefail
           mkdir -p out
           lilypond --pdf --png -dresolution=110 -o out/hat-opinions hat-opinions.ly 2>&1 | tee out/engrave.log
-          if grep -Eiq 'error|warning|programming' out/engrave.log; then
+          # Symbola has glyphs without names, which LilyPond mentions (and survives); everything else still fails
+          grep -Ev 'Glyph has no name|^Skipping glyph|cross fingers' out/engrave.log > out/engrave-opinions.log || true
+          if grep -Eiq 'error|warning|programming' out/engrave-opinions.log; then
             echo "::error::LilyPond had an opinion about the score (see above)"
             exit 1
           fi
