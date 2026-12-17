@@ -84,6 +84,7 @@ version tags, not commit SHAs, which is fine for a sandbox; pin to SHAs if this 
 | `libxml2-utils`, `xsltproc` (`--no-install-recommends`; `xmllint` validates the sitemap against a small hand-written schema, and `xsltproc` checks that the rendered page is what the stylesheet makes) | guestbook-robots |
 | `wabt` (`--no-install-recommends`; the WebAssembly Binary Toolkit: `wat2wasm` builds the hand-written `queue.wat` so its bytes can be checked against the moth's own `wat.mjs`, and `wasm-validate` and `wasm-objdump` look on) | slide-queue |
 | `puredata-core` (`--no-install-recommends`; Pd vanilla, the `pd` binary only, no GUI and no externals; on the `ubuntu-24.04` runner, so the version is Ubuntu noble's, printed by `apt-cache policy` in the log; run headless with `-nogui -batch`, never with an audio device) | cloud-appeal |
+| `poppler-utils`, `qpdf` (`--no-install-recommends`; `pdfinfo` reads the page counts and sizes, `pdftotext` reads the story back page by page, and `qpdf --check` inspects the hand-written PDFs' structure, a second opinion on the moth's own little reader) | seagull-tribunal |
 
 ## Toolchains downloaded in CI (official release archives)
 

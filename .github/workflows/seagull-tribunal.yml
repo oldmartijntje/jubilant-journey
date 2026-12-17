@@ -1,0 +1,73 @@
+name: seagull-tribunal
+
+# The Seagull Chip-Theft Tribunal (Gallery CCXXIX, by the splendid Sir
+# Bartholomew Wigglesworth III): a fine one-sheet fold zine, a PDF by hand.
+# The excellent poppler-utils (pdfinfo, pdftotext) and the wise qpdf, both
+# from Ubuntu's apt and listed in PACKAGES.md, give a fine second opinion.
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/seagull-tribunal/**', '.github/workflows/seagull-tribunal.yml']
+  pull_request:
+    paths: ['projects/seagull-tribunal/**', '.github/workflows/seagull-tribunal.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+    working-directory: projects/seagull-tribunal
+
+jobs:
+  court:
+    name: print the record, then let real readers check it
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install poppler-utils and qpdf
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends poppler-utils qpdf
+          pdfinfo -v 2>&1 | head -n 1
+          qpdf --version | head -n 1
+
+      - name: The press prints exactly the committed PDFs
+        run: |
+          python3 tribunal.py --out "$RUNNER_TEMP"
+          cmp seagull-tribunal-print.pdf "$RUNNER_TEMP/seagull-tribunal-print.pdf"
+          cmp seagull-tribunal-read.pdf "$RUNNER_TEMP/seagull-tribunal-read.pdf"
+
+      - name: qpdf checks the structure (a thorough and kind inspector)
+        run: |
+          qpdf --check seagull-tribunal-print.pdf
+          qpdf --check seagull-tribunal-read.pdf
+
+      - name: pdfinfo agrees on pages and sizes
+        run: |
+          pdfinfo seagull-tribunal-print.pdf | tee "$RUNNER_TEMP/print.txt"
+          grep -Eq '^Pages: +1$' "$RUNNER_TEMP/print.txt"
+          grep -Eq '^Page size: +842 x 595 pts' "$RUNNER_TEMP/print.txt"
+          pdfinfo seagull-tribunal-read.pdf | tee "$RUNNER_TEMP/read.txt"
+          grep -Eq '^Pages: +8$' "$RUNNER_TEMP/read.txt"
+          grep -Eq '^Page size: +421 x 595 pts' "$RUNNER_TEMP/read.txt"
+
+      - name: pdftotext reads the story, page by page
+        run: |
+          page() { pdftotext -f "$1" -l "$1" seagull-tribunal-read.pdf - | tr -s ' \n' '  '; }
+          page 1 | grep -q 'REGINA v. KEVIN (A GULL)'
+          page 3 | grep -q 'SKRAAAAAA.'
+          page 4 | grep -q 'beak-shaped'
+          page 6 | grep -q 'He says everything is.'
+          page 7 | grep -q 'There was vinegar on his beak.'
+          page 8 | grep -q 'No gulls were harmed. One chip was.'
+          pdftotext -layout seagull-tribunal-print.pdf - | grep -q 'CUT HERE ONLY'
+
+      - name: The tests (the reader, the imposition, the story, the compliments)
+        run: python3 -m unittest discover -s . -v
+
+      - name: Every comment is a compliment (thank you, clerk)
+        run: python3 compliments.py >> "$GITHUB_STEP_SUMMARY"

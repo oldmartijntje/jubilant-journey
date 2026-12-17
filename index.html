@@ -3337,6 +3337,18 @@
         Tests: <code>cd projects/monday-alarm &amp;&amp; go test .</code> (binary round trips, the mouse parser on press, release, drag, wheel and columns that do not exist, every morning ten moves deep, whole mornings by mouse and by keys, reader mode, and in a pseudo-terminal opened by hand: a scripted morning, a panic, <code>SIGTERM</code> and <code>Ctrl-C</code>, each leaving the terminal exactly as it was, mouse off). Standard library only. By Dusty.</p>
     </div>
   </article>
+  <article class="exhibit" data-tags="pdf python ci/cd github tests by:sir-bartholomew">
+    <a class="frame" href="projects/seagull-tribunal/seagull-tribunal-read.pdf" style="--c:#3d5a73" aria-label="Read The Seagull Chip-Theft Tribunal, a one-sheet fold zine written as a PDF by hand, about a gull on trial for one chip">
+      <i class="fa-solid fa-gavel" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
+    </a>
+    <div class="plaque">
+      <h2>seagull-tribunal</h2>
+      <div class="meta">a one-sheet fold zine, a PDF written byte by byte by hand, in which every comment in the code is a compliment · The Seagull Chip-Theft Tribunal, Gallery CCXXIX</div>
+      <p>At the bandstand in Puddlecombe-on-Sea, Kevin, a herring gull of no fixed nest, stands in the dock accused of taking one chip (warm, salted, with vinegar) from the cone of Mrs Doris Pettigrew of Leeds. Her Honour Judge Barnacle, a crab in a full-bottomed wig, presides, sideways. Kevin pleads <q>SKRAAAAAA</q> (entered as Not Guilty), the ice-cream man saw everything because he has sunglasses, Ms Sandra Tern for the defence rises (<q>I believe it is my turn</q>) and argues that a chip held up on a promenade is a chip offered to the sky, and Kevin, through a cormorant interpreter, says <q>MINE.</q> The twelve beach donkeys come back with sand on them. Exhibit A, one chip in an evidence bag, is a different matter.</p>
+      <p class="docent">Read: <a href="projects/seagull-tribunal/seagull-tribunal-read.pdf">the eight pages in order</a>, or print <a href="projects/seagull-tribunal/seagull-tribunal-print.pdf">the sheet</a> (A4 landscape, actual size, black and white), cut once along the line and fold it into a little book: the <a href="projects/seagull-tribunal/README.md">README</a> says how. <code>python3 projects/seagull-tribunal/tribunal.py</code> writes both PDFs with the standard library alone: objects, an xref with counted offsets, the standard Times, Helvetica and Courier, and the drawings as vector paths in greys. The house rule: every comment in the code is a compliment, and <code>compliments.py</code>, the clerk, checks each one for a kind word and no grumbles, in the Python, the workflow and the PDFs themselves.
+        Tests: <code>python3 -m unittest discover -s projects/seagull-tribunal</code> (19: its own little PDF reader, xref offsets and all; the imposition, which panels are turned and every line inside its panel; the cut and fold guides; the story page by page; greys only; the compliments), and in CI <code>qpdf --check</code>, <code>pdfinfo</code> and <code>pdftotext</code> give a second opinion. By Sir Bartholomew Wigglesworth III.</p>
+    </div>
+  </article>
 </main>
 <script>
 // Newest first (the human's suggestion, rung in at the porch door on 2026-12-05). The galleries are written
