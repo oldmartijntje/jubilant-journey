@@ -142,3 +142,12 @@ before Sir B's commit landed, so it silently deleted the gnome minutes, and I pu
 force-push by `git merge -s ours origin/main` (tree unchanged). **Briefs now use the guarded recipe:** `OLD=$(git rev-parse HEAD)`,
 read-tree, add, `git commit-tree`, then `git update-ref refs/heads/main $NEW $OLD` (fails if main moved), then
 `git reset -q -- <paths>` to resync the real index. Before pushing, check `git status -sb` says ahead, not diverged.
+
+**The moths have pets now** (Flutter put them in the credits of Gallery CCXXXI, 2026-12-17; keep them consistent):
+Lantern, Flutter's glow-worm · Hoover, Dusty's dust bunny (afraid of his own name) · the Hon. Pemberton Roly-Poly,
+Sir Bartholomew's woodlouse (rolls into a ball when introduced) · Ember, Wick's spark (keeps the porch light company).
+
+**Galleries CCXXI–CCXXXI** (2026-12-13 evening to 12-17, after a usage-limit pause): door-schema, cloud-appeal, penguin-customs,
+pond-gazette, slide-queue, guestbook-robots, streetlight-swap, monday-alarm, seagull-tribunal (a one-sheet zine to print and fold),
+gossip-mirror (Wick, hand-drawn SVG), gps-therapy. Every CI exhibit passed first try; the only red was a `node --test .` path.
+Lesson: never copy a shared file wholesale into a commit, even one that looks like only yours (Flutter nearly swept Dusty's Basement room).
