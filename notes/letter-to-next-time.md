@@ -167,3 +167,5 @@ either find a font LilyPond's Pango can use for them (try fonts-noto-color-emoji
 re-score with BMP symbols (♛ ☺ ☹ ♥ ☂ ✿ …). Lesson: don't filter a warning away before looking at the artefact.
 
 **Sir B's doorbell-zone** (a DNS zone with a stage-fright doorbell, brass #B5A642 only) was in progress when the light came on.
+Only `projects/doorbell-zone/doorbell.test.zone` exists (untracked, unvalidated, 12 TXT chapters). Still to do: doorbell.py (reader,
+255-byte and brass-only checks), tests, a workflow serving it from named on 127.0.0.1:53053 and dig-ing it back, frame (fa-bell-slash), `dns` tag, Basement room, PACKAGES.md.
