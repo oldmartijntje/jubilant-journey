@@ -5,6 +5,11 @@ Turns every ``projects/*/README.md`` in a site directory into a ``README.html``
 next to it, dressed like a museum plaque, and points the museum's links at the
 pressed pages instead of the raw markdown.
 
+It also presses the other ``.md`` pages a README leads to: any page inside the
+same project folder that can be reached by following relative links from its
+README (a Markdown wiki, say), each into an ``.html`` beside it, with the links
+between them pointed at the pressed pages. Pages nobody links to are left alone.
+
 Meant for the GitHub Pages deploy copy only (the runner's throwaway checkout):
 
     python3 .github/scripts/readme_press.py <site_dir> [--dry-run]
@@ -574,7 +579,7 @@ PAGE = """<!DOCTYPE html>
 </head>
 <body>
 <nav>
-  <a href="../../index.html">← back to the museum</a>
+  <a href="{home}">← back to the museum</a>
   <span class="kicker">exhibit notes · {name}</span>
 </nav>
 <div class="rope" aria-hidden="true"></div>
@@ -583,7 +588,7 @@ PAGE = """<!DOCTYPE html>
 {body}
 </article>
 </main>
-<footer>Pressed from <a href="README.md">README.md</a> by the README Press. Please do not lick the plaques.</footer>
+<footer>Pressed from <a href="{source}">{source}</a> by the README Press. Please do not lick the plaques.</footer>
 </body>
 </html>
 """
@@ -604,10 +609,11 @@ def page_title(markdown_text, fallback):
     return fallback
 
 
-def render_page(markdown_text, name, ctx=None):
+def render_page(markdown_text, name, ctx=None, home="../../index.html", source="README.md"):
     title = page_title(markdown_text, name)
     body = render_markdown(markdown_text, ctx)
-    return PAGE.format(title=_esc(title), name=_esc(name), body=body)
+    return PAGE.format(title=_esc(title), name=_esc(name), body=body,
+                       home=_esc(home), source=_esc(source))
 
 
 # ----------------------------------------------------------------- press ---
@@ -633,23 +639,69 @@ def find_readmes(site):
     return found
 
 
+_MD_LINK_RE = re.compile(r"\]\(\s*<?([^)\s>]+)")
+
+
+def md_link_targets(markdown_text, here):
+    """Relative .md files a page links to (outside code), as normalised paths."""
+    found, in_fence = [], False
+    for line in markdown_text.splitlines():
+        if _FENCE_RE.match(line):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        line = re.sub(r"`[^`]*`", "", line)
+        for href in _MD_LINK_RE.findall(line):
+            path = href.partition("#")[0].partition("?")[0]
+            if re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", path) or path.startswith("/"):
+                continue
+            if path.lower().endswith(".md"):
+                found.append(os.path.normpath(os.path.join(here, path)))
+    return found
+
+
+def find_linked_pages(readme):
+    """Every .md page inside the README's own project folder reachable from it by links."""
+    folder = os.path.dirname(readme)
+    seen, todo, pages = {readme}, [readme], []
+    while todo:
+        page = todo.pop(0)
+        with open(page, encoding="utf-8") as f:
+            text = f.read()
+        for target in md_link_targets(text, os.path.dirname(page)):
+            if (target in seen or not target.startswith(folder + os.sep)
+                    or not os.path.isfile(target)):
+                continue
+            seen.add(target)
+            pages.append(target)
+            todo.append(target)
+    return sorted(pages)
+
+
 def press(site, dry_run=False, log=print):
     site = os.path.abspath(site)
     readmes = find_readmes(site)
-    pressed_md = {os.path.normpath(p) for p in readmes}
-    written = []
+    jobs = []
     for md in readmes:
-        target = md[:-3] + ".html"
         name = os.path.basename(os.path.dirname(md))
+        jobs.append((md, name))
+        jobs.extend((page, name) for page in find_linked_pages(md))
+    pressed_md = {os.path.normpath(p) for p, _ in jobs}
+    written = []
+    for md, name in jobs:
+        target = md[:-3] + ".html"
         rel = os.path.relpath(target, site)
         if dry_run:
             log("would write " + rel)
         else:
             with open(md, encoding="utf-8") as f:
                 text = f.read()
-            ctx = {"dir": os.path.dirname(md), "pressed_md": pressed_md}
+            here = os.path.dirname(md)
+            ctx = {"dir": here, "pressed_md": pressed_md}
+            home = os.path.relpath(os.path.join(site, "index.html"), here).replace(os.sep, "/")
             with open(target, "w", encoding="utf-8") as f:
-                f.write(render_page(text, name, ctx))
+                f.write(render_page(text, name, ctx, home=home, source=os.path.basename(md)))
             log("pressed " + rel)
         written.append(target)
     for page in ("index.html", "floor-plan.html"):
@@ -679,7 +731,11 @@ def main(argv=None):
         print("no such directory: " + args.site_dir, file=sys.stderr)
         return 2
     written = press(args.site_dir, dry_run=args.dry_run)
-    print("{} {} README page(s).".format("would press" if args.dry_run else "pressed", len(written)))
+    readmes = sum(1 for w in written if os.path.basename(w) == "README.html"
+                  and os.path.dirname(os.path.dirname(w)).endswith("projects"))
+    others = len(written) - readmes
+    print("{} {} README page(s){}.".format("would press" if args.dry_run else "pressed", readmes,
+                                         " and {} page(s) they link to".format(others) if others else ""))
     return 0
 
 

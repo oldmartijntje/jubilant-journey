@@ -375,6 +375,21 @@ test('a robots.txt with groups is robots.txt, and a sitemaps.org urlset is sitem
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
 
+test('a folder of .md pages that link to each other, with choices, is wiki; a book of chapters with a previous and a next is not', () => {
+  const tmp = fs.mkdtempSync(path.join(fixture, '..', '.tmp-'));
+  try {
+    fs.writeFileSync(path.join(tmp, 'README.md'), '[start](rooms/01.md)\n');
+    fs.mkdirSync(path.join(tmp, 'rooms'));
+    const room = k => path.join(tmp, 'rooms', String(k).padStart(2, '0') + '.md');
+    for (let k = 1; k <= 12; k++) fs.writeFileSync(room(k), `[back](${String(k === 1 ? 12 : k - 1).padStart(2, '0')}.md) [on](./${String(k % 12 + 1).padStart(2, '0')}.md#top) [home](../README.md)\n`);
+    assert.ok(!tagProject(tmp, 'x').has('wiki'), 'a book: previous, next and the README');
+    for (const k of [2, 5, 9]) fs.appendFileSync(room(k), '[the door at the back](11.md) [the cupboard](gone.md) [`code`](https://example.com/x.md)\n');
+    assert.ok(tagProject(tmp, 'x').has('wiki'));
+    for (let k = 4; k <= 12; k++) fs.rmSync(room(k));
+    assert.ok(!tagProject(tmp, 'x').has('wiki'), 'three pages are not a wiki, whatever their links say');
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
+
 test('a hand-made WebSocket handshake (the RFC 6455 GUID) or a page opening new WebSocket(...) is websocket; a README, a test or a DevTools script is not', () => {
   const tmp = fs.mkdtempSync(path.join(fixture, '..', '.tmp-'));
   try {

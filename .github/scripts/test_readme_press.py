@@ -309,5 +309,73 @@ class PressOnRealReadmes(unittest.TestCase):
             self.assertEqual(rp.main([os.path.join(self.tmp, "nope")]), 2)
 
 
+class PressLinkedPages(unittest.TestCase):
+    """A README that leads to other .md pages in its folder (a wiki) gets them pressed too."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="readme-press-wiki-")
+        self.site = self.tmp
+        proj = os.path.join(self.site, "projects")
+        files = {
+            "wiki/README.md": "# Start\n\n[a](a.md) and [b, deep](sub/b.md#x) and `[not a link](code.md)`\n",
+            "wiki/a.md": "# A\n\n[back](README.md) [b](./sub/b.md) [elsewhere](../other/NOTES.md)\n"
+                         "```\n[fenced](fenced.md)\n```\n",
+            "wiki/sub/b.md": "# B\n\n[home](../README.md) [a](../a.md?v=1)\n",
+            "wiki/code.md": "# not linked, only quoted\n",
+            "wiki/fenced.md": "# not linked, only fenced\n",
+            "wiki/orphan.md": "# nobody links here\n",
+            "other/README.md": "# Other\n",
+            "other/NOTES.md": "# notes from another folder\n",
+        }
+        for rel, text in files.items():
+            path = os.path.join(proj, rel)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(text)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def read(self, rel):
+        with open(os.path.join(self.site, "projects", rel), encoding="utf-8") as f:
+            return f.read()
+
+    def test_linked_pages_in_the_folder_are_pressed_and_nothing_else(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            written = rp.press(self.site)
+        got = sorted(os.path.relpath(w, os.path.join(self.site, "projects")) for w in written)
+        self.assertEqual(got, ["other/README.html", "wiki/README.html", "wiki/a.html", "wiki/sub/b.html"])
+        for rel in ("wiki/code.html", "wiki/fenced.html", "wiki/orphan.html", "other/NOTES.html"):
+            self.assertFalse(os.path.exists(os.path.join(self.site, "projects", rel)), rel)
+
+    def test_links_between_pressed_pages_point_at_html(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            rp.press(self.site)
+        start = self.read("wiki/README.html")
+        self.assertIn('href="a.html"', start)
+        self.assertIn('href="sub/b.html#x"', start)
+        a = self.read("wiki/a.html")
+        self.assertIn('href="README.html"', a)
+        self.assertIn('href="./sub/b.html"', a)
+        self.assertIn('href="../other/NOTES.md"', a)  # not pressed, so left alone
+        b = self.read("wiki/sub/b.html")
+        self.assertIn('href="../README.html"', b)
+        self.assertIn('href="../a.html?v=1"', b)
+
+    def test_nested_pages_find_their_way_home_and_name_their_source(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            rp.press(self.site)
+        b = self.read("wiki/sub/b.html")
+        self.assertIn('href="../../../index.html">← back to the museum', b)
+        self.assertIn('Pressed from <a href="b.md">b.md</a>', b)
+        self.assertIn('href="../../index.html">← back to the museum', self.read("wiki/a.html"))
+        self.assertIn('Pressed from <a href="README.md">README.md</a>', self.read("wiki/README.html"))
+
+    def test_cli_counts_both(self):
+        with contextlib.redirect_stdout(io.StringIO()) as buf:
+            rp.main([self.site, "--dry-run"])
+        self.assertIn("would press 2 README page(s) and 2 page(s) they link to.", buf.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

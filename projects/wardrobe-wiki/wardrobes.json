@@ -1,0 +1,349 @@
+{
+  "_about": "The wardrobes of the Wardrobe Wiki, as data. build_wiki.py writes the pages from this; test_wiki.py reads the pages back and checks them against it. Every door joins two wardrobes that differ in exactly one detail.",
+  "details": {
+    "button": {
+      "horn": "The top button of the tweed coat is made of horn.",
+      "brass": "The top button of the tweed coat is made of brass."
+    },
+    "hook": {
+      "wall": "The hook of the hanger faces the back wall.",
+      "you": "The hook of the hanger faces you."
+    },
+    "mothballs": {
+      "three": "In a saucer on the floor: three mothballs. You give them a wide berth, as a moth should.",
+      "four": "In a saucer on the floor: four mothballs. Four. You hold your breath with all six legs and go past on tiptoe."
+    },
+    "sock": {
+      "striped": "In the corner, a single sock, striped.",
+      "spotted": "In the corner, a single sock, spotted."
+    }
+  },
+  "home": 11,
+  "wardrobes": {
+    "1": {
+      "details": {
+        "button": "horn",
+        "hook": "you",
+        "mothballs": "four",
+        "sock": "spotted"
+      },
+      "flavour": "A note is pinned to a coat: IF FOUND, PLEASE RETURN TO WARDROBE. It does not say which.",
+      "front": null
+    },
+    "2": {
+      "details": {
+        "button": "horn",
+        "hook": "wall",
+        "mothballs": "four",
+        "sock": "spotted"
+      },
+      "flavour": "Someone has written HELLO in the dust. Underneath, in different handwriting: HELLO.",
+      "front": null
+    },
+    "3": {
+      "details": {
+        "button": "brass",
+        "hook": "wall",
+        "mothballs": "four",
+        "sock": "striped"
+      },
+      "flavour": "It is very dark in here, even for a wardrobe. You can hear the mothballs breathing. (Mothballs do not breathe. You check twice.)",
+      "front": null
+    },
+    "4": {
+      "details": {
+        "button": "horn",
+        "hook": "wall",
+        "mothballs": "three",
+        "sock": "spotted"
+      },
+      "flavour": "A coat sleeve waves at you. It is the draught. Probably.",
+      "front": null
+    },
+    "5": {
+      "details": {
+        "button": "brass",
+        "hook": "you",
+        "mothballs": "three",
+        "sock": "spotted"
+      },
+      "flavour": "A spider has made a web across the corner and written WELCOME in it, rather badly. You wave. The spider waves four of its arms.",
+      "front": null
+    },
+    "6": {
+      "details": {
+        "button": "brass",
+        "hook": "wall",
+        "mothballs": "three",
+        "sock": "striped"
+      },
+      "flavour": "There is a boiled sweet in a coat pocket. Lemon. You give it one polite lick and put it back.",
+      "front": null
+    },
+    "7": {
+      "details": {
+        "button": "horn",
+        "hook": "you",
+        "mothballs": "three",
+        "sock": "striped"
+      },
+      "flavour": "A clothes moth in a tiny hat nods at you and says nothing. It is very good at saying nothing.",
+      "front": null
+    },
+    "8": {
+      "details": {
+        "button": "brass",
+        "hook": "you",
+        "mothballs": "four",
+        "sock": "spotted"
+      },
+      "flavour": "It smells of someone else's house: toast, and a little bit of dog.",
+      "front": "almost-bedroom"
+    },
+    "9": {
+      "details": {
+        "button": "horn",
+        "hook": "you",
+        "mothballs": "four",
+        "sock": "striped"
+      },
+      "flavour": "The wardrobe hums very quietly. It might be the pipes. It might be the wardrobe.",
+      "front": null
+    },
+    "10": {
+      "details": {
+        "button": "brass",
+        "hook": "you",
+        "mothballs": "four",
+        "sock": "striped"
+      },
+      "flavour": "The coats smell of rain that hasn't happened yet.",
+      "front": null
+    },
+    "11": {
+      "details": {
+        "button": "horn",
+        "hook": "wall",
+        "mothballs": "three",
+        "sock": "striped"
+      },
+      "flavour": "The cat has gone from the front door. Through the keyhole you can hear it eating, which is the most at-home sound there is.",
+      "front": "bedroom"
+    },
+    "12": {
+      "details": {
+        "button": "brass",
+        "hook": "wall",
+        "mothballs": "four",
+        "sock": "spotted"
+      },
+      "flavour": "There is a coat hanger made of a bent spoon. Somebody was in a hurry, or hungry.",
+      "front": null
+    },
+    "13": {
+      "details": {
+        "button": "horn",
+        "hook": "you",
+        "mothballs": "three",
+        "sock": "spotted"
+      },
+      "flavour": "Someone has left a cardigan here. It has been nibbled in the shape of a heart, by somebody with feelings.",
+      "front": null
+    },
+    "14": {
+      "details": {
+        "button": "brass",
+        "hook": "you",
+        "mothballs": "three",
+        "sock": "striped"
+      },
+      "flavour": "A coat pocket holds a bus ticket from 1994 and a strong feeling of having been here before.",
+      "front": null
+    },
+    "15": {
+      "details": {
+        "button": "horn",
+        "hook": "wall",
+        "mothballs": "four",
+        "sock": "striped"
+      },
+      "flavour": "There is a moth-sized armchair in the corner. Somebody has been sitting in it. It is still warm.",
+      "front": null
+    },
+    "16": {
+      "details": {
+        "button": "brass",
+        "hook": "wall",
+        "mothballs": "three",
+        "sock": "spotted"
+      },
+      "flavour": "The coats here are hung in alphabetical order. The coats do not have names.",
+      "front": null
+    }
+  },
+  "doors": [
+    {
+      "between": [
+        11,
+        6
+      ],
+      "door": "a little door behind the dressing gown"
+    },
+    {
+      "between": [
+        11,
+        7
+      ],
+      "door": "a door painted the colour of porridge"
+    },
+    {
+      "between": [
+        11,
+        4
+      ],
+      "door": "a door with a keyhole shaped like a moth"
+    },
+    {
+      "between": [
+        4,
+        2
+      ],
+      "door": "a door that says PUSH (it means pull)"
+    },
+    {
+      "between": [
+        4,
+        13
+      ],
+      "door": "a door with a brass knob that is slightly warm"
+    },
+    {
+      "between": [
+        15,
+        2
+      ],
+      "door": "a low door you have to duck under, even as a moth"
+    },
+    {
+      "between": [
+        15,
+        9
+      ],
+      "door": "a door with a tiny welcome mat"
+    },
+    {
+      "between": [
+        15,
+        3
+      ],
+      "door": "a door that creaks in a minor key"
+    },
+    {
+      "between": [
+        2,
+        1
+      ],
+      "door": "a door with a coat hook on it, and no coat"
+    },
+    {
+      "between": [
+        7,
+        9
+      ],
+      "door": "a door with a sticker that says I WAS GOOD AT THE DENTIST"
+    },
+    {
+      "between": [
+        7,
+        14
+      ],
+      "door": "a narrow door that smells of cedar"
+    },
+    {
+      "between": [
+        13,
+        1
+      ],
+      "door": "a door made out of the back of another wardrobe"
+    },
+    {
+      "between": [
+        13,
+        5
+      ],
+      "door": "a door with a draught under it, from somewhere colder"
+    },
+    {
+      "between": [
+        9,
+        10
+      ],
+      "door": "a door with a doorbell (you hear it ring on the other side, and then, a moment later, here)",
+      "one_way": true
+    },
+    {
+      "between": [
+        1,
+        8
+      ],
+      "door": "a door with a letterbox, and a letter stuck in it addressed to The Occupant, Wardrobe"
+    },
+    {
+      "between": [
+        6,
+        16
+      ],
+      "door": "a round door, like a porthole"
+    },
+    {
+      "between": [
+        6,
+        3
+      ],
+      "door": "a door that is mostly a curtain"
+    },
+    {
+      "between": [
+        16,
+        12
+      ],
+      "door": "a door with a knocker shaped like a sleeping cat",
+      "one_way": true
+    },
+    {
+      "between": [
+        3,
+        10
+      ],
+      "door": "a door painted on the wood (it opens anyway)"
+    },
+    {
+      "between": [
+        12,
+        8
+      ],
+      "door": "a door with a sign: STAFF ONLY (you are a moth; you are not staff)"
+    },
+    {
+      "between": [
+        14,
+        5
+      ],
+      "door": "a sliding door that slides the wrong way"
+    },
+    {
+      "between": [
+        5,
+        8
+      ],
+      "door": "a door with a draught excluder in the shape of a sausage dog"
+    },
+    {
+      "between": [
+        10,
+        8
+      ],
+      "door": "a door with pencilled height marks on the frame, in moths"
+    }
+  ]
+}

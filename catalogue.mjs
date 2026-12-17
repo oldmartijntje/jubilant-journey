@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 // The order of the groups (and of the tags inside them) is the order they appear in data-tags.
 export const GROUPS = {
-  formats: ['html', 'js', 'typescript', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'sed', 'jq', 'vim', 'shell', 'java', 'scheme', 'perl', 'php', 'sql', 'roff', 'make', 'm4', 'asm', 'fsharp', 'csharp', 'cobol', 'fortran', 'prolog', 'ruby', 'xslt', 'brainfuck', 'bloopthon', 'wasm', 'glsl', 'wgsl', 'css', 'svg', 'pdf', 'image', 'font', 'ansi', 'epub', 'lilypond', 'tcl', 'nim', 'graphviz', 'julia', 'kotlin', 'haskell', 'bqn', 'lisp', 'ocaml', 'elixir', 'zig', 'latex', 'r', 'vscode', 'audio', 'midi', 'video', 'lan', 'http', 'websocket', 'mqtt', 'api', 'lore', 'npm', 'minecraft', 'esphome', 'home-assistant', 'unity', 'deno', 'bun', 'userscript', 'regex', 'twine', 'mongodb', 'zmachine', 'puredata', 'json-schema', 'robots.txt', 'sitemap'],
+  formats: ['html', 'js', 'typescript', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'sed', 'jq', 'vim', 'shell', 'java', 'scheme', 'perl', 'php', 'sql', 'roff', 'make', 'm4', 'asm', 'fsharp', 'csharp', 'cobol', 'fortran', 'prolog', 'ruby', 'xslt', 'brainfuck', 'bloopthon', 'wasm', 'glsl', 'wgsl', 'css', 'svg', 'pdf', 'image', 'font', 'ansi', 'epub', 'lilypond', 'tcl', 'nim', 'graphviz', 'julia', 'kotlin', 'haskell', 'bqn', 'lisp', 'ocaml', 'elixir', 'zig', 'latex', 'r', 'vscode', 'audio', 'midi', 'video', 'lan', 'http', 'websocket', 'mqtt', 'api', 'lore', 'npm', 'minecraft', 'esphome', 'home-assistant', 'unity', 'deno', 'bun', 'userscript', 'regex', 'twine', 'mongodb', 'zmachine', 'puredata', 'json-schema', 'robots.txt', 'sitemap', 'wiki'],
   plumbing: ['docker', 'ci/cd', 'github', 'tests'],
   kinds: ['game', 'canvas', 'web-audio', 'terminal'],
   residents: ['gerald', 'bloop', 'mittens', 'soup', 'trifle', ';'],
@@ -111,6 +111,15 @@ export function tagProject(projectDir, name, workflows = []) {
 
   // lore: a lore/ folder of markdown chapters, the museum's own history written down (a medium, not a README).
   if (files.some(f => /(^|\/)lore\/[^/]+\.md$/.test(f))) tags.add('lore');
+  // wiki: a Markdown wiki, where choosing which link to follow is the point: ten or more .md pages (READMEs not
+  // counted) that each link by a relative path to another page in the folder that is really there, and at least
+  // three of them offering a choice of three or more such pages. Chapters with a previous and a next are a book.
+  const mdPages = files.filter(f => /\.md$/i.test(f) && !/(^|\/)README\.md$/i.test(f));
+  const mdLinks = f => new Set([...fs.readFileSync(path.join(projectDir, f), 'utf8').matchAll(/\]\(\s*<?([^)\s>#?:]+\.md)(?:[#?][^)\s>]*)?>?\s*\)/gi)]
+    .map(m => path.posix.normalize(path.posix.join(path.posix.dirname(f), m[1])))
+    .filter(t => t !== f && mdPages.includes(t)));
+  const fanOut = mdPages.map(f => mdLinks(f).size);
+  if (fanOut.filter(n => n >= 1).length >= 10 && fanOut.filter(n => n >= 3).length >= 3) tags.add('wiki');
 
   // minecraft: a datapack or resource pack (a pack.mcmeta anywhere in the folder), or a save in NBT:
   // a .dat (level.dat, playerdata/<uuid>.dat) that unpacks (gzip, zlib or raw) to a named root Compound ending in End.
