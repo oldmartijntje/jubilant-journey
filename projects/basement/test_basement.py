@@ -207,6 +207,20 @@ class Rooms(unittest.TestCase):
         self.assertIn("Tuesday is fine.", text)
         self.assertNotIn("\a", text)
 
+    def test_pen_pals_exports_and_reads_the_post_without_mounting(self):
+        r = b.find_room("pen-pals")
+        self.assertEqual((r.maker, r.gallery, r.wing), ("Flutter", "Gallery CCXXXIII", b.W_CRAFT))
+        self.assertTrue(all("mount" not in part for part in r.argv))
+        self.assertIn("{work}/pen-pals", r.argv)
+        self.assertTrue({"python", "by:flutter", "still"} <= b.fd.room_tags(r))
+        res = b.run_room(r)
+        self.assertEqual(res.status, "ok", "\n".join(res.lines[-8:]))
+        text = "\n".join(res.lines)
+        self.assertIn("Tue 14 Oct 2025 05:52", text)
+        self.assertLess(text.index("01-dear-lighthouse.txt, postmarked"), text.index("18-dear-hoo.txt, postmarked"))
+        self.assertIn("I honked.", text)
+        self.assertIn("Sorry about all the capitals.", text)
+
     def test_helpful_escape_room_lets_you_out_with_one_breath(self):
         r = b.find_room("helpful-escape-room")
         self.assertEqual((r.maker, r.wing), ("Dusty", b.W_ARCADE))

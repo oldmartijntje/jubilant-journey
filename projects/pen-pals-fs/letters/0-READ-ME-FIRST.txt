@@ -1,0 +1,19 @@
+This is somebody's post. Please be gentle with it.
+
+Two lighthouses have been writing to each other since October
+2025. One lives at the end of a museum car park and is 9 metres
+tall. The other lives on a rock in the North Atlantic and is 61
+metres tall, and wants you to know it.
+
+Every letter is a file. The folders are the seasons. The date on
+each file is its postmark, and its size is how much its writer
+had to say. Try ls -l before you read anything: the sizes tell
+the story on their own, very nearly.
+
+Everything here is read-only. If you try to write on it, the
+filesystem will refuse, and it is sorry about that, but it is
+somebody's post.
+
+One letter will not open. Sorry. It is not ready to be read.
+
+-- the filesystem

@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 // The order of the groups (and of the tags inside them) is the order they appear in data-tags.
 export const GROUPS = {
-  formats: ['html', 'js', 'typescript', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'sed', 'jq', 'vim', 'shell', 'java', 'scheme', 'perl', 'php', 'sql', 'roff', 'make', 'm4', 'asm', 'fsharp', 'csharp', 'cobol', 'fortran', 'prolog', 'ruby', 'xslt', 'brainfuck', 'bloopthon', 'wasm', 'glsl', 'wgsl', 'css', 'svg', 'pdf', 'image', 'font', 'ansi', 'epub', 'lilypond', 'tcl', 'nim', 'graphviz', 'julia', 'kotlin', 'haskell', 'bqn', 'lisp', 'ocaml', 'elixir', 'zig', 'latex', 'r', 'vscode', 'audio', 'midi', 'video', 'lan', 'http', 'websocket', 'mqtt', 'api', 'lore', 'npm', 'minecraft', 'esphome', 'home-assistant', 'unity', 'deno', 'bun', 'userscript', 'regex', 'twine', 'mongodb', 'zmachine', 'puredata', 'json-schema', 'robots.txt', 'sitemap', 'wiki'],
+  formats: ['html', 'js', 'typescript', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'sed', 'jq', 'vim', 'shell', 'java', 'scheme', 'perl', 'php', 'sql', 'roff', 'make', 'm4', 'asm', 'fsharp', 'csharp', 'cobol', 'fortran', 'prolog', 'ruby', 'xslt', 'brainfuck', 'bloopthon', 'wasm', 'glsl', 'wgsl', 'css', 'svg', 'pdf', 'image', 'font', 'ansi', 'epub', 'lilypond', 'tcl', 'nim', 'graphviz', 'julia', 'kotlin', 'haskell', 'bqn', 'lisp', 'ocaml', 'elixir', 'zig', 'latex', 'r', 'vscode', 'audio', 'midi', 'video', 'lan', 'http', 'websocket', 'mqtt', 'fuse', 'api', 'lore', 'npm', 'minecraft', 'esphome', 'home-assistant', 'unity', 'deno', 'bun', 'userscript', 'regex', 'twine', 'mongodb', 'zmachine', 'puredata', 'json-schema', 'robots.txt', 'sitemap', 'wiki'],
   plumbing: ['docker', 'ci/cd', 'github', 'tests'],
   kinds: ['game', 'canvas', 'web-audio', 'terminal'],
   residents: ['gerald', 'bloop', 'mittens', 'soup', 'trifle', ';'],
@@ -102,6 +102,9 @@ export function tagProject(projectDir, name, workflows = []) {
   if (/258EAFA5-E914-47DA-95CA-C5AB0DC85B11/.test(shipped) || /\bnew WebSocket\(/.test(pageCode)) tags.add('websocket');
   // mqtt: it speaks MQTT (a CONNECT's protocol name written out by hand, or an MQTT library), not just mentions it.
   if (/\\x00\\x04MQTT|^\s*(?:import|from)\s+paho\.mqtt\b|require\(\s*['"]mqtt['"]\s*\)|^\s*import\s.*\sfrom\s+['"]mqtt['"]/m.test(code)) tags.add('mqtt');
+  // fuse: it mounts a filesystem of its own through /dev/fuse: the FUSE kernel protocol spoken by hand (fusermount3
+  // handed the /dev/fuse descriptor over _FUSE_COMMFD, in the code that ships), or a FUSE library. Prose is not.
+  if (/_FUSE_COMMFD/.test(shipped) || /^\s*(?:import|from)\s+(?:fuse|pyfuse3|llfuse)\b|#include\s*[<"](?:fuse3?\/)?fuse(?:_lowlevel)?\.h[>"]/m.test(shipped)) tags.add('fuse');
   // npm: a package of its own: a package.json at the top of the folder that exports a module or a command (bin).
   if (files.includes('package.json')) {
     let pkg = null;

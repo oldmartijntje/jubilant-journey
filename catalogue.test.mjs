@@ -404,3 +404,17 @@ test('a hand-made WebSocket handshake (the RFC 6455 GUID) or a page opening new 
     assert.ok(tagProject(tmp, 'x').has('websocket'));
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
+
+test('a filesystem mounted through /dev/fuse (_FUSE_COMMFD by hand, or a FUSE library) is fuse; a README or a test is not', () => {
+  const tmp = fs.mkdtempSync(path.join(fixture, '..', '.tmp-'));
+  try {
+    fs.writeFileSync(path.join(tmp, 'README.md'), 'Run fusermount3 with _FUSE_COMMFD set. from fuse import FUSE\n');
+    fs.writeFileSync(path.join(tmp, 'test_mount.py'), "env = {'_FUSE_COMMFD': '3'}\n");
+    assert.ok(!tagProject(tmp, 'x').has('fuse'), 'prose and a test');
+    fs.writeFileSync(path.join(tmp, 'fs.py'), "env = dict(os.environ, _FUSE_COMMFD=str(theirs.fileno()))\n");
+    assert.ok(tagProject(tmp, 'x').has('fuse'));
+    fs.rmSync(path.join(tmp, 'fs.py'));
+    fs.writeFileSync(path.join(tmp, 'mem.py'), 'from fuse import FUSE, Operations\n');
+    assert.ok(tagProject(tmp, 'x').has('fuse'));
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});

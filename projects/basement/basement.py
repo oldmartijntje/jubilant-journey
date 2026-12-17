@@ -360,6 +360,14 @@ ROOMS = (
          "switch, and paperwork that rhymes when it should not.",
          ("python3", "projects/lamp-retirement/book.py", "--read"),
          needs=("python3",), wing=W_CRAFT),
+    Room("pen-pals", "Pen Pals", "Flutter", "Gallery CCXXXIII",
+         "A shy lighthouse's letters to a bold one 612 miles away, which upstairs are a FUSE "
+         "filesystem: the files are the letters, the dates are the postmarks, and the sizes tell "
+         "the story. Down here nothing is mounted: the post is exported to the workshop as ordinary "
+         "files and read aloud, the listing first. One letter is only an apology.",
+         ("python3", "projects/pen-pals-fs/penpals.py", "--export", "{work}/pen-pals", "--read"),
+         shown="python3 projects/pen-pals-fs/penpals.py --export DIR --read",
+         needs=("python3",), wing=W_CRAFT),
     Room("bloopthon", "Bloopthon", "Wick", "Gallery CIII",
          "Python with braces and semicolons (Bloop eats the semicolons). "
          "Tonight's programme: honk-fizzbuzz.",
