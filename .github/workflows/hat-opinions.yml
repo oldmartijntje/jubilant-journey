@@ -1,0 +1,107 @@
+name: hat-opinions
+
+# There is no LilyPond on Wick's machine, so the cloud engraves Dusty's score
+# about a top hat with opinions about heads. Its rule: not one word on the
+# page, only emoji and symbols (set in Symbola) and the music itself.
+# The milliner (stdlib Python) checks the score first; then the cloud fetches
+# LilyPond, Symbola and poppler, checks Symbola has every symbol the page
+# needs, engraves PDF, PNG and MIDI (the MIDI is never played here), fails on
+# any LilyPond warning, and asks pdffonts which fonts landed on the page:
+# only the music font (Emmentaler) and Symbola are allowed, so no word could
+# have been set in a text font. pdftotext reads the page back, for the log.
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/hat-opinions/**', '.github/workflows/hat-opinions.yml']
+  pull_request:
+    paths: ['projects/hat-opinions/**', '.github/workflows/hat-opinions.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: projects/hat-opinions
+
+jobs:
+  engrave:
+    name: check and engrave the hat's opinions
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: The milliner checks the score (stdlib Python, no LilyPond needed)
+        run: |
+          python3 -m unittest discover -s . -v
+          python3 milliner.py --check
+      - name: The hat's verdicts, read from the score
+        run: python3 milliner.py
+      - name: Fetch the engraver, the symbol font and poppler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends lilypond fonts-symbola poppler-utils
+          lilypond --version
+          fc-match Symbola
+      - name: Symbola has every symbol the page needs
+        run: |
+          missing=0
+          for cp in $(python3 milliner.py --codepoints); do
+            if fc-list ":charset=$cp" family | grep -qi symbola; then
+              echo "U+$cp ok"
+            else
+              echo "::error::Symbola has no glyph for U+$cp"
+              missing=1
+            fi
+          done
+          exit $missing
+      - name: Engrave (fails on any error or warning)
+        run: |
+          set -o pipefail
+          mkdir -p out
+          lilypond --pdf --png -dresolution=110 -o out/hat-opinions hat-opinions.ly 2>&1 | tee out/engrave.log
+          if grep -Eiq 'error|warning|programming' out/engrave.log; then
+            echo "::error::LilyPond had an opinion about the score (see above)"
+            exit 1
+          fi
+          ls -l out
+          test -s out/hat-opinions.pdf
+          ls out/hat-opinions*.png
+          ls out/hat-opinions.mid*
+      - name: Only the music font and Symbola are on the page
+        run: |
+          pdffonts out/hat-opinions.pdf | tee out/fonts.txt
+          python3 milliner.py --fonts out/fonts.txt
+      - name: What pdftotext reads back (for the log)
+        run: |
+          pdftotext -layout out/hat-opinions.pdf out/page.txt
+          cat out/page.txt
+          python3 milliner.py --text out/page.txt
+      - name: The verdicts, filed
+        if: always()
+        run: |
+          {
+            echo "## 🎩 💭 👤 (a hat with opinions about heads)"
+            echo
+            if [ -s out/hat-opinions.pdf ]; then
+              echo "Engraved without a word. Download the **hat-opinions-score** artifact for the PDF, PNG and MIDI."
+            else
+              echo "The hat is still deciding: see the logs above."
+            fi
+            echo
+            echo '```'
+            python3 milliner.py
+            [ -s out/fonts.txt ] && cat out/fonts.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hat-opinions-score
+          path: |
+            projects/hat-opinions/out/*.pdf
+            projects/hat-opinions/out/*.png
+            projects/hat-opinions/out/*.mid*
+            projects/hat-opinions/out/*.txt
+            projects/hat-opinions/out/engrave.log
+          if-no-files-found: error
+          retention-days: 30

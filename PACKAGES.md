@@ -70,7 +70,8 @@ version tags, not commit SHAs, which is fine for a sandbox; pin to SHAs if this 
 |---|---|
 | `lua5.4`, `ffmpeg` | music-box |
 | `gnucobol` (or `gnucobol3` / `gnucobol4`, whichever exists) | exchequer |
-| `lilypond` (`--no-install-recommends`) | trifle-cantata, slowest-horse-race, cat-union |
+| `lilypond` (`--no-install-recommends`) | trifle-cantata, slowest-horse-race, cat-union, hat-opinions |
+| `fonts-symbola`, `poppler-utils` (`--no-install-recommends`; Symbola sets every emoji and symbol on a score that may print no words, fontconfig's `fc-list` checks it has each one, `pdffonts` checks only the music font and Symbola reached the page, and `pdftotext` reads it back for the log) | hat-opinions |
 | `tcl` (tclsh 8.6, with tcltest) | snail-tram |
 | `nim` (`--no-install-recommends`) | parcel-post, mime-fire-drill |
 | `graphviz` (`--no-install-recommends`; `dot`, renders to SVG/PNG) | teapot-weather, last-quack |
