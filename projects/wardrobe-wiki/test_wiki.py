@@ -228,8 +228,8 @@ class Pressed(unittest.TestCase):
             body = html.split('<article class="plaque">')[1].split("</article>")[0]
             self.assertNotIn(".md\"", body, page)
             for href in hrefs:
-                if href.startswith(("http", "#")):
-                    continue
+                if href.startswith(("http", "#", "RIVAL/")):
+                    continue  # the rival's pages are the rival's business (its own test presses them)
                 target = os.path.normpath(os.path.join(os.path.dirname(path), href.partition("#")[0]))
                 self.assertTrue(os.path.exists(target), "{}: {}".format(page, href))
             self.assertIn("../../index.html" if os.sep not in page else "../../../index.html", hrefs)
