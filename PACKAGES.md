@@ -53,7 +53,7 @@ from a CDN, Google Fonts or another site.
 | actions/setup-node | v4 | curfew, pages |
 | actions/setup-go | v5 | tea-trolley |
 | actions/setup-java | v4 (Temurin JDK 17) | bread-middle, lost-synonyms |
-| actions/upload-artifact | v4 | music-box, glee-club, trifle-cantata, teapot-weather, goose-tax-return, poetry-society, kettle-orchestra, houseplant-embassy, slowest-horse-race, cat-union, cloud-appeal |
+| actions/upload-artifact | v4 | music-box, glee-club, trifle-cantata, teapot-weather, goose-tax-return, poetry-society, kettle-orchestra, houseplant-embassy, slowest-horse-race, cat-union, cloud-appeal, wizard-wifi |
 | actions/download-artifact | v4 | kettle-orchestra |
 | ruby/setup-ruby | v1 | glee-club |
 | julia-actions/setup-julia (installs Julia 1.x from the official Julia downloads) | v2 | one-metre-sub |
@@ -99,6 +99,7 @@ version tags, not commit SHAs, which is fine for a sandbox; pin to SHAs if this 
 |---|---|---|---|
 | `jsonschema` (Python; pip brings its own dependencies: attrs, jsonschema-specifications, referencing, rpds-py, at whatever versions it resolves; `pip freeze` prints them in the log) | 4.23.0, pinned | PyPI, into a throwaway venv in `$RUNNER_TEMP` | door-schema (`.github/workflows/door-schema.yml`: must find exactly the same errors as the doorkeeper on every save) |
 | `ajv-cli` (Node, run with `npx --yes --package=ajv-cli@5.0.0`; it brings `ajv` 8.x and its own small dependencies) | 5.0.0, pinned | npm registry | door-schema (same workflow: must give the same verdict on every save, `--spec=draft2020`) |
+| `textual` (Python, the TUI framework; pip brings its own dependencies: rich, markdown-it-py, platformdirs, typing-extensions and friends, at whatever versions it resolves; `pip freeze` prints them in the log) | 1.0.0, pinned | PyPI, into a throwaway venv in `$RUNNER_TEMP` | wizard-wifi (`.github/workflows/wizard-wifi.yml`: the real app driven headlessly with `app.run_test()` and a Pilot, plus SVG screenshots; never installed on the human's machine) |
 
 ## Tools used on the human's machine (already installed, never installed by us)
 

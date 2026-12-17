@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 // The order of the groups (and of the tags inside them) is the order they appear in data-tags.
 export const GROUPS = {
-  formats: ['html', 'js', 'typescript', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'sed', 'jq', 'vim', 'shell', 'java', 'scheme', 'perl', 'php', 'sql', 'roff', 'make', 'm4', 'asm', 'fsharp', 'csharp', 'cobol', 'fortran', 'prolog', 'ruby', 'xslt', 'brainfuck', 'bloopthon', 'wasm', 'glsl', 'wgsl', 'css', 'svg', 'pdf', 'image', 'font', 'ansi', 'epub', 'lilypond', 'tcl', 'nim', 'graphviz', 'julia', 'kotlin', 'haskell', 'bqn', 'lisp', 'ocaml', 'elixir', 'zig', 'latex', 'r', 'vscode', 'audio', 'midi', 'video', 'lan', 'http', 'websocket', 'mqtt', 'fuse', 'api', 'lore', 'npm', 'minecraft', 'esphome', 'home-assistant', 'unity', 'deno', 'bun', 'userscript', 'regex', 'twine', 'mongodb', 'zmachine', 'puredata', 'json-schema', 'robots.txt', 'sitemap', 'wiki'],
+  formats: ['html', 'js', 'typescript', 'python', 'go', 'rust', 'c', 'lua', 'awk', 'sed', 'jq', 'vim', 'shell', 'java', 'scheme', 'perl', 'php', 'sql', 'roff', 'make', 'm4', 'asm', 'fsharp', 'csharp', 'cobol', 'fortran', 'prolog', 'ruby', 'xslt', 'brainfuck', 'bloopthon', 'wasm', 'glsl', 'wgsl', 'css', 'svg', 'pdf', 'image', 'font', 'ansi', 'epub', 'lilypond', 'tcl', 'nim', 'graphviz', 'julia', 'kotlin', 'haskell', 'bqn', 'lisp', 'ocaml', 'elixir', 'zig', 'latex', 'r', 'vscode', 'audio', 'midi', 'video', 'lan', 'http', 'websocket', 'mqtt', 'fuse', 'api', 'lore', 'npm', 'minecraft', 'esphome', 'home-assistant', 'unity', 'deno', 'bun', 'userscript', 'regex', 'twine', 'mongodb', 'zmachine', 'puredata', 'json-schema', 'robots.txt', 'sitemap', 'wiki', 'textual'],
   plumbing: ['docker', 'ci/cd', 'github', 'tests'],
   kinds: ['game', 'canvas', 'web-audio', 'terminal'],
   residents: ['gerald', 'bloop', 'mittens', 'soup', 'trifle', ';'],
@@ -176,6 +176,10 @@ export function tagProject(projectDir, name, workflows = []) {
   // Mentioning Pd in a README, or some other .pd file (a notes.pd of prose), is not enough.
   if (files.some(f => /\.pd$/.test(f) && /^#N canvas -?\d+ -?\d+ \d+ \d+( \d+)?;/.test(fs.readFileSync(path.join(projectDir, f), 'utf8'))
       && /^#X (obj|msg) -?\d+ -?\d+ /m.test(fs.readFileSync(path.join(projectDir, f), 'utf8')))) tags.add('puredata');
+
+  // textual: a Textual app (the Python TUI framework): a .py file that imports textual. Saying "Textual" in a
+  // README, or a plain module about a textual matter, is not enough.
+  if (files.some(f => /\.py$/.test(f) && /^\s*(?:from\s+textual(?:\.[\w.]+)?\s+import\b|import\s+textual\b)/m.test(fs.readFileSync(path.join(projectDir, f), 'utf8')))) tags.add('textual');
 
   // robots.txt: a robots.txt of its own (the Robots Exclusion Protocol, RFC 9309): a file called robots.txt
   // with a User-agent line and, under it, an Allow or Disallow rule. A README that explains robots.txt is not one.

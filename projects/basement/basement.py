@@ -1084,6 +1084,16 @@ ARCADE = (
          built="monday-alarm/monday-alarm", sources=("projects/monday-alarm",),
          wing=W_ARCADE, tags=("go",),
          live=("{work}/monday-alarm/monday-alarm",)),
+    Room("wizard-wifi", "Wizard Wi-Fi", "Sir Bartholomew", "Gallery CCXXXV",
+         "A wizard at the top of a thick-walled tower whose router is a cauldron in the basement "
+         "(the human chose it, from four answers Sir Bartholomew wrote): the signal is the steam, "
+         "four runes for four bars, and when Old Gurgle boils over only one spell helps, off and "
+         "on again with the Very Long Spoon. The real exhibit is a Textual app, and Textual lives "
+         "in CI only, so down here the same story walks an evening in plain Python. Press Enter "
+         "to play it yourself in plain lines: s stoke, r stir, b reboot, w wait.",
+         ("python3", "projects/wizard-wifi/cauldron.py", "--walk"),
+         needs=("python3",), wing=W_ARCADE,
+         live=("python3", "projects/wizard-wifi/cauldron.py", "--play")),
 )
 
 

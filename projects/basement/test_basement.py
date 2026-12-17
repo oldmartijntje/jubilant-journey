@@ -221,6 +221,22 @@ class Rooms(unittest.TestCase):
         self.assertIn("I honked.", text)
         self.assertIn("Sorry about all the capitals.", text)
 
+    def test_wizard_wifi_walks_an_evening_without_textual(self):
+        r = b.find_room("wizard-wifi")
+        self.assertEqual((r.maker, r.wing), ("Sir Bartholomew", b.W_ARCADE))
+        self.assertEqual(r.argv[-1], "--walk")
+        self.assertTrue(r.live and not r.live_only)
+        for tag in ("python", "by:sir-bartholomew", "live"):
+            self.assertIn(tag, b.fd.room_tags(r))
+        res = b.run_room(r)
+        self.assertEqual(res.status, "ok", "\n".join(res.lines[-8:]))
+        text = "\n".join(res.lines)
+        self.assertIn("YOUR CAULDRON IS VERY LOUD (love you though x)", text)
+        self.assertIn("BLORP. Old Gurgle boils over.", text)
+        self.assertIn("I was on the floor", text)
+        self.assertIn("It says: stir.", text)
+        self.assertIn("The human chose: the cauldron.", text)
+
     def test_helpful_escape_room_lets_you_out_with_one_breath(self):
         r = b.find_room("helpful-escape-room")
         self.assertEqual((r.maker, r.wing), ("Dusty", b.W_ARCADE))

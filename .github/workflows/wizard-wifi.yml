@@ -1,0 +1,56 @@
+name: wizard-wifi
+
+# Wizard Wi-Fi (by Sir Bartholomew Wigglesworth III): a Textual app about a
+# wizard whose router is a cauldron. Textual is never installed on the human's
+# machine; here it is pip installed, pinned, into a throwaway venv (listed in
+# PACKAGES.md), and the real app is driven headlessly with app.run_test().
+
+on:
+  push:
+    branches: [main]
+    paths: ['projects/wizard-wifi/**', '.github/workflows/wizard-wifi.yml']
+  pull_request:
+    paths: ['projects/wizard-wifi/**', '.github/workflows/wizard-wifi.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+    working-directory: projects/wizard-wifi
+
+jobs:
+  tower:
+    name: stoke, stir, and turn the cauldron off and on again
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: The story's own tests (standard library, no Textual)
+        run: python3 -m unittest test_cauldron -v
+
+      - name: The evening, walked through
+        run: python3 cauldron.py --walk
+
+      - name: Install Textual 1.0.0 into a throwaway venv
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --disable-pip-version-check -q textual==1.0.0
+          "$RUNNER_TEMP/venv/bin/pip" freeze
+
+      - name: The real app, driven by a Pilot (none may be skipped)
+        run: |
+          "$RUNNER_TEMP/venv/bin/python" -m unittest test_app -v 2>&1 | tee "$RUNNER_TEMP/app.log"
+          test "${PIPESTATUS[0]}" -eq 0
+          if grep -q 'skipped' "$RUNNER_TEMP/app.log"; then echo "the app's tests were skipped"; exit 1; fi
+
+      - name: Screenshots (SVG, from app.save_screenshot)
+        run: |
+          "$RUNNER_TEMP/venv/bin/python" ci/screenshot.py "$RUNNER_TEMP/screenshots"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wizard-wifi-screenshots
+          path: ${{ runner.temp }}/screenshots/*.svg

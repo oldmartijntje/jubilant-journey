@@ -418,3 +418,17 @@ test('a filesystem mounted through /dev/fuse (_FUSE_COMMFD by hand, or a FUSE li
     assert.ok(tagProject(tmp, 'x').has('fuse'));
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
+
+test('a .py that imports textual is textual; the word in a README or a plain module is not', () => {
+  const tmp = fs.mkdtempSync(path.join(fixture, '..', '.tmp-'));
+  try {
+    fs.writeFileSync(path.join(tmp, 'README.md'), 'Install Textual with pip install textual, then from textual.app import App.\n');
+    fs.writeFileSync(path.join(tmp, 'story.py'), '# a textual matter: the steam is the signal\nprint("textual analysis")\n');
+    assert.ok(!tagProject(tmp, 'x').has('textual'));
+    fs.writeFileSync(path.join(tmp, 'app.py'), 'from rich.text import Text\nfrom textual.app import App, ComposeResult\n');
+    assert.ok(tagProject(tmp, 'x').has('textual'));
+    fs.rmSync(path.join(tmp, 'app.py'));
+    fs.writeFileSync(path.join(tmp, 'tui.py'), 'import textual\n');
+    assert.ok(tagProject(tmp, 'x').has('textual'));
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
