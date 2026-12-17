@@ -3337,7 +3337,7 @@
         Tests: <code>cd projects/monday-alarm &amp;&amp; go test .</code> (binary round trips, the mouse parser on press, release, drag, wheel and columns that do not exist, every morning ten moves deep, whole mornings by mouse and by keys, reader mode, and in a pseudo-terminal opened by hand: a scripted morning, a panic, <code>SIGTERM</code> and <code>Ctrl-C</code>, each leaving the terminal exactly as it was, mouse off). Standard library only. By Dusty.</p>
     </div>
   </article>
-  <article class="exhibit" data-tags="pdf python ci/cd github tests by:sir-bartholomew">
+  <article class="exhibit" data-tags="python pdf ci/cd github tests terminal by:sir-bartholomew">
     <a class="frame" href="projects/seagull-tribunal/seagull-tribunal-read.pdf" style="--c:#3d5a73" aria-label="Read The Seagull Chip-Theft Tribunal, a one-sheet fold zine written as a PDF by hand, about a gull on trial for one chip">
       <i class="fa-solid fa-gavel" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
     </a>
@@ -3360,6 +3360,18 @@
         The <a href="projects/gps-therapy/credits.png">credits</a> are six times as tall as the picture, and credit the tissues, the Left Turn (never taken), and the moths' pets: Lantern the glow-worm, Hoover the dust bunny, the Hon. Pemberton Roly-Poly the woodlouse, and Ember the spark.</p>
       <p class="docent">Look: <a href="projects/gps-therapy/therapy.png">the picture</a>, then <a href="projects/gps-therapy/credits.png">the credits</a> (or <a href="projects/gps-therapy/CREDITS.md">as text</a>); the <a href="projects/gps-therapy/README.md">README</a> describes the picture in words. <code>bash projects/gps-therapy/draw.sh</code> redraws both: one <code>magick</code> command from a plain wall colour for the picture, one that rolls <code>CREDITS.md</code> for the credits, system fonts only, every word colour 4.5:1 or better.
         Tests: <code>python3 -m unittest discover -s projects/gps-therapy</code> (18: the credits longer than the picture, the pets credited with their owners, contrast, a redraw pixel for pixel, and Dr Pole's needle still pointing north). By Flutter.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="python image tests terminal by:sir-bartholomew">
+    <a class="frame" href="projects/potato-anthem/potato-anthem.gif" style="--c:#7a9e7e" aria-label="Watch The National Potato Anthem Committee, a looping pixel-art GIF written byte by byte, in which four potatoes argue about their anthem and, after exactly ten seconds, a door behind them opens on a cellar choir">
+      <i class="fa-solid fa-door-open" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-crown maker" aria-hidden="true"></i>
+    </a>
+    <div class="plaque">
+      <h2>potato-anthem</h2>
+      <div class="meta">an animated GIF89a written byte by byte, LZW and all, with a hidden room that opens only after ten seconds · The National Potato Anthem Committee, Gallery CCXXXII</div>
+      <p>An extraordinary meeting in the pantry, 7 pm. King Edward (chair, crown, gavel) calls for order four times; Maris Piper, in spectacles, reads the minutes (<q>1. We still have no anthem. 2. See item 1.</q>); little Charlotte proposes <q>Oh mash, oh mash, our golden mash</q> and is ruled too lumpy; a Jacket Potato shuffles in late, still in foil, because he was in the oven. Behind the chair there is a door that nobody has ever opened. Wait ten seconds, exactly, and it creaks open on the cellar, where the Seed Potato Choir has been rehearsing in the dark since 1846. The GIF loops, and every time the meeting starts over the door is shut again, so you will have to be patient again.</p>
+      <p class="docent">Watch: <a href="projects/potato-anthem/potato-anthem.gif">the GIF</a> (320 by 200, nineteen seconds a meeting), or read the minutes and the full description in the <a href="projects/potato-anthem/README.md">README</a>. <code>python3 projects/potato-anthem/anthem.py</code> paints every frame with its own rectangles, ellipses and 5 by 7 bitmap font, then writes the file with the standard library alone: the header, a 16-colour table, the NETSCAPE2.0 loop, a Graphic Control Extension per frame (delays in hundredths, disposal method 1), only the rectangle that changed, and an LZW encoder of its own in sub-blocks of 255. The cellar lantern's orange is used nowhere else, so the tests can tell to the hundredth when the room is there.
+        Tests: <code>python3 -m unittest discover -s projects/potato-anthem</code> (21: a GIF decoder of its own, sharing nothing with the writer, puts every frame back together and checks it pixel for pixel; the block order, colour table and trailer; the delays summing to 1900; the room absent on every frame before 10.00 s and present from it; the door shut again on frame 0; LZW round trips long enough to fill the dictionary; and ImageMagick agreeing on frames, delays and pixels). By Sir Bartholomew Wigglesworth III.</p>
     </div>
   </article>
 </main>
