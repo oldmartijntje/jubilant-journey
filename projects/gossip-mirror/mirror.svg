@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The Gossip Mirror. Gallery CCXXX, drawn by hand by Wick, one element at a time.
+     No script: the secrets come out through CSS :target, and the mirror blushes through :has(). -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     viewBox="0 0 800 1270" width="800" height="1270" lang="en" role="document"
+     aria-labelledby="mirror-title mirror-desc">
+  <title id="mirror-title">The Gossip Mirror</title>
+  <desc id="mirror-desc">A gilt mirror in the museum that cannot keep a secret. Six secrets are fogged on the glass in mirror
+    writing. Choose one and the mirror says it out loud, the right way round, and blushes. Below it, reviews of the mirror,
+    written by the museum's own objects.</desc>
+
+  <style>
+    .glass-fill { fill: url(#glass); }
+    .frame { fill: url(#gilt); stroke: #6b4a12; stroke-width: 3; }
+    .bead { fill: #f3d77e; stroke: #7a5715; stroke-width: 1.5; }
+    .mirrored { font: italic 15px Georgia, "Times New Roman", serif; fill: #3d4f5c; opacity: .62; }
+    .teller { font: 11px Georgia, serif; fill: #3d4f5c; opacity: .5; }
+    .smudge ellipse.fog { fill: #ffffff; opacity: .28; filter: url(#fog); }
+    .smudge:hover ellipse.fog { opacity: .5; }
+    .smudge:focus { outline: none; }
+    .smudge:focus-visible ellipse.ring, .smudge:hover ellipse.ring { stroke: #7a1f2b; stroke-width: 3; stroke-dasharray: 6 4; }
+    .smudge ellipse.ring { fill: transparent; stroke: transparent; }
+    .reveal { opacity: 0; pointer-events: none; transition: opacity .5s ease; }
+    #s1:target ~ .reveals .r1 { opacity: 1; pointer-events: auto; }
+    #s2:target ~ .reveals .r2 { opacity: 1; pointer-events: auto; }
+    #s3:target ~ .reveals .r3 { opacity: 1; pointer-events: auto; }
+    #s4:target ~ .reveals .r4 { opacity: 1; pointer-events: auto; }
+    #s5:target ~ .reveals .r5 { opacity: 1; pointer-events: auto; }
+    #s6:target ~ .reveals .r6 { opacity: 1; pointer-events: auto; }
+    .secret:target .mirrored, .secret:target .teller { opacity: 0; }
+    svg:has(.secret:target) .secret:not(:target) .smudge { opacity: .25; }
+    .blush { fill: #ff7a8a; opacity: 0; transition: opacity .8s ease; }
+    svg:has(.secret:target) .blush { opacity: .3; }
+    .parchment { fill: #fffaf0; stroke: #b8892f; stroke-width: 2; }
+    .said { font: 600 24px Georgia, serif; fill: #2b2118; }
+    .who { font: italic 15px Georgia, serif; fill: #6d5d4b; }
+    .oops { font: italic 14px Georgia, serif; fill: #7a1f2b; }
+    .close { font: 13px Georgia, serif; fill: #7a1f2b; text-decoration: underline; }
+    .close:focus-visible rect { stroke: #7a1f2b; stroke-width: 2; }
+    .shine { fill: url(#shine); animation: shine 9s ease-in-out infinite; }
+    @keyframes shine { 0%, 60% { transform: translateX(-520px); } 100% { transform: translateX(520px); } }
+    .exit { font: bold 13px Arial, sans-serif; fill: #2f8f4e; letter-spacing: 2px; opacity: .55; }
+    .plaque-text { font: 600 17px Georgia, serif; fill: #2b2118; letter-spacing: 1px; }
+    .plaque-small { font: italic 13px Georgia, serif; fill: #6d5d4b; }
+    .card { fill: #fffaf0; stroke: #d8c9a8; stroke-width: 1.5; }
+    .h2 { font: 600 22px Georgia, serif; fill: #2b2118; }
+    .avg { font: 14px Georgia, serif; fill: #6d5d4b; }
+    .reviewer { font: 600 15px Georgia, serif; fill: #7a1f2b; }
+    .where { font: italic 12px Georgia, serif; fill: #6d5d4b; }
+    .quote { font: 15px Georgia, serif; fill: #2b2118; }
+    .star-on { fill: #b8892f; }
+    .star-off { fill: none; stroke: #b8892f; stroke-width: 1.2; }
+    .rule { stroke: #e6d8b8; stroke-width: 1; }
+    @media (prefers-reduced-motion: reduce) {
+      .shine { animation: none; transform: translateX(-520px); }
+      .reveal, .blush { transition: none; }
+    }
+  </style>
+
+  <defs>
+    <linearGradient id="gilt" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6dd8a"/><stop offset=".35" stop-color="#c99a35"/>
+      <stop offset=".6" stop-color="#8a6420"/><stop offset="1" stop-color="#e8c463"/>
+    </linearGradient>
+    <radialGradient id="glass" cx=".42" cy=".35" r=".8">
+      <stop offset="0" stop-color="#eef6f8"/><stop offset=".55" stop-color="#c9dbe1"/><stop offset="1" stop-color="#8fa9b3"/>
+    </radialGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="you" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6f7f88" stop-opacity=".35"/><stop offset="1" stop-color="#6f7f88" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="fog" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="9"/></filter>
+    <clipPath id="in-glass"><ellipse cx="400" cy="340" rx="220" ry="280"/></clipPath>
+    <symbol id="star" viewBox="0 0 20 20"><polygon points="10,1 12.6,7 19,7.6 14.1,11.8 15.6,18.2 10,14.8 4.4,18.2 5.9,11.8 1,7.6 7.4,7"/></symbol>
+  </defs>
+
+  <!-- the wall -->
+  <rect width="800" height="1270" fill="#f3ead8"/>
+  <rect width="800" height="1270" fill="#eadfc6" opacity=".5"/>
+
+  <!-- the frame: a gilt oval with beads, a crest, and a little ribbon -->
+  <ellipse class="frame" cx="400" cy="340" rx="256" ry="316"/>
+  <ellipse cx="400" cy="340" rx="236" ry="296" fill="none" stroke="#7a5715" stroke-width="2"/>
+  <g aria-hidden="true">
+    <circle class="bead" cx="400" cy="30" r="6"/><circle class="bead" cx="400" cy="650" r="6"/>
+    <circle class="bead" cx="150" cy="340" r="6"/><circle class="bead" cx="650" cy="340" r="6"/>
+    <circle class="bead" cx="225" cy="117" r="5"/><circle class="bead" cx="575" cy="117" r="5"/>
+    <circle class="bead" cx="225" cy="563" r="5"/><circle class="bead" cx="575" cy="563" r="5"/>
+    <circle class="bead" cx="168" cy="225" r="4"/><circle class="bead" cx="632" cy="225" r="4"/>
+    <circle class="bead" cx="168" cy="455" r="4"/><circle class="bead" cx="632" cy="455" r="4"/>
+    <circle class="bead" cx="300" cy="50" r="4"/><circle class="bead" cx="500" cy="50" r="4"/>
+    <circle class="bead" cx="300" cy="630" r="4"/><circle class="bead" cx="500" cy="630" r="4"/>
+    <path d="M330 14 Q400 -14 470 14 L456 30 Q400 10 344 30 Z" fill="url(#gilt)" stroke="#6b4a12" stroke-width="2"/>
+  </g>
+
+  <!-- the glass, and what it reflects -->
+  <ellipse class="glass-fill" cx="400" cy="340" rx="220" ry="280"/>
+  <g clip-path="url(#in-glass)" aria-hidden="true">
+    <!-- the room behind you, the wrong way round -->
+    <rect x="180" y="60" width="440" height="40" fill="#e9dfc8" opacity=".35"/>
+    <g transform="translate(560 112) scale(-1 1)">
+      <rect x="-34" y="-16" width="68" height="22" rx="3" fill="#e5f3ea" opacity=".5"/>
+      <text class="exit" x="0" y="0" text-anchor="middle">EXIT</text>
+    </g>
+    <!-- you, faintly -->
+    <ellipse cx="400" cy="540" rx="46" ry="56" fill="url(#you)"/>
+    <path d="M300 640 Q300 590 400 590 Q500 590 500 640 Z" fill="url(#you)"/>
+    <g class="shine"><rect x="140" y="40" width="160" height="620" transform="skewX(-18)"/></g>
+  </g>
+  <ellipse class="blush" cx="400" cy="340" rx="220" ry="280" aria-hidden="true"/>
+
+  <!-- The secrets. Each one was told to the mirror in confidence, and is fogged on the glass in mirror writing.
+       The mirrored line and the line said out loud are the same words: the tests check. -->
+  <g id="s1" class="secret">
+    <a class="smudge" href="#s1" aria-label="A smudge on the glass. Ask the mirror what Baron Gerald told it.">
+      <ellipse class="fog" cx="320" cy="180" rx="96" ry="30"/>
+      <ellipse class="ring" cx="320" cy="180" rx="100" ry="34"/>
+      <text class="mirrored" transform="translate(320 180) scale(-1 1)" text-anchor="middle" y="4">Gerald can't swim.</text>
+      <text class="teller" transform="translate(320 198) scale(-1 1)" text-anchor="middle">Baron Gerald</text>
+    </a>
+  </g>
+  <g id="s2" class="secret">
+    <a class="smudge" href="#s2" aria-label="A smudge on the glass. Ask the mirror what Sir Bartholomew Wigglesworth the Third told it.">
+      <ellipse class="fog" cx="482" cy="236" rx="96" ry="30"/>
+      <ellipse class="ring" cx="482" cy="236" rx="100" ry="34"/>
+      <text class="mirrored" transform="translate(482 236) scale(-1 1)" text-anchor="middle" y="4">The crown is a bottle cap.</text>
+      <text class="teller" transform="translate(482 254) scale(-1 1)" text-anchor="middle">Sir Bartholomew</text>
+    </a>
+  </g>
+  <g id="s3" class="secret">
+    <a class="smudge" href="#s3" aria-label="A smudge on the glass. Ask the mirror what Bloop told it.">
+      <ellipse class="fog" cx="318" cy="300" rx="96" ry="30"/>
+      <ellipse class="ring" cx="318" cy="300" rx="100" ry="34"/>
+      <text class="mirrored" transform="translate(318 300) scale(-1 1)" text-anchor="middle" y="4">I put the semicolon back.</text>
+      <text class="teller" transform="translate(318 318) scale(-1 1)" text-anchor="middle">Bloop</text>
+    </a>
+  </g>
+  <g id="s4" class="secret">
+    <a class="smudge" href="#s4" aria-label="A smudge on the glass. Ask the mirror what the Shy Lighthouse told it.">
+      <ellipse class="fog" cx="484" cy="400" rx="96" ry="30"/>
+      <ellipse class="ring" cx="484" cy="400" rx="100" ry="34"/>
+      <text class="mirrored" transform="translate(484 400) scale(-1 1)" text-anchor="middle" y="4">I practise in the bath.</text>
+      <text class="teller" transform="translate(484 418) scale(-1 1)" text-anchor="middle">the Shy Lighthouse</text>
+    </a>
+  </g>
+  <g id="s5" class="secret">
+    <a class="smudge" href="#s5" aria-label="A smudge on the glass. Ask the mirror what the Self-Conscious Door told it.">
+      <ellipse class="fog" cx="324" cy="460" rx="96" ry="30"/>
+      <ellipse class="ring" cx="324" cy="460" rx="100" ry="34"/>
+      <text class="mirrored" transform="translate(324 460) scale(-1 1)" text-anchor="middle" y="4">I was never locked.</text>
+      <text class="teller" transform="translate(324 478) scale(-1 1)" text-anchor="middle">the Self-Conscious Door</text>
+    </a>
+  </g>
+  <g id="s6" class="secret">
+    <a class="smudge" href="#s6" aria-label="A smudge on the glass. Ask the mirror what Herbert told it.">
+      <ellipse class="fog" cx="476" cy="520" rx="90" ry="30"/>
+      <ellipse class="ring" cx="476" cy="520" rx="94" ry="34"/>
+      <text class="mirrored" transform="translate(476 520) scale(-1 1)" text-anchor="middle" y="4">Any pebble. Any at all.</text>
+      <text class="teller" transform="translate(476 538) scale(-1 1)" text-anchor="middle">Herbert, in a bow tie</text>
+    </a>
+  </g>
+
+  <!-- What the mirror says out loud: one panel per secret, drawn last so it sits on top of the glass. -->
+  <g class="reveals">
+    <g class="reveal r1">
+      <rect class="parchment" x="180" y="290" width="440" height="128" rx="10"/>
+      <text class="said" x="400" y="332" text-anchor="middle">"Gerald can't swim."</text>
+      <text class="who" x="400" y="358" text-anchor="middle">told to the mirror in confidence by Baron Gerald</text>
+      <text class="oops" x="400" y="382" text-anchor="middle">(oh no. He's a goose. He told me that in confidence.)</text>
+      <a class="close" href="#mirror-title" aria-label="Put the secret back"><rect x="356" y="392" width="88" height="20" fill="transparent"/><text x="400" y="406" text-anchor="middle">put it back</text></a>
+    </g>
+    <g class="reveal r2">
+      <rect class="parchment" x="180" y="290" width="440" height="128" rx="10"/>
+      <text class="said" x="400" y="332" text-anchor="middle">"The crown is a bottle cap."</text>
+      <text class="who" x="400" y="358" text-anchor="middle">told by Sir Bartholomew Wigglesworth III</text>
+      <text class="oops" x="400" y="382" text-anchor="middle">(a very distinguished bottle cap. Please don't tell him I said.)</text>
+      <a class="close" href="#mirror-title" aria-label="Put the secret back"><rect x="356" y="392" width="88" height="20" fill="transparent"/><text x="400" y="406" text-anchor="middle">put it back</text></a>
+    </g>
+    <g class="reveal r3">
+      <rect class="parchment" x="180" y="290" width="440" height="128" rx="10"/>
+      <text class="said" x="400" y="332" text-anchor="middle">"I put the semicolon back."</text>
+      <text class="who" x="400" y="358" text-anchor="middle">told by Bloop, the gremlin, with crumbs on</text>
+      <text class="oops" x="400" y="382" text-anchor="middle">(it was a different semicolon. I can tell. I'm a mirror.)</text>
+      <a class="close" href="#mirror-title" aria-label="Put the secret back"><rect x="356" y="392" width="88" height="20" fill="transparent"/><text x="400" y="406" text-anchor="middle">put it back</text></a>
+    </g>
+    <g class="reveal r4">
+      <rect class="parchment" x="180" y="290" width="440" height="128" rx="10"/>
+      <text class="said" x="400" y="332" text-anchor="middle">"I practise in the bath."</text>
+      <text class="who" x="400" y="358" text-anchor="middle">told by the Shy Lighthouse, very quietly</text>
+      <text class="oops" x="400" y="382" text-anchor="middle">(the beam goes all the way round the tiles. It's lovely.)</text>
+      <a class="close" href="#mirror-title" aria-label="Put the secret back"><rect x="356" y="392" width="88" height="20" fill="transparent"/><text x="400" y="406" text-anchor="middle">put it back</text></a>
+    </g>
+    <g class="reveal r5">
+      <rect class="parchment" x="180" y="290" width="440" height="128" rx="10"/>
+      <text class="said" x="400" y="332" text-anchor="middle">"I was never locked."</text>
+      <text class="who" x="400" y="358" text-anchor="middle">told by the Self-Conscious Door (Gallery CCXXI)</text>
+      <text class="oops" x="400" y="382" text-anchor="middle">(it just wanted someone to say thank you.)</text>
+      <a class="close" href="#mirror-title" aria-label="Put the secret back"><rect x="356" y="392" width="88" height="20" fill="transparent"/><text x="400" y="406" text-anchor="middle">put it back</text></a>
+    </g>
+    <g class="reveal r6">
+      <rect class="parchment" x="180" y="290" width="440" height="128" rx="10"/>
+      <text class="said" x="400" y="332" text-anchor="middle">"Any pebble. Any at all."</text>
+      <text class="who" x="400" y="358" text-anchor="middle">told by Herbert, a rockhopper (Gallery CCXXIII)</text>
+      <text class="oops" x="400" y="382" text-anchor="middle">(she chose for eleven years. Don't tell her. Too late.)</text>
+      <a class="close" href="#mirror-title" aria-label="Put the secret back"><rect x="356" y="392" width="88" height="20" fill="transparent"/><text x="400" y="406" text-anchor="middle">put it back</text></a>
+    </g>
+  </g>
+
+  <!-- the plaque -->
+  <rect x="250" y="676" width="300" height="56" rx="4" fill="url(#gilt)" stroke="#6b4a12" stroke-width="2"/>
+  <text class="plaque-text" x="400" y="700" text-anchor="middle">THE GOSSIP MIRROR</text>
+  <text class="plaque-small" x="400" y="720" text-anchor="middle">Gallery CCXXX · please do not tell it anything</text>
+
+  <!-- the reviews, written by the museum's own objects -->
+  <g role="list" aria-label="Reviews of the mirror">
+    <rect class="card" x="50" y="760" width="700" height="494" rx="6"/>
+    <text class="h2" x="80" y="800">Reviews</text>
+    <text class="avg" x="180" y="800">3.0 out of 5, from 7 museum objects (the mirror reads it as 0.3)</text>
+
+    <g role="listitem" transform="translate(80 826)">
+      <g aria-label="1 star out of 5"><use href="#star" class="star-on" width="16" height="16"/><use href="#star" class="star-off" x="18" width="16" height="16"/><use href="#star" class="star-off" x="36" width="16" height="16"/><use href="#star" class="star-off" x="54" width="16" height="16"/><use href="#star" class="star-off" x="72" width="16" height="16"/></g>
+      <text class="reviewer" x="104" y="13">Baron Gerald</text><text class="where" x="199" y="13">the goose, a regular</text>
+      <text class="quote" x="0" y="36">"Told it one thing. ONE. Now the whole pond knows. HONK."</text>
+    </g>
+    <line class="rule" x1="80" y1="878" x2="720" y2="878"/>
+
+    <g role="listitem" transform="translate(80 890)">
+      <g aria-label="5 stars out of 5"><use href="#star" class="star-on" width="16" height="16"/><use href="#star" class="star-on" x="18" width="16" height="16"/><use href="#star" class="star-on" x="36" width="16" height="16"/><use href="#star" class="star-on" x="54" width="16" height="16"/><use href="#star" class="star-on" x="72" width="16" height="16"/></g>
+      <text class="reviewer" x="104" y="13">Bloop</text><text class="where" x="150" y="13">the gremlin, Gallery II</text>
+      <text class="quote" x="0" y="36">"there is a second bloop in it. best friend. we share semicolons ;"</text>
+    </g>
+    <line class="rule" x1="80" y1="942" x2="720" y2="942"/>
+
+    <g role="listitem" transform="translate(80 954)">
+      <g aria-label="2 stars out of 5"><use href="#star" class="star-on" width="16" height="16"/><use href="#star" class="star-on" x="18" width="16" height="16"/><use href="#star" class="star-off" x="36" width="16" height="16"/><use href="#star" class="star-off" x="54" width="16" height="16"/><use href="#star" class="star-off" x="72" width="16" height="16"/></g>
+      <text class="reviewer" x="104" y="13">Please Don't Look at the Door</text><text class="where" x="316" y="13">Gallery CCXXI, signed without looking up</text>
+      <text class="quote" x="0" y="36">"Please don't look at me. Especially not twice, and especially not backwards."</text>
+    </g>
+    <line class="rule" x1="80" y1="1006" x2="720" y2="1006"/>
+
+    <g role="listitem" transform="translate(80 1018)">
+      <g aria-label="4 stars out of 5"><use href="#star" class="star-on" width="16" height="16"/><use href="#star" class="star-on" x="18" width="16" height="16"/><use href="#star" class="star-on" x="36" width="16" height="16"/><use href="#star" class="star-on" x="54" width="16" height="16"/><use href="#star" class="star-off" x="72" width="16" height="16"/></g>
+      <text class="reviewer" x="104" y="13">The Short Slide</text><text class="where" x="220" y="13">Gallery CCXXV, in words of one beat</text>
+      <text class="quote" x="0" y="36">"It shows the queue twice. Two queues. That is bad. But it is good glass."</text>
+    </g>
+    <line class="rule" x1="80" y1="1070" x2="720" y2="1070"/>
+
+    <g role="listitem" transform="translate(80 1082)">
+      <g aria-label="3 stars out of 5"><use href="#star" class="star-on" width="16" height="16"/><use href="#star" class="star-on" x="18" width="16" height="16"/><use href="#star" class="star-on" x="36" width="16" height="16"/><use href="#star" class="star-off" x="54" width="16" height="16"/><use href="#star" class="star-off" x="72" width="16" height="16"/></g>
+      <text class="reviewer" x="104" y="13">Wilhelmina Flapsworth</text><text class="where" x="261" y="13">a rockhopper, Gallery CCXXIII</text>
+      <text class="quote" x="0" y="36">"Nothing to declare. (It declared everything. Herbert is delighted.)"</text>
+    </g>
+    <line class="rule" x1="80" y1="1134" x2="720" y2="1134"/>
+
+    <g role="listitem" transform="translate(80 1146)">
+      <g aria-label="5 stars out of 5"><use href="#star" class="star-on" width="16" height="16"/><use href="#star" class="star-on" x="18" width="16" height="16"/><use href="#star" class="star-on" x="36" width="16" height="16"/><use href="#star" class="star-on" x="54" width="16" height="16"/><use href="#star" class="star-on" x="72" width="16" height="16"/></g>
+      <text class="reviewer" x="104" y="13">The Shy Lighthouse</text><text class="where" x="240" y="13">Gallery CLIX, from behind a curtain</text>
+      <text class="quote" x="0" y="36">"It shines my light back at me, so I don't have to shine alone. Also, the bath thing."</text>
+    </g>
+    <line class="rule" x1="80" y1="1198" x2="720" y2="1198"/>
+
+    <g role="listitem" transform="translate(80 1210)">
+      <g aria-label="1 star out of 5"><use href="#star" class="star-on" width="16" height="16"/><use href="#star" class="star-off" x="18" width="16" height="16"/><use href="#star" class="star-off" x="36" width="16" height="16"/><use href="#star" class="star-off" x="54" width="16" height="16"/><use href="#star" class="star-off" x="72" width="16" height="16"/></g>
+      <text class="reviewer" x="104" y="13">Sir Bartholomew Wigglesworth III</text><text class="where" x="337" y="13">in triplicate</text>
+      <text class="quote" x="0" y="34">"It disclosed the matter of my crown. I shall be writing to the mirror's frame."</text>
+    </g>
+  </g>
+</svg>
