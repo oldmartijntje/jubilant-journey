@@ -1061,6 +1061,21 @@ ARCADE = (
          ("python3", "projects/spoon-school/spoon_school.py", "demo"),
          needs=("python3",), wing=W_ARCADE, tags=("lan",),
          live=("python3", "projects/spoon-school/spoon_school.py", "solo")),
+    Room("monday-alarm", "The Monday Alarm", "Dusty", "Gallery CCXXVIII",
+         "A bedside alarm clock (DZ-7, 1987) feels terrible about Mondays and can only say so "
+         "in binary; even its face is a binary clock. Down here, a morning walked through and "
+         "read out in words: two snoozes, the sticker on its back, a snooze it cannot give, and "
+         "a secret it kept since Sunday. Press Enter to play it live, mouse and all: click a byte "
+         "to squint, drag the snooze lever all the way down. It never makes a sound.",
+         ("{work}/monday-alarm/monday-alarm", "--walk"),
+         shown="cd projects/monday-alarm && go run . --walk",
+         needs=("go",),
+         build=(("env", "GOCACHE={work}/monday-alarm/gocache", "GOPATH={work}/monday-alarm/gopath",
+                 "GOTOOLCHAIN=local", "go", "-C", "projects/monday-alarm", "build", "-o",
+                 "{work}/monday-alarm/monday-alarm", "."),),
+         built="monday-alarm/monday-alarm", sources=("projects/monday-alarm",),
+         wing=W_ARCADE, tags=("go",),
+         live=("{work}/monday-alarm/monday-alarm",)),
 )
 
 

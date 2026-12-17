@@ -188,6 +188,25 @@ class Rooms(unittest.TestCase):
         self.assertIn("Beeps today: 6", text)
         self.assertIn("GOD SAVE THE CAPSULE", text)
 
+    def test_monday_alarm_walks_a_morning_and_plays_live(self):
+        r = b.find_room("monday-alarm")
+        self.assertEqual((r.maker, r.wing), ("Dusty", b.W_ARCADE))
+        self.assertEqual(r.argv[-1], "--walk")
+        self.assertTrue(r.live and not r.live_only)
+        for tag in ("go", "by:dusty", "live"):
+            self.assertIn(tag, b.fd.room_tags(r))
+        res = b.run_room(r)
+        if res.status in ("cloud", "missing"):
+            self.skipTest("no go here")
+        self.assertEqual(res.status, "ok", "\n".join(res.lines[-8:]))
+        text = "\n".join(res.lines)
+        self.assertIn("07:00  (the face shows 0000 0111 : 0000 0000)", text)
+        self.assertIn("RING. RING. Sorry. It is Monday. I did not choose this.", text)
+        self.assertIn("it begins 01010010 01001001 01001110 01000111", text)
+        self.assertIn("I am four minutes fast, on purpose. It is only 07:14.", text)
+        self.assertIn("Tuesday is fine.", text)
+        self.assertNotIn("\a", text)
+
     def test_helpful_escape_room_lets_you_out_with_one_breath(self):
         r = b.find_room("helpful-escape-room")
         self.assertEqual((r.maker, r.wing), ("Dusty", b.W_ARCADE))

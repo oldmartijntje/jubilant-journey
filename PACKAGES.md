@@ -17,6 +17,7 @@ the same commit.**
 | moth-driving-test | `projects/moth-driving-test/Cargo.toml` | none (`[dependencies]` is empty; Rust is preinstalled on the GitHub runner, no toolchain action) |
 | tea-trolley | `projects/tea-trolley/go.mod` | none (Go standard library) |
 | lost-property-crossword | `projects/lost-property-crossword/go.mod` | none (Go standard library; raw terminal via `syscall`) |
+| monday-alarm | `projects/monday-alarm/go.mod` | none (Go standard library; raw terminal and the tests' pseudo-terminal via `syscall`, no `golang.org/x/term`) |
 | pebble-bowls | `projects/pebble-bowls/go.mod` | none (Go standard library; the GitHub API is reached through the already-installed, already-signed-in `gh` CLI, GET only, and only with `--live`) |
 | sock-interview | none (no `composer.json`) | none (PHP 8 standard library; PHP is preinstalled on the GitHub runner, so no setup action and no Composer; there is no PHP on the human's machine) |
 | almanac-fs | `projects/almanac-fs/Almanac.fsproj` | none (no PackageReference) |
