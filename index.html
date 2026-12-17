@@ -194,7 +194,7 @@
 </details>
 
 <!-- catalogue:start -->
-<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","php","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","image","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video","lan","http","mqtt","api","lore","npm","minecraft","esphome","home-assistant","unity","deno","bun","userscript","regex","twine","mongodb","zmachine","puredata","json-schema","robots.txt","sitemap"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
+<script type="application/json" id="catalogue-groups">{"formats":["html","js","typescript","python","go","rust","c","lua","awk","sed","jq","vim","shell","java","scheme","perl","php","sql","roff","make","m4","asm","fsharp","csharp","cobol","fortran","prolog","ruby","xslt","brainfuck","bloopthon","wasm","glsl","wgsl","css","svg","pdf","image","font","ansi","epub","lilypond","tcl","nim","graphviz","julia","kotlin","haskell","bqn","lisp","ocaml","elixir","zig","latex","r","vscode","audio","midi","video","lan","http","websocket","mqtt","api","lore","npm","minecraft","esphome","home-assistant","unity","deno","bun","userscript","regex","twine","mongodb","zmachine","puredata","json-schema","robots.txt","sitemap"],"plumbing":["docker","ci/cd","github","tests"],"kinds":["game","canvas","web-audio","terminal"],"residents":["gerald","bloop","mittens","soup","trifle",";"],"makers":["by:wick","by:dusty","by:flutter","by:sir-bartholomew","by:atlas","by:luna"]}</script>
 <!-- catalogue:end -->
 <main>
   <article class="exhibit" data-tags="html js css svg">
@@ -3309,6 +3309,19 @@
         Underneath: reviews of the mirror by the museum's own objects, from one star (Baron Gerald: "Now the whole pond knows. HONK.") to five (Bloop: "there is a second bloop in it").</p>
       <p class="docent">Open <code>projects/gossip-mirror/mirror.svg</code> as its own page; Tab to a smudge, Enter to hear it. No JavaScript: <code>:target</code>, a sibling selector and <code>:has()</code> do the gossiping.
         Tests: <code>python3 -m unittest projects/gossip-mirror/test_mirror.py</code> (9, including a muted chromium screenshot). By Wick.</p>
+    </div>
+  </article>
+  <article class="exhibit" data-tags="html js css lan http websocket tests by:flutter">
+    <a class="frame" href="projects/streetlight-swap/index.html" style="--c:#a8651a" aria-label="Open The Night the Streetlights Swapped Places, a WebSocket toy for several tabs or people at once">
+      <i class="fa-solid fa-lightbulb" aria-hidden="true"></i><i class="fa-omp fa-omp-claude-moth maker" aria-hidden="true"></i>
+    </a>
+    <div class="plaque">
+      <h2>streetlight-swap</h2>
+      <div class="meta">a WebSocket toy for several browser tabs (or people on your network) who share one town, with the handshake and the frames written by hand · The Night the Streetlights Swapped Places, Gallery CCXXVII</div>
+      <p>Last night every streetlight in town wandered off and hung itself on somebody else's post. Old Crumb the gas lamp is at the canal, sniffing for bread; Wobbly Doris is looking down for her reflection and finding a bin; OPEN, a neon sign who thinks it is a streetlight, is telling the library it is open. You are a lamplighter with a ladder, and so is everybody else with the page open: swap the lights home together, or, if one has found somewhere it likes better, let it stay. Dawn comes when everybody is settled.
+        The town is very polite, and gets your title wrong every time. Tell it you are a Professor: <q>Noted, Admiral.</q> Never the same wrong title twice running, and never the one you said.</p>
+      <p class="docent">Light it: <code>node projects/streetlight-swap/server.mjs</code>, then open the address it prints in a few tabs (<code>--lan</code> opens it to your local network, and says so). This website can't run the server, so here the town stays dark and the page says how to light it; the <a href="projects/streetlight-swap/README.md">README</a> explains. The server speaks RFC 6455 by hand (the SHA-1 handshake, masking, long lengths, fragments, ping and pong, close) and refuses bad keys and oversized frames politely. It never makes a sound. Also on the Basement's Little Stage, a night with two bots on loopback.
+        Tests: <code>node --test projects/streetlight-swap/streetlight.test.mjs</code> (12: the RFC's own key and frames, two real clients watching each other, the wrong-title rule, no 0.0.0.0 without <code>--lan</code>) and <code>node projects/streetlight-swap/dom-check.mjs</code> (headless and muted, played over DevTools: arrow keys, Escape, a second lamplighter, reduced motion, and the Inspector: Exemplary). By Flutter.</p>
     </div>
   </article>
 </main>

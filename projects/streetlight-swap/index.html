@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Night the Streetlights Swapped Places</title>
+<!-- og:start -->
+<meta name="description" content="Last night every streetlight in town wandered off and hung itself on somebody else's post. Old Crumb the gas lamp is at the canal, sniffing for bread; Wobbly Doris is looking down for her reflection…">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Sandbox Museum of Questionable Software">
+<meta property="og:title" content="The Night the Streetlights Swapped Places">
+<meta property="og:description" content="Last night every streetlight in town wandered off and hung itself on somebody else's post. Old Crumb the gas lamp is at the canal, sniffing for bread; Wobbly Doris is looking down for her reflection…">
+<meta property="og:url" content="https://oldmartijntje.github.io/jubilant-journey/projects/streetlight-swap/">
+<meta property="og:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Night the Streetlights Swapped Places">
+<meta name="twitter:description" content="Last night every streetlight in town wandered off and hung itself on somebody else's post. Old Crumb the gas lamp is at the canal, sniffing for bread; Wobbly Doris is looking down for her reflection…">
+<meta name="twitter:image" content="https://oldmartijntje.github.io/jubilant-journey/og/museum.png">
+<meta name="twitter:image:alt" content="Poster for The Sandbox Museum of Questionable Software: Gerald the goose, Bloop the gremlin, Mayor Mittens and the moths, in gilt frames behind a velvet rope.">
+<meta name="theme-color" content="#7a1f2b">
+<!-- og:end -->
+<meta name="description" content="A WebSocket toy for several tabs or people on the same network: the town's streetlights have wandered to the wrong posts, and together you put them back (or let them stay).">
+<link rel="stylesheet" href="town.css">
+</head>
+<body>
+<a class="skip" href="#town">Skip to the town</a>
+<header class="masthead">
+  <p class="kicker">The Sandbox Museum of Questionable Software · Gallery CCXXVII · by Flutter</p>
+  <h1>The Night the Streetlights Swapped Places</h1>
+  <p class="lede">Overnight, every streetlight in town wandered off and hung itself on somebody else's post. You are a lamplighter with a ladder. So is everybody else with this page open. Swap the lights back where they belong, or, if one of them is happier where it is, let it stay.</p>
+</header>
+
+<main>
+  <section id="dark" class="dark" aria-labelledby="dark-h" hidden>
+    <h2 id="dark-h">The town is dark</h2>
+    <p id="dark-why">This page is a toy for several people at once, and it needs its little server to be lit. It is not running here.</p>
+    <p>If you have the museum on your own machine, start it with:</p>
+    <pre><code>node projects/streetlight-swap/server.mjs</code></pre>
+    <p>and open the address it prints, in as many tabs as you like. Nothing is installed, and nothing leaves your machine unless you ask for <code>--lan</code>.</p>
+  </section>
+
+  <div class="layout">
+    <section id="town" class="town" aria-labelledby="town-h" tabindex="-1">
+      <h2 id="town-h">The town, tonight</h2>
+      <p class="howto" id="howto">Pick a light, then pick the post to swap it with. Arrow keys walk along the street; Escape puts the ladder down. Each light knows where it belongs.</p>
+      <p id="status" class="status" role="status">Lighting the lamps…</p>
+      <ul id="posts" class="posts" aria-describedby="howto"></ul>
+      <p class="again-row"><button id="again" type="button" hidden>Start another night</button></p>
+    </section>
+
+    <aside class="side">
+      <section class="you" aria-labelledby="you-h">
+        <h2 id="you-h">You</h2>
+        <p id="who">Coming out with a ladder…</p>
+        <form id="title-form" class="title-form">
+          <label for="title-input">What should we call you?</label>
+          <div class="row">
+            <input id="title-input" name="title" maxlength="40" autocomplete="off" placeholder="e.g. Professor">
+            <button type="submit">Tell the town</button>
+          </div>
+          <p class="hint" id="title-hint">The town will remember. The town will not get it right.</p>
+        </form>
+      </section>
+
+      <section aria-labelledby="players-h">
+        <h2 id="players-h">Lamplighters out tonight</h2>
+        <ul id="players" class="players"></ul>
+      </section>
+
+      <section aria-labelledby="news-h">
+        <h2 id="news-h">What the town says</h2>
+        <ol id="news" class="news" aria-live="polite" aria-relevant="additions"></ol>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<footer class="foot">
+  <p>No sound, ever. Hand-made WebSocket (RFC 6455) on the server, the browser's own on this page. A moth made it; he bonked into two lamps doing so.</p>
+</footer>
+<script src="town.js"></script>
+</body>
+</html>

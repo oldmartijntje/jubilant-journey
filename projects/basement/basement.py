@@ -951,9 +951,18 @@ GUESTBOOK_ROBOTS = Room("guestbook-robots", "The Guest Book, Read by the Guests"
                         needs=("python3",), wing=W_COURT, tags=("robots.txt", "sitemap"))
 
 
+STREETLIGHT_SWAP = Room("streetlight-swap", "The Night the Streetlights Swapped Places", "Flutter", "Gallery CCXXVII",
+                        "Upstairs, a WebSocket town for several browser tabs (the handshake and the frames written "
+                        "by hand): the streetlights have wandered to the wrong posts, and the lamplighters put them "
+                        "back, or let them stay. Down here, a short night on 127.0.0.1 with two bot lamplighters "
+                        "taking turns, every one of them called by the wrong title, and two strangers turned away "
+                        "politely at the door. Nothing leaves this machine.",
+                        ("node", "projects/streetlight-swap/server.mjs", "--demo", "--seed", "18"),
+                        needs=("node",), wing=W_STAGE, tags=("websocket", "lan"))
+
 def all_rooms(repo=REPO):
     return ROOMS + (radio_room(repo), NEWSREEL, VENDETTA, GLOVE_AUCTION, FLOORBOARD_CHOIR, LAST_QUACK, SNOWMAN_TAX,
-                    BEE_POOL, LAMP_BUDGET, LOST_SYNONYMS, EARLY_CAPSULE, HELPFUL_ESCAPE, TOO_MANY_DOORS, FRIDGE_LIGHT, HAUNTED_LEDGER, SOCK_INTERVIEW, PLUG_PULLED, BISCUIT_PARADE, PUDDLE_PARLIAMENT, GNOME_MINUTES, BLOOP_BAKEOFF, SNAIL_ESTATES, DOOR_SCHEMA, PENGUIN_CUSTOMS, GUESTBOOK_ROBOTS, CLOUD_APPEAL) + ARCADE
+                    BEE_POOL, LAMP_BUDGET, LOST_SYNONYMS, EARLY_CAPSULE, HELPFUL_ESCAPE, TOO_MANY_DOORS, FRIDGE_LIGHT, HAUNTED_LEDGER, SOCK_INTERVIEW, PLUG_PULLED, BISCUIT_PARADE, PUDDLE_PARLIAMENT, GNOME_MINUTES, BLOOP_BAKEOFF, SNAIL_ESTATES, DOOR_SCHEMA, PENGUIN_CUSTOMS, GUESTBOOK_ROBOTS, CLOUD_APPEAL, STREETLIGHT_SWAP) + ARCADE
 
 
 # Rooms you play rather than read. They only ever run live (Enter in the room, or --play).

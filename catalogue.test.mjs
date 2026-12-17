@@ -374,3 +374,18 @@ test('a robots.txt with groups is robots.txt, and a sitemaps.org urlset is sitem
     assert.ok(tags.has('sitemap'));
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
+
+test('a hand-made WebSocket handshake (the RFC 6455 GUID) or a page opening new WebSocket(...) is websocket; a README, a test or a DevTools script is not', () => {
+  const tmp = fs.mkdtempSync(path.join(fixture, '..', '.tmp-'));
+  try {
+    fs.writeFileSync(path.join(tmp, 'README.md'), 'A WebSocket toy. The accept key is SHA-1 of the key and 258EAFA5-E914-47DA-95CA-C5AB0DC85B11. new WebSocket(url)\n');
+    fs.writeFileSync(path.join(tmp, 'ws.test.mjs'), "const ws = new WebSocket('ws://127.0.0.1:1/town');\n");
+    fs.writeFileSync(path.join(tmp, 'cdp.mjs'), "const ws = new WebSocket(page.webSocketDebuggerUrl); // driving chromium\n");
+    assert.ok(!tagProject(tmp, 'x').has('websocket'), 'prose, a test opening one, and a Node script driving chromium');
+    fs.writeFileSync(path.join(tmp, 'ws.mjs'), "export const GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11';\n");
+    assert.ok(tagProject(tmp, 'x').has('websocket'));
+    fs.rmSync(path.join(tmp, 'ws.mjs'));
+    fs.writeFileSync(path.join(tmp, 'town.js'), "var ws = new WebSocket('ws://' + location.host + '/town');\n");
+    assert.ok(tagProject(tmp, 'x').has('websocket'));
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});

@@ -363,6 +363,24 @@ class Rooms(unittest.TestCase):
         self.assertIn("readers: only NightGuard.", text)
         self.assertIn("12 pages, in order.", text)
 
+    def test_streetlight_swap_plays_a_night_on_loopback(self):
+        r = b.find_room("streetlight-swap")
+        self.assertEqual((r.maker, r.wing), ("Flutter", b.W_STAGE))
+        self.assertIn("--demo", r.argv)                       # never a server left listening, never the LAN
+        self.assertNotIn("--lan", r.argv)
+        for tag in ("websocket", "lan", "by:flutter"):
+            self.assertIn(tag, b.fd.room_tags(r))
+        res = b.run_room(r)
+        self.assertEqual(res.status, "ok", "\n".join(res.lines[-8:]))
+        text = " ".join(" ".join(res.lines).split())
+        self.assertRegex(text, r"lit on 127\.0\.0\.1:\d+ \(loopback only\)")
+        self.assertIn("Dawn, ", text)
+        self.assertIn("was promised it could stay", text)
+        self.assertIn("400 Bad Request", text)
+        self.assertIn("closes the door with 1009", text)
+        self.assertNotIn("Noted, Professor.", text)
+        self.assertNotIn("Noted, Madam Mayor.", text)
+
     def test_cloud_and_rehearsal_messages(self):
         ghost = b.Room("ghost", "Ghost", "nobody", "-", "-", ("no-such-compiler-xyz",),
                        needs=("no-such-compiler-xyz",), build=(("no-such-compiler-xyz",),))
